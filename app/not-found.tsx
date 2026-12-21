@@ -1,0 +1,28 @@
+import { AppFrame } from '@/components/layout/app-frame';
+import { DesktopHeader } from '@/components/layout/desktop-header';
+import { SiteFooter } from '@/components/layout/site-footer';
+import { LinkButton } from '@/components/ui/button';
+
+export default function NotFound() {
+  return (
+    <AppFrame>
+      <DesktopHeader />
+      <main
+        id="main"
+        className="flex flex-1 flex-col items-center justify-center gap-md px-lg py-2xl text-center"
+      >
+        <h1 className="text-headline-lg text-on-surface">Page not found</h1>
+        <p className="max-w-[24rem] text-body-md text-on-surface-variant">
+          This page does not exist or the project is no longer listed.
+        </p>
+        <div className="flex gap-sm">
+          <LinkButton href="/">Home</LinkButton>
+          <LinkButton href="/listings" variant="secondary">
+            Browse listings
+          </LinkButton>
+        </div>
+      </main>
+      <SiteFooter />
+    </AppFrame>
+  );
+}

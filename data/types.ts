@@ -1,0 +1,497 @@
+/**
+ * Domain types for the UI, aligned with docs/db-schema.md (camelCase).
+ *
+ * Conventions (same as the schema):
+ *  - ids are opaque strings (uuid in the real DB),
+ *  - money is whole rupees (`...Inr`), never paise, never formatted,
+ *  - area is square feet (`...Sqft`); the sq m toggle is display-only,
+ *  - times are ISO-8601 strings.
+ *
+ * These are the shapes repositories RETURN to the UI (read models). They are not
+ * table rows: joined names, counts and derived values are included where a screen
+ * needs them. Anything gated behind OTP is NOT in these types; it lives in the
+ * `*Unlocked` types and comes only from methods that take a VerificationToken.
+ */
+
+export type Id = string;
+export type IsoDate = string;
+export type IsoDateTime = string;
+
+// ---------------------------------------------------------------- enums
+
+/** The Home / Listings toggle. Not a DB column: it selects which project types show. */
+export type Mode = 'residential' | 'commercial';
+
+export type ProjectType = 'residential' | 'commercial' | 'mixed' | 'retail' | 'hospitality';
+export type Stage = 'upcoming' | 'new_launch' | 'under_construction' | 'ready_to_move';
+export type LandUse = 'residential' | 'commercial' | 'mixed' | 'other';
+export type RegZone = 'sez' | 'dta' | 'unknown';
+export type SezSubtype = 'processing' | 'non_processing';
+export type RegZoneConfidence = 'confirmed' | 'likely' | 'unverified';
+export type ConstructionStatus = 'not_started' | 'under_construction' | 'completed';
+export type UnitKind =
+  | 'apartment'
+  | 'penthouse'
+  | 'office'
+  | 'full_floor_plate'
+  | 'coworking_managed'
+  | 'retail_showroom'
+  | 'hospitality_unit';
+
+/**
+ * What a visitor can do with a unit. The schema has buy and lease. The UI also
+ * offers residential `rent` (user decision 2026-12-21); logged as a mismatch in
+ * docs/ui-data-needs.md until the DB adds it.
+ */
+export type OfferMode = 'buy' | 'rent' | 'lease';
+
+export type AmenityCategory =
+  'wellness' | 'sports' | 'social' | 'mobility' | 'security' | 'work' | 'other';
+export type NearbyCategory =
+  'metro' | 'airport' | 'school' | 'hospital' | 'mall' | 'office_hub' | 'other';
+export type MediaKind =
+  'photo' | 'floor_plan' | 'master_plan' | 'brochure' | 'price_sheet' | 'construction_update';
+export type AccessTier = 'open' | 'otp';
+export type PaymentPlanType = 'construction_linked' | 'time_linked' | 'possession_linked' | 'other';
+
+export type EnquiryKind = 'price_details' | 'brochure' | 'callback' | 'whatsapp' | 'general';
+export type EnquiryStatus =
+  'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
+export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+export type ConsentPurpose = 'enquiry' | 'site_visit' | 'whatsapp_updates';
+export type OtpPurpose = ConsentPurpose | 'my_enquiries';
+
+export type AreaUnit = 'sqft' | 'sqm';
+
+// ---------------------------------------------------------------- places
+
+export interface Zone {
+  id: Id;
+  zoneNo: number;
+  name: string;
+}
+
+export interface Block {
+  id: Id;
+  /** URL slug, e.g. "block-41-zone-4". Derived from zone/block numbers. */
+  slug: string;
+  zoneId: Id;
+  zoneNo: number;
+  blockNo: number;
+  /** "Block 41, Zone 4" */
+  name: string;
+  landUse: LandUse;
+  /** Hint only; the project's own tag wins. */
+  defaultRegZone: RegZone;
+  /** Schematic geometry for the block map (jsonb in the DB). Opaque to everything but the map. */
+  mapGeometry: BlockMapGeometry | null;
+}
+
+/** Normalised schematic cell on a 0-100 grid. Real GIFT City geometry may replace it later. */
+export interface BlockMapGeometry {
+  kind: 'schematic' | 'geojson';
+  /** Schematic: x/y/w/h in a 100x100 box. */
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  /** GeoJSON polygon coordinates when real geometry exists. */
+  coordinates?: number[][][];
+}
+
+// ---------------------------------------------------------------- companies
+
+export interface DeveloperRef {
+  id: Id;
+  slug: string;
+  name: string;
+}
+
+export interface Developer extends DeveloperRef {
+  logoUrl: string | null;
+  about: string | null;
+  website: string | null;
+}
+
+/** Developer plus derived counts for list pages. */
+export interface DeveloperSummary extends Developer {
+  publishedProjectCount: number;
+}
+
+// ---------------------------------------------------------------- media
+
+export interface MediaItem {
+  id: Id;
+  projectId: Id;
+  towerId: Id | null;
+  configurationId: Id | null;
+  kind: MediaKind;
+  /** elevation, aerial, entrance, interiors, amenities, site_plan, ... */
+  category: string | null;
+  /** null when the item is OTP-gated and the caller has no verification token. */
+  url: string | null;
+  title: string;
+  altText: string;
+  sort: number;
+  accessTier: AccessTier;
+  isArtistImpression: boolean;
+  capturedOn: IsoDate | null;
+  /** Intrinsic size so the UI can reserve space (no layout shift). */
+  width: number;
+  height: number;
+}
+
+export interface ProjectDocument {
+  id: Id;
+  projectId: Id;
+  name: string;
+  issuer: string | null;
+  issuedOn: IsoDate | null;
+  /** null when OTP-gated and the caller is unverified. */
+  url: string | null;
+  accessTier: AccessTier;
+}
+
+// ---------------------------------------------------------------- project parts
+
+export interface ReraRegistrationOpen {
+  id: Id;
+  registrationNo: string;
+  phaseLabel: string | null;
+  approvingAuthority: string | null;
+  registeredOn: IsoDate | null;
+  declaredCompletionDate: IsoDate | null;
+  status: string | null;
+  sourceUrl: string | null;
+  lastSyncedAt: IsoDateTime | null;
+}
+
+export interface Tower {
+  id: Id;
+  projectId: Id;
+  name: string;
+  floors: number | null;
+  unitsTotal: number | null;
+  constructionStatus: ConstructionStatus;
+  progressPct: number | null;
+  expectedCompletion: IsoDate | null;
+  reraRegistrationId: Id | null;
+  sort: number;
+}
+
+/** A unit type. `unitsAvailable` is deliberately absent (OTP-gated, see ProjectUnlocked). */
+export interface Configuration {
+  id: Id;
+  projectId: Id;
+  towerId: Id | null;
+  unitKind: UnitKind;
+  /** "3 BHK", "Full floor" */
+  label: string;
+  bedrooms: number | null;
+  carpetAreaSqft: number;
+  builtUpAreaSqft: number | null;
+  superBuiltUpAreaSqft: number | null;
+  offerModes: OfferMode[];
+  /** Sale price range. Lease/rent amounts are never stored or shown. */
+  priceMinInr: number | null;
+  priceMaxInr: number | null;
+  priceOnRequest: boolean;
+  ratePerSqftInr: number | null;
+  unitsTotal: number | null;
+  floorPlanMediaId: Id | null;
+  sort: number;
+}
+
+export interface ProjectAmenity {
+  /** Catalogue id, or null for a free-text "additional amenity". */
+  amenityId: Id | null;
+  label: string;
+  category: AmenityCategory;
+  iconKey: string | null;
+}
+
+export interface NearbyPlace {
+  id: Id;
+  name: string;
+  category: NearbyCategory;
+  distanceKm: number;
+  travelTimeMin: number | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface Faq {
+  id: Id;
+  /** null = general GIFT City FAQ. */
+  projectId: Id | null;
+  question: string;
+  answer: string;
+  sort: number;
+}
+
+export interface PaymentInstallment {
+  id: Id;
+  sort: number;
+  milestone: string;
+  percent: number;
+  dueNote: string | null;
+}
+
+export interface PaymentPlan {
+  id: Id;
+  name: string;
+  planType: PaymentPlanType;
+  bookingAmountPct: number | null;
+  notes: string | null;
+  source: string | null;
+  asOf: IsoDate | null;
+  installments: PaymentInstallment[];
+}
+
+export interface Advisor {
+  id: Id;
+  name: string;
+  phoneE164: string;
+  whatsappE164: string;
+  photoUrl: string | null;
+}
+
+// ---------------------------------------------------------------- projects
+
+export interface BlockRef {
+  id: Id;
+  slug: string;
+  name: string;
+  zoneNo: number;
+  blockNo: number;
+}
+
+export interface RegZoneInfo {
+  regZone: RegZone;
+  sezSubtype: SezSubtype | null;
+  confidence: RegZoneConfidence;
+}
+
+/** Everything a card, list row or map pin needs. Open data only. */
+export interface ProjectSummary {
+  id: Id;
+  slug: string;
+  name: string;
+  projectType: ProjectType;
+  stage: Stage;
+  developer: DeveloperRef;
+  block: BlockRef;
+  footprint: string | null;
+  addressText: string | null;
+  lat: number | null;
+  lng: number | null;
+  regZone: RegZoneInfo;
+  launchDate: IsoDate | null;
+  possessionDate: IsoDate | null;
+  totalUnits: number | null;
+  /** Cached from configurations (sale prices only). null when price is on request. */
+  priceMinInr: number | null;
+  priceMaxInr: number | null;
+  /** Derived from configurations. */
+  offerModes: OfferMode[];
+  configurationLabels: string[];
+  areaMinSqft: number | null;
+  areaMaxSqft: number | null;
+  /** Primary RERA registration number, shown on cards and the legal block. */
+  reraRegistrationNo: string | null;
+  heroImage: MediaItem | null;
+  photoCount: number;
+  lastVerifiedAt: IsoDateTime | null;
+  updatedAt: IsoDateTime;
+}
+
+/** The open project page. Gated fields are not here. */
+export interface ProjectDetail extends ProjectSummary {
+  overview: string;
+  highlights: string[];
+  /** jsonb in the DB: titled groups of specification lines. */
+  specifications: SpecificationGroup[];
+  landAreaAcres: number | null;
+  reraRegistrations: ReraRegistrationOpen[];
+  towers: Tower[];
+  configurations: Configuration[];
+  amenities: ProjectAmenity[];
+  nearbyPlaces: NearbyPlace[];
+  faqs: Faq[];
+  /** Photos, plans, construction updates. Gated items have url = null. */
+  media: MediaItem[];
+  documents: ProjectDocument[];
+  paymentPlans: PaymentPlan[];
+  /** The advisor shown on the lead sheet. (No project-advisor link exists in the schema: mismatch.) */
+  advisor: Advisor;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  regZoneEvidence: string | null;
+}
+
+export interface SpecificationGroup {
+  title: string;
+  lines: string[];
+}
+
+// ---------------------------------------------------------------- OTP-gated data
+
+/** Obtained from OtpService.verifyOtp. Sent with every gated call. */
+export interface VerificationToken {
+  value: string;
+  phoneE164: string;
+  expiresAt: IsoDateTime;
+}
+
+export interface ConfigurationAvailability {
+  configurationId: Id;
+  unitsTotal: number | null;
+  unitsAvailable: number;
+}
+
+export interface TowerAvailability {
+  towerId: Id;
+  unitsAvailable: number;
+}
+
+/** Everything behind the OTP. Returned only by ProjectRepository.getUnlocked. */
+export interface ProjectUnlocked {
+  projectId: Id;
+  priceSheetUrl: string | null;
+  brochureUrl: string | null;
+  configurationAvailability: ConfigurationAvailability[];
+  towerAvailability: TowerAvailability[];
+  /** Gated media and documents with real URLs. */
+  media: MediaItem[];
+  documents: ProjectDocument[];
+}
+
+// ---------------------------------------------------------------- blocks, home
+
+export interface BlockSummary extends Block {
+  /** Derived: published projects in this block for the requested mode. */
+  projectCount: number;
+  /** Derived and optional: shown only when there is enough data. */
+  avgRatePerSqftInr: number | null;
+}
+
+export interface FeaturedSlot {
+  id: Id;
+  segment: Mode | 'both';
+  sort: number;
+  startsOn: IsoDate | null;
+  endsOn: IsoDate | null;
+  project: ProjectSummary;
+}
+
+// ---------------------------------------------------------------- search
+
+export type SortKey = 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'possession';
+
+export interface ProjectQuery {
+  mode: Mode;
+  offerMode?: OfferMode;
+  text?: string;
+  blockIds?: Id[];
+  developerId?: Id;
+  stages?: Stage[];
+  /** Match configurations with these bedroom counts (residential). */
+  bedrooms?: number[];
+  unitKinds?: UnitKind[];
+  priceMinInr?: number;
+  priceMaxInr?: number;
+  /** Commercial mode only; ignored in residential mode. */
+  regZone?: Exclude<RegZone, 'unknown'>;
+  sort?: SortKey;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface SearchSuggestion {
+  kind: 'project' | 'developer' | 'block';
+  label: string;
+  sublabel: string | null;
+  href: string;
+}
+
+// ---------------------------------------------------------------- leads
+
+export interface ConsentRecord {
+  purpose: ConsentPurpose;
+  /** Version string of the consent copy that was shown (lib/config/consent.ts). */
+  consentTextVersion: string;
+  acceptedAt: IsoDateTime;
+  pageUrl: string;
+}
+
+export interface Attribution {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  landingUrl?: string;
+  referrer?: string;
+}
+
+export interface EnquiryInput {
+  token: VerificationToken;
+  projectId: Id;
+  /** Snapshot for the "My enquiries" list; the DB derives it from projectId. */
+  projectSlug: string;
+  projectName: string;
+  configurationIds: Id[];
+  /** Snapshot of the picked unit-type labels for "My enquiries" (the DB derives them). */
+  configurationLabels: string[];
+  kind: EnquiryKind;
+  name: string;
+  email: string | null;
+  message: string | null;
+  consent: ConsentRecord;
+  attribution: Attribution;
+}
+
+export interface SiteVisitInput {
+  token: VerificationToken;
+  projectId: Id;
+  projectSlug: string;
+  projectName: string;
+  name: string;
+  email: string | null;
+  /** Requested slot. */
+  scheduledAt: IsoDateTime;
+  notes: string | null;
+  consent: ConsentRecord;
+  attribution: Attribution;
+}
+
+export interface EnquiryRecord {
+  id: Id;
+  /** Human reference shown to the visitor, e.g. "GL-4108". */
+  reference: string;
+  type: 'enquiry' | 'site_visit';
+  projectId: Id;
+  projectSlug: string;
+  projectName: string;
+  kind: EnquiryKind | null;
+  status: EnquiryStatus | SiteVisitStatus;
+  configurationLabels: string[];
+  scheduledAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+}
+
+export interface OtpChallenge {
+  challengeId: Id;
+  expiresAt: IsoDateTime;
+  resendAfterSec: number;
+}
+
+export type VerifyOtpResult =
+  | { ok: true; token: VerificationToken }
+  | { ok: false; reason: 'wrong_code' | 'expired' | 'too_many_attempts' };

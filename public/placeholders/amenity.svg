@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Amenity deck">
+  <rect width="1200" height="800" fill="#E4F1F3"/>
+  <ellipse cx="600" cy="470" rx="380" ry="130" fill="#7EC4D2"/>
+  <ellipse cx="600" cy="470" rx="320" ry="95" fill="#A9DCE6"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Amenity deck</text>
+</svg>

@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Space — GIFT Listings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b0803ec545e384ea===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E5E6F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9EFF4',
+        'on-primary-container': '#063742',
+        'primary-tint': '#F0F7F9',
+        'warm-band': '#F5F5F3',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'surface': '#F8FAFB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F5',
+        'surface-container': '#ECEEEF',
+        'surface-container-high': '#E1E3E4',
+        'on-surface': '#191C1D',
+        'on-surface-variant': '#4A5457',
+        'outline': '#70797C',
+        'outline-variant': '#D5DCE0',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Open Sans"', 'sans-serif'],
+        'title': ['"Open Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen antialiased">
+  <div class="max-w-[390px] mx-auto min-h-screen bg-surface pb-24 relative">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="px-lg py-sm flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <a href="../home/Home.html" aria-label="Back to Home" class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">My space</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Stored on this device</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Segment Tabs -->
+      <div class="grid grid-cols-2 border-t border-outline-variant" role="tablist" aria-label="My space sections">
+        <button type="button" id="seg-recent" onclick="setSpaceTab(&#39;recent&#39;)" role="tab" aria-selected="true" class="min-h-[44px] border-b-2 border-primary text-primary font-label text-label-md" data-design-text-token="label-md">Recently viewed</button>
+        <button type="button" id="seg-enquiries" onclick="setSpaceTab(&#39;enquiries&#39;)" role="tab" aria-selected="false" class="min-h-[44px] border-b-2 border-transparent text-on-surface-variant font-label text-label-md" data-design-text-token="label-md">My enquiries</button>
+      </div>
+    </header>
+
+    <main class="px-lg py-lg flex flex-col gap-lg">
+
+      <!-- RECENTLY VIEWED PANEL (compact vertical cards, newest first) -->
+      <section id="panel-recent" aria-label="Recently viewed projects" class="flex flex-col gap-md">
+        <article class="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="relative h-36 w-full">
+            <a href="../project-detail/ProjectDetail.html" class="block w-full h-full">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8ehFM8h1wrWf8x-l6t0O40v1plebM28jITH9YRS344sRISG4geYYTO3JmQnrr8HFrfcASglJ6trwlyaswT_-klUzQoE2ystOFZtIct58pJQrN5ISLV1YXGp56ViwG9d5VwgVx2-98yQAEOv40poljK_lLow-CrUDWO24xkxcNAb4HdxWM-XHtUETfTyJRRmRt7ku5-UxYVfb0eSvvY3mV-6oxsRCqBtJHt_TYoCQl-XD5" alt="The Address" class="w-full h-full object-cover" data-stitch-original-src="7b01be715c791a06===../../images/res_tower_2.jpg">
+            </a>
+            <button type="button" aria-label="Save The Address" class="absolute top-sm right-sm w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+            </button>
+          </div>
+          <div class="p-md flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <a href="../project-detail/ProjectDetail.html" class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">The Address</a>
+              <span class="inline-flex items-center gap-1 px-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                RERA
+              </span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">2, 3 BHK · Block 53, Zone 5</p>
+            <div class="pt-xs flex items-center justify-between gap-sm">
+              <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹94.50 Lac - ₹1.45 Cr</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Updated 2d ago</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden">
+          <div class="relative h-36 w-full">
+            <a href="../project-detail/ProjectDetail.html" class="block w-full h-full">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDn09N0jBqPr1WWnTLwGOrVs3741K7_be8xvYuUAHXyn_AKB6uSgBlzKlNSfU9n-OhnvRavy9svwbjH5WXGzETpRYK-qz4HjpSF9Hf5L0DZU5NSfQS_wQuntV2lQQMOKTTBwYy-270iLZvdw3hDu4-VmOVmK8qMJtkNgF3CHK3n9DOA2iLeYRfhhEWnHqx6kNljknuUem2rOSGb-AzgOQACPi5fOPct27FkdlqlMPUFq1E" alt="Sobha Dream Heights" class="w-full h-full object-cover" data-stitch-original-src="3d134b04d3a79e0f===../../images/res_tower_1.jpg">
+            </a>
+            <button type="button" aria-label="Save Sobha Dream Heights" class="absolute top-sm right-sm w-10 h-10 rounded-full bg-surface-container-lowest text-primary border border-outline-variant inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+            </button>
+          </div>
+          <div class="p-md flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <a href="../project-detail/ProjectDetail.html" class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Sobha Dream Heights</a>
+              <span class="inline-flex items-center gap-1 px-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                RERA
+              </span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">2, 3 BHK · Block 41, Zone 4</p>
+            <div class="pt-xs flex items-center justify-between gap-sm">
+              <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹1.12 Cr - ₹1.68 Cr</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Updated 2d ago</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- MY ENQUIRIES PANEL -->
+      <section id="panel-enquiries" aria-label="My enquiries" class="flex flex-col gap-md" hidden>
+        <div class="rounded-md bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant">
+          <a href="../project-detail/ProjectDetail.html" class="p-md flex items-center justify-between gap-sm">
+            <div class="min-w-0 flex flex-col gap-xs">
+              <p class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Sobha Dream Heights</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">18 Dec 2026</p>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-0.5 rounded-sm bg-primary-tint text-primary font-label text-label-sm" data-design-text-token="label-sm">Price sheet</span>
+                <span class="px-sm py-0.5 rounded-sm bg-primary-tint text-primary font-label text-label-sm" data-design-text-token="label-sm">Brochure</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="../project-detail/ProjectDetail.html" class="p-md flex items-center justify-between gap-sm">
+            <div class="min-w-0 flex flex-col gap-xs">
+              <p class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Gift One Tower</p>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">15 Dec 2026</p>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Site visit booked</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- PREFERENCES ROW -->
+      <section aria-label="Preferences" class="rounded-md bg-surface-container-lowest border border-outline-variant p-md flex items-center justify-between gap-md">
+        <div>
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Preferences</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Default area unit</p>
+        </div>
+        <div class="flex items-center gap-xs">
+          <button type="button" id="pref-sqft" onclick="setAreaUnit(&#39;sqft&#39;)" class="min-h-[36px] px-md rounded-full bg-primary-tint text-primary border border-primary font-label text-label-md" data-design-text-token="label-md">sq ft</button>
+          <button type="button" id="pref-sqm" onclick="setAreaUnit(&#39;sqm&#39;)" class="min-h-[36px] px-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md" data-design-text-token="label-md">sq m</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function setSpaceTab(tab) {
+      ['recent', 'enquiries'].forEach(t => {
+        const btn = document.getElementById('seg-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === tab) {
+          btn.className = 'min-h-[44px] border-b-2 border-primary text-primary font-label text-label-md';
+          panel.hidden = false;
+        } else {
+          btn.className = 'min-h-[44px] border-b-2 border-transparent text-on-surface-variant font-label text-label-md';
+          panel.hidden = true;
+        }
+      });
+    }
+
+    function setAreaUnit(unit) {
+      const sqft = document.getElementById('pref-sqft');
+      const sqm = document.getElementById('pref-sqm');
+      if (unit === 'sqft') {
+        sqft.className = 'min-h-[36px] px-md rounded-full bg-primary-tint text-primary border border-primary font-label text-label-md';
+        sqm.className = 'min-h-[36px] px-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md';
+      } else {
+        sqm.className = 'min-h-[36px] px-md rounded-full bg-primary-tint text-primary border border-primary font-label text-label-md';
+        sqft.className = 'min-h-[36px] px-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md';
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,52 @@
+{
+  "_note": "SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders.",
+  "developers": [
+    {
+      "id": "dev-aurelia",
+      "slug": "aurelia-developers",
+      "name": "Aurelia Developers",
+      "logoUrl": null,
+      "about": "Sample developer profile for residential towers in GIFT City. Replace with real content.",
+      "website": null
+    },
+    {
+      "id": "dev-meridian",
+      "slug": "meridian-infrastructure",
+      "name": "Meridian Infrastructure",
+      "logoUrl": null,
+      "about": "Sample developer profile for commercial towers in GIFT City. Replace with real content.",
+      "website": null
+    },
+    {
+      "id": "dev-vantage",
+      "slug": "vantage-realty",
+      "name": "Vantage Realty",
+      "logoUrl": null,
+      "about": "Sample developer profile for mixed-use projects in GIFT City. Replace with real content.",
+      "website": null
+    }
+  ],
+  "promoterEntities": [
+    {
+      "id": "pe-aurelia-1",
+      "developerId": "dev-aurelia",
+      "legalName": "Aurelia Skyline LLP",
+      "entityType": "llp",
+      "gujreraPromoterRef": null
+    },
+    {
+      "id": "pe-meridian-1",
+      "developerId": "dev-meridian",
+      "legalName": "Meridian IFSC Private Limited",
+      "entityType": "private_limited",
+      "gujreraPromoterRef": null
+    },
+    {
+      "id": "pe-vantage-1",
+      "developerId": "dev-vantage",
+      "legalName": "Vantage Central LLP",
+      "entityType": "llp",
+      "gujreraPromoterRef": null
+    }
+  ]
+}

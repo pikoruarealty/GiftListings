@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Sheet — GIFT Listings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b0803ec545e384ea===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E5E6F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9EFF4',
+        'on-primary-container': '#063742',
+        'primary-tint': '#F0F7F9',
+        'warm-band': '#F5F5F3',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'surface': '#F8FAFB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F5',
+        'surface-container': '#ECEEEF',
+        'surface-container-high': '#E1E3E4',
+        'on-surface': '#191C1D',
+        'on-surface-variant': '#4A5457',
+        'outline': '#70797C',
+        'outline-variant': '#D5DCE0',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Open Sans"', 'sans-serif'],
+        'title': ['"Open Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen antialiased">
+  <div class="max-w-[390px] mx-auto min-h-screen bg-surface pb-xl relative">
+
+    <!-- Top Context Bar -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant px-lg py-sm flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <a href="../project-detail/ProjectDetail.html" aria-label="Back to project detail" class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lead Sheet (4 states)</h1>
+      </div>
+    </header>
+
+    <main class="px-lg py-lg flex flex-col gap-xl">
+
+      <!-- STATE 1: DEFAULT -->
+      <section aria-label="Default state" class="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">1. Default</h2>
+          <button type="button" aria-label="Close sheet" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Advisor Card -->
+        <div class="rounded bg-primary-tint border border-outline-variant p-md flex items-center gap-md">
+          <div class="w-11 h-11 rounded-full bg-primary text-on-primary font-title text-title-lg flex items-center justify-center shrink-0">RK</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Rohan Kulkarni</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Project Advisor · +91 98••• ••410</p>
+          </div>
+        </div>
+
+        <!-- Underline Floating-Label Inputs -->
+        <div class="flex flex-col gap-md">
+          <div class="relative pt-3 border-b border-outline-variant">
+            <label for="lead-name-1" class="block font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Full name</label>
+            <input id="lead-name-1" type="text" placeholder="Enter your name" class="w-full border-0 px-0 py-1.5 bg-transparent font-body text-body-md text-on-surface placeholder:text-outline focus:ring-0">
+          </div>
+          <div class="relative pt-3 border-b border-outline-variant">
+            <label for="lead-phone-1" class="block font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Phone number</label>
+            <div class="flex items-center gap-xs">
+              <span class="font-body text-body-md text-on-surface tabular-nums shrink-0" data-design-text-token="body-md">+91</span>
+              <input id="lead-phone-1" type="tel" placeholder="98250 11410" class="w-full border-0 px-0 py-1.5 bg-transparent font-body text-body-md text-on-surface tabular-nums placeholder:text-outline focus:ring-0">
+            </div>
+          </div>
+          <div class="relative pt-3 border-b border-outline-variant">
+            <label for="lead-email-1" class="block font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Email</label>
+            <input id="lead-email-1" type="email" placeholder="name@domain.com" class="w-full border-0 px-0 py-1.5 bg-transparent font-body text-body-md text-on-surface placeholder:text-outline focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Preferred Configuration Checkbox Cards -->
+        <div class="flex flex-col gap-sm">
+          <p class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Select preferred configuration</p>
+          <label class="rounded border border-outline-variant p-md flex items-center justify-between gap-sm cursor-pointer">
+            <div class="flex items-center gap-sm">
+              <input type="checkbox" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-0">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">2 BHK</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹1.12 Cr - ₹1.27 Cr</span>
+          </label>
+          <label class="rounded border border-outline-variant p-md flex items-center justify-between gap-sm cursor-pointer">
+            <div class="flex items-center gap-sm">
+              <input type="checkbox" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-0">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">3 BHK</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹1.48 Cr - ₹1.68 Cr</span>
+          </label>
+        </div>
+
+        <!-- Unticked Consent -->
+        <label class="flex items-start gap-sm cursor-pointer">
+          <input type="checkbox" class="mt-0.5 w-4 h-4 rounded-sm border-outline text-primary focus:ring-0 shrink-0">
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">I agree to be contacted by the project advisor regarding Sobha Dream Heights.</span>
+        </label>
+
+        <!-- Grey Submit Until Valid + WhatsApp Outline -->
+        <div class="flex flex-col gap-sm">
+          <button type="button" disabled class="w-full min-h-[44px] rounded bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed" data-design-text-token="label-lg">Get price details</button>
+          <button type="button" class="w-full min-h-[44px] rounded border border-success text-success font-label text-label-lg inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="label-lg">Chat on WhatsApp</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STATE 2: VALIDATION ERRORS -->
+      <section aria-label="Validation errors state" class="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">2. Validation errors</h2>
+          <span class="px-sm py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Invalid</span>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div>
+            <div class="relative pt-3 border-b-2 border-error">
+              <label for="lead-name-2" class="block font-label text-label-sm text-error" data-design-text-token="label-sm">Full name</label>
+              <input id="lead-name-2" type="text" value placeholder="Enter your name" class="w-full border-0 px-0 py-1.5 bg-transparent font-body text-body-md text-on-surface focus:ring-0">
+            </div>
+            <p class="mt-xs font-label text-label-sm text-error" data-design-text-token="label-sm">Enter your full name</p>
+          </div>
+
+          <div>
+            <div class="relative pt-3 border-b-2 border-error">
+              <label for="lead-phone-2" class="block font-label text-label-sm text-error" data-design-text-token="label-sm">Phone number</label>
+              <div class="flex items-center gap-xs">
+                <span class="font-body text-body-md text-on-surface tabular-nums shrink-0" data-design-text-token="body-md">+91</span>
+                <input id="lead-phone-2" type="tel" value="9825" class="w-full border-0 px-0 py-1.5 bg-transparent font-body text-body-md text-on-surface tabular-nums focus:ring-0">
+              </div>
+            </div>
+            <p class="mt-xs font-label text-label-sm text-error" data-design-text-token="label-sm">Enter a valid 10-digit mobile number</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <p class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Select preferred configuration</p>
+          <label class="rounded border border-error p-md flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <input type="checkbox" class="w-4 h-4 rounded-sm border-error text-primary focus:ring-0">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">2 BHK</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹1.12 Cr - ₹1.27 Cr</span>
+          </label>
+          <p class="font-label text-label-sm text-error" data-design-text-token="label-sm">Choose at least one option to proceed</p>
+        </div>
+
+        <button type="button" disabled class="w-full min-h-[44px] rounded bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed" data-design-text-token="label-lg">Get price details</button>
+      </section>
+
+      <!-- STATE 3: 6-DIGIT OTP -->
+      <section aria-label="OTP verification state" class="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">3. Verify mobile</h2>
+        <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Enter the 6-digit OTP sent to +91 98250 11410</p>
+
+        <div class="grid grid-cols-6 gap-sm">
+          <input type="text" maxlength="1" value="4" aria-label="OTP digit 1" class="h-12 rounded border border-primary bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+          <input type="text" maxlength="1" value="8" aria-label="OTP digit 2" class="h-12 rounded border border-primary bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+          <input type="text" maxlength="1" value="2" aria-label="OTP digit 3" class="h-12 rounded border border-primary bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+          <input type="text" maxlength="1" value aria-label="OTP digit 4" class="h-12 rounded border border-outline-variant bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+          <input type="text" maxlength="1" value aria-label="OTP digit 5" class="h-12 rounded border border-outline-variant bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+          <input type="text" maxlength="1" value aria-label="OTP digit 6" class="h-12 rounded border border-outline-variant bg-surface-container-lowest text-center font-title text-title-md text-on-surface tabular-nums focus:ring-0">
+        </div>
+
+        <div class="flex items-center justify-between font-body text-body-sm">
+          <span class="text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Resend in 00:28</span>
+          <button type="button" class="font-label text-label-md text-primary underline" data-design-text-token="label-md">Change number</button>
+        </div>
+
+        <button type="button" class="w-full min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg" data-design-text-token="label-lg">Verify &amp; submit</button>
+      </section>
+
+      <!-- STATE 4: SUCCESS -->
+      <section aria-label="Success state" class="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="w-10 h-10 rounded-full bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+          </span>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">4. Enquiry sent</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Rohan Kulkarni will contact you shortly</p>
+          </div>
+        </div>
+
+        <div class="rounded bg-primary-tint border border-outline-variant p-md flex flex-col gap-xs">
+          <p class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Sobha Dream Heights · 2 BHK</p>
+          <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Reference ID: GL-2026-4108</p>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <button type="button" class="w-full min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Download price sheet</span>
+          </button>
+          <button type="button" class="w-full min-h-[44px] rounded border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Download brochure</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

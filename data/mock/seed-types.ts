@@ -1,0 +1,185 @@
+import type {
+  Advisor,
+  ConstructionStatus,
+  FeaturedSlot,
+  Id,
+  IsoDate,
+  IsoDateTime,
+  LandUse,
+  MediaItem,
+  OfferMode,
+  PaymentPlan,
+  ProjectDocument,
+  ProjectType,
+  RegZone,
+  RegZoneConfidence,
+  SezSubtype,
+  Stage,
+  UnitKind,
+} from '../types';
+
+/** Row shapes of the seed JSON. These mirror DB tables (camelCase), not read models. */
+
+export interface ZoneRow {
+  id: Id;
+  zoneNo: number;
+  name: string;
+}
+export interface BlockRow {
+  id: Id;
+  zoneId: Id;
+  blockNo: number;
+  name: string;
+  landUse: LandUse;
+  defaultRegZone: RegZone;
+  mapGeometry: {
+    kind: 'schematic' | 'geojson';
+    x?: number;
+    y?: number;
+    w?: number;
+    h?: number;
+  } | null;
+}
+export interface DeveloperRow {
+  id: Id;
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  about: string | null;
+  website: string | null;
+}
+export interface ProjectRow {
+  id: Id;
+  slug: string;
+  name: string;
+  projectType: ProjectType;
+  stage: Stage;
+  developerId: Id;
+  promoterEntityId: Id | null;
+  blockId: Id;
+  footprint: string | null;
+  addressText: string | null;
+  lat: number | null;
+  lng: number | null;
+  regZone: RegZone;
+  sezSubtype: SezSubtype | null;
+  regZoneConfidence: RegZoneConfidence;
+  regZoneEvidence: string | null;
+  launchDate: IsoDate | null;
+  possessionDate: IsoDate | null;
+  overview: string;
+  highlights: string[];
+  specifications: { title: string; lines: string[] }[];
+  landAreaAcres: number | null;
+  totalUnits: number | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  publishStatus: 'draft' | 'in_review' | 'published' | 'archived';
+  lastVerifiedAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
+}
+export interface ReraRow {
+  id: Id;
+  projectId: Id;
+  registrationNo: string;
+  phaseLabel: string | null;
+  approvingAuthority: string | null;
+  registeredOn: IsoDate | null;
+  declaredCompletionDate: IsoDate | null;
+  status: string | null;
+  sourceUrl: string | null;
+  lastSyncedAt: IsoDateTime | null;
+}
+export interface TowerRow {
+  id: Id;
+  projectId: Id;
+  name: string;
+  floors: number | null;
+  unitsTotal: number | null;
+  constructionStatus: ConstructionStatus;
+  progressPct: number | null;
+  expectedCompletion: IsoDate | null;
+  reraRegistrationId: Id | null;
+  sort: number;
+}
+export interface ConfigurationRow {
+  id: Id;
+  projectId: Id;
+  towerId: Id | null;
+  unitKind: UnitKind;
+  label: string;
+  bedrooms: number | null;
+  carpetAreaSqft: number;
+  builtUpAreaSqft: number | null;
+  superBuiltUpAreaSqft: number | null;
+  offerModes: OfferMode[];
+  priceMinInr: number | null;
+  priceMaxInr: number | null;
+  priceOnRequest: boolean;
+  ratePerSqftInr: number | null;
+  unitsTotal: number | null;
+  floorPlanMediaId: Id | null;
+  sort: number;
+}
+export interface AmenityRow {
+  id: Id;
+  name: string;
+  category: 'wellness' | 'sports' | 'social' | 'mobility' | 'security' | 'work' | 'other';
+  iconKey: string | null;
+}
+export interface ProjectAmenityRow {
+  projectId: Id;
+  amenityId: Id | null;
+  customLabel: string | null;
+}
+export interface NearbyRow {
+  id: Id;
+  projectId: Id;
+  name: string;
+  category: 'metro' | 'airport' | 'school' | 'hospital' | 'mall' | 'office_hub' | 'other';
+  distanceKm: number;
+  travelTimeMin: number | null;
+  lat: number | null;
+  lng: number | null;
+}
+export interface FaqRow {
+  id: Id;
+  projectId: Id | null;
+  question: string;
+  answer: string;
+  sort: number;
+}
+export type MediaRow = MediaItem; // seed rows carry the real url for every tier
+export type DocumentRow = ProjectDocument;
+export type PaymentPlanRow = Omit<PaymentPlan, 'installments'>;
+export interface PaymentPlanProjectRow {
+  planId: Id;
+  projectId: Id;
+}
+export interface InstallmentRow {
+  id: Id;
+  planId: Id;
+  sort: number;
+  milestone: string;
+  percent: number;
+  dueNote: string | null;
+}
+export interface FeaturedSlotRow {
+  id: Id;
+  projectId: Id;
+  segment: FeaturedSlot['segment'];
+  sort: number;
+  startsOn: IsoDate | null;
+  endsOn: IsoDate | null;
+}
+export interface UnlockedSeed {
+  projects: Record<
+    Id,
+    {
+      configurationAvailability: Record<Id, number>;
+      towerAvailability: Record<Id, number>;
+    }
+  >;
+}
+export type AdvisorRow = Advisor;

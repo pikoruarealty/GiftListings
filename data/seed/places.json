@@ -1,0 +1,152 @@
+{
+  "_note": "SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders.",
+  "zones": [
+    {
+      "id": "zone-1",
+      "zoneNo": 1,
+      "name": "Zone 1"
+    },
+    {
+      "id": "zone-2",
+      "zoneNo": 2,
+      "name": "Zone 2"
+    },
+    {
+      "id": "zone-3",
+      "zoneNo": 3,
+      "name": "Zone 3"
+    },
+    {
+      "id": "zone-4",
+      "zoneNo": 4,
+      "name": "Zone 4"
+    },
+    {
+      "id": "zone-5",
+      "zoneNo": 5,
+      "name": "Zone 5"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "blk-12-z1",
+      "zoneId": "zone-1",
+      "blockNo": 12,
+      "name": "Block 12, Zone 1",
+      "landUse": "commercial",
+      "defaultRegZone": "sez",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 6,
+        "y": 8,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-14-z1",
+      "zoneId": "zone-1",
+      "blockNo": 14,
+      "name": "Block 14, Zone 1",
+      "landUse": "commercial",
+      "defaultRegZone": "sez",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 34,
+        "y": 8,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-24-z2",
+      "zoneId": "zone-2",
+      "blockNo": 24,
+      "name": "Block 24, Zone 2",
+      "landUse": "commercial",
+      "defaultRegZone": "dta",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 62,
+        "y": 8,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-38-z3",
+      "zoneId": "zone-3",
+      "blockNo": 38,
+      "name": "Block 38, Zone 3",
+      "landUse": "residential",
+      "defaultRegZone": "unknown",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 6,
+        "y": 38,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-41-z4",
+      "zoneId": "zone-4",
+      "blockNo": 41,
+      "name": "Block 41, Zone 4",
+      "landUse": "residential",
+      "defaultRegZone": "unknown",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 34,
+        "y": 38,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-45-z4",
+      "zoneId": "zone-4",
+      "blockNo": 45,
+      "name": "Block 45, Zone 4",
+      "landUse": "residential",
+      "defaultRegZone": "unknown",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 62,
+        "y": 38,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-53-z5",
+      "zoneId": "zone-5",
+      "blockNo": 53,
+      "name": "Block 53, Zone 5",
+      "landUse": "mixed",
+      "defaultRegZone": "dta",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 20,
+        "y": 68,
+        "w": 22,
+        "h": 18
+      }
+    },
+    {
+      "id": "blk-56-z5",
+      "zoneId": "zone-5",
+      "blockNo": 56,
+      "name": "Block 56, Zone 5",
+      "landUse": "residential",
+      "defaultRegZone": "unknown",
+      "mapGeometry": {
+        "kind": "schematic",
+        "x": 48,
+        "y": 68,
+        "w": 22,
+        "h": 18
+      }
+    }
+  ]
+}

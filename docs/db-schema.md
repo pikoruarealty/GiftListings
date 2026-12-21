@@ -1,0 +1,344 @@
+# GIFT Listings: logical schema v1 (reference only)
+
+Owner's draft. The UI repository types are aligned with this. It may still change.
+Do NOT write migrations, an ORM schema or any backend from this in the frontend repo.
+Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).
+
+```
+Postgres. All ids are uuid.
+Money: bigint rupees.
+Area: numeric, stored in sq ft.
+Times: timestamptz.
+
+=== PLACES ===
+
+zone
+  id
+  zone_no          int, unique
+  name
+
+block
+  id
+  zone_id          fk zone
+  block_no         int
+  name             "Block 41, Zone 4"
+  land_use         enum: residential,
+                   commercial, mixed, other
+  default_reg_zone enum (hint only,
+                   project tag wins)
+  map_geometry     jsonb (block map)
+  unique (zone_id, block_no)
+
+=== COMPANIES ===
+
+developer
+  id, slug (unique), name
+  logo_url, about, website
+
+promoter_entity   (the LLP or SPV)
+  id
+  developer_id     fk developer
+  legal_name
+  entity_type      enum: llp,
+                   private_limited, other
+  gujrera_promoter_ref  nullable
+
+=== PROJECTS ===
+
+project   (was Property)
+  id, slug (unique), name
+  project_type     enum: residential,
+                   commercial, mixed,
+                   retail, hospitality
+  stage            enum: upcoming,
+                   new_launch,
+                   under_construction,
+                   ready_to_move
+  developer_id     fk
+  promoter_entity_id  fk, nullable
+  block_id         fk block
+  footprint        text, nullable
+  address_text, lat, lng
+  reg_zone         enum: sez, dta, unknown
+  sez_subtype      enum: processing,
+                   non_processing, null
+  reg_zone_confidence  enum: confirmed,
+                   likely, unverified
+  reg_zone_evidence    text (doc or url)
+  launch_date
+  possession_date
+  overview         text
+  highlights       text[]
+  specifications   jsonb
+  land_area_acres, total_units
+  price_min_inr    cached from configs
+  price_max_inr    cached from configs
+  seo_title, seo_description
+  publish_status   enum: draft, in_review,
+                   published, archived
+  last_verified_at
+  created_at, updated_at
+
+rera_registration
+  id
+  project_id       fk
+  registration_no  unique
+  phase_label      text, nullable
+  approving_authority
+  registered_on
+  declared_completion_date
+  status
+  source_url
+  raw              jsonb (API payload)
+  last_synced_at
+
+tower
+  id
+  project_id       fk
+  name             "Tower A"
+  floors, units_total
+  construction_status  enum: not_started,
+                   under_construction,
+                   completed
+  progress_pct     nullable
+  expected_completion
+  rera_registration_id  fk, nullable
+  sort
+
+configuration   (one row per unit type)
+  id
+  project_id       fk
+  tower_id         fk, nullable
+  unit_kind        enum: apartment,
+                   penthouse, office,
+                   full_floor_plate,
+                   coworking_managed,
+                   retail_showroom,
+                   hospitality_unit
+  label            "3 BHK", "Full floor"
+  bedrooms         smallint, nullable
+  carpet_area_sqft            required
+  built_up_area_sqft          nullable
+  super_built_up_area_sqft    nullable
+  offer_modes      text[]: buy, lease
+  price_min_inr, price_max_inr
+  price_on_request bool
+  rate_per_sqft_inr  nullable
+  units_total
+  units_available  OTP-gated
+  floor_plan_media_id  fk, nullable
+  sort
+
+=== CONTENT ===
+
+amenity
+  id, name
+  category         enum: wellness, sports,
+                   social, mobility,
+                   security, work, other
+  icon_key
+
+project_amenity
+  project_id       fk
+  amenity_id       fk, nullable
+  custom_label     text, nullable
+  (one of the two must be set;
+   custom_label covers your
+   "additional amenities")
+
+nearby_place      (landmarks, connectivity)
+  id
+  project_id       fk
+  name
+  category         enum: metro, airport,
+                   school, hospital,
+                   mall, office_hub, other
+  distance_km
+  travel_time_min  nullable
+  lat, lng         nullable
+
+faq
+  id
+  project_id       fk, nullable
+                   (null = general GIFT
+                   City FAQ)
+  question, answer, sort
+
+media   (photos, plans, brochure)
+  id
+  project_id       fk
+  tower_id         fk, nullable
+  configuration_id fk, nullable
+  kind             enum: photo, floor_plan,
+                   master_plan, brochure,
+                   price_sheet,
+                   construction_update
+  category         text: elevation, aerial,
+                   entrance, interiors,
+                   amenities, site_plan
+  url, title, alt_text, sort
+  access_tier      enum: open, otp
+  is_artist_impression  bool
+  captured_on      date, nullable
+
+project_document   (legal docs)
+  id
+  project_id       fk
+  name             "RERA certificate"
+  issuer           text, nullable
+  issued_on        date, nullable
+  url
+  access_tier      enum: open, otp
+
+payment_plan
+  id
+  name
+  plan_type        enum: construction_linked,
+                   time_linked,
+                   possession_linked, other
+  booking_amount_pct  nullable
+  notes
+  source, as_of
+
+payment_plan_project   (join)
+  plan_id, project_id
+
+payment_installment    (the breakup)
+  id
+  plan_id          fk
+  sort
+  milestone        text
+  percent          numeric
+  due_note         text, nullable
+
+=== HOME SCREEN CONTENT ===
+
+featured_slot   (banner carousel)
+  id
+  project_id       fk
+  segment          enum: residential,
+                   commercial, both
+  sort
+  starts_on, ends_on
+
+=== PEOPLE AND LEADS ===
+
+advisor
+  id
+  name, phone, whatsapp
+  photo_url
+  active           bool
+
+customer   (created on first
+            OTP-verified enquiry)
+  id
+  name
+  phone_e164       unique
+  phone_verified_at
+  email            nullable
+  created_at, last_seen_at
+
+consent_log
+  id
+  customer_id      fk
+  purpose          enum: enquiry,
+                   site_visit,
+                   whatsapp_updates
+  consent_text_version
+  accepted_at
+  page_url
+  ip_hash, user_agent
+
+otp_challenge
+  id
+  phone_e164
+  purpose
+  code_hash        never plain text
+  expires_at
+  attempts
+  verified_at      nullable
+  ip_hash
+
+enquiry
+  id
+  customer_id      fk
+  project_id       fk
+  configuration_id fk, nullable
+                   (the picker)
+  kind             enum: price_details,
+                   brochure, callback,
+                   whatsapp, general
+  message          text, nullable
+  status           enum: new, contacted,
+                   qualified,
+                   visit_scheduled,
+                   closed_won, closed_lost,
+                   spam
+  assigned_advisor_id  fk, nullable
+  utm_source, utm_medium,
+  utm_campaign, utm_content
+  landing_url, referrer
+  crm_lead_id      nullable
+  crm_sync_status  enum: pending, synced,
+                   failed
+  crm_synced_at    nullable
+  created_at, updated_at
+
+site_visit
+  id
+  customer_id      fk
+  project_id       fk
+  enquiry_id       fk, nullable
+  scheduled_at
+  status           enum: requested,
+                   confirmed, completed,
+                   cancelled, no_show
+  handled_by       fk advisor, nullable
+  notes
+  created_at
+
+=== DATA PIPELINE ===
+
+source_record   (where data came from)
+  id
+  source           enum: gujrera, giftcl,
+                   brochure, developer,
+                   manual
+  project_id       fk, nullable
+  external_id
+  raw              jsonb
+  fetched_at
+  Project-level evidence only. Never store
+  private owners' land records.
+
+=== NOT STORED IN V1 ===
+Device only: saved projects, recently
+viewed, preferences (area unit).
+Derived, not tables: project price range,
+New launches list, "Updated N days ago",
+project counts per block, related projects,
+popular searches.
+
+=== RULES ===
+1. Projects from GujRERA start as
+   draft. Only published ones show.
+2. access_tier = otp is enforced on the
+   server. Gated URLs and exact
+   units_available are never sent to
+   unverified visitors.
+3. Residential mode shows project_type
+   residential or mixed. Commercial mode
+   shows commercial, mixed, retail or
+   hospitality.
+4. SEZ or DTA wording shows only in
+   Commercial mode.
+5. My enquiries is read by verified
+   phone_e164.
+6. Do not store lease rents, stamp duty,
+   GST, yield or appreciation figures
+   until verified.
+7. Phone, name and email are personal
+   data. Keep a consent_log row for every
+   consent. Decide retention and erasure
+   with your lawyer.
+```

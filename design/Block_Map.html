@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Map — GIFT Listings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b0803ec545e384ea===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E5E6F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9EFF4',
+        'on-primary-container': '#063742',
+        'primary-tint': '#F0F7F9',
+        'warm-band': '#F5F5F3',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'surface': '#F8FAFB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F5',
+        'surface-container': '#ECEEEF',
+        'surface-container-high': '#E1E3E4',
+        'on-surface': '#191C1D',
+        'on-surface-variant': '#4A5457',
+        'outline': '#70797C',
+        'outline-variant': '#D5DCE0',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Open Sans"', 'sans-serif'],
+        'title': ['"Open Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen antialiased">
+  <div class="max-w-[390px] mx-auto min-h-screen bg-surface pb-24 relative">
+
+    <!-- Top Header & Residential | Commercial Tabs -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="px-lg py-sm flex items-center justify-between">
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Block map</h1>
+        <a href="../my-space/MySpace.html" aria-label="My space" class="w-10 h-10 rounded-full bg-surface-container-low text-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 border-t border-outline-variant" role="tablist" aria-label="Block map category">
+        <button type="button" id="tab-res" onclick="setMapMode(&#39;res&#39;)" role="tab" aria-selected="true" class="min-h-[44px] border-b-2 border-primary text-primary font-label text-label-lg" data-design-text-token="label-lg">Residential</button>
+        <button type="button" id="tab-com" onclick="setMapMode(&#39;com&#39;)" role="tab" aria-selected="false" class="min-h-[44px] border-b-2 border-transparent text-on-surface-variant font-label text-label-lg" data-design-text-token="label-lg">Commercial</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Schematic Map -->
+      <section aria-label="GIFT City schematic block map" class="bg-primary-tint px-lg py-md">
+        <!-- Commercial Zone Legend (hidden in Residential mode) -->
+        <div id="zone-legend" class="mb-sm flex items-center gap-md" hidden>
+          <div class="flex items-center gap-xs">
+            <span class="w-3 h-3 rounded-sm bg-primary-container border border-primary inline-block"></span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">SEZ</span>
+          </div>
+          <div class="flex items-center gap-xs">
+            <span class="w-3 h-3 rounded-sm bg-warm-band border border-outline inline-block"></span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">DTA</span>
+          </div>
+        </div>
+
+        <!-- Residential Blocks Grid (no SEZ/DTA wording anywhere) -->
+        <div id="grid-res" class="grid grid-cols-3 gap-sm rounded-md bg-surface-container-lowest border border-outline-variant p-md">
+          <button type="button" onclick="selectResBlock(&#39;Block 38&#39;, 6, &#39;₹8,200 /sq ft&#39;)" class="min-h-[68px] rounded border border-outline-variant bg-surface-container-low p-sm text-left flex flex-col justify-between">
+            <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 38</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">6 projects</span>
+          </button>
+          <button type="button" onclick="selectResBlock(&#39;Block 41&#39;, 18, &#39;₹8,850 /sq ft&#39;)" class="min-h-[68px] rounded border-2 border-primary bg-primary-tint p-sm text-left flex flex-col justify-between">
+            <span class="font-title text-title-sm font-bold text-primary" data-design-text-token="title-sm">Block 41</span>
+            <span class="font-body text-body-sm text-primary tabular-nums" data-design-text-token="body-sm">18 projects</span>
+          </button>
+          <button type="button" onclick="selectResBlock(&#39;Block 45&#39;, 9, &#39;₹8,400 /sq ft&#39;)" class="min-h-[68px] rounded border border-outline-variant bg-surface-container-low p-sm text-left flex flex-col justify-between">
+            <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 45</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">9 projects</span>
+          </button>
+          <button type="button" onclick="selectResBlock(&#39;Block 53&#39;, 11, &#39;₹9,100 /sq ft&#39;)" class="min-h-[68px] rounded border border-outline-variant bg-surface-container-low p-sm text-left flex flex-col justify-between">
+            <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 53</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">11 projects</span>
+          </button>
+          <div class="min-h-[68px] rounded border border-outline-variant bg-surface-container p-sm flex flex-col justify-between">
+            <span class="font-title text-title-sm text-on-surface-variant" data-design-text-token="title-sm">Block 14</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">0 res.</span>
+          </div>
+          <button type="button" onclick="selectResBlock(&#39;Block 56&#39;, 4, &#39;₹8,650 /sq ft&#39;)" class="min-h-[68px] rounded border border-outline-variant bg-surface-container-low p-sm text-left flex flex-col justify-between">
+            <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 56</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">4 projects</span>
+          </button>
+        </div>
+
+        <!-- Commercial Blocks Grid (colour-coded by SEZ / DTA) -->
+        <div id="grid-com" class="grid grid-cols-3 gap-sm rounded-md bg-surface-container-lowest border border-outline-variant p-md" hidden>
+          <button type="button" onclick="selectComBlock(&#39;Block 14&#39;, 14, &#39;₹9,500 /sq ft&#39;, &#39;SEZ&#39;)" class="min-h-[68px] rounded border-2 border-primary bg-primary-container p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-primary-container" data-design-text-token="title-sm">Block 14</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">SEZ</span>
+            </div>
+            <span class="font-body text-body-sm text-on-primary-container tabular-nums" data-design-text-token="body-sm">14 projects</span>
+          </button>
+          <button type="button" onclick="selectComBlock(&#39;Block 12&#39;, 7, &#39;₹9,100 /sq ft&#39;, &#39;SEZ&#39;)" class="min-h-[68px] rounded border border-primary/40 bg-primary-container/60 p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-primary-container" data-design-text-token="title-sm">Block 12</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">SEZ</span>
+            </div>
+            <span class="font-body text-body-sm text-on-primary-container tabular-nums" data-design-text-token="body-sm">7 projects</span>
+          </button>
+          <button type="button" onclick="selectComBlock(&#39;Block 53&#39;, 12, &#39;₹10,200 /sq ft&#39;, &#39;DTA&#39;)" class="min-h-[68px] rounded border border-outline bg-warm-band p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 53</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">DTA</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">12 projects</span>
+          </button>
+          <button type="button" onclick="selectComBlock(&#39;Block 24&#39;, 5, &#39;₹8,900 /sq ft&#39;, &#39;SEZ&#39;)" class="min-h-[68px] rounded border border-primary/40 bg-primary-container/60 p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-primary-container" data-design-text-token="title-sm">Block 24</span>
+              <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">SEZ</span>
+            </div>
+            <span class="font-body text-body-sm text-on-primary-container tabular-nums" data-design-text-token="body-sm">5 projects</span>
+          </button>
+          <button type="button" onclick="selectComBlock(&#39;Block 32&#39;, 8, &#39;₹9,750 /sq ft&#39;, &#39;DTA&#39;)" class="min-h-[68px] rounded border border-outline bg-warm-band p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 32</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">DTA</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">8 projects</span>
+          </button>
+          <button type="button" onclick="selectComBlock(&#39;Block 41&#39;, 4, &#39;₹10,400 /sq ft&#39;, &#39;DTA&#39;)" class="min-h-[68px] rounded border border-outline bg-warm-band p-sm text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-title text-title-sm font-bold text-on-surface" data-design-text-token="title-sm">Block 41</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">DTA</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">4 projects</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Selected Block Bottom Sheet Panel -->
+      <section aria-label="Selected block projects" class="rounded-t-lg -mt-2 bg-surface-container-lowest border-t border-outline-variant px-lg py-lg flex flex-col gap-md">
+        <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto"></div>
+        <div class="flex items-baseline justify-between gap-sm">
+          <div>
+            <div class="flex items-center gap-sm">
+              <h2 id="sheet-block-name" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Block 41</h2>
+              <span id="sheet-zone-chip" class="px-sm py-0.5 rounded-sm bg-primary-tint text-primary font-label text-label-sm" data-design-text-token="label-sm" hidden>SEZ</span>
+            </div>
+            <p id="sheet-block-count" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">18 projects</p>
+          </div>
+          <div class="text-right">
+            <p id="sheet-block-rate" class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹8,850 /sq ft</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Avg. rate</p>
+          </div>
+        </div>
+
+        <!-- Residential List Cards -->
+        <div id="sheet-list-res" class="flex flex-col gap-sm">
+          <a href="../project-detail/ProjectDetail.html" class="rounded-md bg-surface-container-lowest border border-outline-variant p-md flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDn09N0jBqPr1WWnTLwGOrVs3741K7_be8xvYuUAHXyn_AKB6uSgBlzKlNSfU9n-OhnvRavy9svwbjH5WXGzETpRYK-qz4HjpSF9Hf5L0DZU5NSfQS_wQuntV2lQQMOKTTBwYy-270iLZvdw3hDu4-VmOVmK8qMJtkNgF3CHK3n9DOA2iLeYRfhhEWnHqx6kNljknuUem2rOSGb-AzgOQACPi5fOPct27FkdlqlMPUFq1E" alt="Sobha Dream Heights" class="w-20 h-20 rounded object-cover shrink-0" data-stitch-original-src="3d134b04d3a79e0f===../../images/res_tower_1.jpg">
+            <div class="min-w-0 flex-1 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Sobha Dream Heights</h3>
+                <span class="px-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">RERA</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">by Sobha Limited · 2, 3 BHK</p>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹1.12 Cr - ₹1.68 Cr</p>
+            </div>
+          </a>
+          <a href="../project-detail/ProjectDetail.html" class="rounded-md bg-surface-container-lowest border border-outline-variant p-md flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8ehFM8h1wrWf8x-l6t0O40v1plebM28jITH9YRS344sRISG4geYYTO3JmQnrr8HFrfcASglJ6trwlyaswT_-klUzQoE2ystOFZtIct58pJQrN5ISLV1YXGp56ViwG9d5VwgVx2-98yQAEOv40poljK_lLow-CrUDWO24xkxcNAb4HdxWM-XHtUETfTyJRRmRt7ku5-UxYVfb0eSvvY3mV-6oxsRCqBtJHt_TYoCQl-XD5" alt="Sobha Elysia" class="w-20 h-20 rounded object-cover shrink-0" data-stitch-original-src="7b01be715c791a06===../../images/res_tower_2.jpg">
+            <div class="min-w-0 flex-1 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Sobha Elysia</h3>
+                <span class="px-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">RERA</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">by Sobha Limited · 3, 4 BHK</p>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹1.48 Cr - ₹2.35 Cr</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Commercial List Cards (with Zone chip) -->
+        <div id="sheet-list-com" class="flex flex-col gap-sm" hidden>
+          <a href="../project-detail/ProjectDetail.html" class="rounded-md bg-surface-container-lowest border border-outline-variant p-md flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6rJoutjK_09AQV3rONQXPO8YBCyYebYH3qsbuCYcvAKB5ne_bVkYpcceGY_VsyhCJ2Tn_BTKax0x89LfHOMdbIzx82DZXkAG3qPkNzb9lOm8EWmQjm07Ix3HUo8qJ0VFb4AC6B69jqa7hNWiI_4-RvhRPgDn52jyRaE5e5WT68e86Sv_tTM14z16yF4E00NKbMOFktijFbfzUEPollRc4PgeTECOmFDjDOYnK_GC_C6UgVw" alt="Gift One Tower" class="w-20 h-20 rounded object-cover shrink-0" data-stitch-original-src="adcbb1ed612d9eb7===../../images/comm_tower_1.jpg">
+            <div class="min-w-0 flex-1 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Gift One Tower</h3>
+                <span class="px-sm py-0.5 rounded-sm bg-primary-tint text-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">SEZ</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">by Savvy Infrastructures · Offices</p>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹1.14 Cr - ₹8.07 Cr</p>
+            </div>
+          </a>
+          <a href="../project-detail/ProjectDetail.html" class="rounded-md bg-surface-container-lowest border border-outline-variant p-md flex items-center gap-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDQgfT2KnvSrlCOx5MzTVNJdNDfEBRURnTZ95dXOMWquQ9dj4yTXe2c1qjPicl7ygNxORLg5aM_RPLlxH6KFsLOyiXAmNrYSGUvNfDCi7SRLWLnE-jOPUfMBTaR98P2SEqveujGIiEUfegdWhqeYVRr2KqKWSiCfHdLbE_4bzuWfVtqzyyRxwEPIp8e4VBwgH0YQDIViiG0viDV3S526NXy1QVGOe59i6Hd1iyOuugP54Nmww" alt="Pragya Accelerator" class="w-20 h-20 rounded object-cover shrink-0" data-stitch-original-src="4847f2fd963f6686===../../images/comm_tower_3.jpg">
+            <div class="min-w-0 flex-1 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 class="font-title text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Pragya Accelerator</h3>
+                <span class="px-sm py-0.5 rounded-sm bg-primary-tint text-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">SEZ</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">by Savvy Infrastructures · Offices</p>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹72.00 Lac - ₹2.10 Cr</p>
+            </div>
+          </a>
+        </div>
+
+        <a id="sheet-cta" href="../listings/Listings.html" class="w-full min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center tabular-nums" data-design-text-token="label-lg">View all 18 projects</a>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar (5 items: Home, Search, Blocks [active], Saved, Menu) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-surface-container-lowest border-t border-outline-variant grid grid-cols-5 h-16">
+      <a href="../home/Home.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../search/Search.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Search</span>
+      </a>
+      <a href="BlockMap.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm font-bold" data-design-text-token="label-sm">Blocks</span>
+      </a>
+      <a href="../saved/Saved.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">favorite</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Saved</span>
+      </a>
+      <a href="../menu/Menu.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Menu</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function setMapMode(mode) {
+      const resTab = document.getElementById('tab-res');
+      const comTab = document.getElementById('tab-com');
+      const legend = document.getElementById('zone-legend');
+      const gridRes = document.getElementById('grid-res');
+      const gridCom = document.getElementById('grid-com');
+      const listRes = document.getElementById('sheet-list-res');
+      const listCom = document.getElementById('sheet-list-com');
+      const zoneChip = document.getElementById('sheet-zone-chip');
+
+      if (mode === 'res') {
+        resTab.className = 'min-h-[44px] border-b-2 border-primary text-primary font-label text-label-lg';
+        comTab.className = 'min-h-[44px] border-b-2 border-transparent text-on-surface-variant font-label text-label-lg';
+        legend.hidden = true;
+        gridRes.hidden = false;
+        gridCom.hidden = true;
+        listRes.hidden = false;
+        listCom.hidden = true;
+        zoneChip.hidden = true;
+        selectResBlock('Block 41', 18, '₹8,850 /sq ft');
+      } else {
+        comTab.className = 'min-h-[44px] border-b-2 border-primary text-primary font-label text-label-lg';
+        resTab.className = 'min-h-[44px] border-b-2 border-transparent text-on-surface-variant font-label text-label-lg';
+        legend.hidden = false;
+        gridRes.hidden = true;
+        gridCom.hidden = false;
+        listRes.hidden = true;
+        listCom.hidden = false;
+        zoneChip.hidden = false;
+        selectComBlock('Block 14', 14, '₹9,500 /sq ft', 'SEZ');
+      }
+    }
+
+    function selectResBlock(name, count, rate) {
+      document.getElementById('sheet-block-name').textContent = name;
+      document.getElementById('sheet-block-count').textContent = count + ' projects';
+      document.getElementById('sheet-block-rate').textContent = rate;
+      document.getElementById('sheet-cta').textContent = 'View all ' + count + ' projects';
+    }
+
+    function selectComBlock(name, count, rate, zone) {
+      document.getElementById('sheet-block-name').textContent = name;
+      document.getElementById('sheet-block-count').textContent = count + ' projects';
+      document.getElementById('sheet-block-rate').textContent = rate;
+      document.getElementById('sheet-zone-chip').textContent = zone;
+      document.getElementById('sheet-cta').textContent = 'View all ' + count + ' projects';
+    }
+  </script>
+
+
+</body></html>

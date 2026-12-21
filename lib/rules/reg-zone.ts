@@ -1,0 +1,58 @@
+import type { Mode, ProjectType, RegZoneConfidence, RegZoneInfo } from '@/data/types';
+import { isCommercialType } from './mode';
+
+export const CONFIDENCE_LABEL: Record<RegZoneConfidence, string> = {
+  confirmed: 'Confirmed',
+  likely: 'Likely',
+  unverified: 'Unverified',
+};
+
+export interface RegZoneTag {
+  /** "SEZ", "DTA" or "Zone status" (when unknown). */
+  label: string;
+  /** Always present: Confirmed, Likely or Unverified. */
+  confidenceLabel: string;
+  confidence: RegZoneConfidence;
+  /** "SEZ · Confirmed" */
+  text: string;
+  /** Second line for SEZ projects, e.g. "Non-processing area". */
+  subtypeLabel: string | null;
+}
+
+/**
+ * The single gate for SEZ/DTA wording. Returns null (so nothing renders) unless
+ * the visitor is in Commercial mode AND the project is a commercial-type project.
+ * Never render `regZone` anywhere without going through this function.
+ */
+export function regZoneTag(
+  info: RegZoneInfo,
+  projectType: ProjectType,
+  mode: Mode,
+): RegZoneTag | null {
+  if (mode !== 'commercial' || !isCommercialType(projectType)) return null;
+
+  const confidenceLabel = CONFIDENCE_LABEL[info.confidence];
+  if (info.regZone === 'unknown') {
+    return {
+      label: 'Zone status',
+      confidence: 'unverified',
+      confidenceLabel: CONFIDENCE_LABEL.unverified,
+      text: 'Zone status · Unverified',
+      subtypeLabel: null,
+    };
+  }
+  const label = info.regZone === 'sez' ? 'SEZ' : 'DTA';
+  const subtypeLabel =
+    info.regZone === 'sez' && info.sezSubtype
+      ? info.sezSubtype === 'processing'
+        ? 'Processing area'
+        : 'Non-processing area'
+      : null;
+  return {
+    label,
+    confidence: info.confidence,
+    confidenceLabel,
+    text: `${label} · ${confidenceLabel}`,
+    subtypeLabel,
+  };
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Placeholder image: Master plan (schematic)">
+  <rect width="1200" height="900" fill="#F5F5F3"/>
+  <rect x="160" y="120" width="880" height="620" fill="none" stroke="#70797C" stroke-width="4"/>
+  <rect x="260" y="220" width="220" height="220" fill="#D9EFF4" stroke="#0E5E6F" stroke-width="3"/>
+  <rect x="560" y="220" width="220" height="220" fill="#D9EFF4" stroke="#0E5E6F" stroke-width="3"/>
+  <rect x="260" y="520" width="520" height="130" fill="#EAF2F3" stroke="#70797C" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="320" y="340" font-family="Arial" font-size="26" fill="#063742">Tower A</text>
+  <text x="620" y="340" font-family="Arial" font-size="26" fill="#063742">Tower B</text>
+  <rect x="0" y="836" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="862" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="886" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Master plan (schematic)</text>
+</svg>

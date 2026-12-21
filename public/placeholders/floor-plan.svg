@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Placeholder image: Floor plan (schematic)">
+  <rect width="1200" height="900" fill="#FFFFFF"/>
+  <rect x="200" y="120" width="800" height="560" fill="none" stroke="#191C1D" stroke-width="6"/>
+  <line x1="560" y1="120" x2="560" y2="420" stroke="#191C1D" stroke-width="4"/>
+  <line x1="200" y1="420" x2="760" y2="420" stroke="#191C1D" stroke-width="4"/>
+  <line x1="760" y1="420" x2="760" y2="680" stroke="#191C1D" stroke-width="4"/>
+  <text x="300" y="290" font-family="Arial" font-size="24" fill="#4A5457">Living</text>
+  <text x="700" y="290" font-family="Arial" font-size="24" fill="#4A5457">Bedroom</text>
+  <text x="300" y="560" font-family="Arial" font-size="24" fill="#4A5457">Kitchen</text>
+  <rect x="0" y="836" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="862" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="886" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Floor plan (schematic)</text>
+</svg>

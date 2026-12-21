@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Interior">
+  <rect width="1200" height="800" fill="#F0F7F9"/>
+  <rect x="140" y="260" width="920" height="400" fill="#D9EFF4"/>
+  <rect x="220" y="400" width="360" height="140" rx="14" fill="#0E5E6F" fill-opacity="0.7"/>
+  <rect x="660" y="330" width="260" height="210" fill="#ffffff" fill-opacity="0.7"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Interior</text>
+</svg>

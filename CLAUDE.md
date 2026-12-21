@@ -1,0 +1,84 @@
+# GIFT Listings
+
+GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand "GIFT Listings" is a neutral placeholder. PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
+
+Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording.
+
+## Status and scope
+
+- This repo is the **frontend foundation with a swappable data layer**. There is no database, API, migration or ORM here. The DB is designed separately; the reference is `docs/db-schema.md` (may change).
+- Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, sign-in/accounts, app-install banners.
+- Work in phases and stop after each for approval. Phase plan lives with the user; current phase is tracked in memory, not here.
+
+## Stack
+
+- Next.js 15 App Router, React 19, strict TypeScript. Package manager: **bun** (`bun install`, `bun run <script>`).
+- Tailwind 4 with design tokens in one place (`app/globals.css` `@theme`). Our own components live in `components/ui`.
+- **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our teal (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
+- Fonts: Open Sans, self-hosted via `@fontsource-variable/open-sans` (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.
+- Tests: vitest. Lint: ESLint flat config (`eslint.config.mjs`) + Prettier. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `format`.
+
+## Structure
+
+```
+app/                 routes only (server components by default)
+  (tabs)/            screens WITH the bottom tab bar: Home, Search, Blocks, Saved, Menu
+  (plain)/           screens WITHOUT it: Listings, Project detail, Gallery, Developer(s), My space, Legal
+components/ui/       shared kit: Button, Chip, Sheet, Field, SectionBand, ProjectCard, Footer, ImagePlaceholder, ...
+components/<screen>/ screen-specific parts
+data/                the ONLY place that knows where data comes from
+  types.ts           domain types aligned with docs/db-schema.md (camelCase)
+  repositories/      interfaces: ProjectRepository, DeveloperRepository, BlockRepository, LeadService, OtpService, DeviceStore
+  mock/              mock implementations (backed by seed/*.json)
+  seed/              sample JSON data
+  index.ts           factory: the single place that picks mock vs real
+lib/                 pure helpers: format (Indian numbers, area), rules (SEZ/DTA, gating), config
+lib/config/          site.ts (brand, PIKORUA contact, advisor), consent.ts, legal.ts
+docs/                db-schema.md, ui-data-needs.md
+public/placeholders/ clearly marked placeholder images
+```
+
+## Rules that must hold
+
+**Data layer**
+
+- No component, page or hook imports `data/mock` or `data/seed` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
+- Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
+- OTP and lead submission are mocks behind `OtpService` / `LeadService`. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
+- Never write a schema, migration, ORM model or backend here. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
+
+**Content**
+
+- Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
+- Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
+- Area shows sq ft with a sq m toggle; the choice persists on the device.
+- SEZ/DTA wording appears only in Commercial mode and on commercial projects. Every SEZ/DTA tag shows its confidence: Confirmed, Likely or Unverified (`lib/rules`).
+- Never publish a lease/rent rate, stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
+- Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
+- Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there).
+- Footer operator line is a marked placeholder: "Operated by [operator] · RERA agent registration no. [placeholder]" (`lib/config/legal.ts`).
+- Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.
+- Contact values (PIKORUA phone/WhatsApp, advisor name) live only in `lib/config/site.ts`.
+
+**UI quality**
+
+- Tab bar only on tab screens (`(tabs)`); none on Project detail, Gallery or sheets.
+- Mobile layout first; 44px minimum tap targets; WCAG AA contrast; visible focus; never hide scrollbars globally; lazy-load images below the fold; reserve space for every image (no layout shift); respect `prefers-reduced-motion`.
+- Every data route gets `loading.tsx`; project, developer and block pages get `generateMetadata`, breadcrumbs and JSON-LD (never an Offer or price).
+- Keep components small. One implementation per UI element (one project card, one back-header, one save button).
+
+## Reference: PropCompare (sibling app)
+
+`D:\Pikorua\PropCompare` is read-only reference for GujRERA ingestion, OTP adapters, SEO helpers, legal config and media handling. Port from it rather than reinventing; never edit it, never read its `.env`. Its product rules (no prices, sign-in gating, terracotta palette) do NOT apply here.
+
+## Housekeeping
+
+- Never commit secrets. `.env*` is git-ignored except `.env.example`. No API keys are needed by this repo.
+- Commit only when the user asks. Do not touch files outside this project folder.
+
+## Learned rules (do not regress)
+
+- One `<h1>` per page. `BackHeader` shows the title presentationally; the page's own `<h1>` is `sr-only lg:not-sr-only` when the header already shows it.
+- Never put a `loading.tsx` above a dynamic `[slug]` route: it streams a 200 before `notFound()` runs, so unknown URLs stop returning 404. Put `loading.tsx` only on list/search routes.
+- Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).
+- Named spacing tokens (`--spacing-xs..2xl`) collide with Tailwind's named sizes: `max-w-sm`, `w-lg`, `size-md` etc. resolve to 4-32px, not container widths. Never use named sizes for width/height; use `max-w-[24rem]` or a number. A test (`lib/tailwind-names.test.ts`) enforces it.

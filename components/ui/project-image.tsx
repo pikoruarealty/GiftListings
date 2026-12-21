@@ -1,0 +1,53 @@
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
+import type { MediaItem } from '@/data/types';
+
+export const FALLBACK_IMAGE = '/placeholders/project-fallback.svg';
+
+/**
+ * The only way project images are rendered. Reserves its box with a fixed aspect ratio
+ * (no layout shift), lazy-loads unless `priority`, and never hot-links: URLs come from
+ * the data layer and are local or explicitly allow-listed in next.config.ts.
+ */
+export function ProjectImage({
+  media,
+  alt,
+  ratio = '3 / 2',
+  sizes,
+  priority = false,
+  showImpressionLabel = false,
+  className,
+  imageClassName,
+}: {
+  media: Pick<MediaItem, 'url' | 'altText' | 'isArtistImpression'> | null;
+  /** Used when `media` is missing. */
+  alt: string;
+  ratio?: string;
+  sizes: string;
+  priority?: boolean;
+  showImpressionLabel?: boolean;
+  className?: string;
+  imageClassName?: string;
+}) {
+  const src = media?.url ?? FALLBACK_IMAGE;
+  return (
+    <div
+      className={cn('relative overflow-hidden bg-surface-container-low', className)}
+      style={{ aspectRatio: ratio }}
+    >
+      <Image
+        src={src}
+        alt={media?.altText ?? alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={cn('object-cover', imageClassName)}
+      />
+      {showImpressionLabel && media?.isArtistImpression ? (
+        <span className="absolute top-sm right-sm rounded-sm bg-scrim/70 px-sm py-[2px] text-label-sm text-white">
+          Artist impression
+        </span>
+      ) : null}
+    </div>
+  );
+}

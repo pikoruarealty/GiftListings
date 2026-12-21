@@ -1,0 +1,1456 @@
+{
+  "_note": "SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders.",
+  "amenities": [
+    {
+      "id": "am-pool",
+      "name": "Swimming pool",
+      "category": "wellness",
+      "iconKey": "pool"
+    },
+    {
+      "id": "am-gym",
+      "name": "Fitness centre",
+      "category": "wellness",
+      "iconKey": "dumbbell"
+    },
+    {
+      "id": "am-yoga",
+      "name": "Yoga deck",
+      "category": "wellness",
+      "iconKey": "flower"
+    },
+    {
+      "id": "am-tennis",
+      "name": "Tennis court",
+      "category": "sports",
+      "iconKey": "trophy"
+    },
+    {
+      "id": "am-games",
+      "name": "Indoor games room",
+      "category": "sports",
+      "iconKey": "gamepad"
+    },
+    {
+      "id": "am-club",
+      "name": "Clubhouse",
+      "category": "social",
+      "iconKey": "home"
+    },
+    {
+      "id": "am-garden",
+      "name": "Landscaped garden",
+      "category": "social",
+      "iconKey": "trees"
+    },
+    {
+      "id": "am-terrace",
+      "name": "Rooftop terrace",
+      "category": "social",
+      "iconKey": "sun"
+    },
+    {
+      "id": "am-cowork",
+      "name": "Co-working lounge",
+      "category": "work",
+      "iconKey": "laptop"
+    },
+    {
+      "id": "am-biz",
+      "name": "Business centre",
+      "category": "work",
+      "iconKey": "briefcase"
+    },
+    {
+      "id": "am-ev",
+      "name": "EV charging",
+      "category": "mobility",
+      "iconKey": "plug"
+    },
+    {
+      "id": "am-park",
+      "name": "Covered parking",
+      "category": "mobility",
+      "iconKey": "car"
+    },
+    {
+      "id": "am-sec",
+      "name": "24x7 security",
+      "category": "security",
+      "iconKey": "shield"
+    },
+    {
+      "id": "am-cctv",
+      "name": "CCTV surveillance",
+      "category": "security",
+      "iconKey": "camera"
+    }
+  ],
+  "projectAmenities": [
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-pool",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-yoga",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-games",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-club",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-garden",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-ev",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-sec",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": "am-cctv",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-skyline",
+      "amenityId": null,
+      "customLabel": "Dedicated pet park"
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-pool",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-yoga",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-games",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-club",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-garden",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-ev",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-sec",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-cctv",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-tennis",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-riverfront",
+      "amenityId": "am-cowork",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-biz",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-cowork",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-ev",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-sec",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-cctv",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": "am-terrace",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-ifsc",
+      "amenityId": null,
+      "customLabel": "Double height lobby"
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-biz",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-cowork",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-ev",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-sec",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-cctv",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-terrace",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": "am-garden",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-court",
+      "amenityId": null,
+      "customLabel": "Retail boulevard access"
+    },
+    {
+      "projectId": "prj-hub",
+      "amenityId": "am-cowork",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-hub",
+      "amenityId": "am-biz",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-hub",
+      "amenityId": "am-ev",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-hub",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-hub",
+      "amenityId": "am-sec",
+      "customLabel": null
+    }
+  ],
+  "nearbyPlaces": [
+    {
+      "id": "np-skyline-1",
+      "projectId": "prj-skyline",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 0.6,
+      "travelTimeMin": 8,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-skyline-2",
+      "projectId": "prj-skyline",
+      "name": "Ahmedabad International Airport",
+      "category": "airport",
+      "distanceKm": 24,
+      "travelTimeMin": 35,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-skyline-3",
+      "projectId": "prj-skyline",
+      "name": "GIFT City business district",
+      "category": "office_hub",
+      "distanceKm": 1.2,
+      "travelTimeMin": 6,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-riverfront-1",
+      "projectId": "prj-riverfront",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 0.9,
+      "travelTimeMin": 12,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-riverfront-2",
+      "projectId": "prj-riverfront",
+      "name": "Ahmedabad International Airport",
+      "category": "airport",
+      "distanceKm": 24,
+      "travelTimeMin": 35,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-riverfront-3",
+      "projectId": "prj-riverfront",
+      "name": "GIFT City business district",
+      "category": "office_hub",
+      "distanceKm": 1.2,
+      "travelTimeMin": 6,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-ifsc-1",
+      "projectId": "prj-ifsc",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 0.9,
+      "travelTimeMin": 12,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-ifsc-2",
+      "projectId": "prj-ifsc",
+      "name": "Ahmedabad International Airport",
+      "category": "airport",
+      "distanceKm": 24,
+      "travelTimeMin": 35,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-ifsc-3",
+      "projectId": "prj-ifsc",
+      "name": "GIFT City business district",
+      "category": "office_hub",
+      "distanceKm": 1.2,
+      "travelTimeMin": 6,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-court-1",
+      "projectId": "prj-court",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 0.9,
+      "travelTimeMin": 12,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-court-2",
+      "projectId": "prj-court",
+      "name": "Ahmedabad International Airport",
+      "category": "airport",
+      "distanceKm": 24,
+      "travelTimeMin": 35,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-court-3",
+      "projectId": "prj-court",
+      "name": "GIFT City business district",
+      "category": "office_hub",
+      "distanceKm": 1.2,
+      "travelTimeMin": 6,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-hub-1",
+      "projectId": "prj-hub",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 0.9,
+      "travelTimeMin": 12,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-hub-2",
+      "projectId": "prj-hub",
+      "name": "Ahmedabad International Airport",
+      "category": "airport",
+      "distanceKm": 24,
+      "travelTimeMin": 35,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "np-hub-3",
+      "projectId": "prj-hub",
+      "name": "GIFT City business district",
+      "category": "office_hub",
+      "distanceKm": 1.2,
+      "travelTimeMin": 6,
+      "lat": null,
+      "lng": null
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-g1",
+      "projectId": null,
+      "question": "Where is GIFT City?",
+      "answer": "GIFT City (Gujarat International Finance Tec-City) is a planned business district near Gandhinagar, Gujarat. Projects are addressed by Block, Zone and Footprint.",
+      "sort": 1
+    },
+    {
+      "id": "faq-g2",
+      "projectId": null,
+      "question": "What do Block and Zone mean?",
+      "answer": "GIFT City is divided into zones, each with numbered blocks. A project address such as Block 41, Zone 4 tells you where it sits on the master plan.",
+      "sort": 2
+    },
+    {
+      "id": "faq-g3",
+      "projectId": null,
+      "question": "How do I confirm a project's RERA registration?",
+      "answer": "Each project page lists its registration number. Please confirm it on the official GujRERA website before making a decision.",
+      "sort": 3
+    },
+    {
+      "id": "faq-sky-1",
+      "projectId": "prj-skyline",
+      "question": "How can I get the price sheet?",
+      "answer": "Verify your mobile number with a one-time code and the price sheet and brochure unlock. You can also speak to our advisor by phone or WhatsApp.",
+      "sort": 1
+    },
+    {
+      "id": "faq-sky-2",
+      "projectId": "prj-skyline",
+      "question": "Can I visit the site?",
+      "answer": "Yes. Use Book a site visit and our advisor will confirm a time with you.",
+      "sort": 2
+    },
+    {
+      "id": "faq-riv-1",
+      "projectId": "prj-riverfront",
+      "question": "How can I get the price sheet?",
+      "answer": "Verify your mobile number with a one-time code and the price sheet and brochure unlock. You can also speak to our advisor by phone or WhatsApp.",
+      "sort": 1
+    },
+    {
+      "id": "faq-riv-2",
+      "projectId": "prj-riverfront",
+      "question": "Can I visit the site?",
+      "answer": "Yes. Use Book a site visit and our advisor will confirm a time with you.",
+      "sort": 2
+    },
+    {
+      "id": "faq-ifsc-1",
+      "projectId": "prj-ifsc",
+      "question": "How can I get the price sheet?",
+      "answer": "Verify your mobile number with a one-time code and the price sheet and brochure unlock. You can also speak to our advisor by phone or WhatsApp.",
+      "sort": 1
+    },
+    {
+      "id": "faq-ifsc-2",
+      "projectId": "prj-ifsc",
+      "question": "Can I visit the site?",
+      "answer": "Yes. Use Book a site visit and our advisor will confirm a time with you.",
+      "sort": 2
+    },
+    {
+      "id": "faq-court-1",
+      "projectId": "prj-court",
+      "question": "How can I get the price sheet?",
+      "answer": "Verify your mobile number with a one-time code and the price sheet and brochure unlock. You can also speak to our advisor by phone or WhatsApp.",
+      "sort": 1
+    },
+    {
+      "id": "faq-court-2",
+      "projectId": "prj-court",
+      "question": "Can I visit the site?",
+      "answer": "Yes. Use Book a site visit and our advisor will confirm a time with you.",
+      "sort": 2
+    },
+    {
+      "id": "faq-hub-1",
+      "projectId": "prj-hub",
+      "question": "How can I get the price sheet?",
+      "answer": "Verify your mobile number with a one-time code and the price sheet and brochure unlock. You can also speak to our advisor by phone or WhatsApp.",
+      "sort": 1
+    },
+    {
+      "id": "faq-hub-2",
+      "projectId": "prj-hub",
+      "question": "Can I visit the site?",
+      "answer": "Yes. Use Book a site visit and our advisor will confirm a time with you.",
+      "sort": 2
+    }
+  ],
+  "media": [
+    {
+      "id": "med-sky-1",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "elevation",
+      "url": "/placeholders/tower-1.svg",
+      "title": "Elevation",
+      "altText": "Aurelia Skyline Residences, elevation (placeholder image)",
+      "sort": 1,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-2",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "aerial",
+      "url": "/placeholders/aerial.svg",
+      "title": "Aerial view",
+      "altText": "Aurelia Skyline Residences, aerial view (placeholder image)",
+      "sort": 2,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-3",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "interiors",
+      "url": "/placeholders/interior.svg",
+      "title": "Interior",
+      "altText": "Aurelia Skyline Residences, interior (placeholder image)",
+      "sort": 3,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-4",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "amenities",
+      "url": "/placeholders/amenity.svg",
+      "title": "Amenity deck",
+      "altText": "Aurelia Skyline Residences, amenity deck (placeholder image)",
+      "sort": 4,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-5",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "master_plan",
+      "category": "site_plan",
+      "url": "/placeholders/site-plan.svg",
+      "title": "Master plan",
+      "altText": "Aurelia Skyline Residences, master plan (placeholder image)",
+      "sort": 5,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-sky-brochure",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Brochure",
+      "altText": "Aurelia Skyline Residences brochure (placeholder)",
+      "sort": 8,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-price",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "price_sheet",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Price sheet",
+      "altText": "Aurelia Skyline Residences price sheet (placeholder)",
+      "sort": 9,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-1",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "elevation",
+      "url": "/placeholders/tower-2.svg",
+      "title": "Elevation",
+      "altText": "Aurelia Riverfront Towers, elevation (placeholder image)",
+      "sort": 1,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-2",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "aerial",
+      "url": "/placeholders/aerial.svg",
+      "title": "Aerial view",
+      "altText": "Aurelia Riverfront Towers, aerial view (placeholder image)",
+      "sort": 2,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-3",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "interiors",
+      "url": "/placeholders/interior.svg",
+      "title": "Interior",
+      "altText": "Aurelia Riverfront Towers, interior (placeholder image)",
+      "sort": 3,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-4",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "amenities",
+      "url": "/placeholders/amenity.svg",
+      "title": "Amenity deck",
+      "altText": "Aurelia Riverfront Towers, amenity deck (placeholder image)",
+      "sort": 4,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-5",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "master_plan",
+      "category": "site_plan",
+      "url": "/placeholders/site-plan.svg",
+      "title": "Master plan",
+      "altText": "Aurelia Riverfront Towers, master plan (placeholder image)",
+      "sort": 5,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-riv-brochure",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Brochure",
+      "altText": "Aurelia Riverfront Towers brochure (placeholder)",
+      "sort": 8,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-riv-price",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "price_sheet",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Price sheet",
+      "altText": "Aurelia Riverfront Towers price sheet (placeholder)",
+      "sort": 9,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-1",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "elevation",
+      "url": "/placeholders/commercial-1.svg",
+      "title": "Elevation",
+      "altText": "Meridian IFSC Tower, elevation (placeholder image)",
+      "sort": 1,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-2",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "aerial",
+      "url": "/placeholders/aerial.svg",
+      "title": "Aerial view",
+      "altText": "Meridian IFSC Tower, aerial view (placeholder image)",
+      "sort": 2,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-3",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "interiors",
+      "url": "/placeholders/interior.svg",
+      "title": "Interior",
+      "altText": "Meridian IFSC Tower, interior (placeholder image)",
+      "sort": 3,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-4",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "amenities",
+      "url": "/placeholders/amenity.svg",
+      "title": "Amenity deck",
+      "altText": "Meridian IFSC Tower, amenity deck (placeholder image)",
+      "sort": 4,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-5",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "master_plan",
+      "category": "site_plan",
+      "url": "/placeholders/site-plan.svg",
+      "title": "Master plan",
+      "altText": "Meridian IFSC Tower, master plan (placeholder image)",
+      "sort": 5,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-ifsc-brochure",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Brochure",
+      "altText": "Meridian IFSC Tower brochure (placeholder)",
+      "sort": 8,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-ifsc-price",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "price_sheet",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Price sheet",
+      "altText": "Meridian IFSC Tower price sheet (placeholder)",
+      "sort": 9,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-1",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "elevation",
+      "url": "/placeholders/commercial-3.svg",
+      "title": "Elevation",
+      "altText": "Vantage Central Court, elevation (placeholder image)",
+      "sort": 1,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-2",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "aerial",
+      "url": "/placeholders/aerial.svg",
+      "title": "Aerial view",
+      "altText": "Vantage Central Court, aerial view (placeholder image)",
+      "sort": 2,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-3",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "interiors",
+      "url": "/placeholders/interior.svg",
+      "title": "Interior",
+      "altText": "Vantage Central Court, interior (placeholder image)",
+      "sort": 3,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-4",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "amenities",
+      "url": "/placeholders/amenity.svg",
+      "title": "Amenity deck",
+      "altText": "Vantage Central Court, amenity deck (placeholder image)",
+      "sort": 4,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-5",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "master_plan",
+      "category": "site_plan",
+      "url": "/placeholders/site-plan.svg",
+      "title": "Master plan",
+      "altText": "Vantage Central Court, master plan (placeholder image)",
+      "sort": 5,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-court-brochure",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Brochure",
+      "altText": "Vantage Central Court brochure (placeholder)",
+      "sort": 8,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-court-price",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "price_sheet",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Price sheet",
+      "altText": "Vantage Central Court price sheet (placeholder)",
+      "sort": 9,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-1",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "elevation",
+      "url": "/placeholders/commercial-2.svg",
+      "title": "Elevation",
+      "altText": "Vantage Business Hub, elevation (placeholder image)",
+      "sort": 1,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-2",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "aerial",
+      "url": "/placeholders/aerial.svg",
+      "title": "Aerial view",
+      "altText": "Vantage Business Hub, aerial view (placeholder image)",
+      "sort": 2,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-3",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "interiors",
+      "url": "/placeholders/interior.svg",
+      "title": "Interior",
+      "altText": "Vantage Business Hub, interior (placeholder image)",
+      "sort": 3,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-4",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "photo",
+      "category": "amenities",
+      "url": "/placeholders/amenity.svg",
+      "title": "Amenity deck",
+      "altText": "Vantage Business Hub, amenity deck (placeholder image)",
+      "sort": 4,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-5",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "master_plan",
+      "category": "site_plan",
+      "url": "/placeholders/site-plan.svg",
+      "title": "Master plan",
+      "altText": "Vantage Business Hub, master plan (placeholder image)",
+      "sort": 5,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-hub-brochure",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Brochure",
+      "altText": "Vantage Business Hub brochure (placeholder)",
+      "sort": 8,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-hub-price",
+      "projectId": "prj-hub",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "price_sheet",
+      "category": null,
+      "url": "/placeholders/brochure.svg",
+      "title": "Price sheet",
+      "altText": "Vantage Business Hub price sheet (placeholder)",
+      "sort": 9,
+      "accessTier": "otp",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "med-sky-fp2",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": "cfg-sky-2",
+      "kind": "floor_plan",
+      "category": null,
+      "url": "/placeholders/floor-plan.svg",
+      "title": "Floor plan, 2 BHK",
+      "altText": "Aurelia Skyline Residences, floor plan for 2 BHK (placeholder image)",
+      "sort": 6,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-sky-fp3",
+      "projectId": "prj-skyline",
+      "towerId": null,
+      "configurationId": "cfg-sky-3",
+      "kind": "floor_plan",
+      "category": null,
+      "url": "/placeholders/floor-plan.svg",
+      "title": "Floor plan, 3 BHK",
+      "altText": "Aurelia Skyline Residences, floor plan for 3 BHK (placeholder image)",
+      "sort": 6,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-riv-fp3",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": "cfg-riv-3",
+      "kind": "floor_plan",
+      "category": null,
+      "url": "/placeholders/floor-plan.svg",
+      "title": "Floor plan, 3 BHK",
+      "altText": "Aurelia Riverfront Towers, floor plan for 3 BHK (placeholder image)",
+      "sort": 6,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-ifsc-fp",
+      "projectId": "prj-ifsc",
+      "towerId": null,
+      "configurationId": "cfg-ifsc-o",
+      "kind": "floor_plan",
+      "category": null,
+      "url": "/placeholders/floor-plan.svg",
+      "title": "Floor plan, Office, 1,200 sq ft",
+      "altText": "Meridian IFSC Tower, floor plan for Office, 1,200 sq ft (placeholder image)",
+      "sort": 6,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-court-fp",
+      "projectId": "prj-court",
+      "towerId": null,
+      "configurationId": "cfg-court-o",
+      "kind": "floor_plan",
+      "category": null,
+      "url": "/placeholders/floor-plan.svg",
+      "title": "Floor plan, Office suite",
+      "altText": "Vantage Central Court, floor plan for Office suite (placeholder image)",
+      "sort": 6,
+      "accessTier": "open",
+      "isArtistImpression": true,
+      "capturedOn": null,
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "id": "med-riv-cu1",
+      "projectId": "prj-riverfront",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "construction_update",
+      "category": null,
+      "url": "/placeholders/aerial.svg",
+      "title": "Construction update, Dec 2026",
+      "altText": "Riverfront Towers construction progress (placeholder image)",
+      "sort": 7,
+      "accessTier": "open",
+      "isArtistImpression": false,
+      "capturedOn": "2026-12-05",
+      "width": 1200,
+      "height": 800
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-sky-1",
+      "projectId": "prj-skyline",
+      "name": "RERA registration certificate",
+      "issuer": "GujRERA",
+      "issuedOn": "2026-09-15",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-sky-2",
+      "projectId": "prj-skyline",
+      "name": "Layout approval",
+      "issuer": "GIFTCL",
+      "issuedOn": "2026-06-30",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-sky-3",
+      "projectId": "prj-skyline",
+      "name": "Title and encumbrance summary",
+      "issuer": null,
+      "issuedOn": null,
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "otp"
+    },
+    {
+      "id": "doc-riv-1",
+      "projectId": "prj-riverfront",
+      "name": "RERA registration certificate",
+      "issuer": "GujRERA",
+      "issuedOn": "2026-09-15",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-riv-2",
+      "projectId": "prj-riverfront",
+      "name": "Layout approval",
+      "issuer": "GIFTCL",
+      "issuedOn": "2026-06-30",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-riv-3",
+      "projectId": "prj-riverfront",
+      "name": "Title and encumbrance summary",
+      "issuer": null,
+      "issuedOn": null,
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "otp"
+    },
+    {
+      "id": "doc-ifsc-1",
+      "projectId": "prj-ifsc",
+      "name": "RERA registration certificate",
+      "issuer": "GujRERA",
+      "issuedOn": "2026-09-15",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-ifsc-2",
+      "projectId": "prj-ifsc",
+      "name": "Layout approval",
+      "issuer": "GIFTCL",
+      "issuedOn": "2026-06-30",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-ifsc-3",
+      "projectId": "prj-ifsc",
+      "name": "Title and encumbrance summary",
+      "issuer": null,
+      "issuedOn": null,
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "otp"
+    },
+    {
+      "id": "doc-court-1",
+      "projectId": "prj-court",
+      "name": "RERA registration certificate",
+      "issuer": "GujRERA",
+      "issuedOn": "2026-09-15",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-court-2",
+      "projectId": "prj-court",
+      "name": "Layout approval",
+      "issuer": "GIFTCL",
+      "issuedOn": "2026-06-30",
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "open"
+    },
+    {
+      "id": "doc-court-3",
+      "projectId": "prj-court",
+      "name": "Title and encumbrance summary",
+      "issuer": null,
+      "issuedOn": null,
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "otp"
+    },
+    {
+      "id": "doc-hub-1",
+      "projectId": "prj-hub",
+      "name": "Land title summary",
+      "issuer": null,
+      "issuedOn": null,
+      "url": "/placeholders/brochure.svg",
+      "accessTier": "otp"
+    }
+  ],
+  "paymentPlans": [
+    {
+      "id": "pp-cl",
+      "name": "Construction-linked plan (sample)",
+      "planType": "construction_linked",
+      "bookingAmountPct": 10,
+      "notes": "Sample schedule for UI development. The actual schedule is shared on request.",
+      "source": "developer",
+      "asOf": "2026-12-01"
+    }
+  ],
+  "paymentPlanProjects": [
+    {
+      "planId": "pp-cl",
+      "projectId": "prj-skyline"
+    },
+    {
+      "planId": "pp-cl",
+      "projectId": "prj-riverfront"
+    },
+    {
+      "planId": "pp-cl",
+      "projectId": "prj-court"
+    }
+  ],
+  "paymentInstallments": [
+    {
+      "id": "pi-1",
+      "planId": "pp-cl",
+      "sort": 1,
+      "milestone": "On booking",
+      "percent": 10,
+      "dueNote": null
+    },
+    {
+      "id": "pi-2",
+      "planId": "pp-cl",
+      "sort": 2,
+      "milestone": "On agreement for sale",
+      "percent": 20,
+      "dueNote": "Within 30 days of booking"
+    },
+    {
+      "id": "pi-3",
+      "planId": "pp-cl",
+      "sort": 3,
+      "milestone": "On completion of plinth",
+      "percent": 15,
+      "dueNote": null
+    },
+    {
+      "id": "pi-4",
+      "planId": "pp-cl",
+      "sort": 4,
+      "milestone": "On completion of slabs",
+      "percent": 30,
+      "dueNote": "Spread across slab milestones"
+    },
+    {
+      "id": "pi-5",
+      "planId": "pp-cl",
+      "sort": 5,
+      "milestone": "On possession",
+      "percent": 25,
+      "dueNote": null
+    }
+  ]
+}

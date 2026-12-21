@@ -1,0 +1,207 @@
+import { isProjectInMode } from '@/lib/rules/mode';
+import type { ProjectRepository } from '../repositories/project-repository';
+import type {
+  FeaturedSlot,
+  Id,
+  Mode,
+  Page,
+  ProjectQuery,
+  ProjectSummary,
+  ProjectUnlocked,
+  SearchSuggestion,
+  VerificationToken,
+} from '../types';
+import { toDetail, toDocument, toMedia, toSummary, configsOf, projectsInMode } from './assemble';
+import { db, index } from './db';
+import type { ProjectRow } from './seed-types';
+import { isValidMockToken, UnverifiedError } from './token';
+
+const DEFAULT_PAGE_SIZE = 12;
+
+function matchesText(p: ProjectRow, text: string): boolean {
+  const q = text.trim().toLowerCase();
+  if (!q) return true;
+  const block = index.block.get(p.blockId);
+  const dev = index.developer.get(p.developerId);
+  const labels = configsOf(p.id).map((c) => c.label);
+  const haystack = [p.name, dev?.name, block?.name, p.footprint, p.addressText, ...labels]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return q.split(/\s+/).every((word) => haystack.includes(word));
+}
+
+function sortProjects(rows: ProjectRow[], query: ProjectQuery): ProjectRow[] {
+  const sort = query.sort ?? 'relevance';
+  const summaries = new Map(rows.map((r) => [r.id, toSummary(r)]));
+  const price = (r: ProjectRow) => summaries.get(r.id)!.priceMinInr;
+  const out = [...rows];
+  out.sort((a, b) => {
+    switch (sort) {
+      case 'newest':
+        return (b.launchDate ?? '').localeCompare(a.launchDate ?? '');
+      case 'possession':
+        return (a.possessionDate ?? '9999').localeCompare(b.possessionDate ?? '9999');
+      case 'price_asc':
+        return (price(a) ?? Number.MAX_SAFE_INTEGER) - (price(b) ?? Number.MAX_SAFE_INTEGER);
+      case 'price_desc':
+        return (price(b) ?? -1) - (price(a) ?? -1);
+      default:
+        return b.updatedAt.localeCompare(a.updatedAt);
+    }
+  });
+  return out;
+}
+
+function filterProjects(query: ProjectQuery): ProjectRow[] {
+  return projectsInMode(query.mode).filter((p) => {
+    const configs = configsOf(p.id);
+    if (query.offerMode && !configs.some((c) => c.offerModes.includes(query.offerMode!)))
+      return false;
+    if (query.text && !matchesText(p, query.text)) return false;
+    if (query.blockIds?.length && !query.blockIds.includes(p.blockId)) return false;
+    if (query.developerId && p.developerId !== query.developerId) return false;
+    if (query.stages?.length && !query.stages.includes(p.stage)) return false;
+    if (
+      query.bedrooms?.length &&
+      !configs.some((c) => c.bedrooms != null && query.bedrooms!.includes(c.bedrooms))
+    )
+      return false;
+    if (query.unitKinds?.length && !configs.some((c) => query.unitKinds!.includes(c.unitKind)))
+      return false;
+    // SEZ/DTA filter only exists in Commercial mode.
+    if (query.mode === 'commercial' && query.regZone && p.regZone !== query.regZone) return false;
+    if (query.priceMinInr != null || query.priceMaxInr != null) {
+      const s = toSummary(p);
+      if (s.priceMinInr == null || s.priceMaxInr == null) return false;
+      if (query.priceMinInr != null && s.priceMaxInr < query.priceMinInr) return false;
+      if (query.priceMaxInr != null && s.priceMinInr > query.priceMaxInr) return false;
+    }
+    return true;
+  });
+}
+
+function isLive(slot: { startsOn: string | null; endsOn: string | null }, today: string): boolean {
+  return (!slot.startsOn || slot.startsOn <= today) && (!slot.endsOn || slot.endsOn >= today);
+}
+
+export const mockProjectRepository: ProjectRepository = {
+  async list(query) {
+    const rows = sortProjects(filterProjects(query), query);
+    const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
+    const page = Math.max(1, query.page ?? 1);
+    const items = rows.slice((page - 1) * pageSize, page * pageSize).map(toSummary);
+    const result: Page<ProjectSummary> = { items, total: rows.length, page, pageSize };
+    return result;
+  },
+
+  async getBySlug(slug) {
+    const row = db.projects.find((p) => p.slug === slug);
+    return row ? toDetail(row) : null;
+  },
+
+  async getSummariesByIds(ids) {
+    return ids
+      .map((id) => index.project.get(id))
+      .filter((p): p is ProjectRow => !!p)
+      .map(toSummary);
+  },
+
+  async listFeatured(mode) {
+    const today = new Date().toISOString().slice(0, 10);
+    return db.featured
+      .filter((s) => (s.segment === 'both' || s.segment === mode) && isLive(s, today))
+      .sort((a, b) => a.sort - b.sort)
+      .map((s) => ({ s, p: index.project.get(s.projectId) }))
+      .filter(
+        (x): x is { s: (typeof db.featured)[number]; p: ProjectRow } =>
+          !!x.p && isProjectInMode(x.p.projectType, mode),
+      )
+      .map<FeaturedSlot>(({ s, p }) => ({
+        id: s.id,
+        segment: s.segment,
+        sort: s.sort,
+        startsOn: s.startsOn,
+        endsOn: s.endsOn,
+        project: toSummary(p),
+      }));
+  },
+
+  async listNewLaunches(mode, limit) {
+    return projectsInMode(mode)
+      .filter((p) => p.stage === 'new_launch')
+      .sort((a, b) => (b.launchDate ?? '').localeCompare(a.launchDate ?? ''))
+      .slice(0, limit)
+      .map(toSummary);
+  },
+
+  async listRelated(projectId, limit) {
+    const self = index.project.get(projectId);
+    if (!self) return [];
+    const others = db.projects.filter((p) => p.id !== projectId);
+    const score = (p: ProjectRow) =>
+      (p.developerId === self.developerId ? 2 : 0) +
+      (p.blockId === self.blockId ? 2 : 0) +
+      (p.projectType === self.projectType ? 1 : 0);
+    return others
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, limit)
+      .map(toSummary);
+  },
+
+  async listAllSlugs() {
+    return db.projects.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt }));
+  },
+
+  async suggest(text, mode, limit): Promise<SearchSuggestion[]> {
+    const q = text.trim().toLowerCase();
+    if (!q) return [];
+    const projects = projectsInMode(mode)
+      .filter((p) => matchesText(p, q))
+      .map<SearchSuggestion>((p) => ({
+        kind: 'project',
+        label: p.name,
+        sublabel: index.block.get(p.blockId)?.name ?? null,
+        href: `/projects/${p.slug}`,
+      }));
+    const developers = db.developers
+      .filter((d) => d.name.toLowerCase().includes(q))
+      .map<SearchSuggestion>((d) => ({
+        kind: 'developer',
+        label: d.name,
+        sublabel: 'Developer',
+        href: `/developers/${d.slug}`,
+      }));
+    return [...projects, ...developers].slice(0, limit);
+  },
+
+  async listPopularSearches(mode) {
+    return db.popularSearches[mode];
+  },
+
+  async getUnlocked(projectId: Id, token: VerificationToken): Promise<ProjectUnlocked> {
+    if (!isValidMockToken(token)) throw new UnverifiedError();
+    const seed = db.unlocked.projects[projectId];
+    const media = db.media.filter((m) => m.projectId === projectId);
+    const documents = db.documents.filter((d) => d.projectId === projectId);
+    const priceSheet = media.find((m) => m.kind === 'price_sheet');
+    const brochure = media.find((m) => m.kind === 'brochure');
+    return {
+      projectId,
+      priceSheetUrl: priceSheet?.url ?? null,
+      brochureUrl: brochure?.url ?? null,
+      configurationAvailability: configsOf(projectId).map((c) => ({
+        configurationId: c.id,
+        unitsTotal: c.unitsTotal,
+        unitsAvailable: seed?.configurationAvailability[c.id] ?? 0,
+      })),
+      towerAvailability: db.towers
+        .filter((t) => t.projectId === projectId)
+        .map((t) => ({ towerId: t.id, unitsAvailable: seed?.towerAvailability[t.id] ?? 0 })),
+      media: media.map((m) => toMedia(m, true)),
+      documents: documents.map((d) => toDocument(d, true)),
+    };
+  },
+};
+
+export type { Mode };

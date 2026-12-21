@@ -1,0 +1,185 @@
+/*
+ * GIFT Listings design tokens (ONE place) + global base styles.
+ *
+ * Order matters (Astryx + Tailwind coexist): the layer line must come first and this file
+ * must be the first stylesheet loaded (see app/layout.tsx). Do NOT import Astryx's
+ * `tailwind-theme.css` bridge: it would remap our `primary`, `surface` and `radius` names.
+ *
+ * Status colours are named positive / caution / danger (not success / warning / error)
+ * so they never collide with Astryx's own tokens.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import 'tailwindcss';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+/* The reset follows the OS light/dark setting; this design is light only. */
+:where(html) {
+  color-scheme: light;
+}
+
+@theme inline {
+  /* ---- Brand */
+  --color-primary: #0e5e6f;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d9eff4;
+  --color-on-primary-container: #063742;
+  --color-primary-tint: #f0f7f9;
+  --color-warm-band: #f5f5f3;
+
+  /* ---- Status */
+  --color-positive: #15803d;
+  --color-on-positive: #ffffff;
+  --color-positive-container: #dcfce7;
+  --color-on-positive-container: #14532d;
+
+  --color-caution: #b45309;
+  --color-on-caution: #ffffff;
+  --color-caution-container: #fef3c7;
+  --color-on-caution-container: #78350f;
+
+  --color-danger: #ba1a1a;
+  --color-on-danger: #ffffff;
+  --color-danger-container: #ffdad6;
+  --color-on-danger-container: #93000a;
+
+  /* ---- Surfaces and text */
+  --color-surface: #f8fafb;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f4f5;
+  --color-surface-container: #eceeef;
+  --color-surface-container-high: #e1e3e4;
+
+  --color-on-surface: #191c1d;
+  --color-on-surface-variant: #4a5457;
+  /* Decorative borders and icons only (4.3:1 on white). Never for text. */
+  --color-outline: #70797c;
+  --color-outline-variant: #d5dce0;
+  --color-scrim: #000000;
+
+  /* ---- Type */
+  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: -0.2px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.1px;
+  --text-headline-md--font-weight: 700;
+
+  --text-title-md: 18px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 700;
+
+  --text-title-lg: 16px;
+  --text-title-lg--line-height: 22px;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 700;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--font-weight: 500;
+
+  /* ---- Spacing (named steps; Astryx uses numeric --spacing-N) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+
+  /* ---- Radii */
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* ---- Layout */
+  --breakpoint-lg: 1024px;
+}
+
+:root {
+  /* Phone-sized column used on mobile and for bottom bars. */
+  --app-max-width: 480px;
+  --tab-bar-height: 64px;
+  --tap-target: 44px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 72px;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    /* Reserve the scrollbar gutter so opening a sheet never shifts the page. */
+    scrollbar-gutter: stable;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  a {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Horizontal chip/card rows hide their own bar only; the page scrollbar is never hidden. */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

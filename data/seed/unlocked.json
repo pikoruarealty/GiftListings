@@ -1,0 +1,54 @@
+{
+  "_note": "SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders. Gated data: only returned after OTP verification.",
+  "projects": {
+    "prj-skyline": {
+      "configurationAvailability": {
+        "cfg-sky-2": 64,
+        "cfg-sky-3": 41
+      },
+      "towerAvailability": {
+        "twr-sky-a": 70,
+        "twr-sky-b": 35
+      }
+    },
+    "prj-riverfront": {
+      "configurationAvailability": {
+        "cfg-riv-3": 38,
+        "cfg-riv-4": 22,
+        "cfg-riv-ph": 3
+      },
+      "towerAvailability": {
+        "twr-riv-a": 20,
+        "twr-riv-b": 28,
+        "twr-riv-c": 15
+      }
+    },
+    "prj-ifsc": {
+      "configurationAvailability": {
+        "cfg-ifsc-o": 14,
+        "cfg-ifsc-f": 2
+      },
+      "towerAvailability": {
+        "twr-ifsc-a": 16
+      }
+    },
+    "prj-court": {
+      "configurationAvailability": {
+        "cfg-court-r": 5,
+        "cfg-court-o": 33,
+        "cfg-court-s": 40
+      },
+      "towerAvailability": {
+        "twr-court-a": 38,
+        "twr-court-b": 40
+      }
+    },
+    "prj-hub": {
+      "configurationAvailability": {
+        "cfg-hub-o": 60,
+        "cfg-hub-c": 30
+      },
+      "towerAvailability": {}
+    }
+  }
+}

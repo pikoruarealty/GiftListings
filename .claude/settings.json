@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "astryx": {
+      "source": {
+        "source": "github",
+        "repo": "meta/astryx",
+        "sparsePaths": [".claude-plugin", "plugins"]
+      }
+    }
+  },
+  "enabledPlugins": {
+    "astryx@astryx": true
+  }
+}

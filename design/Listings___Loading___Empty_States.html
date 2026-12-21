@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listings — Loading &amp; Empty States — GIFT Listings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b0803ec545e384ea===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E5E6F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D9EFF4',
+        'on-primary-container': '#063742',
+        'primary-tint': '#F0F7F9',
+        'warm-band': '#F5F5F3',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'surface': '#F8FAFB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F5',
+        'surface-container': '#ECEEEF',
+        'surface-container-high': '#E1E3E4',
+        'on-surface': '#191C1D',
+        'on-surface-variant': '#4A5457',
+        'outline': '#70797C',
+        'outline-variant': '#D5DCE0',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Open Sans"', 'sans-serif'],
+        'title': ['"Open Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen antialiased">
+  <div class="max-w-[390px] mx-auto min-h-screen bg-surface pb-xl">
+
+    <!-- Inner-page Header -->
+    <header class="bg-surface-container-lowest px-lg py-sm border-b border-outline-variant flex items-center justify-between gap-sm">
+      <a href="../listings/Listings.html" aria-label="Back to Listings" class="w-11 h-11 inline-flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex-1 min-w-0 min-h-[40px] px-md rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-between gap-xs">
+        <span class="font-title text-title-sm text-on-surface truncate" data-design-text-token="title-sm">Commercial · Lease · Block 14</span>
+        <span class="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">edit</span>
+      </div>
+      <a href="../saved/Saved.html" aria-label="Saved properties" class="w-10 h-10 inline-flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+      </a>
+      <button type="button" aria-label="Share listings" class="w-10 h-10 inline-flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+      </button>
+    </header>
+
+    <main class="px-lg py-md flex flex-col gap-xl">
+      <!-- State 1: Loading Skeleton -->
+      <section aria-label="Loading skeleton">
+        <h2 class="font-headline text-headline-md text-on-surface mb-sm" data-design-text-token="headline-md">Loading state</h2>
+        <div class="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col" aria-busy="true">
+          <div class="h-48 w-full bg-surface-container"></div>
+          <div class="p-md flex flex-col gap-md">
+            <div class="flex items-center gap-sm">
+              <div class="w-6 h-6 rounded-sm bg-surface-container"></div>
+              <div class="h-3 w-28 rounded-sm bg-surface-container"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-5 w-48 rounded-sm bg-surface-container-high"></div>
+              <div class="h-3 w-64 rounded-sm bg-surface-container"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-sm pt-sm border-t border-outline-variant">
+              <div class="flex flex-col gap-xs">
+                <div class="h-4 w-20 rounded-sm bg-surface-container-high"></div>
+                <div class="h-3 w-12 rounded-sm bg-surface-container"></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="h-4 w-20 rounded-sm bg-surface-container-high"></div>
+                <div class="h-3 w-12 rounded-sm bg-surface-container"></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="h-4 w-20 rounded-sm bg-surface-container-high"></div>
+                <div class="h-3 w-12 rounded-sm bg-surface-container"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+              <div class="h-3 w-20 rounded-sm bg-surface-container"></div>
+              <div class="flex items-center gap-sm">
+                <div class="h-9 w-24 rounded bg-surface-container"></div>
+                <div class="h-9 w-20 rounded bg-surface-container-high"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="h-2 bg-surface-container -mx-lg"></div>
+
+      <!-- State 2: Empty State -->
+      <section aria-label="Empty state">
+        <h2 class="font-headline text-headline-md text-on-surface mb-sm" data-design-text-token="headline-md">Empty state</h2>
+        <div class="rounded-md bg-surface-container-lowest border border-outline-variant p-xl flex flex-col items-center text-center gap-md">
+          <div class="w-12 h-12 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">search_off</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">No matching projects</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No projects match the selected budget and zone filters in Block 14.</p>
+          </div>
+          <a href="../listings/Listings.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[44px] px-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">
+            <span data-design-text-token="label-lg">Clear filters</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
