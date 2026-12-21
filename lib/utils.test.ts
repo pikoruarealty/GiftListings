@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { cn } from './utils';
+
+describe('cn keeps our type scale', () => {
+  it('does not drop text-label-lg when a colour class is present', () => {
+    expect(cn('text-label-lg', 'text-primary')).toBe('text-label-lg text-primary');
+    expect(cn('text-title-md text-on-surface', 'text-primary')).toBe('text-title-md text-primary');
+  });
+  it('still lets a later size replace an earlier one', () => {
+    expect(cn('text-body-md', 'text-title-lg')).toBe('text-title-lg');
+  });
+});

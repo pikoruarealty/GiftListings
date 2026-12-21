@@ -1,0 +1,75 @@
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+
+/** A full-width home section: title row, then content. Rows scroll sideways on mobile. */
+export function HomeSection({
+  title,
+  href,
+  hrefLabel = 'View all',
+  hrefDesktopOnly = false,
+  tone = 'white',
+  badge,
+  padContent = false,
+  children,
+}: {
+  title: string;
+  href?: string;
+  hrefLabel?: string;
+  hrefDesktopOnly?: boolean;
+  tone?: 'white' | 'tint' | 'warm';
+  badge?: React.ReactNode;
+  /** True when children do not pad themselves horizontally. */
+  padContent?: boolean;
+  children: React.ReactNode;
+}) {
+  const bg =
+    tone === 'tint'
+      ? 'bg-primary-tint'
+      : tone === 'warm'
+        ? 'bg-warm-band'
+        : 'bg-surface-container-lowest';
+  return (
+    <section className={cn(bg, 'py-lg lg:py-12')}>
+      <div className="mx-auto max-w-[1280px]">
+        <div className="mb-md flex items-center justify-between px-lg lg:mb-6 lg:px-8">
+          <h2 className="text-headline-md text-on-surface lg:text-[26px] lg:leading-[32px]">
+            {title}
+          </h2>
+          {badge}
+          {href ? (
+            <Link
+              href={href}
+              className={cn(
+                '-mr-sm inline-flex min-h-[44px] items-center rounded-md px-sm text-label-md text-primary hover:underline',
+                hrefDesktopOnly && 'hidden lg:inline-flex',
+              )}
+            >
+              {hrefLabel}
+            </Link>
+          ) : null}
+        </div>
+        <div className={cn(padContent && 'px-lg lg:px-8')}>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+/** Sideways-scrolling row on mobile, grid from `lg`. */
+export function ScrollRow({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        'no-scrollbar flex items-stretch gap-md overflow-x-auto px-lg lg:grid lg:gap-6 lg:overflow-visible lg:px-8',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

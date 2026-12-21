@@ -56,3 +56,11 @@ describe('offer modes', () => {
     expect(parseOfferMode('buy', 'commercial')).toBe('buy');
   });
 });
+
+describe('home page keeps SEZ/DTA out of Residential mode (regression)', () => {
+  it('the commercial towers card gets the visitor mode, not a hard-coded one', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('components/home/commercial-tower-card.tsx', 'utf8');
+    expect(src).not.toMatch(/regZoneTag\([^)]*'commercial'\)/);
+  });
+});

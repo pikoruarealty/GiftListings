@@ -1,0 +1,89 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { pluralise } from '@/lib/format';
+import { cn } from '@/lib/utils';
+
+export interface SpotlightDeveloper {
+  id: string;
+  slug: string;
+  name: string;
+  monogram: string;
+  projectCount: number;
+  projects: { slug: string; name: string; priceText: string }[];
+}
+
+/** Pick a developer, see two of their projects below (a "notch" points at the picked card). */
+export function DeveloperSpotlight({ developers }: { developers: SpotlightDeveloper[] }) {
+  const [activeId, setActiveId] = useState(developers[0]?.id);
+  const active = developers.find((d) => d.id === activeId) ?? developers[0];
+  if (!active) return null;
+
+  return (
+    <div>
+      <div
+        role="radiogroup"
+        aria-label="Developer"
+        className="no-scrollbar flex items-stretch gap-sm overflow-x-auto pb-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
+      >
+        {developers.map((d) => {
+          const on = d.id === active.id;
+          return (
+            <button
+              key={d.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setActiveId(d.id)}
+              className={cn(
+                'relative flex w-40 shrink-0 flex-col gap-xs rounded-lg bg-surface-container-lowest p-md text-left lg:w-auto lg:p-5',
+                on
+                  ? 'border-2 border-primary'
+                  : 'border border-outline-variant hover:border-primary/50',
+              )}
+            >
+              <span
+                className={cn(
+                  'flex size-9 items-center justify-center rounded-lg text-title-lg',
+                  on ? 'bg-primary-tint text-primary' : 'bg-surface-container-low text-on-surface',
+                )}
+              >
+                {d.monogram}
+              </span>
+              <span className="truncate text-title-lg text-on-surface">{d.name}</span>
+              <span className="text-body-sm text-on-surface-variant tabular-nums">
+                {pluralise(d.projectCount, 'project')}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="relative mt-sm rounded-lg border border-outline-variant bg-surface-container-low p-md lg:p-6">
+        <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-6">
+          {active.projects.map((p, i) => (
+            <Link
+              key={p.slug}
+              href={`/projects/${p.slug}`}
+              className={cn(
+                'flex min-h-[44px] items-center justify-between py-xs lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:px-md lg:py-sm lg:hover:border-primary',
+                i < active.projects.length - 1 &&
+                  'mb-xs border-b border-outline-variant pb-sm lg:mb-0',
+              )}
+            >
+              <span className="text-title-sm text-on-surface lg:text-title-lg">{p.name}</span>
+              <span className="text-title-sm text-primary tabular-nums">{p.priceText}</span>
+            </Link>
+          ))}
+        </div>
+        <Link
+          href={`/developers/${active.slug}`}
+          className="mt-sm inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
+        >
+          All projects by {active.name}
+        </Link>
+      </div>
+    </div>
+  );
+}

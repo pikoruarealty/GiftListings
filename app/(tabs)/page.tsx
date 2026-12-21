@@ -1,11 +1,23 @@
 import type { Metadata } from 'next';
-import { getProjectRepository } from '@/data';
-import { pageMetadata } from '@/lib/seo/metadata';
-import { ProjectCard } from '@/components/ui/project-card';
-import { SectionBand, SectionHeading } from '@/components/ui/section-band';
+import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { BlockCard } from '@/components/home/block-card';
+import { CommercialTowerCard } from '@/components/home/commercial-tower-card';
+import { DeveloperSpotlight } from '@/components/home/developer-spotlight';
+import { FeaturedCarousel, type HeroSlide } from '@/components/home/featured-carousel';
+import { HomeHeader } from '@/components/home/home-header';
+import { HomeSection, ScrollRow } from '@/components/home/home-section';
+import { NewLaunchCard } from '@/components/home/new-launch-card';
+import { QuickTiles } from '@/components/home/quick-tiles';
+import { SearchCard } from '@/components/home/search-card';
 import { JsonLd } from '@/components/seo/json-ld';
-import { siteJsonLd } from '@/lib/seo/jsonld';
+import { Badge } from '@/components/ui/badge';
+import { ProjectRow } from '@/components/ui/project-row';
+import { SectionDivider } from '@/components/ui/section-divider';
+import { PRICE_ON_REQUEST, formatInr, formatInrRange } from '@/lib/format';
+import { monogram } from '@/lib/placeholders';
 import { parseMode } from '@/lib/rules';
+import { siteJsonLd } from '@/lib/seo/jsonld';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: 'GIFT City property listings',
@@ -13,31 +25,116 @@ export const metadata: Metadata = pageMetadata({
   path: '/',
 });
 
-// Phase 1 scaffold: proves layout + data wiring. The real Home is built in Phase 2A.
 export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{ mode?: string }>;
 }) {
   const mode = parseMode((await searchParams).mode);
-  const launches = await getProjectRepository().listNewLaunches(mode, 4);
+  const projects = getProjectRepository();
+  const [featured, launches, ready, towers, blocks, devs] = await Promise.all([
+    projects.listFeatured(mode),
+    projects.listNewLaunches(mode, 4),
+    projects.list({ mode, stages: ['ready_to_move'], pageSize: 2 }),
+    projects.list({ mode: 'commercial', pageSize: 2 }),
+    getBlockRepository().listBlocks(mode),
+    getDeveloperRepository().list(),
+  ]);
+
+  const slides: HeroSlide[] = featured.map(({ project: p }) => ({
+    slug: p.slug,
+    name: p.name,
+    priceText:
+      p.priceMinInr == null ? PRICE_ON_REQUEST : formatInrRange(p.priceMinInr, p.priceMaxInr),
+    locationText: `${p.block.name} · ${p.configurationLabels.join(', ')}`,
+    hasRera: !!p.reraRegistrationNo,
+    imageUrl: p.heroImage?.url ?? '/placeholders/project-fallback.svg',
+    imageAlt: p.heroImage?.altText ?? p.name,
+  }));
+
+  const topBlocks = blocks
+    .filter((b) => b.projectCount > 0)
+    .sort((a, b) => b.projectCount - a.projectCount)
+    .slice(0, 3);
+
+  const spotlight = await Promise.all(
+    devs.slice(0, 3).map(async (d) => ({
+      id: d.id,
+      slug: d.slug,
+      name: d.name,
+      monogram: monogram(d.name),
+      projectCount: d.publishedProjectCount,
+      projects: (await getDeveloperRepository().listProjects(d.id)).slice(0, 2).map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        priceText: p.priceMinInr == null ? PRICE_ON_REQUEST : `${formatInr(p.priceMinInr)}+`,
+      })),
+    })),
+  );
+
   return (
     <>
       <JsonLd data={siteJsonLd()} />
-      <SectionBand tone="white">
-        <h1 className="text-headline-lg text-on-surface">GIFT City properties</h1>
-        <p className="text-body-md text-on-surface-variant">
-          Browse {mode} projects across GIFT City, Gandhinagar.
-        </p>
-      </SectionBand>
-      <SectionBand>
-        <SectionHeading title="New launches" href={`/listings?mode=${mode}`} />
-        <div className="grid gap-md lg:grid-cols-3">
-          {launches.map((p, i) => (
-            <ProjectCard key={p.id} project={p} mode={mode} priority={i === 0} />
+      <HomeHeader />
+      <h1 className="sr-only">GIFT City property listings</h1>
+      <FeaturedCarousel key={mode} slides={slides} />
+      <SearchCard key={mode} mode={mode} />
+      <QuickTiles mode={mode} />
+      <SectionDivider />
+
+      <HomeSection title="New launches" href={`/listings?mode=${mode}&stage=new_launch`}>
+        <ScrollRow className="lg:grid-cols-2">
+          {launches.map((p) => (
+            <NewLaunchCard key={p.id} project={p} />
           ))}
-        </div>
-      </SectionBand>
+        </ScrollRow>
+      </HomeSection>
+      <SectionDivider />
+
+      <HomeSection
+        title="Blocks"
+        tone="tint"
+        href={`/blocks?mode=${mode}`}
+        hrefLabel="Open block map →"
+      >
+        <ScrollRow className="lg:grid-cols-3">
+          {topBlocks.map((b) => (
+            <BlockCard key={b.id} block={b} mode={mode} />
+          ))}
+        </ScrollRow>
+      </HomeSection>
+      <SectionDivider />
+
+      <HomeSection title="Commercial towers" href="/listings?mode=commercial">
+        <ScrollRow className="lg:grid-cols-2">
+          {towers.items.map((p) => (
+            <CommercialTowerCard key={p.id} project={p} mode={mode} />
+          ))}
+        </ScrollRow>
+      </HomeSection>
+      <SectionDivider />
+
+      {ready.items.length ? (
+        <>
+          <HomeSection
+            title="Ready to move"
+            tone="warm"
+            padContent
+            badge={<Badge tone="positive">Immediate</Badge>}
+          >
+            <div className="flex flex-col gap-md lg:grid lg:grid-cols-2 lg:gap-6">
+              {ready.items.map((p) => (
+                <ProjectRow key={p.id} project={p} />
+              ))}
+            </div>
+          </HomeSection>
+          <SectionDivider />
+        </>
+      ) : null}
+
+      <HomeSection title="Developers" href="/developers" padContent>
+        <DeveloperSpotlight developers={spotlight} />
+      </HomeSection>
     </>
   );
 }

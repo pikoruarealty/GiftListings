@@ -143,6 +143,26 @@
     scrollbar-gutter: stable;
   }
 
+  /*
+   * The built Astryx theme ships scoped base styles for p and h1-h6 (colour, size, weight).
+   * Left alone they stop <p> and headings inheriting colour from their parent (white text on
+   * a photo turns dark). Restore normal inheritance; components set their own type via
+   * our text-* utilities.
+   */
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;

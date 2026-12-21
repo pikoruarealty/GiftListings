@@ -13,6 +13,7 @@ export function ProjectImage({
   media,
   alt,
   ratio = '3 / 2',
+  fill = false,
   sizes,
   priority = false,
   showImpressionLabel = false,
@@ -22,7 +23,10 @@ export function ProjectImage({
   media: Pick<MediaItem, 'url' | 'altText' | 'isArtistImpression'> | null;
   /** Used when `media` is missing. */
   alt: string;
+  /** Fixed aspect ratio box (default). Ignored when `fill`. */
   ratio?: string;
+  /** Fill a parent that already has a size (hero banners). */
+  fill?: boolean;
   sizes: string;
   priority?: boolean;
   showImpressionLabel?: boolean;
@@ -32,8 +36,12 @@ export function ProjectImage({
   const src = media?.url ?? FALLBACK_IMAGE;
   return (
     <div
-      className={cn('relative overflow-hidden bg-surface-container-low', className)}
-      style={{ aspectRatio: ratio }}
+      className={cn(
+        'overflow-hidden bg-surface-container-low',
+        fill ? 'absolute inset-0' : 'relative',
+        className,
+      )}
+      style={fill ? undefined : { aspectRatio: ratio }}
     >
       <Image
         src={src}

@@ -1,0 +1,45 @@
+import Link from 'next/link';
+import { AreaRange, Rate } from '@/components/ui/area-text';
+import { ProjectImage } from '@/components/ui/project-image';
+import { ReraBadge } from '@/components/ui/rera-badge';
+import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
+import { regZoneTag } from '@/lib/rules';
+import type { Mode, ProjectSummary } from '@/data/types';
+
+export function CommercialTowerCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
+  const tag = regZoneTag(project.regZone, project.projectType, mode);
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className="flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto lg:flex-row lg:rounded-xl"
+    >
+      <ProjectImage
+        media={project.heroImage}
+        alt={`${project.name} exterior`}
+        ratio="3 / 2"
+        sizes="(min-width: 1024px) 240px, 256px"
+        className="w-full shrink-0 lg:h-auto lg:w-[240px]"
+      />
+      <div className="flex flex-1 flex-col justify-between gap-xs p-md">
+        <div>
+          <div className="mb-xs flex items-center gap-xs">
+            <RegZoneBadge tag={tag} />
+            <ReraBadge registrationNo={project.reraRegistrationNo} />
+          </div>
+          <h3 className="text-title-lg text-on-surface">{project.name}</h3>
+          <p className="text-body-sm text-on-surface-variant">by {project.developer.name}</p>
+        </div>
+        <div className="flex items-baseline justify-between gap-xs border-t border-outline-variant pt-sm">
+          <p className="text-body-sm text-on-surface-variant tabular-nums">
+            <AreaRange min={project.areaMinSqft} max={project.areaMaxSqft} />
+          </p>
+          {project.ratePerSqftMinInr ? (
+            <span className="shrink-0 text-title-md whitespace-nowrap text-primary tabular-nums">
+              <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </Link>
+  );
+}

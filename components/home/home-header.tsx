@@ -1,0 +1,46 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { User } from 'lucide-react';
+import { SITE } from '@/lib/config/site';
+import { cn } from '@/lib/utils';
+
+/**
+ * Mobile header for Home: transparent over the banner, solid once the page scrolls.
+ * (Desktop uses DesktopHeader.) Fixed inside the phone column.
+ */
+export function HomeHeader() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        'fixed top-0 left-1/2 z-30 flex w-full max-w-[480px] -translate-x-1/2 items-center justify-between px-lg py-md transition-colors lg:hidden',
+        scrolled
+          ? 'border-b border-outline-variant bg-surface-container-lowest text-on-surface'
+          : 'text-on-primary',
+      )}
+    >
+      <Link href="/" className="text-headline-md tracking-tight whitespace-nowrap">
+        {SITE.name}
+      </Link>
+      <Link
+        href="/my-space"
+        aria-label="My space"
+        className={cn(
+          'inline-flex size-[44px] shrink-0 items-center justify-center rounded-full',
+          scrolled ? 'bg-surface-container-low text-on-surface' : 'bg-scrim/35 text-on-primary',
+        )}
+      >
+        <User className="size-5" aria-hidden="true" />
+      </Link>
+    </header>
+  );
+}

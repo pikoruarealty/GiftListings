@@ -126,6 +126,9 @@ export function toSummary(p: ProjectRow): ProjectSummary {
     configurationLabels: configs.map((c) => c.label),
     areaMinSqft: configs.length ? Math.min(...configs.map((c) => c.carpetAreaSqft)) : null,
     areaMaxSqft: configs.length ? Math.max(...configs.map((c) => c.carpetAreaSqft)) : null,
+    ratePerSqftMinInr: priced.some((c) => c.ratePerSqftInr)
+      ? Math.min(...priced.filter((c) => c.ratePerSqftInr).map((c) => c.ratePerSqftInr!))
+      : null,
     reraRegistrationNo: rera?.registrationNo ?? null,
     heroImage: photos[0] ?? null,
     photoCount: photos.length,

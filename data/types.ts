@@ -297,6 +297,8 @@ export interface ProjectSummary {
   configurationLabels: string[];
   areaMinSqft: number | null;
   areaMaxSqft: number | null;
+  /** Lowest sale rate per sq ft across configurations (derived; null when on request). */
+  ratePerSqftMinInr: number | null;
   /** Primary RERA registration number, shown on cards and the legal block. */
   reraRegistrationNo: string | null;
   heroImage: MediaItem | null;

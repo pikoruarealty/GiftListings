@@ -17,7 +17,9 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-[1280px] gap-xl px-lg py-xl lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8 lg:py-10">
         <div className="flex flex-col gap-sm">
           <p className="text-title-md text-primary">{SITE.name}</p>
-          <p className="max-w-[24rem] text-body-sm text-on-surface-variant">{SITE.shortDescription}</p>
+          <p className="max-w-[24rem] text-body-sm text-on-surface-variant">
+            {SITE.shortDescription}
+          </p>
           <div className="mt-sm flex flex-wrap gap-sm">
             <a
               href={telHref()}
