@@ -1,0 +1,32 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+const OPTIONS = [
+  { value: 'relevance', label: 'Relevance' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'price_asc', label: 'Price: low to high' },
+  { value: 'price_desc', label: 'Price: high to low' },
+  { value: 'possession', label: 'Possession date' },
+] as const;
+
+/** Sort dropdown. `hrefs` are prebuilt on the server so the URL stays the source of truth. */
+export function SortSelect({ value, hrefs }: { value: string; hrefs: Record<string, string> }) {
+  const router = useRouter();
+  return (
+    <label className="flex items-center gap-sm text-label-md text-on-surface-variant">
+      Sort
+      <select
+        value={value}
+        onChange={(e) => router.push(hrefs[e.target.value])}
+        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-label-md text-on-surface"
+      >
+        {OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

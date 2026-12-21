@@ -272,6 +272,14 @@ export interface RegZoneInfo {
   confidence: RegZoneConfidence;
 }
 
+export interface UnitPreview {
+  label: string;
+  carpetAreaSqft: number;
+  priceMinInr: number | null;
+  priceMaxInr: number | null;
+  priceOnRequest: boolean;
+}
+
 /** Everything a card, list row or map pin needs. Open data only. */
 export interface ProjectSummary {
   id: Id;
@@ -297,6 +305,8 @@ export interface ProjectSummary {
   configurationLabels: string[];
   areaMinSqft: number | null;
   areaMaxSqft: number | null;
+  /** First unit types for list cards (label, carpet area, sale price). Open data only. */
+  unitPreview: UnitPreview[];
   /** Lowest sale rate per sq ft across configurations (derived; null when on request). */
   ratePerSqftMinInr: number | null;
   /** Primary RERA registration number, shown on cards and the legal block. */
@@ -414,6 +424,12 @@ export interface Page<T> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+/** A popular search: a label plus the /listings URL params it applies. */
+export interface PopularSearch {
+  label: string;
+  params: Record<string, string>;
 }
 
 export interface SearchSuggestion {

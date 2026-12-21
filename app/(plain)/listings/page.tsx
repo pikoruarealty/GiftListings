@@ -1,43 +1,130 @@
 import type { Metadata } from 'next';
-import { getProjectRepository } from '@/data';
+import Link from 'next/link';
+import { getBlockRepository, getProjectRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
-import { ProjectCard } from '@/components/ui/project-card';
+import { FilterBar } from '@/components/listings/filter-bar';
+import { ListingCard } from '@/components/listings/listing-card';
+import { SortSelect } from '@/components/listings/sort-select';
+import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
-import { parseMode } from '@/lib/rules';
+import { LinkButton } from '@/components/ui/button';
+import { pluralise } from '@/lib/format';
+import {
+  listingsHref,
+  parseListingsParams,
+  toProjectQuery,
+  type RawParams,
+} from '@/lib/listings-params';
+import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Projects in GIFT City',
-  description: 'Residential and commercial projects across GIFT City, Gandhinagar.',
-  path: '/listings',
-});
+type Props = { searchParams: Promise<RawParams> };
 
-// Phase 1 scaffold. Filters, sorting, loading and empty states arrive in Phase 2A.
-export default async function ListingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ mode?: string; q?: string }>;
-}) {
-  const sp = await searchParams;
-  const mode = parseMode(sp.mode);
-  const { items } = await getProjectRepository().list({ mode, text: sp.q, pageSize: 24 });
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const p = parseListingsParams(await searchParams);
+  const noun = p.mode === 'commercial' ? 'commercial' : 'residential';
+  // Filtered views are not separate pages for search engines: one canonical, filtered ones noindex.
+  const filtered = listingsHref(p) !== '/listings';
+  return pageMetadata({
+    title: `${noun === 'commercial' ? 'Commercial' : 'Residential'} projects in GIFT City`,
+    description: `Browse ${noun} projects across GIFT City, Gandhinagar.`,
+    path: '/listings',
+    noindex: filtered,
+    follow: true,
+  });
+}
+
+export default async function ListingsPage({ searchParams }: Props) {
+  const p = parseListingsParams(await searchParams);
+  const blockRepo = getBlockRepository();
+  const block = p.blockSlug ? await blockRepo.getBySlug(p.blockSlug, p.mode) : null;
+  const { items, total, page, pageSize } = await getProjectRepository().list(
+    toProjectQuery(p, block?.id),
+  );
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  const title = [
+    p.mode === 'commercial' ? 'Commercial' : 'Residential',
+    p.offer ? OFFER_MODE_LABEL[p.offer] : null,
+    block?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const sortHrefs = Object.fromEntries(
+    ['relevance', 'newest', 'price_asc', 'price_desc', 'possession'].map((s) => [
+      s,
+      listingsHref(p, { sort: s === 'relevance' ? undefined : s }),
+    ]),
+  );
+  const clear = p.mode === 'commercial' ? '/listings?mode=commercial' : '/listings';
+
   return (
     <>
-      <BackHeader title="Listings" backHref="/" />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-xl lg:px-8">
-        <h1 className="hidden text-headline-lg text-on-surface lg:block">Projects in GIFT City</h1>
+      <BackHeader title={title} backHref="/" />
+      <div className="mx-auto w-full max-w-[1280px] px-lg py-md lg:px-8 lg:py-6">
+        <Breadcrumbs crumbs={[{ name: 'Home', path: '/' }, { name: 'Listings' }]} />
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-md">
+          {p.mode === 'commercial' ? 'Commercial' : 'Residential'} projects in GIFT City
+        </h1>
+
+        <div className="mt-sm">
+          <FilterBar p={p} />
+        </div>
+
+        <div className="mt-md flex items-center justify-between gap-md">
+          <p className="text-title-sm text-on-surface" aria-live="polite">
+            {pluralise(total, 'project')}
+            {p.q ? ` for “${p.q}”` : ''}
+          </p>
+          <SortSelect value={p.sort} hrefs={sortHrefs} />
+        </div>
+
         {items.length === 0 ? (
           <EmptyState
-            title="No projects found"
-            description="Try a different search or clear the filters."
+            className="mt-lg"
+            title="No projects match"
+            description="Try removing a filter or searching for something broader."
+            action={
+              <LinkButton href={clear} variant="secondary">
+                Clear all filters
+              </LinkButton>
+            }
           />
         ) : (
-          <div className="mt-lg grid gap-md lg:grid-cols-3 sm:grid-cols-2">
-            {items.map((p) => (
-              <ProjectCard key={p.id} project={p} mode={mode} />
+          <div className="mt-md grid gap-md lg:grid-cols-3 md:grid-cols-2">
+            {items.map((project, i) => (
+              <ListingCard key={project.id} project={project} mode={p.mode} priority={i === 0} />
             ))}
           </div>
         )}
+
+        {pages > 1 ? (
+          <nav aria-label="Pagination" className="mt-lg flex items-center justify-between">
+            {page > 1 ? (
+              <Link
+                href={listingsHref(p, { page: String(page - 1) })}
+                className="inline-flex min-h-[44px] items-center text-label-lg text-primary"
+              >
+                Previous
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-label-md text-on-surface-variant">
+              Page {page} of {pages}
+            </span>
+            {page < pages ? (
+              <Link
+                href={listingsHref(p, { page: String(page + 1) })}
+                className="inline-flex min-h-[44px] items-center text-label-lg text-primary"
+              >
+                Next
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        ) : null}
       </div>
     </>
   );

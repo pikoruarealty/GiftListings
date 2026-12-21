@@ -35,12 +35,68 @@
     }
   ],
   "popularSearches": {
-    "residential": ["3 BHK in Block 41", "Ready to move apartments", "New launches", "Penthouses"],
+    "residential": [
+      {
+        "label": "3 BHK in Block 41",
+        "params": {
+          "mode": "residential",
+          "bedrooms": "3",
+          "block": "block-41-zone-4"
+        }
+      },
+      {
+        "label": "Ready to move",
+        "params": {
+          "mode": "residential",
+          "stage": "ready_to_move"
+        }
+      },
+      {
+        "label": "New launches",
+        "params": {
+          "mode": "residential",
+          "stage": "new_launch"
+        }
+      },
+      {
+        "label": "Penthouses",
+        "params": {
+          "mode": "residential",
+          "kind": "penthouse"
+        }
+      }
+    ],
     "commercial": [
-      "Office in Block 14",
-      "Full floor plates",
-      "Retail showrooms",
-      "Managed workspaces"
+      {
+        "label": "Office in Block 14",
+        "params": {
+          "mode": "commercial",
+          "kind": "office",
+          "block": "block-14-zone-1"
+        }
+      },
+      {
+        "label": "SEZ offices",
+        "params": {
+          "mode": "commercial",
+          "kind": "office",
+          "zone": "sez"
+        }
+      },
+      {
+        "label": "For lease",
+        "params": {
+          "mode": "commercial",
+          "offer": "lease"
+        }
+      },
+      {
+        "label": "Full floor plates",
+        "params": {
+          "mode": "commercial",
+          "kind": "full_floor_plate"
+        }
+      }
     ]
   }
 }

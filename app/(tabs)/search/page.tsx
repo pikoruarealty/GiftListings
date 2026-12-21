@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { getProjectRepository } from '@/data';
-import { ChipLink, ChipRow } from '@/components/ui/chip';
-import { SectionBand, SectionHeading } from '@/components/ui/section-band';
+import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { TabHeader } from '@/components/layout/tab-header';
+import { SearchScreen } from '@/components/search/search-screen';
+import { pluralise } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = pageMetadata({
@@ -11,20 +12,39 @@ export const metadata: Metadata = pageMetadata({
   path: '/search',
 });
 
-// Phase 1 scaffold. Search box, recent searches and suggestions arrive in Phase 2A.
 export default async function SearchPage() {
-  const popular = await getProjectRepository().listPopularSearches('residential');
+  const projects = getProjectRepository();
+  const [res, com, list, devs, blocks] = await Promise.all([
+    projects.listPopularSearches('residential'),
+    projects.listPopularSearches('commercial'),
+    projects.list({ mode: 'residential', pageSize: 3 }),
+    getDeveloperRepository().list(),
+    getBlockRepository().listBlocks('residential'),
+  ]);
   return (
-    <SectionBand tone="white">
-      <h1 className="text-headline-lg text-on-surface">Search</h1>
-      <SectionHeading title="Popular searches" as="h2" />
-      <ChipRow>
-        {popular.map((q) => (
-          <ChipLink key={q} href={`/listings?q=${encodeURIComponent(q)}`}>
-            {q}
-          </ChipLink>
-        ))}
-      </ChipRow>
-    </SectionBand>
+    <>
+      <TabHeader title="Search" />
+      <h1 className="sr-only">Search</h1>
+      <SearchScreen
+        popular={[...res.slice(0, 2), ...com.slice(0, 2)]}
+        projects={list.items.map((p) => ({
+          label: p.name,
+          sublabel: p.block.name,
+          href: `/projects/${p.slug}`,
+        }))}
+        developers={devs.map((d) => ({
+          label: d.name,
+          sublabel: pluralise(d.publishedProjectCount, 'project'),
+          href: `/developers/${d.slug}`,
+        }))}
+        blocks={blocks
+          .filter((b) => b.projectCount > 0)
+          .map((b) => ({
+            label: b.name,
+            sublabel: pluralise(b.projectCount, 'project'),
+            href: `/blocks/${b.slug}`,
+          }))}
+      />
+    </>
   );
 }

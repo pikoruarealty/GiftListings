@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
  * stay compact but remain easy to tap.
  */
 const base =
-  'relative inline-flex min-h-[40px] shrink-0 items-center gap-xs whitespace-nowrap rounded-full border px-md text-label-lg after:absolute after:-inset-y-[2px] after:inset-x-0 after:content-[""]';
+  'relative inline-flex min-h-[40px] shrink-0 items-center gap-xs whitespace-nowrap rounded-full border px-md text-label-lg font-medium after:absolute after:-inset-y-[2px] after:inset-x-0 after:content-[""]';
 const on = 'border-primary bg-primary-container text-on-primary-container';
 const off =
   'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary';

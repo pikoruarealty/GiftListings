@@ -52,7 +52,7 @@ export function ProjectImage({
         className={cn('object-cover', imageClassName)}
       />
       {showImpressionLabel && media?.isArtistImpression ? (
-        <span className="absolute top-sm right-sm rounded-sm bg-scrim/70 px-sm py-[2px] text-label-sm text-white">
+        <span className="absolute bottom-sm left-sm rounded-sm bg-scrim/70 px-sm py-[2px] text-label-sm text-white">
           Artist impression
         </span>
       ) : null}

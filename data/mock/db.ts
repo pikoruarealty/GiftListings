@@ -4,6 +4,7 @@ import homeSeed from '../seed/home.json';
 import placesSeed from '../seed/places.json';
 import projectsSeed from '../seed/projects.json';
 import unlockedSeed from '../seed/unlocked.json';
+import type { PopularSearch } from '../types';
 import type {
   AmenityRow,
   BlockRow,
@@ -46,7 +47,10 @@ export const db = {
   paymentPlanProjects: contentSeed.paymentPlanProjects as PaymentPlanProjectRow[],
   installments: contentSeed.paymentInstallments as InstallmentRow[],
   featured: homeSeed.featuredSlots as unknown as FeaturedSlotRow[],
-  popularSearches: homeSeed.popularSearches as Record<'residential' | 'commercial', string[]>,
+  popularSearches: homeSeed.popularSearches as unknown as Record<
+    'residential' | 'commercial',
+    PopularSearch[]
+  >,
   unlocked: unlockedSeed as unknown as UnlockedSeed,
 };
 

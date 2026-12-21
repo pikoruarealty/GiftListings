@@ -7,6 +7,7 @@ import type {
   ProjectQuery,
   ProjectSummary,
   ProjectUnlocked,
+  PopularSearch,
   SearchSuggestion,
   VerificationToken,
 } from '../types';
@@ -36,7 +37,7 @@ export interface ProjectRepository {
   listAllSlugs(): Promise<{ slug: string; updatedAt: string }[]>;
   suggest(text: string, mode: Mode, limit: number): Promise<SearchSuggestion[]>;
   /** Derived from search activity in the real system; static for the mock. */
-  listPopularSearches(mode: Mode): Promise<string[]>;
+  listPopularSearches(mode: Mode): Promise<PopularSearch[]>;
   /** OTP-gated: price sheet, brochure PDF, gated documents, exact unit availability. */
   getUnlocked(projectId: Id, token: VerificationToken): Promise<ProjectUnlocked>;
 }

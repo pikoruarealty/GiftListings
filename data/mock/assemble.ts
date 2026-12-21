@@ -126,6 +126,13 @@ export function toSummary(p: ProjectRow): ProjectSummary {
     configurationLabels: configs.map((c) => c.label),
     areaMinSqft: configs.length ? Math.min(...configs.map((c) => c.carpetAreaSqft)) : null,
     areaMaxSqft: configs.length ? Math.max(...configs.map((c) => c.carpetAreaSqft)) : null,
+    unitPreview: configs.slice(0, 3).map((c) => ({
+      label: c.label,
+      carpetAreaSqft: c.carpetAreaSqft,
+      priceOnRequest: c.priceOnRequest || !c.offerModes.includes('buy'),
+      priceMinInr: c.priceOnRequest || !c.offerModes.includes('buy') ? null : c.priceMinInr,
+      priceMaxInr: c.priceOnRequest || !c.offerModes.includes('buy') ? null : c.priceMaxInr,
+    })),
     ratePerSqftMinInr: priced.some((c) => c.ratePerSqftInr)
       ? Math.min(...priced.filter((c) => c.ratePerSqftInr).map((c) => c.ratePerSqftInr!))
       : null,
