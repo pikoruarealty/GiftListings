@@ -1,3 +1,4 @@
+// MOCK-DATA: straight-line estimates. Replace with a routing provider.
 import commuteSeed from '../seed/commute.json';
 import type { CommuteService } from '../repositories/commute-service';
 import type { CommuteQuery, TimeOfDay, TravelMode } from '../types';

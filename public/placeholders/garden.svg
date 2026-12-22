@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Garden">
+  <rect width="1200" height="800" fill="#E9F5EC"/>
+  <rect x="0" y="520" width="1200" height="216" fill="#A9D5B4"/>
+  <path d="M520 736 L580 520 H620 L700 736 Z" fill="#EDE7DA"/>
+  <circle cx="250" cy="420" r="120" fill="#2F7D4A"/><rect x="238" y="520" width="24" height="90" fill="#6B4F32"/>
+  <circle cx="900" cy="380" r="150" fill="#3B9159"/><rect x="886" y="510" width="28" height="110" fill="#6B4F32"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Garden</text>
+</svg>

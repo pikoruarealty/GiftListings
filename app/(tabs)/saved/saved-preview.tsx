@@ -1,5 +1,7 @@
 'use client';
 
+import { Building2 } from 'lucide-react';
+import { LinkButton } from '@/components/ui/button';
 import { useDevice } from '@/components/providers/device-provider';
 import { EmptyState } from '@/components/ui/empty-state';
 
@@ -12,6 +14,12 @@ export function SavedPreview() {
         className="mt-lg"
         title="Nothing saved yet"
         description="Tap the heart on a project to keep it here. Saved projects stay on this device."
+        action={
+          <LinkButton href="/listings">
+            <Building2 className="size-4" aria-hidden="true" />
+            Browse projects
+          </LinkButton>
+        }
       />
     );
   }

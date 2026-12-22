@@ -1,3 +1,4 @@
+// MOCK-DATA: stand-in block pictures, until blocks have images.
 import type { LandUse } from '@/data/types';
 
 /** Blocks have no photo in the schema, so the UI shows a labelled placeholder by land use. */

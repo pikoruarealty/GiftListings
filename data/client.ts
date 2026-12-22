@@ -1,3 +1,4 @@
+// MOCK-DATA: browser-side swap point. Return the real OTP and lead services here.
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
 import { mockLeadService } from './mock/lead-service';
 import { mockOtpService } from './mock/otp-service';

@@ -11,6 +11,7 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
   return (
     <ProjectLink
       slug={project.slug}
+      mode={mode}
       className="flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto lg:flex-row lg:rounded-xl"
     >
       <ProjectImage

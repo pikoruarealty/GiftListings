@@ -1,3 +1,4 @@
+// MOCK-DATA: unsigned token anyone can forge. Replace with a real server session.
 import type { VerificationToken } from '../types';
 
 /**

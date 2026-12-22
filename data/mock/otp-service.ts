@@ -1,3 +1,4 @@
+// MOCK-DATA: accepts a fixed code and sends nothing. Replace before launch.
 import type { OtpService } from '../repositories/otp-service';
 import { issueMockToken } from './token';
 

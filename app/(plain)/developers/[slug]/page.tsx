@@ -43,7 +43,7 @@ export default async function DeveloperPage({ params }: Props) {
         {dev.about ? (
           <p className="mt-xs text-body-md text-on-surface-variant">{dev.about}</p>
         ) : null}
-        <div className="mt-lg grid gap-md lg:grid-cols-3 sm:grid-cols-2">
+        <div className="mt-lg grid gap-md sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
             <ProjectCard
               key={p.id}

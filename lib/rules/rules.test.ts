@@ -33,9 +33,9 @@ describe('SEZ/DTA tag (schema rule 4)', () => {
   it('never appears on a residential project, even in commercial mode', () => {
     expect(regZoneTag(dta, 'residential', 'commercial')).toBeNull();
   });
-  it('always carries its confidence level in commercial mode', () => {
+  it('shows a confirmed zone plainly and qualifies anything less', () => {
     expect(regZoneTag(sez, 'commercial', 'commercial')).toMatchObject({
-      text: 'SEZ · Confirmed',
+      text: 'SEZ',
       subtypeLabel: 'Non-processing area',
     });
     expect(regZoneTag(dta, 'retail', 'commercial')?.text).toBe('DTA · Likely');

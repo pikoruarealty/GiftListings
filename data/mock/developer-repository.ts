@@ -1,3 +1,4 @@
+// MOCK-DATA: replace with the real developer repository.
 import type { DeveloperRepository } from '../repositories/developer-repository';
 import { projectsInMode, toSummary } from './assemble';
 import { db } from './db';

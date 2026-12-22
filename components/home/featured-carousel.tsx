@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { cn } from '@/lib/utils';
+import type { Mode } from '@/data/types';
 
 export interface HeroSlide {
   slug: string;
@@ -20,7 +21,7 @@ export interface HeroSlide {
  * autoplays every 5s, pauses on hover/touch/focus, and does not autoplay for people
  * who prefer reduced motion. Only the first slide is eager-loaded.
  */
-export function FeaturedCarousel({ slides }: { slides: HeroSlide[] }) {
+export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: Mode }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -63,6 +64,7 @@ export function FeaturedCarousel({ slides }: { slides: HeroSlide[] }) {
           <ProjectLink
             key={s.slug}
             slug={s.slug}
+            mode={mode}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${slides.length}: ${s.name} (opens in a new tab)`}
             className="relative block h-full w-full shrink-0 snap-start"

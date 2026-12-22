@@ -1,0 +1,146 @@
+'use client';
+
+import { Fragment, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { LayoutPanelTop, CalendarDays } from 'lucide-react';
+import { Area, Rate } from '@/components/ui/area-text';
+import { Chip, ChipRow } from '@/components/ui/chip';
+import { PRICE_ON_REQUEST, formatInrRange, pluralise } from '@/lib/format';
+import { unitGroup, unitTitle } from '@/lib/project';
+import { OFFER_MODE_LABEL } from '@/lib/rules';
+import type { Configuration, MediaItem } from '@/data/types';
+import { CallLink, WhatsAppLink } from './contact-links';
+import { LeadButton } from './lead-button';
+import { ProjectSection } from './project-section';
+
+const FloorPlanSheet = dynamic(() => import('./floor-plan-sheet'), { ssr: false });
+
+/** Unit types as square cards: a swipe row on phones, a grid on desktop. */
+export function UnitsSection({
+  units,
+  floorPlans,
+  totalUnits,
+  projectName,
+}: {
+  units: Configuration[];
+  floorPlans: MediaItem[];
+  totalUnits: number | null;
+  projectName: string;
+}) {
+  const [group, setGroup] = useState('All');
+  const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
+  const groups = ['All', ...new Set(units.map(unitGroup))];
+  const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
+
+  return (
+    <ProjectSection
+      id="units"
+      title="Units and floor plans"
+      tone="plain"
+      aside={totalUnits ? pluralise(totalUnits, 'unit') : null}
+    >
+      {groups.length > 2 ? (
+        <ChipRow>
+          {groups.map((g) => (
+            <Chip key={g} selected={group === g} onClick={() => setGroup(g)}>
+              {g}
+            </Chip>
+          ))}
+        </ChipRow>
+      ) : null}
+
+      <ul className="relative -mx-lg no-scrollbar flex snap-x snap-mandatory scroll-px-lg gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3">
+        {visible.map((unit) => {
+          const title = unitTitle(unit);
+          const plan = floorPlans.find((m) => m.id === unit.floorPlanMediaId);
+          const forSale = unit.offerModes.includes('buy') && unit.priceMinInr != null;
+          const others = unit.offerModes.filter((m) => m !== 'buy');
+          const otherNames = others.map((m) => OFFER_MODE_LABEL[m]).join(' / ');
+          // The band says what the price is for, so no separate Buy / Lease tag is needed.
+          const priceLabel = unit.offerModes.includes('buy') ? 'Sale price' : `${otherNames} price`;
+          const details = [
+            forSale && unit.ratePerSqftInr ? (
+              <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
+            ) : null,
+            unit.offerModes.includes('buy') && others.length ? `${otherNames} on request` : null,
+          ].filter(Boolean);
+          return (
+            <li
+              key={unit.id}
+              className="flex aspect-square w-[280px] shrink-0 snap-start flex-col justify-between gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-lg lg:w-auto"
+            >
+              <div className="flex items-start justify-between gap-sm">
+                <h3 className="text-title-lg text-on-surface">{title}</h3>
+                {plan ? (
+                  <button
+                    type="button"
+                    onClick={() => setOpen({ plan, title })}
+                    aria-label={`Floor plan of ${title}`}
+                    title="Floor plan"
+                    className="-my-[11px] -mr-md inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-tint"
+                  >
+                    <LayoutPanelTop className="size-5" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+
+              <dl className="grid grid-cols-2 divide-x divide-outline-variant">
+                <div className="pr-sm">
+                  <dt className="text-label-md text-on-surface-variant">Carpet</dt>
+                  <dd className="text-title-sm text-on-surface tabular-nums">
+                    <Area sqft={unit.carpetAreaSqft} />
+                  </dd>
+                </div>
+                {unit.superBuiltUpAreaSqft ? (
+                  <div className="pl-md">
+                    <dt className="text-label-md text-on-surface-variant">Super built-up</dt>
+                    <dd className="text-title-sm text-on-surface tabular-nums">
+                      <Area sqft={unit.superBuiltUpAreaSqft} />
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+
+              <div className="rounded-md bg-surface-container-low px-md py-sm">
+                <p className="text-label-md text-on-surface-variant">{priceLabel}</p>
+                <p className="text-title-md text-on-surface tabular-nums">
+                  {forSale ? formatInrRange(unit.priceMinInr, unit.priceMaxInr) : PRICE_ON_REQUEST}
+                </p>
+                {details.length ? (
+                  <p className="text-label-md text-on-surface-variant">
+                    {details.map((d, i) => (
+                      <Fragment key={i}>
+                        {i ? ' · ' : null}
+                        {d}
+                      </Fragment>
+                    ))}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="flex gap-md">
+                <WhatsAppLink
+                  iconOnly
+                  about={title}
+                  message={`Hi, I am interested in the ${title} at ${projectName}.`}
+                />
+                <CallLink iconOnly variant="primary" label={`Call about ${title}`} />
+                <LeadButton
+                  intent="visit"
+                  variant="secondary"
+                  configurationId={unit.id}
+                  className="flex-1 gap-xs px-xs"
+                >
+                  <CalendarDays className="size-4" aria-hidden="true" />
+                  Book visit<span className="sr-only"> for {title}</span>
+                </LeadButton>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {open ? <FloorPlanSheet {...open} isOpen onClose={() => setOpen(null)} /> : null}
+    </ProjectSection>
+  );
+}

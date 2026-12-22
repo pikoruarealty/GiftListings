@@ -1,5 +1,5 @@
 {
-  "_note": "SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders. Gated data: only returned after OTP verification.",
+  "_note": "MOCK-DATA: replace with real data. SAMPLE DATA for UI development. Names, numbers and RERA numbers are fictional placeholders. Gated data: only returned after OTP verification.",
   "projects": {
     "prj-skyline": {
       "configurationAvailability": {

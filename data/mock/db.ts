@@ -1,3 +1,4 @@
+// MOCK-DATA: loads the sample JSON in data/seed.
 import contentSeed from '../seed/content.json';
 import developersSeed from '../seed/developers.json';
 import homeSeed from '../seed/home.json';

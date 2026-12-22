@@ -1,3 +1,4 @@
+// MOCK-DATA: builds read models from seed rows. The real repositories replace it.
 import { ADVISOR } from '@/lib/config/site';
 import { isProjectInMode } from '@/lib/rules/mode';
 import type {

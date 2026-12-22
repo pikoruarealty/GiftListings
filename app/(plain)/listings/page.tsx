@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -7,9 +8,9 @@ import {
   getProjectRepository,
 } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
-import { FilterBar } from '@/components/listings/filter-bar';
+import { ActiveFilters } from '@/components/listings/active-filters';
+import { FiltersButton } from '@/components/listings/filters-button';
 import { ListingCard } from '@/components/listings/listing-card';
-import { MoreFilters } from '@/components/listings/more-filters';
 import { SortSelect } from '@/components/listings/sort-select';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -81,19 +82,18 @@ export default async function ListingsPage({ searchParams }: Props) {
           {p.mode === 'commercial' ? 'Commercial' : 'Residential'} projects in GIFT City
         </h1>
 
-        <div className="mt-sm">
-          <FilterBar p={p} />
-          <div className="mt-xs">
-            <MoreFilters params={p} options={options} destinations={destinations} />
-          </div>
-        </div>
-
-        <div className="mt-md flex items-center justify-between gap-md">
+        {/* One toolbar: how many, then the two ways to change the list. */}
+        <div className="mt-sm flex flex-wrap items-center justify-between gap-sm border-b border-outline-variant pb-sm">
           <p className="text-title-sm text-on-surface" aria-live="polite">
             {pluralise(total, 'project')}
-            {p.q ? ` for “${p.q}”` : ''}
           </p>
-          <SortSelect value={p.sort} hrefs={sortHrefs} />
+          <div className="flex items-center gap-sm">
+            <FiltersButton params={p} options={options} destinations={destinations} total={total} />
+            <SortSelect value={p.sort} hrefs={sortHrefs} />
+          </div>
+        </div>
+        <div className="mt-sm empty:hidden">
+          <ActiveFilters params={p} names={{ ...options, destinations }} />
         </div>
 
         {items.length === 0 ? (
@@ -103,12 +103,13 @@ export default async function ListingsPage({ searchParams }: Props) {
             description="Try removing a filter or searching for something broader."
             action={
               <LinkButton href={clear} variant="secondary">
-                Clear all filters
+                <X className="size-4" aria-hidden="true" />
+                Clear filters
               </LinkButton>
             }
           />
         ) : (
-          <div className="mt-md grid gap-md lg:grid-cols-3 md:grid-cols-2">
+          <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((project, i) => (
               <ListingCard
                 key={project.id}
@@ -130,8 +131,9 @@ export default async function ListingsPage({ searchParams }: Props) {
             {page > 1 ? (
               <Link
                 href={listingsHref(p, { page: String(page - 1) })}
-                className="inline-flex min-h-[44px] items-center text-label-lg text-primary"
+                className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary"
               >
+                <ChevronLeft className="size-4" aria-hidden="true" />
                 Previous
               </Link>
             ) : (
@@ -143,9 +145,10 @@ export default async function ListingsPage({ searchParams }: Props) {
             {page < pages ? (
               <Link
                 href={listingsHref(p, { page: String(page + 1) })}
-                className="inline-flex min-h-[44px] items-center text-label-lg text-primary"
+                className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary"
               >
                 Next
+                <ChevronRight className="size-4" aria-hidden="true" />
               </Link>
             ) : (
               <span />

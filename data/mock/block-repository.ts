@@ -1,3 +1,4 @@
+// MOCK-DATA: replace with the real block repository.
 import type { BlockRepository } from '../repositories/block-repository';
 import { blockSlug, projectsInMode, toBlockSummary, toSummary } from './assemble';
 import { db } from './db';

@@ -1,3 +1,4 @@
+import { Building2, House } from 'lucide-react';
 import { AppFrame } from '@/components/layout/app-frame';
 import { DesktopHeader } from '@/components/layout/desktop-header';
 import { SiteFooter } from '@/components/layout/site-footer';
@@ -16,9 +17,13 @@ export default function NotFound() {
           This page does not exist or the project is no longer listed.
         </p>
         <div className="flex gap-sm">
-          <LinkButton href="/">Home</LinkButton>
+          <LinkButton href="/">
+            <House className="size-4" aria-hidden="true" />
+            Home
+          </LinkButton>
           <LinkButton href="/listings" variant="secondary">
-            Browse listings
+            <Building2 className="size-4" aria-hidden="true" />
+            Listings
           </LinkButton>
         </div>
       </main>

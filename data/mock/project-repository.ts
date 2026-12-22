@@ -1,4 +1,7 @@
+// MOCK-DATA: replace with the real project repository.
 import { isProjectInMode } from '@/lib/rules/mode';
+import { offerModesForMode } from '@/lib/rules/offer-modes';
+import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
   FeaturedSlot,
@@ -229,6 +232,9 @@ export const mockProjectRepository: ProjectRepository = {
 
   async listFilterOptions(mode): Promise<FilterOptions> {
     const rows = projectsInMode(mode);
+    const configs = rows.flatMap((p) => configsOf(p.id));
+    const has = <T, U extends T>(values: T[], all: readonly U[]) =>
+      all.filter((v) => values.includes(v));
     const ids = new Set(rows.map((p) => p.id));
     const amenityIds = new Set(
       db.projectAmenities.filter((a) => ids.has(a.projectId)).map((a) => a.amenityId),
@@ -253,6 +259,29 @@ export const mockProjectRepository: ProjectRepository = {
           rows.flatMap((p) => (p.possessionDate ? [Number(p.possessionDate.slice(0, 4))] : [])),
         ),
       ].sort(),
+      offerModes: has(
+        configs.flatMap((c) => c.offerModes),
+        offerModesForMode(mode),
+      ),
+      stages: has(
+        rows.map((p) => p.stage),
+        ['upcoming', 'new_launch', 'under_construction', 'ready_to_move'] as const,
+      ),
+      bedrooms: [...new Set(configs.flatMap((c) => (c.bedrooms == null ? [] : [c.bedrooms])))].sort(
+        (a, b) => a - b,
+      ),
+      unitKinds: has(
+        configs.map((c) => c.unitKind),
+        MODE_UNIT_KINDS[mode],
+      ),
+      zones:
+        mode === 'commercial'
+          ? has(
+              rows.map((p) => p.regZone),
+              ['sez', 'dta'] as const,
+            )
+          : [],
+      hasSalePrices: configs.some((c) => c.offerModes.includes('buy') && !c.priceOnRequest),
     };
   },
 

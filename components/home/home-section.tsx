@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -40,11 +41,12 @@ export function HomeSection({
             <Link
               href={href}
               className={cn(
-                '-mr-sm inline-flex min-h-[44px] items-center rounded-md px-sm text-label-md text-primary hover:underline',
+                '-mr-sm inline-flex min-h-[44px] items-center rounded-md px-sm text-label-lg text-primary hover:underline',
                 hrefDesktopOnly && 'hidden lg:inline-flex',
               )}
             >
               {hrefLabel}
+              <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
           ) : null}
         </div>

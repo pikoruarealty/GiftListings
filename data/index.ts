@@ -1,3 +1,4 @@
+// MOCK-DATA: server-side swap point. Return the real repositories here.
 import 'server-only';
 import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';

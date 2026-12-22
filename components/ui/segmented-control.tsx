@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'min-h-[44px] flex-1 rounded-[10px] px-lg text-label-lg',
+              'min-h-[44px] flex-1 rounded-[10px] px-lg text-label-lg whitespace-nowrap',
               active
                 ? 'bg-surface-container-lowest text-primary shadow-sm'
                 : 'text-on-surface-variant hover:text-on-surface',

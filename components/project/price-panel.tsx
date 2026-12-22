@@ -1,0 +1,190 @@
+import { BedDouble, HardHat, MapPin, Tag, FileDown, IndianRupee } from 'lucide-react';
+import { AreaRange, Rate } from '@/components/ui/area-text';
+import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
+import { ADVISOR, CONTACT } from '@/lib/config/site';
+import { PRICE_ON_REQUEST, formatDistanceKm, formatInrRange } from '@/lib/format';
+import { monogram } from '@/lib/placeholders';
+import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
+import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
+import type { ProjectDetail } from '@/data/types';
+import { CallLink, WhatsAppLink } from './contact-links';
+import { LeadButton, VisitButton } from './lead-button';
+
+/** The price summary (first card), the desktop side card with the actions, and the phone bar. */
+
+function priceText(project: ProjectDetail): string {
+  return project.priceMinInr == null
+    ? PRICE_ON_REQUEST
+    : formatInrRange(project.priceMinInr, project.priceMaxInr);
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-body-sm text-on-surface-variant">{label}</dt>
+      <dd className="text-title-sm break-words text-on-surface tabular-nums">{children}</dd>
+    </div>
+  );
+}
+
+export function SummaryCard({ project }: { project: ProjectDetail }) {
+  const units = project.configurations;
+  const carpet = minMax(units.map((u) => u.carpetAreaSqft));
+  const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
+  const offers = offerModesOf(units);
+  const notForSale = offers.filter((m) => m !== 'buy');
+  const metro = project.nearbyPlaces.find((n) => n.category === 'metro');
+  const groups = [...new Set(units.map(unitGroup))];
+
+  return (
+    <section
+      aria-label="Price and key facts"
+      className="flex flex-col gap-md border-y border-outline-variant bg-surface-container-lowest p-lg lg:rounded-lg lg:border lg:p-xl"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-md">
+        <div>
+          <p className="text-label-md text-on-surface-variant">
+            {project.priceMinInr == null ? 'Price' : 'Indicative price range'}
+          </p>
+          <p className="text-headline-lg text-on-surface tabular-nums">{priceText(project)}</p>
+        </div>
+        <AreaUnitToggle />
+      </div>
+
+      <p className="text-title-sm text-on-surface">{projectHeadline(units, project.block.name)}</p>
+
+      <ul className="flex flex-wrap gap-x-xl gap-y-sm rounded-md bg-surface-container-low px-md py-md text-body-md text-on-surface">
+        {groups.length ? (
+          <li className="flex items-center gap-sm">
+            <BedDouble className="size-4 text-on-surface-variant" aria-hidden="true" />
+            {groups.join(', ')}
+          </li>
+        ) : null}
+        {offers.length ? (
+          <li className="flex items-center gap-sm">
+            <Tag className="size-4 text-on-surface-variant" aria-hidden="true" />
+            {offers.map((m) => OFFER_MODE_LABEL[m]).join(' / ')}
+          </li>
+        ) : null}
+        <li className="flex items-center gap-sm">
+          <HardHat className="size-4 text-on-surface-variant" aria-hidden="true" />
+          {STAGE_LABEL[project.stage]}
+        </li>
+      </ul>
+
+      <dl className="grid grid-cols-2 gap-lg border-t border-outline-variant pt-md lg:grid-cols-3">
+        {carpet.min != null ? (
+          <Fact label="Carpet area">
+            <AreaRange min={carpet.min} max={carpet.max} />
+          </Fact>
+        ) : null}
+        {superBuilt.min != null ? (
+          <Fact label="Super built-up area">
+            <AreaRange min={superBuilt.min} max={superBuilt.max} />
+          </Fact>
+        ) : null}
+        <Fact label="Base rate">
+          {project.ratePerSqftMinInr ? (
+            <>
+              From <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
+            </>
+          ) : (
+            PRICE_ON_REQUEST
+          )}
+        </Fact>
+        <Fact label="Unit types">{units.length}</Fact>
+        {notForSale.length ? (
+          <Fact label={`${notForSale.map((m) => OFFER_MODE_LABEL[m]).join(' / ')} price`}>
+            {PRICE_ON_REQUEST}
+          </Fact>
+        ) : null}
+        {project.reraRegistrationNo ? (
+          <Fact label="RERA registration">
+            <span className="text-label-md">{project.reraRegistrationNo}</span>
+          </Fact>
+        ) : null}
+      </dl>
+
+      {metro ? (
+        <p className="flex items-center gap-sm border-t border-outline-variant pt-md text-body-md text-on-surface">
+          <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          {formatDistanceKm(metro.distanceKm)} from {metro.name}
+        </p>
+      ) : null}
+
+      {/* On desktop these sit in the side card next to it. */}
+      <div className="flex flex-col gap-sm border-t border-outline-variant pt-md lg:hidden">
+        <VisitButton />
+        <div className="grid grid-cols-2 gap-sm">
+          <CallLink label="Call now" variant="primary" className="min-h-[52px]" />
+          <LeadButton intent="price" variant="secondary">
+            <IndianRupee className="size-4" aria-hidden="true" />
+            Get price
+          </LeadButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function SideCard({ message }: { message: string }) {
+  return (
+    <aside
+      aria-label="Contact and enquiry"
+      className="hidden lg:sticky lg:top-[76px] lg:flex lg:max-h-[calc(100dvh-100px)] lg:flex-col lg:gap-md lg:self-start lg:overflow-y-auto lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-xl"
+    >
+      <div className="flex items-center gap-md rounded-md border border-outline-variant bg-primary-tint p-md">
+        <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-title-sm text-on-primary">
+          {monogram(ADVISOR.name)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-title-sm text-on-surface">{ADVISOR.name}</p>
+          <p className="text-label-md text-on-surface-variant">
+            Project advisor · {CONTACT.phoneDisplay}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-sm">
+        <CallLink
+          label="Call now"
+          accessibleName={`Call now on ${CONTACT.phoneDisplay}`}
+          variant="primary"
+          className="min-h-[52px] w-full"
+        />
+        <VisitButton />
+        <div className="grid grid-cols-2 gap-sm">
+          <LeadButton intent="price" variant="secondary" className="px-sm">
+            <IndianRupee className="size-4" aria-hidden="true" />
+            Get price
+          </LeadButton>
+          <LeadButton intent="brochure" variant="secondary" className="px-sm">
+            <FileDown className="size-4" aria-hidden="true" />
+            Brochure
+          </LeadButton>
+        </div>
+        <WhatsAppLink message={message} label="Chat with us" />
+      </div>
+    </aside>
+  );
+}
+
+/** Phone bottom bar. Sticks while the page content is on screen, then scrolls away. */
+export function ActionBar({ message }: { message: string }) {
+  return (
+    <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-md py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
+      <WhatsAppLink message={message} />
+      <VisitButton compact className="flex-1" />
+      {/* Shorter on 320px phones, to leave room for the visit time. */}
+      <CallLink
+        label={
+          <span>
+            Call<span className="max-[359px]:hidden"> now</span>
+          </span>
+        }
+        variant="primary"
+        className="min-h-[52px] px-md"
+      />
+    </div>
+  );
+}

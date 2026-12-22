@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Home, IndianRupee, MapPin, Search, X } from 'lucide-react';
+import { Home, IndianRupee, MapPin, Search, X, Check, RotateCcw } from 'lucide-react';
 import { suggestAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip } from '@/components/ui/chip';
@@ -233,8 +233,9 @@ export function PropertySearchBar({
             <button
               type="button"
               onClick={close}
-              className="min-h-[44px] self-end px-md text-label-lg text-primary"
+              className="inline-flex min-h-[44px] items-center gap-xs self-end px-md text-label-lg text-primary"
             >
+              <Check className="size-4" aria-hidden="true" />
               Done
             </button>
           </div>
@@ -277,15 +278,17 @@ export function PropertySearchBar({
                   setMin('');
                   setMax('');
                 }}
-                className="min-h-[44px] px-md text-label-lg text-on-surface-variant"
+                className="inline-flex min-h-[44px] items-center gap-xs px-md text-label-lg text-on-surface-variant"
               >
+                <RotateCcw className="size-4" aria-hidden="true" />
                 Clear
               </button>
               <button
                 type="button"
                 onClick={close}
-                className="min-h-[44px] px-md text-label-lg text-primary"
+                className="inline-flex min-h-[44px] items-center gap-xs px-md text-label-lg text-primary"
               >
+                <Check className="size-4" aria-hidden="true" />
                 Done
               </button>
             </div>

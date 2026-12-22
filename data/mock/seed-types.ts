@@ -1,3 +1,4 @@
+// MOCK-DATA: row shapes of the sample JSON.
 import type {
   Advisor,
   ConstructionStatus,

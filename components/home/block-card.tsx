@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { Rate } from '@/components/ui/area-text';
 import { ProjectImage } from '@/components/ui/project-image';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
@@ -21,39 +22,45 @@ export function BlockCard({ block, mode }: { block: BlockSummary; mode: Mode }) 
           mode,
         );
   return (
-    <article className="flex w-44 shrink-0 flex-col gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-sm lg:w-auto lg:p-4">
+    <article className="relative flex w-44 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto">
       <ProjectImage
         media={{
+          // MOCK-DATA: stand-in block picture.
           url: blockPlaceholder(block.landUse),
           altText: `${block.name} (placeholder image)`,
           isArtistImpression: false,
         }}
         alt={`${block.name} placeholder`}
         ratio="3 / 2"
-        sizes="(min-width: 1024px) 360px, 176px"
-        className="rounded-sm lg:rounded-md"
+        sizes="(min-width: 1024px) 400px, 176px"
       />
-      <div className="flex flex-col gap-xs">
-        <div className="flex items-center justify-between gap-xs">
-          <h3 className="text-title-lg text-on-surface">{block.name}</h3>
-          <RegZoneBadge tag={tag} />
-        </div>
-        <p className="text-body-sm text-on-surface-variant tabular-nums">
-          {pluralise(block.projectCount, 'project')}
-        </p>
-        {block.avgRatePerSqftInr ? (
-          <p className="text-title-md text-on-surface tabular-nums">
-            <Rate ratePerSqftInr={block.avgRatePerSqftInr} />
+      <div className="flex flex-1 flex-col gap-sm p-md">
+        <div>
+          <div className="flex items-center justify-between gap-xs">
+            <h3 className="text-title-lg text-on-surface">{block.name}</h3>
+            <RegZoneBadge tag={tag} />
+          </div>
+          <p className="text-body-sm text-on-surface-variant tabular-nums">
+            {pluralise(block.projectCount, 'project')}
           </p>
+        </div>
+        {block.avgRatePerSqftInr ? (
+          <div className="rounded-md bg-surface-container-low px-md py-sm">
+            <p className="text-label-md text-on-surface-variant">Average rate</p>
+            <p className="text-title-sm text-on-surface tabular-nums">
+              <Rate ratePerSqftInr={block.avgRatePerSqftInr} />
+            </p>
+          </div>
         ) : null}
+        <Link
+          href={`/listings?mode=${mode}&block=${block.slug}`}
+          className="mt-auto inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary after:absolute after:inset-0 after:content-['']"
+        >
+          View projects
+          <span className="sr-only"> in {block.name}</span>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
-      <Link
-        href={`/listings?mode=${mode}&block=${block.slug}`}
-        className="mt-auto inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
-      >
-        View properties
-        <span className="sr-only"> in {block.name}</span>
-      </Link>
     </article>
   );
 }

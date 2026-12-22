@@ -117,7 +117,8 @@
   --radius-lg: 16px;
 
   /* ---- Layout */
-  --breakpoint-lg: 1024px;
+  /* In rem like Tailwind's others: in px it sorted before sm/md and they overrode it. */
+  --breakpoint-lg: 64rem;
 }
 
 :root {

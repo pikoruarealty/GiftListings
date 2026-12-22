@@ -19,8 +19,14 @@ export const TYPE_SCALE = [
   'label-sm',
 ] as const;
 
+/** Named spacing steps (`--spacing-*`), so `gap-0` really does replace `gap-sm`. */
+const SPACING = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+
 const twMerge = extendTailwindMerge({
-  extend: { classGroups: { 'font-size': [{ text: [...TYPE_SCALE] }] } },
+  extend: {
+    theme: { spacing: SPACING },
+    classGroups: { 'font-size': [{ text: [...TYPE_SCALE] }] },
+  },
 });
 
 export function cn(...inputs: ClassValue[]) {

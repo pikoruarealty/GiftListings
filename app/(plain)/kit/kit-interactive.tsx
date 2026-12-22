@@ -1,5 +1,7 @@
 'use client';
 
+// MOCK-DATA: sample content for the UI kit page. Remove before launch.
+
 import { useState } from 'react';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { Button } from '@/components/ui/button';

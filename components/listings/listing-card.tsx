@@ -1,5 +1,5 @@
-import { Clock, MapPin } from 'lucide-react';
-import { AreaRange, Area } from '@/components/ui/area-text';
+import { Clock, MapPin, IndianRupee, Phone } from 'lucide-react';
+import { Area } from '@/components/ui/area-text';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -34,13 +34,13 @@ export function ListingCard({
   const others = project.offerModes.filter((m) => m !== 'buy');
 
   return (
-    <article className="relative overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
+    <article className="relative flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
       <div className="relative">
         <ProjectImage
           media={project.heroImage}
           alt={`${project.name}, ${project.block.name}`}
           ratio="16 / 10"
-          sizes="(min-width: 1024px) 420px, 100vw"
+          sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw"
           priority={priority}
           showImpressionLabel
         />
@@ -63,7 +63,7 @@ export function ListingCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-sm p-md">
+      <div className="flex flex-1 flex-col gap-sm p-md">
         <div className="flex items-center justify-between gap-sm">
           <p className="flex min-w-0 items-center gap-sm text-body-sm text-on-surface-variant">
             <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-primary-tint text-label-sm text-primary">
@@ -71,12 +71,16 @@ export function ListingCard({
             </span>
             <span className="truncate">{project.developer.name}</span>
           </p>
-          <RegZoneBadge tag={tag} />
+          <div className="flex shrink-0 items-center gap-sm">
+            <p className="text-label-sm text-on-surface-variant">{updated}</p>
+            <RegZoneBadge tag={tag} />
+          </div>
         </div>
 
         <h3 className="flex items-center gap-sm text-title-lg text-on-surface">
           <ProjectLink
             slug={project.slug}
+            mode={mode}
             className="min-w-0 truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-[-2px]"
           >
             {project.name}
@@ -86,7 +90,7 @@ export function ListingCard({
         <p className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">
           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">
-            {project.configurationLabels.slice(0, 3).join(', ')} · {project.block.name}
+            {project.block.name}
             {project.footprint ? ` · ${project.footprint}` : ''}
           </span>
         </p>
@@ -98,18 +102,17 @@ export function ListingCard({
           </p>
         ) : null}
 
-        <dl className="grid grid-cols-3 gap-md border-t border-outline-variant pt-sm">
-          <div>
+        <dl className="flex items-start justify-between gap-md border-t border-outline-variant pt-sm">
+          <div className="min-w-0">
             <dt className="text-label-sm text-on-surface-variant">Price</dt>
-            <dd className="text-title-sm text-on-surface tabular-nums">{price}</dd>
+            <dd className="text-title-md text-on-surface tabular-nums">{price}</dd>
+            {others.length ? (
+              <dd className="text-label-md text-on-surface-variant">
+                {others.map((m) => OFFER_MODE_LABEL[m]).join(' / ')} on request
+              </dd>
+            ) : null}
           </div>
-          <div>
-            <dt className="text-label-sm text-on-surface-variant">Carpet area</dt>
-            <dd className="text-title-sm text-on-surface tabular-nums">
-              <AreaRange min={project.areaMinSqft} max={project.areaMaxSqft} />
-            </dd>
-          </div>
-          <div>
+          <div className="shrink-0 text-right">
             <dt className="text-label-sm text-on-surface-variant">
               {possession ? 'Possession' : 'Status'}
             </dt>
@@ -120,49 +123,39 @@ export function ListingCard({
         </dl>
 
         {project.unitPreview.length ? (
-          <ul className="rounded-md bg-surface-container-low px-md py-xs">
-            {project.unitPreview.map((u) => (
-              <li
-                key={u.label}
-                className="flex items-baseline justify-between gap-sm py-xs text-body-sm tabular-nums"
-              >
-                <span className="w-1/3 truncate text-title-sm text-on-surface">{u.label}</span>
-                <span className="flex-1 text-on-surface-variant">
-                  <Area sqft={u.carpetAreaSqft} />
-                </span>
-                <span className="text-title-sm text-on-surface">
-                  {u.priceMinInr == null
-                    ? PRICE_ON_REQUEST
-                    : formatInrRange(u.priceMinInr, u.priceMaxInr)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {others.length ? (
-          <p className="text-label-md text-on-surface-variant">
-            {others.map((m) => OFFER_MODE_LABEL[m]).join(', ')}: {PRICE_ON_REQUEST}
-          </p>
-        ) : null}
-
-        <div className="flex items-center justify-between gap-sm pt-xs">
-          <p className="text-label-sm text-on-surface-variant">{updated}</p>
-          <div className="relative z-10 flex gap-sm">
-            {/* Phase 2B: these open the price-details lead sheet. */}
-            <ProjectLink
-              slug={project.slug}
-              className="inline-flex min-h-[44px] items-center rounded-md border border-primary px-md text-label-md text-primary hover:bg-primary-tint"
-            >
-              View price<span className="sr-only"> for {project.name}</span>
-            </ProjectLink>
-            <ProjectLink
-              slug={project.slug}
-              className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-md text-label-md text-on-primary hover:bg-[#0b4d5b]"
-            >
-              Contact<span className="sr-only"> about {project.name}</span>
-            </ProjectLink>
+          <div>
+            <p className="mb-xs text-label-sm text-on-surface-variant">Carpet area</p>
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-xs">
+              {project.unitPreview.map((u) => (
+                <li key={u.label} className="rounded-md bg-surface-container-low px-sm py-sm">
+                  <p className="line-clamp-3 text-label-md text-on-surface-variant">{u.label}</p>
+                  <p className="text-title-sm text-on-surface tabular-nums">
+                    <Area sqft={u.carpetAreaSqft} />
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
+        ) : null}
+
+        <div className="relative z-10 mt-auto grid grid-cols-2 gap-sm pt-xs">
+          {/* Phase 2B: these open the price-details lead sheet. */}
+          <ProjectLink
+            slug={project.slug}
+            mode={mode}
+            className="inline-flex min-h-[44px] items-center justify-center gap-xs rounded-md border border-primary text-label-lg text-primary hover:bg-primary-tint"
+          >
+            <IndianRupee className="size-4" aria-hidden="true" />
+            Price<span className="sr-only"> of {project.name}</span>
+          </ProjectLink>
+          <ProjectLink
+            slug={project.slug}
+            mode={mode}
+            className="inline-flex min-h-[44px] items-center justify-center gap-xs rounded-md bg-primary text-label-lg text-on-primary hover:bg-[#0b4d5b]"
+          >
+            <Phone className="size-4" aria-hidden="true" />
+            Contact<span className="sr-only"> about {project.name}</span>
+          </ProjectLink>
         </div>
       </div>
     </article>

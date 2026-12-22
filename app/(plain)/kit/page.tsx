@@ -1,3 +1,4 @@
+// MOCK-DATA: UI kit review page with sample content. Remove before launch.
 import type { Metadata } from 'next';
 import { getProjectRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';

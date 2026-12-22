@@ -1,3 +1,4 @@
+// MOCK-DATA: leads stay in the browser and reach nobody. Replace before launch.
 import type { LeadService } from '../repositories/lead-service';
 import type { EnquiryRecord } from '../types';
 import { isValidMockToken, UnverifiedError } from './token';
@@ -74,7 +75,7 @@ export const mockLeadService: LeadService = {
       projectName: input.projectName,
       kind: null,
       status: 'requested',
-      configurationLabels: [],
+      configurationLabels: input.configurationLabels,
       scheduledAt: input.scheduledAt,
       createdAt: new Date().toISOString(),
     });

@@ -15,7 +15,7 @@ export function AppFrame({
     <div className="min-h-dvh bg-surface-container-low lg:bg-surface">
       <div
         className={cn(
-          'relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-surface lg:max-w-none lg:border-x-0 sm:border-x sm:border-outline-variant',
+          'relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-surface sm:border-x sm:border-outline-variant lg:max-w-none lg:border-x-0',
           className,
         )}
       >

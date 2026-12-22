@@ -3,10 +3,11 @@
  * Every call, WhatsApp and callback lead goes to PIKORUA.
  */
 export const SITE = {
-  /** Neutral placeholder brand. */
+  /** MOCK-DATA: neutral placeholder brand. */
   name: 'GIFT Listings',
   shortDescription:
     'Browse residential and commercial projects across GIFT City, Gandhinagar: blocks, floor plans, amenities and advisor contact.',
+  // MOCK-DATA: set NEXT_PUBLIC_SITE_URL to the real domain.
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
   locale: 'en-IN',
   /** The business behind the site. */
@@ -20,6 +21,15 @@ export const CONTACT = {
   /** Shown to people. */
   phoneDisplay: '+91 63543 59222',
 } as const;
+
+/** MOCK-DATA: fill in to switch the footer links on. An empty entry is not shown. */
+export const SOCIAL: Record<
+  'facebook' | 'instagram' | 'x' | 'linkedin' | 'youtube',
+  string | null
+> = { facebook: null, instagram: null, x: null, linkedin: null, youtube: null };
+
+/** MOCK-DATA: shown in the footer once set. */
+export const SUPPORT_EMAIL: string | null = null;
 
 export const ADVISOR = {
   id: 'advisor-jitendra-pareek',

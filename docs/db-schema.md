@@ -1,7 +1,7 @@
 # GIFT Listings: logical schema v1 (reference only)
 
 Owner's draft. The UI repository types are aligned with this. It may still change.
-Do NOT write migrations, an ORM schema or any backend from this in the frontend repo.
+Do NOT write migrations, an ORM schema or any backend from this until Phase 3 is planned and approved (`docs/TASKS.md`).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).
 
 ```

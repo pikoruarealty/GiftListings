@@ -1,5 +1,6 @@
 'use client';
 
+import { RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
@@ -12,7 +13,10 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
       <p className="max-w-[24rem] text-body-md text-on-surface-variant">
         We could not load this page. Please try again.
       </p>
-      <Button onClick={reset}>Try again</Button>
+      <Button onClick={reset}>
+        <RotateCw className="size-4" aria-hidden="true" />
+        Try again
+      </Button>
     </main>
   );
 }

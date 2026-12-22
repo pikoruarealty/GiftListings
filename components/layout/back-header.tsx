@@ -13,12 +13,15 @@ export function BackHeader({
   backHref,
   backLabel = 'Back',
   actions,
+  titleHidden = false,
   className,
 }: {
   title: string;
   backHref: string;
   backLabel?: string;
   actions?: React.ReactNode;
+  /** For pages whose <h1> is visible on phones: show the title only once that has scrolled away. */
+  titleHidden?: boolean;
   className?: string;
 }) {
   return (
@@ -35,7 +38,13 @@ export function BackHeader({
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
       </Link>
-      <p aria-hidden="true" className="min-w-0 flex-1 truncate text-title-lg text-on-surface">
+      <p
+        aria-hidden="true"
+        className={cn(
+          'min-w-0 flex-1 truncate text-title-lg text-on-surface transition-opacity',
+          titleHidden && 'opacity-0',
+        )}
+      >
         {title}
       </p>
       {actions ? <div className="flex shrink-0 items-center">{actions}</div> : null}

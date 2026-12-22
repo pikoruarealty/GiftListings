@@ -425,6 +425,14 @@ export interface FilterOptions {
   blocks: { slug: string; name: string }[];
   developers: { slug: string; name: string }[];
   possessionYears: number[];
+  /** Only values that at least one project in the mode has, so no option can come up empty. */
+  offerModes: OfferMode[];
+  stages: Stage[];
+  bedrooms: number[];
+  unitKinds: UnitKind[];
+  /** SEZ / DTA values present. Always empty in Residential mode. */
+  zones: Exclude<RegZone, 'unknown'>[];
+  hasSalePrices: boolean;
 }
 
 // ---------------------------------------------------------------- search
@@ -523,6 +531,9 @@ export interface SiteVisitInput {
   projectId: Id;
   projectSlug: string;
   projectName: string;
+  /** Unit types the visitor wants to see. (site_visit has no such column yet: logged mismatch.) */
+  configurationIds: Id[];
+  configurationLabels: string[];
   name: string;
   email: string | null;
   /** Requested slot. */

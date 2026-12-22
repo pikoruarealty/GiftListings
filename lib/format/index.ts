@@ -178,3 +178,20 @@ export function formatDistanceKm(km: number): string {
 export function pluralise(count: number, singular: string, plural = `${singular}s`): string {
   return `${formatInteger(count)} ${count === 1 ? singular : plural}`;
 }
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Thu, 24 Dec" from "2026-12-24". */
+export function formatWeekdayDate(iso: string): string {
+  const p = parts(iso);
+  if (!p) return iso;
+  const weekday = WEEKDAYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()];
+  return `${weekday}, ${p.d} ${MONTHS[p.m - 1]}`;
+}
+
+/** Minutes after midnight as "2:30 pm". */
+export function formatClock(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const min = String(minutes % 60).padStart(2, '0');
+  return `${hour % 12 || 12}:${min} ${hour < 12 ? 'am' : 'pm'}`;
+}

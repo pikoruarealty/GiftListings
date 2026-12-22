@@ -34,7 +34,7 @@ export default async function GalleryPage({ params }: Props) {
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {project.name} gallery
         </h1>
-        <div className="grid gap-md lg:mt-lg lg:grid-cols-3 sm:grid-cols-2">
+        <div className="grid gap-md sm:grid-cols-2 lg:mt-lg lg:grid-cols-3">
           {photos.map((m) => (
             <ProjectImage
               key={m.id}

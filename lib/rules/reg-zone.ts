@@ -13,7 +13,7 @@ export interface RegZoneTag {
   /** Always present: Confirmed, Likely or Unverified. */
   confidenceLabel: string;
   confidence: RegZoneConfidence;
-  /** "SEZ · Confirmed" */
+  /** What visitors read: "SEZ" once confirmed, otherwise "DTA · Likely". */
   text: string;
   /** Second line for SEZ projects, e.g. "Non-processing area". */
   subtypeLabel: string | null;
@@ -52,7 +52,8 @@ export function regZoneTag(
     label,
     confidence: info.confidence,
     confidenceLabel,
-    text: `${label} · ${confidenceLabel}`,
+    // A confirmed zone needs no qualifier; anything less always says so.
+    text: info.confidence === 'confirmed' ? label : `${label} · ${confidenceLabel}`,
     subtypeLabel,
   };
 }

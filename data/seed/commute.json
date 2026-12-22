@@ -1,5 +1,5 @@
 {
-  "_note": "SAMPLE DATA. Coordinates are approximate and only used for rough, clearly labelled estimates.",
+  "_note": "MOCK-DATA: replace with real data. SAMPLE DATA. Coordinates are approximate and only used for rough, clearly labelled estimates.",
   "destinations": [
     { "id": "gift-metro", "name": "GIFT City metro station", "lat": 23.1592, "lng": 72.684 },
     {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Living space">
+  <rect width="1200" height="800" fill="#FBF6EC"/>
+  <rect x="0" y="560" width="1200" height="176" fill="#E4D9C4"/>
+  <rect x="660" y="140" width="380" height="300" fill="#D9EFF4"/>
+  <rect x="846" y="140" width="8" height="300" fill="#ffffff"/>
+  <rect x="160" y="420" width="460" height="180" rx="24" fill="#2A7F90"/>
+  <rect x="190" y="380" width="400" height="80" rx="24" fill="#0E5E6F"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Living space</text>
+</svg>

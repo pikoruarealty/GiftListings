@@ -18,6 +18,7 @@ export function Sheet({
   title,
   subtitle,
   purpose = 'form',
+  width = 520,
   children,
 }: {
   isOpen: boolean;
@@ -25,15 +26,23 @@ export function Sheet({
   title: string;
   subtitle?: string;
   purpose?: 'required' | 'form' | 'info';
+  /** Desktop dialog width in pixels. */
+  width?: number;
   children: React.ReactNode;
 }) {
   const isDesktop = useIsDesktop();
 
   if (isDesktop) {
     return (
-      <Dialog isOpen={isOpen} onOpenChange={onOpenChange} width={520} purpose={purpose} padding={0}>
+      <Dialog
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        width={width}
+        purpose={purpose}
+        padding={4}
+      >
         <DialogHeader title={title} subtitle={subtitle} onOpenChange={onOpenChange} hasDivider />
-        <div className="max-h-[70dvh] overflow-y-auto p-lg">{children}</div>
+        <div className="max-h-[70dvh] overflow-y-auto px-[2px] pt-lg pb-[2px]">{children}</div>
       </Dialog>
     );
   }

@@ -1,10 +1,4 @@
-/**
- * Footer operator line and legal page registry. Placeholders are deliberate and
- * must be replaced once the operator and RERA agent registration are decided.
- */
-export const FOOTER_OPERATOR_LINE =
-  'Operated by [operator] · RERA agent registration no. [placeholder]';
-
+/** Legal page registry and the disclaimer copy. MOCK-DATA: draft text, needs legal review. */
 export const LEGAL_PAGES = [
   { slug: 'terms', title: 'Terms of use' },
   { slug: 'privacy', title: 'Privacy policy' },
@@ -17,6 +11,9 @@ export type LegalSlug = (typeof LEGAL_PAGES)[number]['slug'];
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
   'Project details are shared for information and may change without notice. Images are artist impressions or placeholders. Please confirm all details with the developer and on the official RERA website before making a decision.';
+
+/** The one-line version in the footer, followed by a "Read more" link. */
+export const FOOTER_DISCLAIMER = 'Information is indicative and prices and availability change.';
 
 /** Draft page bodies. Replace with reviewed text. */
 export const LEGAL_PAGE_BODY: Record<LegalSlug, string[]> = {

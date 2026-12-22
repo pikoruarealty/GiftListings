@@ -1,0 +1,541 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Check, RotateCcw } from 'lucide-react';
+import { countListingsAction } from '@/app/actions';
+import { useAreaUnit } from '@/components/providers/device-provider';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { CheckboxField } from '@/components/ui/fields';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { SelectField } from '@/components/ui/select-field';
+import { Sheet } from '@/components/ui/sheet';
+import type { CommuteDestination, FilterOptions, TimeOfDay, TravelMode } from '@/data/types';
+import { clearedParams } from '@/lib/active-filters';
+import { TIME_OF_DAY_LABEL, TRAVEL_MODE_LABEL } from '@/lib/commute-labels';
+import { formatArea, formatInr, pluralise } from '@/lib/format';
+import {
+  COMMUTE_LIMITS,
+  TIMES_OF_DAY,
+  TRAVEL_MODES,
+  listingsHref,
+  type ListingsParams,
+} from '@/lib/listings-params';
+import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
+import { AREA_STEPS_SQFT, BUDGET_STEPS, orderedRange } from '@/lib/search-options';
+import { cn } from '@/lib/utils';
+
+const CR = 10_000_000;
+const PRICE_PRESETS = [
+  { label: 'Under ₹1 Cr', min: undefined, max: CR },
+  { label: '₹1 to 2 Cr', min: CR, max: 2 * CR },
+  { label: 'Above ₹2 Cr', min: 2 * CR, max: undefined },
+] as const;
+
+const toggle = <T,>(list: T[], v: T): T[] =>
+  list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+const num = (v: string) => Number(v) || undefined;
+
+/** A titled set of choices inside a section. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-sm">
+      <legend className="mb-sm text-title-sm text-on-surface">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/** A toggle chip that shows a tick when on, so the state never rests on colour alone. */
+function Choice({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    // Long names wrap rather than run out of the narrow pane on small phones.
+    <Chip selected={selected} onClick={onClick} className="py-xs text-left whitespace-normal">
+      {selected ? <Check className="size-4" aria-hidden="true" /> : null}
+      {children}
+    </Chip>
+  );
+}
+
+const CHOICES = 'flex flex-wrap gap-sm';
+
+/**
+ * Every listing filter, grouped: section names on one side, that section's choices on the
+ * other. Choices are drafted here and applied to the URL together. Only values that some
+ * project has are offered, and the button says how many projects the draft would show.
+ */
+export default function FilterPanel({
+  params,
+  options,
+  destinations,
+  total,
+  onClose,
+}: {
+  params: ListingsParams;
+  options: FilterOptions;
+  destinations: CommuteDestination[];
+  total: number;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [unit] = useAreaUnit();
+  const [d, setDraft] = useState(params);
+  const [active, setActive] = useState('listing');
+  const [count, setCount] = useState(total);
+  const set = (patch: Partial<ListingsParams>) => setDraft((prev) => ({ ...prev, ...patch }));
+
+  const href = listingsHref(d, { page: undefined });
+  useEffect(() => {
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      const n = await countListingsAction(href.split('?')[1] ?? '');
+      if (!cancelled) setCount(n);
+    }, 200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, [href]);
+
+  const commute = d.commute;
+  const setCommute = (patch: Partial<NonNullable<ListingsParams['commute']>>) =>
+    set({
+      commute: {
+        destinationId: '',
+        travelMode: 'drive',
+        timeOfDay: 'now',
+        ...commute,
+        ...patch,
+      },
+    });
+
+  const renting = d.offer === 'rent' || d.offer === 'lease';
+  const priceOptions = BUDGET_STEPS[d.mode].map((v) => ({
+    value: String(v),
+    label: formatInr(v),
+  }));
+  const areaOptions = AREA_STEPS_SQFT.map((v) => ({
+    value: String(v),
+    label: formatArea(v, unit),
+  }));
+
+  const rangeFields = (
+    min: number | undefined,
+    max: number | undefined,
+    choices: { value: string; label: string }[],
+    onChange: (min: number | undefined, max: number | undefined) => void,
+  ) => (
+    <div className="grid gap-sm sm:grid-cols-2">
+      <SelectField
+        label="Minimum"
+        value={min ? String(min) : ''}
+        onChange={(v) => onChange(num(v), max)}
+        options={choices}
+        anyLabel="No minimum"
+      />
+      <SelectField
+        label="Maximum"
+        value={max ? String(max) : ''}
+        onChange={(v) => onChange(min, num(v))}
+        options={choices}
+        anyLabel="No maximum"
+      />
+    </div>
+  );
+
+  const sections = [
+    {
+      id: 'listing',
+      label: d.mode === 'commercial' ? 'Buy / Lease' : 'Buy / Rent',
+      picked: [d.offer, ...d.stages, d.possessionYear].filter(Boolean).length,
+      body: (
+        <>
+          {options.offerModes.length > 1 ? (
+            <Group title="I want to">
+              <div className={CHOICES}>
+                {options.offerModes.map((o) => (
+                  <Choice
+                    key={o}
+                    selected={d.offer === o}
+                    onClick={() => set({ offer: d.offer === o ? undefined : o })}
+                  >
+                    {OFFER_MODE_LABEL[o]}
+                  </Choice>
+                ))}
+              </div>
+            </Group>
+          ) : null}
+          <Group title="Construction status">
+            <div className={CHOICES}>
+              {options.stages.map((s) => (
+                <Choice
+                  key={s}
+                  selected={d.stages.includes(s)}
+                  onClick={() => set({ stages: toggle(d.stages, s) })}
+                >
+                  {STAGE_LABEL[s]}
+                </Choice>
+              ))}
+            </div>
+          </Group>
+          {options.possessionYears.length ? (
+            <Group title="Possession by">
+              <div className={CHOICES}>
+                {options.possessionYears.map((y) => (
+                  <Choice
+                    key={y}
+                    selected={d.possessionYear === y}
+                    onClick={() => set({ possessionYear: d.possessionYear === y ? undefined : y })}
+                  >
+                    {y}
+                  </Choice>
+                ))}
+              </div>
+            </Group>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      id: 'type',
+      label: d.mode === 'commercial' ? 'Space type' : 'Home type',
+      picked: d.bedrooms.length + d.kinds.length,
+      body: (
+        <>
+          {d.mode === 'residential' && options.bedrooms.length ? (
+            <Group title="Bedrooms">
+              <div className={CHOICES}>
+                {options.bedrooms.map((b) => (
+                  <Choice
+                    key={b}
+                    selected={d.bedrooms.includes(b)}
+                    onClick={() => set({ bedrooms: toggle(d.bedrooms, b) })}
+                  >
+                    {b} BHK
+                  </Choice>
+                ))}
+              </div>
+            </Group>
+          ) : null}
+          <Group title="Type">
+            <div className={CHOICES}>
+              {options.unitKinds.map((k) => (
+                <Choice
+                  key={k}
+                  selected={d.kinds.includes(k)}
+                  onClick={() => set({ kinds: toggle(d.kinds, k) })}
+                >
+                  {UNIT_KIND_LABEL[k]}
+                </Choice>
+              ))}
+            </div>
+          </Group>
+        </>
+      ),
+    },
+    {
+      id: 'budget',
+      label: 'Budget',
+      picked: d.minPriceInr || d.maxPriceInr ? 1 : 0,
+      hidden: !options.hasSalePrices || renting,
+      body: (
+        <>
+          <Group title="Quick pick">
+            <div className={CHOICES}>
+              {PRICE_PRESETS.map((pr) => {
+                const on = d.minPriceInr === pr.min && d.maxPriceInr === pr.max;
+                return (
+                  <Choice
+                    key={pr.label}
+                    selected={on}
+                    onClick={() =>
+                      set({
+                        minPriceInr: on ? undefined : pr.min,
+                        maxPriceInr: on ? undefined : pr.max,
+                      })
+                    }
+                  >
+                    {pr.label}
+                  </Choice>
+                );
+              })}
+            </div>
+          </Group>
+          <Group title="Or set a range">
+            {rangeFields(d.minPriceInr, d.maxPriceInr, priceOptions, (min, max) =>
+              set({ minPriceInr: min, maxPriceInr: max }),
+            )}
+          </Group>
+        </>
+      ),
+    },
+    {
+      id: 'area',
+      label: 'Carpet area',
+      picked: d.minAreaSqft || d.maxAreaSqft ? 1 : 0,
+      body: (
+        <Group title="Carpet area">
+          {rangeFields(d.minAreaSqft, d.maxAreaSqft, areaOptions, (min, max) =>
+            set({ minAreaSqft: min, maxAreaSqft: max }),
+          )}
+        </Group>
+      ),
+    },
+    {
+      id: 'location',
+      label: 'Location',
+      picked: d.blockSlugs.length + (d.maxMetroKm ? 1 : 0) + (d.zone ? 1 : 0),
+      body: (
+        <>
+          <Group title="Block">
+            {options.blocks.map((b) => (
+              <CheckboxField
+                key={b.slug}
+                label={b.name}
+                checked={d.blockSlugs.includes(b.slug)}
+                onChange={() => set({ blockSlugs: toggle(d.blockSlugs, b.slug) })}
+              />
+            ))}
+          </Group>
+          <Group title="Metro station">
+            <div className={CHOICES}>
+              {[
+                { km: 0.5, label: 'Within 500 m' },
+                { km: 1, label: 'Within 1 km' },
+              ].map((m) => (
+                <Choice
+                  key={m.km}
+                  selected={d.maxMetroKm === m.km}
+                  onClick={() => set({ maxMetroKm: d.maxMetroKm === m.km ? undefined : m.km })}
+                >
+                  {m.label}
+                </Choice>
+              ))}
+            </div>
+          </Group>
+          {options.zones.length ? (
+            <Group title="Zone status">
+              <div className={CHOICES}>
+                {options.zones.map((z) => (
+                  <Choice
+                    key={z}
+                    selected={d.zone === z}
+                    onClick={() => set({ zone: d.zone === z ? undefined : z })}
+                  >
+                    {z.toUpperCase()}
+                  </Choice>
+                ))}
+              </div>
+            </Group>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      id: 'amenities',
+      label: 'Amenities',
+      picked: d.amenityIds.length,
+      hidden: !options.amenities.length,
+      body: (
+        <Group title="Must have">
+          {options.amenities.map((a) => (
+            <CheckboxField
+              key={a.id}
+              label={a.name}
+              checked={d.amenityIds.includes(a.id)}
+              onChange={() => set({ amenityIds: toggle(d.amenityIds, a.id) })}
+            />
+          ))}
+        </Group>
+      ),
+    },
+    {
+      id: 'developer',
+      label: 'Developer',
+      picked: d.developerSlug ? 1 : 0,
+      body: (
+        <Group title="Built by">
+          <SelectField
+            label="Developer"
+            value={d.developerSlug ?? ''}
+            onChange={(v) => set({ developerSlug: v || undefined })}
+            options={options.developers.map((x) => ({ value: x.slug, label: x.name }))}
+            anyLabel="Any developer"
+          />
+        </Group>
+      ),
+    },
+    {
+      id: 'commute',
+      label: 'Commute time',
+      picked: commute?.destinationId ? 1 : 0,
+      body: (
+        <Group title="Commute time">
+          <SelectField
+            label="Commute to"
+            value={commute?.destinationId ?? ''}
+            onChange={(v) => (v ? setCommute({ destinationId: v }) : set({ commute: undefined }))}
+            options={destinations.map((x) => ({ value: x.id, label: x.name }))}
+            anyLabel="Choose a place"
+          />
+          {commute?.destinationId ? (
+            <>
+              <SelectField
+                label="Travel mode"
+                value={commute.travelMode}
+                onChange={(v) => setCommute({ travelMode: v as TravelMode })}
+                options={TRAVEL_MODES.map((m) => ({ value: m, label: TRAVEL_MODE_LABEL[m] }))}
+              />
+              <SelectField
+                label="Time of day"
+                value={commute.timeOfDay}
+                onChange={(v) => setCommute({ timeOfDay: v as TimeOfDay })}
+                options={TIMES_OF_DAY.map((t) => ({ value: t, label: TIME_OF_DAY_LABEL[t] }))}
+              />
+              <p className="text-label-md text-on-surface-variant">Maximum minutes</p>
+              <SegmentedControl<string>
+                label="Maximum travel time in minutes"
+                className="flex w-full [&_button]:px-xs"
+                value={commute.maxMinutes ? String(commute.maxMinutes) : 'any'}
+                onChange={(v) => setCommute({ maxMinutes: num(v) })}
+                options={[
+                  { value: 'any', label: 'Any' },
+                  ...COMMUTE_LIMITS.map((m) => ({ value: String(m), label: String(m) })),
+                ]}
+              />
+            </>
+          ) : null}
+          <p className="text-body-sm text-on-surface-variant">
+            Times are rough estimates from approximate distances, not live traffic.
+          </p>
+        </Group>
+      ),
+    },
+    {
+      id: 'more',
+      label: 'More',
+      picked: (d.reraOnly ? 1 : 0) + (d.withPhotos ? 1 : 0),
+      body: (
+        <Group title="Show only">
+          <CheckboxField
+            label="RERA registered"
+            checked={d.reraOnly}
+            onChange={(v) => set({ reraOnly: v })}
+          />
+          <CheckboxField
+            label="With photos"
+            checked={d.withPhotos}
+            onChange={(v) => set({ withPhotos: v })}
+          />
+        </Group>
+      ),
+    },
+  ].filter((s) => !s.hidden);
+
+  const current = sections.find((s) => s.id === active) ?? sections[0];
+
+  const apply = (e: React.FormEvent) => {
+    e.preventDefault();
+    const [minPrice, maxPrice] = orderedRange(d.minPriceInr, d.maxPriceInr);
+    const [minArea, maxArea] = orderedRange(d.minAreaSqft, d.maxAreaSqft);
+    onClose();
+    router.push(
+      listingsHref(
+        {
+          ...d,
+          // A sale budget means nothing when renting or leasing.
+          minPriceInr: renting ? undefined : minPrice,
+          maxPriceInr: renting ? undefined : maxPrice,
+          minAreaSqft: minArea,
+          maxAreaSqft: maxArea,
+        },
+        { page: undefined },
+      ),
+    );
+  };
+
+  /** Up and down arrows move between sections, as a tab list should. */
+  const onKeys = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const at = sections.findIndex((s) => s.id === current.id);
+    const next =
+      sections[(at + (e.key === 'ArrowDown' ? 1 : -1) + sections.length) % sections.length];
+    setActive(next.id);
+    document.getElementById(`filter-tab-${next.id}`)?.focus();
+  };
+
+  return (
+    <Sheet isOpen onOpenChange={(v) => !v && onClose()} title="Filters" width={760}>
+      <form onSubmit={apply} className="flex h-[72dvh] flex-col lg:h-[58dvh]">
+        <div className="flex min-h-0 flex-1 overflow-hidden rounded-md border border-outline-variant">
+          <div
+            role="tablist"
+            aria-label="Filter sections"
+            aria-orientation="vertical"
+            onKeyDown={onKeys}
+            className="flex w-[108px] shrink-0 flex-col overflow-y-auto bg-surface-container-low min-[360px]:w-[124px] sm:w-[200px]"
+          >
+            {sections.map((s) => {
+              const on = s.id === current.id;
+              return (
+                <button
+                  key={s.id}
+                  id={`filter-tab-${s.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="filter-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setActive(s.id)}
+                  className={cn(
+                    'flex min-h-[48px] shrink-0 items-center justify-between gap-xs border-l-4 px-sm py-sm text-left text-label-lg focus-visible:outline-offset-[-2px]',
+                    on
+                      ? 'border-primary bg-surface-container-lowest text-primary'
+                      : 'border-transparent text-on-surface-variant hover:text-on-surface',
+                  )}
+                >
+                  {s.label}
+                  {s.picked ? (
+                    <span className="inline-flex size-[20px] shrink-0 items-center justify-center rounded-full bg-primary text-label-md text-on-primary">
+                      {s.picked}
+                      <span className="sr-only"> selected</span>
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            id="filter-panel"
+            role="tabpanel"
+            aria-labelledby={`filter-tab-${current.id}`}
+            className="flex min-w-0 flex-1 flex-col gap-xl overflow-y-auto p-md sm:p-lg"
+          >
+            {current.body}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-sm pt-md">
+          <Button variant="tertiary" onClick={() => setDraft(clearedParams(d))} className="px-sm">
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Clear all
+          </Button>
+          <Button type="submit" aria-live="polite">
+            <Check className="size-4" aria-hidden="true" />
+            Show {pluralise(count, 'project')}
+          </Button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

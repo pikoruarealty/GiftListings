@@ -28,7 +28,10 @@ export function HomeHeader() {
           : 'text-on-primary',
       )}
     >
-      <Link href="/" className="text-headline-md tracking-tight whitespace-nowrap">
+      <Link
+        href="/"
+        className="inline-flex min-h-[44px] items-center text-headline-md tracking-tight whitespace-nowrap"
+      >
         {SITE.name}
       </Link>
       <Link

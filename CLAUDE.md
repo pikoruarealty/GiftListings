@@ -4,11 +4,21 @@ GIFT City (Gandhinagar) property listing and discovery site, residential and com
 
 Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording.
 
+## Start here
+
+If your instructions don't already include the working rules (heading "Working rules"), read `docs/WORKING-RULES.md` first.
+
+Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`.
+
+Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
+
+Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a production build (see Learned rules), and a look in the browser at 390px and 1440px.
+
 ## Status and scope
 
-- This repo is the **frontend foundation with a swappable data layer**. There is no database, API, migration or ORM here. The DB is designed separately; the reference is `docs/db-schema.md` (may change).
+- Phases 1 and 2 are the **frontend with a swappable data layer**: no database, API, migration or ORM while they last. The backend is **Phase 3** (`docs/TASKS.md`), planned and approved before anything is built. The owner designs the DB; the reference is `docs/db-schema.md` (may change).
 - Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, sign-in/accounts, app-install banners.
-- Work in phases and stop after each for approval. Phase plan lives with the user; current phase is tracked in memory, not here.
+- Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
 
 ## Stack
 
@@ -45,18 +55,19 @@ public/placeholders/ clearly marked placeholder images
 - No component, page or hook imports `data/mock` or `data/seed` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
 - OTP and lead submission are mocks behind `OtpService` / `LeadService`. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
-- Never write a schema, migration, ORM model or backend here. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
+- Until Phase 3 is approved, never write a schema, migration, ORM model or backend here. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
 
 **Content**
 
 - Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
 - Area shows sq ft with a sq m toggle; the choice persists on the device.
-- SEZ/DTA wording appears only in Commercial mode and on commercial projects. Every SEZ/DTA tag shows its confidence: Confirmed, Likely or Unverified (`lib/rules`).
+- SEZ/DTA wording appears only in Commercial mode and on commercial projects. A Confirmed zone reads just "SEZ" or "DTA"; Likely and Unverified always say so (`lib/rules`).
 - Never publish a lease/rent rate, stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
 - Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there).
-- Footer operator line is a marked placeholder: "Operated by [operator] · RERA agent registration no. [placeholder]" (`lib/config/legal.ts`).
+- No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
+- Footer follows the user's design: advisor strip, link columns (accordions on phones), Company / Explore / Follow. Social links and support email come from `lib/config/site.ts`; never invent them.
 - Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.
 - Contact values (PIKORUA phone/WhatsApp, advisor name) live only in `lib/config/site.ts`.
 
@@ -78,10 +89,15 @@ public/placeholders/ clearly marked placeholder images
 
 ## Learned rules (do not regress)
 
-- Every link to a project or its gallery uses `components/ui/project-link` (opens a new tab). Search, filters and developer/block links stay in the same tab.
+- Every link to a project or its gallery uses `components/ui/project-link` (opens a new tab). Search, filters and developer/block links stay in the same tab. Pass it `mode` where the list knows it: a mixed-use project page shows SEZ/DTA only when opened from Commercial.
 - A `next dev` server is often running on port 3000. Never `bun run build` into `.next`: use `NEXT_DIST_DIR=.next-verify` for build and start (port 3200), then `git checkout tsconfig.json` (the build rewrites it).
 - Load sheets with `next/dynamic` on first open: importing Astryx dialogs or fields eagerly doubled a page's JavaScript.
 - Horizontal scroll rows need `relative`, or `sr-only` text inside escapes and widens the page on phones.
+- Buttons are icon only, or icon with a short label, never text alone. Filter chips, tabs and toggles are the exception. WhatsApp is its logo (`components/ui/whatsapp-icon`) with a short label, "Chat" or "Chat with us"; logo alone only beside other icon buttons in tight rows (unit cards).
+- Every button label is `text-label-lg`. Never enlarge one call to action over its neighbours.
+- Anything fake (sample data, placeholder art, draft wording, stand-in service) gets a `MOCK-DATA:` comment and a row in `docs/ui-data-needs.md` ("Replace before real data").
+- Designs are UI ideas only. Show an option, column or link only when real data backs it (no "Popular" without popularity data, no empty filters, no links without URLs).
+- Before building or changing UI, follow Astryx's guidance (`bunx astryx docs principles`, `docs layout/structure`, `component <Name>`; never run `astryx init`). Never place an element without it: one lead per block; group by spacing, then a rule, then a tint, a border last; no boxes inside boxes; support text is secondary colour, not smaller; counts sit beside their heading.
 - One `<h1>` per page. `BackHeader` shows the title presentationally; the page's own `<h1>` is `sr-only lg:not-sr-only` when the header already shows it.
 - Never put a `loading.tsx` above a dynamic `[slug]` route: it streams a 200 before `notFound()` runs, so unknown URLs stop returning 404. Put `loading.tsx` only on list/search routes.
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).

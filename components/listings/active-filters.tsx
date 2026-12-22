@@ -1,0 +1,44 @@
+'use client';
+
+import Link from 'next/link';
+import { X } from 'lucide-react';
+import { useAreaUnit } from '@/components/providers/device-provider';
+import { activeFilters, clearedParams, type FilterNames } from '@/lib/active-filters';
+import { listingsHref, type ListingsParams } from '@/lib/listings-params';
+
+/** What is filtering the list right now, each removable without opening the panel. */
+export function ActiveFilters({ params, names }: { params: ListingsParams; names: FilterNames }) {
+  const [unit] = useAreaUnit();
+  const list = activeFilters(params, names, unit);
+  if (!list.length) return null;
+
+  return (
+    <ul aria-label="Filters applied" className="flex flex-wrap items-center gap-sm">
+      {list.map((f) => (
+        <li key={f.key}>
+          <Link
+            href={f.href}
+            scroll={false}
+            aria-label={`Remove filter: ${f.label}`}
+            className="inline-flex min-h-[40px] items-center gap-xs rounded-full bg-primary-container pr-sm pl-md text-label-md text-on-primary-container hover:bg-primary-tint"
+          >
+            {f.label}
+            <X className="size-4" aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+      {list.length > 1 ? (
+        <li>
+          <Link
+            href={listingsHref(clearedParams({ ...params, q: undefined }))}
+            scroll={false}
+            className="inline-flex min-h-[40px] items-center gap-xs px-sm text-label-md text-primary hover:underline"
+          >
+            <X className="size-4" aria-hidden="true" />
+            Clear all
+          </Link>
+        </li>
+      ) : null}
+    </ul>
+  );
+}

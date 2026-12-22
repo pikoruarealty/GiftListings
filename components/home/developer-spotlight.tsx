@@ -1,10 +1,12 @@
 'use client';
 
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ProjectLink } from '@/components/ui/project-link';
 import { pluralise } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import type { Mode } from '@/data/types';
 
 export interface SpotlightDeveloper {
   id: string;
@@ -16,7 +18,13 @@ export interface SpotlightDeveloper {
 }
 
 /** Pick a developer, see two of their projects below (a "notch" points at the picked card). */
-export function DeveloperSpotlight({ developers }: { developers: SpotlightDeveloper[] }) {
+export function DeveloperSpotlight({
+  developers,
+  mode,
+}: {
+  developers: SpotlightDeveloper[];
+  mode: Mode;
+}) {
   const [activeId, setActiveId] = useState(developers[0]?.id);
   const active = developers.find((d) => d.id === activeId) ?? developers[0];
   if (!active) return null;
@@ -38,7 +46,7 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
               aria-checked={on}
               onClick={() => setActiveId(d.id)}
               className={cn(
-                'relative flex w-40 shrink-0 flex-col gap-xs rounded-lg bg-surface-container-lowest p-md text-left lg:w-auto lg:p-5',
+                'relative flex w-48 shrink-0 flex-col gap-xs rounded-lg bg-surface-container-lowest p-md text-left lg:w-auto lg:p-5',
                 on
                   ? 'border-2 border-primary'
                   : 'border border-outline-variant hover:border-primary/50',
@@ -52,7 +60,7 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
               >
                 {d.monogram}
               </span>
-              <span className="truncate text-title-lg text-on-surface">{d.name}</span>
+              <span className="line-clamp-2 text-title-lg text-on-surface">{d.name}</span>
               <span className="text-body-sm text-on-surface-variant tabular-nums">
                 {pluralise(d.projectCount, 'project')}
               </span>
@@ -67,10 +75,10 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
             <ProjectLink
               key={p.slug}
               slug={p.slug}
+              mode={mode}
               className={cn(
-                'flex min-h-[44px] items-center justify-between py-xs lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:px-md lg:py-sm lg:hover:border-primary',
-                i < active.projects.length - 1 &&
-                  'mb-xs border-b border-outline-variant pb-sm lg:mb-0',
+                'flex min-h-[48px] items-center justify-between gap-md py-xs hover:text-primary lg:even:border-l lg:even:border-outline-variant lg:even:pl-xl',
+                i < active.projects.length - 1 && 'border-b border-outline-variant lg:border-b-0',
               )}
             >
               <span className="text-title-sm text-on-surface lg:text-title-lg">{p.name}</span>
@@ -83,6 +91,7 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
           className="mt-sm inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
         >
           All projects by {active.name}
+          <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </div>

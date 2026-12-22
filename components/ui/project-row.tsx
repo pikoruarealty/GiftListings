@@ -1,13 +1,14 @@
 import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
-import type { ProjectSummary } from '@/data/types';
+import type { Mode, ProjectSummary } from '@/data/types';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
 
 /** Compact row: thumbnail, name, developer and configs, price and block. Used in short lists. */
-export function ProjectRow({ project }: { project: ProjectSummary }) {
+export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: Mode }) {
   return (
     <ProjectLink
       slug={project.slug}
+      mode={mode}
       className="flex items-center gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md hover:border-primary"
     >
       <ProjectImage

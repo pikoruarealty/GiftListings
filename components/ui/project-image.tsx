@@ -1,3 +1,4 @@
+// MOCK-DATA: stand-in artwork for a missing photo.
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import type { MediaItem } from '@/data/types';

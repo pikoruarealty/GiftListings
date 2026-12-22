@@ -11,6 +11,7 @@ import { QuickTiles } from '@/components/home/quick-tiles';
 import { SearchCard } from '@/components/home/search-card';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
+import { FALLBACK_IMAGE } from '@/components/ui/project-image';
 import { ProjectRow } from '@/components/ui/project-row';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { PRICE_ON_REQUEST, formatInr, formatInrRange } from '@/lib/format';
@@ -49,7 +50,7 @@ export default async function HomePage({
       p.priceMinInr == null ? PRICE_ON_REQUEST : formatInrRange(p.priceMinInr, p.priceMaxInr),
     locationText: `${p.block.name} · ${p.configurationLabels.join(', ')}`,
     hasRera: !!p.reraRegistrationNo,
-    imageUrl: p.heroImage?.url ?? '/placeholders/project-fallback.svg',
+    imageUrl: p.heroImage?.url ?? FALLBACK_IMAGE,
     imageAlt: p.heroImage?.altText ?? p.name,
   }));
 
@@ -78,7 +79,7 @@ export default async function HomePage({
       <JsonLd data={siteJsonLd()} />
       <HomeHeader />
       <h1 className="sr-only">GIFT City property listings</h1>
-      <FeaturedCarousel key={`hero-${mode}`} slides={slides} />
+      <FeaturedCarousel key={`hero-${mode}`} slides={slides} mode={mode} />
       <SearchCard key={`search-${mode}`} mode={mode} blocks={options.blocks} />
       <QuickTiles mode={mode} />
       <SectionDivider />
@@ -86,9 +87,9 @@ export default async function HomePage({
       {launches.length ? (
         <>
           <HomeSection title="New launches" href={`/listings?mode=${mode}&stage=new_launch`}>
-            <ScrollRow className="lg:grid-cols-2">
+            <ScrollRow className={launches.length > 1 ? 'lg:grid-cols-2' : 'lg:grid-cols-1'}>
               {launches.map((p) => (
-                <NewLaunchCard key={p.id} project={p} />
+                <NewLaunchCard key={p.id} project={p} mode={mode} />
               ))}
             </ScrollRow>
           </HomeSection>
@@ -96,12 +97,7 @@ export default async function HomePage({
         </>
       ) : null}
 
-      <HomeSection
-        title="Blocks"
-        tone="tint"
-        href={`/blocks?mode=${mode}`}
-        hrefLabel="Open block map →"
-      >
+      <HomeSection title="Blocks" tone="tint" href={`/blocks?mode=${mode}`} hrefLabel="Block map">
         <ScrollRow className="lg:grid-cols-3">
           {topBlocks.map((b) => (
             <BlockCard key={b.id} block={b} mode={mode} />
@@ -129,7 +125,7 @@ export default async function HomePage({
           >
             <div className="flex flex-col gap-md lg:grid lg:grid-cols-2 lg:gap-6">
               {ready.items.map((p) => (
-                <ProjectRow key={p.id} project={p} />
+                <ProjectRow key={p.id} project={p} mode={mode} />
               ))}
             </div>
           </HomeSection>
@@ -138,7 +134,7 @@ export default async function HomePage({
       ) : null}
 
       <HomeSection title="Developers" href="/developers" padContent>
-        <DeveloperSpotlight developers={spotlight} />
+        <DeveloperSpotlight developers={spotlight} mode={mode} />
       </HomeSection>
     </>
   );

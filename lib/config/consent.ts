@@ -1,7 +1,7 @@
 /**
  * Consent and data-use copy. The ONLY place this wording lives.
  *
- * DRAFT: legal wording is still to be reviewed by counsel. Edit the strings here;
+ * MOCK-DATA: draft text. DRAFT: legal wording is still to be reviewed by counsel. Edit the strings here;
  * bump CONSENT_VERSION whenever any wording changes (it is stored with every
  * consent as `consent_text_version`).
  */

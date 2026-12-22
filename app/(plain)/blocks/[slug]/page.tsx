@@ -26,11 +26,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Phase 1 scaffold. The block page with its map position is Phase 2C.
 export default async function BlockPage({ params, searchParams }: Props) {
-  const mode = parseMode((await searchParams).mode);
+  const asked = (await searchParams).mode;
   const repo = getBlockRepository();
-  const block = await repo.getBySlug((await params).slug, mode);
+  const block = await repo.getBySlug((await params).slug, parseMode(asked));
   if (!block) notFound();
-  const projects = await repo.listProjects(block.id, mode);
+  // Without a chosen mode, a block with only commercial projects shows those, not nothing.
+  let mode = parseMode(asked);
+  let projects = await repo.listProjects(block.id, mode);
+  if (!asked && !projects.length) {
+    mode = 'commercial';
+    projects = await repo.listProjects(block.id, mode);
+  }
   return (
     <>
       <BackHeader title={block.name} backHref="/blocks" />
@@ -43,7 +49,7 @@ export default async function BlockPage({ params, searchParams }: Props) {
           ]}
         />
         <h1 className="mt-md text-headline-lg text-on-surface">{block.name}</h1>
-        <div className="mt-lg grid gap-md lg:grid-cols-3 sm:grid-cols-2">
+        <div className="mt-lg grid gap-md sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
             <ProjectCard key={p.id} project={p} mode={mode} />
           ))}

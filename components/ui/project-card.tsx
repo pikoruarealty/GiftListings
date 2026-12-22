@@ -64,6 +64,7 @@ export function ProjectCard({
         <h3 className="text-title-lg text-on-surface">
           <ProjectLink
             slug={project.slug}
+            mode={mode}
             className="line-clamp-2 after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-[-2px]"
           >
             {project.name}

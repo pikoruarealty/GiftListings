@@ -7,7 +7,7 @@ import { suggestAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { ProjectLink } from '@/components/ui/project-link';
-import { Building2, History, Search, User2, ArrowUpLeft, Map } from 'lucide-react';
+import { Building2, History, Search, User2, ArrowUpLeft, Map, X } from 'lucide-react';
 import type { PopularSearch, SearchSuggestion } from '@/data/types';
 import { cn } from '@/lib/utils';
 
@@ -111,7 +111,8 @@ export function SearchScreen({
   };
 
   return (
-    <>
+    // Holds the same content line as the header and footer on desktop.
+    <div className="mx-auto w-full max-w-[1280px] lg:px-4 lg:py-lg">
       <div className="bg-surface-container-lowest px-lg py-md">
         <form
           role="search"
@@ -208,8 +209,9 @@ export function SearchScreen({
                 <button
                   type="button"
                   onClick={() => store.clearRecentSearches()}
-                  className="-mr-sm min-h-[44px] px-sm text-label-md text-primary"
+                  className="-mr-sm inline-flex min-h-[44px] items-center gap-xs px-sm text-label-md text-primary"
                 >
+                  <X className="size-4" aria-hidden="true" />
                   Clear
                 </button>
               </div>
@@ -254,6 +256,6 @@ export function SearchScreen({
           <Group title="Blocks" items={blocks} />
         </>
       )}
-    </>
+    </div>
   );
 }
