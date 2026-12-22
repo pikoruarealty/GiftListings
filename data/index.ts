@@ -1,5 +1,7 @@
 import 'server-only';
 import type { BlockRepository } from './repositories/block-repository';
+import type { CommuteService } from './repositories/commute-service';
+import { mockCommuteService } from './mock/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { ProjectRepository } from './repositories/project-repository';
 import { mockBlockRepository } from './mock/block-repository';
@@ -22,6 +24,10 @@ export function getDeveloperRepository(): DeveloperRepository {
 
 export function getBlockRepository(): BlockRepository {
   return mockBlockRepository;
+}
+
+export function getCommuteService(): CommuteService {
+  return mockCommuteService;
 }
 
 export type * from './types';

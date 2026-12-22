@@ -1,39 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Search } from 'lucide-react';
-import { useDevice } from '@/components/providers/device-provider';
+import { PropertySearchBar } from '@/components/search/property-search-bar';
 import { OFFER_MODE_LABEL, offerModesForMode } from '@/lib/rules';
-import type { Mode, OfferMode } from '@/data/types';
+import type { FilterOptions, Mode, OfferMode } from '@/data/types';
 import { cn } from '@/lib/utils';
-
-const PLACEHOLDER: Record<Mode, string> = {
-  residential: 'Search "2 BHK in Block 41"',
-  commercial: 'Search "office in Block 14"',
-};
 
 /**
  * The overlapping search card: Residential / Commercial tabs (links, so the mode lives in
- * the URL), Buy / Rent (or Lease) pills, and the search box. Mount it with `key={mode}` so
+ * the URL), Buy / Rent (or Lease) pills, and the search bar. Mount it with `key={mode}` so
  * the pills reset when the mode changes.
  */
-export function SearchCard({ mode }: { mode: Mode }) {
-  const router = useRouter();
-  const { store } = useDevice();
+export function SearchCard({ mode, blocks }: { mode: Mode; blocks: FilterOptions['blocks'] }) {
   const [offer, setOffer] = useState<OfferMode>('buy');
-  const [query, setQuery] = useState('');
   const offers = offerModesForMode(mode);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    if (q) store.addRecentSearch(q);
-    const params = new URLSearchParams({ mode, offer });
-    if (q) params.set('q', q);
-    router.push(`/listings?${params.toString()}`);
-  };
 
   const tab = (value: Mode, label: string) => (
     <Link
@@ -54,7 +35,7 @@ export function SearchCard({ mode }: { mode: Mode }) {
 
   return (
     <section className="relative z-20 -mt-16 px-lg pb-md lg:-mt-20 lg:px-8">
-      <div className="mx-auto flex max-w-[880px] flex-col gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md lg:rounded-xl lg:p-6 lg:shadow-sm">
+      <div className="mx-auto flex max-w-[1040px] flex-col gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md lg:rounded-xl lg:p-6 lg:shadow-sm">
         <nav
           aria-label="Property type"
           className="grid grid-cols-2 border-b border-outline-variant"
@@ -82,32 +63,7 @@ export function SearchCard({ mode }: { mode: Mode }) {
           ))}
         </div>
 
-        <form
-          onSubmit={submit}
-          role="search"
-          className="flex items-center gap-xs rounded-lg border border-outline-variant bg-surface-container-lowest py-1 pr-1 pl-md focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
-        >
-          <Search className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-          <label htmlFor="home-search" className="sr-only">
-            Search projects
-          </label>
-          <input
-            id="home-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={PLACEHOLDER[mode]}
-            enterKeyHint="search"
-            className="min-h-[40px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Search listings"
-            className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary hover:bg-[#0b4d5b]"
-          >
-            <Search className="size-5" aria-hidden="true" />
-          </button>
-        </form>
+        <PropertySearchBar mode={mode} offer={offer} blocks={blocks} />
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear } from '@/lib/format';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { ProjectImage } from '@/components/ui/project-image';
+import { ProjectLink } from '@/components/ui/project-link';
 import { SaveButton } from '@/components/ui/save-button';
 import type { ProjectSummary } from '@/data/types';
 
@@ -19,7 +19,7 @@ export function NewLaunchCard({ project }: { project: ProjectSummary }) {
         className="absolute top-xs right-xs z-10"
       />
       <div className="relative h-72 w-full">
-        <Link href={`/projects/${project.slug}`} className="block size-full">
+        <ProjectLink slug={project.slug} className="block size-full">
           <ProjectImage
             fill
             media={project.heroImage}
@@ -28,7 +28,7 @@ export function NewLaunchCard({ project }: { project: ProjectSummary }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-scrim/90 via-scrim/45 to-transparent" />
           <span className="sr-only">{project.name}</span>
-        </Link>
+        </ProjectLink>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-xs p-md text-on-primary">
           <p className="text-title-md tabular-nums">
             {project.priceMinInr == null
@@ -46,13 +46,13 @@ export function NewLaunchCard({ project }: { project: ProjectSummary }) {
           </p>
           <div className="pointer-events-auto pt-xs">
             {/* Phase 2B: this becomes a button that opens the lead sheet. */}
-            <Link
-              href={`/projects/${project.slug}`}
+            <ProjectLink
+              slug={project.slug}
               className="inline-flex min-h-[44px] items-center rounded-lg bg-surface-container-lowest px-md text-label-md text-primary"
             >
               Contact
               <span className="sr-only"> about {project.name}</span>
-            </Link>
+            </ProjectLink>
           </div>
         </div>
       </div>

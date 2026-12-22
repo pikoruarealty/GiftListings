@@ -78,6 +78,10 @@ public/placeholders/ clearly marked placeholder images
 
 ## Learned rules (do not regress)
 
+- Every link to a project or its gallery uses `components/ui/project-link` (opens a new tab). Search, filters and developer/block links stay in the same tab.
+- A `next dev` server is often running on port 3000. Never `bun run build` into `.next`: use `NEXT_DIST_DIR=.next-verify` for build and start (port 3200), then `git checkout tsconfig.json` (the build rewrites it).
+- Load sheets with `next/dynamic` on first open: importing Astryx dialogs or fields eagerly doubled a page's JavaScript.
+- Horizontal scroll rows need `relative`, or `sr-only` text inside escapes and widens the page on phones.
 - One `<h1>` per page. `BackHeader` shows the title presentationally; the page's own `<h1>` is `sr-only lg:not-sr-only` when the header already shows it.
 - Never put a `loading.tsx` above a dynamic `[slug]` route: it streams a 200 before `notFound()` runs, so unknown URLs stop returning 404. Put `loading.tsx` only on list/search routes.
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).

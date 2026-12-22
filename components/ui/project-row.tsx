@@ -1,13 +1,13 @@
-import Link from 'next/link';
 import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
 import type { ProjectSummary } from '@/data/types';
 import { ProjectImage } from './project-image';
+import { ProjectLink } from './project-link';
 
 /** Compact row: thumbnail, name, developer and configs, price and block. Used in short lists. */
 export function ProjectRow({ project }: { project: ProjectSummary }) {
   return (
-    <Link
-      href={`/projects/${project.slug}`}
+    <ProjectLink
+      slug={project.slug}
       className="flex items-center gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md hover:border-primary"
     >
       <ProjectImage
@@ -33,6 +33,6 @@ export function ProjectRow({ project }: { project: ProjectSummary }) {
           </span>
         </div>
       </div>
-    </Link>
+    </ProjectLink>
   );
 }

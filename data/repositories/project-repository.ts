@@ -1,5 +1,6 @@
 import type {
   FeaturedSlot,
+  FilterOptions,
   Id,
   Mode,
   Page,
@@ -36,6 +37,8 @@ export interface ProjectRepository {
   /** Slugs of every published project, for static params and the sitemap. */
   listAllSlugs(): Promise<{ slug: string; updatedAt: string }[]>;
   suggest(text: string, mode: Mode, limit: number): Promise<SearchSuggestion[]>;
+  /** What the search bar and filter sheet offer for this mode. */
+  listFilterOptions(mode: Mode): Promise<FilterOptions>;
   /** Derived from search activity in the real system; static for the mock. */
   listPopularSearches(mode: Mode): Promise<PopularSearch[]>;
   /** OTP-gated: price sheet, brochure PDF, gated documents, exact unit availability. */

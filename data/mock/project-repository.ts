@@ -2,6 +2,7 @@ import { isProjectInMode } from '@/lib/rules/mode';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
   FeaturedSlot,
+  FilterOptions,
   Id,
   Mode,
   Page,
@@ -11,7 +12,16 @@ import type {
   SearchSuggestion,
   VerificationToken,
 } from '../types';
-import { toDetail, toDocument, toMedia, toSummary, configsOf, projectsInMode } from './assemble';
+import {
+  blockSlug,
+  configsOf,
+  projectsInMode,
+  toDetail,
+  toDocument,
+  toMedia,
+  toSummary,
+} from './assemble';
+import { estimateMinutes } from './commute-service';
 import { db, index } from './db';
 import type { ProjectRow } from './seed-types';
 import { isValidMockToken, UnverifiedError } from './token';
@@ -71,6 +81,41 @@ function filterProjects(query: ProjectQuery): ProjectRow[] {
       return false;
     // SEZ/DTA filter only exists in Commercial mode.
     if (query.mode === 'commercial' && query.regZone && p.regZone !== query.regZone) return false;
+    if (
+      (query.areaMinSqft != null || query.areaMaxSqft != null) &&
+      !configs.some(
+        (c) =>
+          c.carpetAreaSqft >= (query.areaMinSqft ?? 0) &&
+          c.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER),
+      )
+    )
+      return false;
+    if (
+      query.possessionBy &&
+      p.stage !== 'ready_to_move' &&
+      (!p.possessionDate || p.possessionDate > query.possessionBy)
+    )
+      return false;
+    if (query.amenityIds?.length) {
+      const have = new Set(
+        db.projectAmenities.filter((a) => a.projectId === p.id).map((a) => a.amenityId),
+      );
+      if (!query.amenityIds.every((id) => have.has(id))) return false;
+    }
+    if (query.reraOnly && !db.rera.some((r) => r.projectId === p.id)) return false;
+    if (query.withPhotos && !db.media.some((m) => m.projectId === p.id && m.kind === 'photo'))
+      return false;
+    if (
+      query.maxMetroKm != null &&
+      !db.nearby.some(
+        (n) => n.projectId === p.id && n.category === 'metro' && n.distanceKm <= query.maxMetroKm!,
+      )
+    )
+      return false;
+    if (query.commute?.maxMinutes != null) {
+      const minutes = estimateMinutes(p, query.commute);
+      if (minutes == null || minutes > query.commute.maxMinutes) return false;
+    }
     if (query.priceMinInr != null || query.priceMaxInr != null) {
       const s = toSummary(p);
       if (s.priceMinInr == null || s.priceMaxInr == null) return false;
@@ -90,7 +135,14 @@ export const mockProjectRepository: ProjectRepository = {
     const rows = sortProjects(filterProjects(query), query);
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
     const page = Math.max(1, query.page ?? 1);
-    const items = rows.slice((page - 1) * pageSize, page * pageSize).map(toSummary);
+    const commute = query.commute;
+    const items = rows
+      .slice((page - 1) * pageSize, page * pageSize)
+      .map((row) =>
+        commute
+          ? { ...toSummary(row), commuteMinutes: estimateMinutes(row, commute) }
+          : toSummary(row),
+      );
     const result: Page<ProjectSummary> = { items, total: rows.length, page, pageSize };
     return result;
   },
@@ -173,6 +225,35 @@ export const mockProjectRepository: ProjectRepository = {
         href: `/developers/${d.slug}`,
       }));
     return [...projects, ...developers].slice(0, limit);
+  },
+
+  async listFilterOptions(mode): Promise<FilterOptions> {
+    const rows = projectsInMode(mode);
+    const ids = new Set(rows.map((p) => p.id));
+    const amenityIds = new Set(
+      db.projectAmenities.filter((a) => ids.has(a.projectId)).map((a) => a.amenityId),
+    );
+    const byName = <T extends { name: string }>(a: T, b: T) =>
+      a.name.localeCompare(b.name, 'en', { numeric: true });
+    return {
+      amenities: db.amenities
+        .filter((a) => amenityIds.has(a.id))
+        .map((a) => ({ id: a.id, name: a.name }))
+        .sort(byName),
+      blocks: db.blocks
+        .filter((b) => rows.some((p) => p.blockId === b.id))
+        .map((b) => ({ slug: blockSlug(b), name: b.name }))
+        .sort(byName),
+      developers: db.developers
+        .filter((d) => rows.some((p) => p.developerId === d.id))
+        .map((d) => ({ slug: d.slug, name: d.name }))
+        .sort(byName),
+      possessionYears: [
+        ...new Set(
+          rows.flatMap((p) => (p.possessionDate ? [Number(p.possessionDate.slice(0, 4))] : [])),
+        ),
+      ].sort(),
+    };
   },
 
   async listPopularSearches(mode) {

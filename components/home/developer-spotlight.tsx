@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ProjectLink } from '@/components/ui/project-link';
 import { pluralise } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -63,9 +64,9 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
       <div className="relative mt-sm rounded-lg border border-outline-variant bg-surface-container-low p-md lg:p-6">
         <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-6">
           {active.projects.map((p, i) => (
-            <Link
+            <ProjectLink
               key={p.slug}
-              href={`/projects/${p.slug}`}
+              slug={p.slug}
               className={cn(
                 'flex min-h-[44px] items-center justify-between py-xs lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:px-md lg:py-sm lg:hover:border-primary',
                 i < active.projects.length - 1 &&
@@ -74,7 +75,7 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
             >
               <span className="text-title-sm text-on-surface lg:text-title-lg">{p.name}</span>
               <span className="text-title-sm text-primary tabular-nums">{p.priceText}</span>
-            </Link>
+            </ProjectLink>
           ))}
         </div>
         <Link

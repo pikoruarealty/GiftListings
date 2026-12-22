@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { ProjectLink } from '@/components/ui/project-link';
 import { cn } from '@/lib/utils';
 
 export interface HeroSlide {
@@ -60,11 +60,11 @@ export function FeaturedCarousel({ slides }: { slides: HeroSlide[] }) {
         className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
       >
         {slides.map((s, i) => (
-          <Link
+          <ProjectLink
             key={s.slug}
-            href={`/projects/${s.slug}`}
+            slug={s.slug}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${slides.length}: ${s.name}`}
+            aria-label={`${i + 1} of ${slides.length}: ${s.name} (opens in a new tab)`}
             className="relative block h-full w-full shrink-0 snap-start"
           >
             <Image
@@ -94,7 +94,7 @@ export function FeaturedCarousel({ slides }: { slides: HeroSlide[] }) {
                 <p className="text-body-sm opacity-90 lg:text-body-md">{s.locationText}</p>
               </div>
             </div>
-          </Link>
+          </ProjectLink>
         ))}
       </div>
 

@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { AreaRange, Rate } from '@/components/ui/area-text';
 import { ProjectImage } from '@/components/ui/project-image';
+import { ProjectLink } from '@/components/ui/project-link';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { regZoneTag } from '@/lib/rules';
@@ -9,8 +9,8 @@ import type { Mode, ProjectSummary } from '@/data/types';
 export function CommercialTowerCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   return (
-    <Link
-      href={`/projects/${project.slug}`}
+    <ProjectLink
+      slug={project.slug}
       className="flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto lg:flex-row lg:rounded-xl"
     >
       <ProjectImage
@@ -40,6 +40,6 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
           ) : null}
         </div>
       </div>
-    </Link>
+    </ProjectLink>
   );
 }

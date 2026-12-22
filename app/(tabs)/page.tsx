@@ -32,13 +32,14 @@ export default async function HomePage({
 }) {
   const mode = parseMode((await searchParams).mode);
   const projects = getProjectRepository();
-  const [featured, launches, ready, towers, blocks, devs] = await Promise.all([
+  const [featured, launches, ready, towers, blocks, devs, options] = await Promise.all([
     projects.listFeatured(mode),
     projects.listNewLaunches(mode, 4),
     projects.list({ mode, stages: ['ready_to_move'], pageSize: 2 }),
     projects.list({ mode: 'commercial', pageSize: 2 }),
     getBlockRepository().listBlocks(mode),
     getDeveloperRepository().list(),
+    projects.listFilterOptions(mode),
   ]);
 
   const slides: HeroSlide[] = featured.map(({ project: p }) => ({
@@ -78,7 +79,7 @@ export default async function HomePage({
       <HomeHeader />
       <h1 className="sr-only">GIFT City property listings</h1>
       <FeaturedCarousel key={`hero-${mode}`} slides={slides} />
-      <SearchCard key={`search-${mode}`} mode={mode} />
+      <SearchCard key={`search-${mode}`} mode={mode} blocks={options.blocks} />
       <QuickTiles mode={mode} />
       <SectionDivider />
 

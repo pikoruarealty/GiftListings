@@ -45,3 +45,34 @@ describe('listing URL params', () => {
     });
   });
 });
+
+describe('extended filters', () => {
+  it('round-trips blocks, area, amenities and commute', () => {
+    const p = parseListingsParams({
+      block: 'block-41-zone-4,block-45-zone-4',
+      minArea: '500',
+      possession: '2028',
+      amenity: 'a,b',
+      rera: '1',
+      commuteTo: 'gift-metro',
+      commuteBy: 'teleport',
+      commuteMax: '30',
+    });
+    expect(p.blockSlugs).toHaveLength(2);
+    expect(p.commute).toEqual({
+      destinationId: 'gift-metro',
+      travelMode: 'drive',
+      timeOfDay: 'now',
+      maxMinutes: 30,
+    });
+    expect(
+      parseListingsParams(Object.fromEntries(new URL(listingsHref(p), 'http://x').searchParams)),
+    ).toEqual(p);
+    expect(toProjectQuery(p)).toMatchObject({
+      areaMinSqft: 500,
+      possessionBy: '2028-12-31',
+      amenityIds: ['a', 'b'],
+      reraOnly: true,
+    });
+  });
+});

@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBlockRepository, getProjectRepository } from '@/data';
+import {
+  getBlockRepository,
+  getCommuteService,
+  getDeveloperRepository,
+  getProjectRepository,
+} from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
 import { FilterBar } from '@/components/listings/filter-bar';
 import { ListingCard } from '@/components/listings/listing-card';
+import { MoreFilters } from '@/components/listings/more-filters';
 import { SortSelect } from '@/components/listings/sort-select';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/button';
+import { commuteText } from '@/lib/commute-labels';
 import { pluralise } from '@/lib/format';
 import {
   listingsHref,
@@ -36,17 +43,24 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function ListingsPage({ searchParams }: Props) {
   const p = parseListingsParams(await searchParams);
-  const blockRepo = getBlockRepository();
-  const block = p.blockSlug ? await blockRepo.getBySlug(p.blockSlug, p.mode) : null;
-  const { items, total, page, pageSize } = await getProjectRepository().list(
-    toProjectQuery(p, block?.id),
+  const projects = getProjectRepository();
+  const [options, destinations, blocks, developer] = await Promise.all([
+    projects.listFilterOptions(p.mode),
+    getCommuteService().listDestinations(),
+    Promise.all(p.blockSlugs.map((slug) => getBlockRepository().getBySlug(slug, p.mode))),
+    p.developerSlug ? getDeveloperRepository().getBySlug(p.developerSlug) : null,
+  ]);
+  const picked = blocks.filter((b) => b !== null);
+  const { items, total, page, pageSize } = await projects.list(
+    toProjectQuery(p, { blockIds: picked.map((b) => b.id), developerId: developer?.id }),
   );
+  const destination = destinations.find((d) => d.id === p.commute?.destinationId);
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
   const title = [
     p.mode === 'commercial' ? 'Commercial' : 'Residential',
     p.offer ? OFFER_MODE_LABEL[p.offer] : null,
-    block?.name,
+    picked.length > 1 ? `${picked.length} blocks` : picked[0]?.name,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -69,6 +83,9 @@ export default async function ListingsPage({ searchParams }: Props) {
 
         <div className="mt-sm">
           <FilterBar p={p} />
+          <div className="mt-xs">
+            <MoreFilters params={p} options={options} destinations={destinations} />
+          </div>
         </div>
 
         <div className="mt-md flex items-center justify-between gap-md">
@@ -93,7 +110,17 @@ export default async function ListingsPage({ searchParams }: Props) {
         ) : (
           <div className="mt-md grid gap-md lg:grid-cols-3 md:grid-cols-2">
             {items.map((project, i) => (
-              <ListingCard key={project.id} project={project} mode={p.mode} priority={i === 0} />
+              <ListingCard
+                key={project.id}
+                project={project}
+                mode={p.mode}
+                priority={i === 0}
+                commuteNote={
+                  p.commute && destination && project.commuteMinutes != null
+                    ? commuteText(project.commuteMinutes, p.commute.travelMode, destination.name)
+                    : null
+                }
+              />
             ))}
           </div>
         )}

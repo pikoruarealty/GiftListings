@@ -315,6 +315,8 @@ export interface ProjectSummary {
   photoCount: number;
   lastVerifiedAt: IsoDateTime | null;
   updatedAt: IsoDateTime;
+  /** Only set when the list was queried with a commute destination. An estimate. */
+  commuteMinutes?: number | null;
 }
 
 /** The open project page. Gated fields are not here. */
@@ -396,6 +398,35 @@ export interface FeaturedSlot {
   project: ProjectSummary;
 }
 
+// ---------------------------------------------------------------- commute
+
+export type TravelMode = 'drive' | 'two_wheeler' | 'transit' | 'walk';
+export type TimeOfDay = 'now' | 'morning_peak' | 'evening_peak' | 'off_peak';
+
+/** A place visitors commute to. (Not in the DB schema yet: logged as a mismatch.) */
+export interface CommuteDestination {
+  id: Id;
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+export interface CommuteQuery {
+  destinationId: Id;
+  travelMode: TravelMode;
+  timeOfDay: TimeOfDay;
+  /** Leave out to show estimates without filtering. */
+  maxMinutes?: number;
+}
+
+/** Choices for the filter sheet, derived from published projects in the mode. */
+export interface FilterOptions {
+  amenities: { id: Id; name: string }[];
+  blocks: { slug: string; name: string }[];
+  developers: { slug: string; name: string }[];
+  possessionYears: number[];
+}
+
 // ---------------------------------------------------------------- search
 
 export type SortKey = 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'possession';
@@ -414,6 +445,18 @@ export interface ProjectQuery {
   priceMaxInr?: number;
   /** Commercial mode only; ignored in residential mode. */
   regZone?: Exclude<RegZone, 'unknown'>;
+  /** Carpet area range; a project matches when any of its unit types falls inside. */
+  areaMinSqft?: number;
+  areaMaxSqft?: number;
+  /** Possession on or before this date. Ready-to-move projects always match. */
+  possessionBy?: IsoDate;
+  /** Every listed amenity (catalogue id) must be present. */
+  amenityIds?: Id[];
+  reraOnly?: boolean;
+  withPhotos?: boolean;
+  /** Straight distance to the nearest metro station listed for the project. */
+  maxMetroKm?: number;
+  commute?: CommuteQuery;
   sort?: SortKey;
   page?: number;
   pageSize?: number;

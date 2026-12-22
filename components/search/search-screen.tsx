@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { suggestAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip, ChipRow } from '@/components/ui/chip';
+import { ProjectLink } from '@/components/ui/project-link';
 import { Building2, History, Search, User2, ArrowUpLeft, Map } from 'lucide-react';
 import type { PopularSearch, SearchSuggestion } from '@/data/types';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,18 @@ export interface SearchBrowseItem {
 }
 
 const ICON = { project: Building2, developer: User2, block: Map } as const;
+
+/** Projects open in a new tab; developer and block results stay in this one. */
+function ResultLink({
+  href,
+  ...props
+}: Omit<React.ComponentProps<typeof Link>, 'href'> & { href: string }) {
+  return href.startsWith('/projects/') ? (
+    <ProjectLink slug={href.slice('/projects/'.length)} {...props} />
+  ) : (
+    <Link href={href} {...props} />
+  );
+}
 
 function Group({
   title,
@@ -33,7 +46,7 @@ function Group({
       <ul className="mt-xs">
         {items.map((i) => (
           <li key={i.href} className="border-b border-outline-variant last:border-b-0">
-            <Link
+            <ResultLink
               href={i.href}
               className="flex min-h-[56px] items-center justify-between gap-md py-sm"
             >
@@ -45,7 +58,7 @@ function Group({
                   </span>
                 ) : null}
               </span>
-            </Link>
+            </ResultLink>
           </li>
         ))}
       </ul>
@@ -149,7 +162,7 @@ export function SearchScreen({
                 const Icon = ICON[r.kind];
                 return (
                   <li key={r.href} className="border-b border-outline-variant last:border-b-0">
-                    <Link
+                    <ResultLink
                       href={r.href}
                       onClick={() => store.addRecentSearch(query.trim())}
                       className="flex min-h-[56px] items-center gap-md py-sm"
@@ -165,7 +178,7 @@ export function SearchScreen({
                           </span>
                         ) : null}
                       </span>
-                    </Link>
+                    </ResultLink>
                   </li>
                 );
               })}

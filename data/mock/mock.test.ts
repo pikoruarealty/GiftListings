@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { estimateMinutes } from './commute-service';
 import { db } from './db';
 import { mockBlockRepository } from './block-repository';
 import { mockLeadService } from './lead-service';
@@ -236,5 +237,49 @@ describe('BlockRepository', () => {
     expect(res.find((b) => b.slug === 'block-41-zone-4')!.projectCount).toBe(1);
     expect(com.find((b) => b.slug === 'block-41-zone-4')!.projectCount).toBe(0);
     expect(com.find((b) => b.slug === 'block-14-zone-1')!.projectCount).toBe(1);
+  });
+});
+
+describe('extended filters and commute', () => {
+  const base = { mode: 'residential' as const };
+
+  it('offers only choices that exist in the mode', async () => {
+    const options = await projects.listFilterOptions('residential');
+    expect(options.blocks.length).toBeGreaterThan(0);
+    expect(options.amenities.length).toBeGreaterThan(0);
+    for (const b of options.blocks)
+      expect(await mockBlockRepository.getBySlug(b.slug, 'residential')).not.toBeNull();
+  });
+
+  it('matches carpet area against any unit type and possession by date', async () => {
+    const all = await projects.list(base);
+    expect((await projects.list({ ...base, areaMinSqft: 100_000 })).total).toBe(0);
+    expect((await projects.list({ ...base, possessionBy: '2000-12-31' })).total).toBeLessThan(
+      all.total,
+    );
+  });
+
+  it('requires every picked amenity', async () => {
+    expect((await projects.list({ ...base, amenityIds: ['no-such-amenity'] })).total).toBe(0);
+  });
+
+  it('adds commute estimates and filters by the limit', async () => {
+    const commute = {
+      destinationId: 'gift-metro',
+      travelMode: 'drive' as const,
+      timeOfDay: 'off_peak' as const,
+    };
+    const listed = await projects.list({ ...base, commute });
+    expect(listed.items.every((p) => typeof p.commuteMinutes === 'number')).toBe(true);
+    const near = await projects.list({ ...base, commute: { ...commute, maxMinutes: 1 } });
+    expect(near.total).toBe(0);
+  });
+
+  it('is slower at peak, never at walking pace', () => {
+    const from = { lat: 23.1604, lng: 72.6841 };
+    const at = (travelMode: 'drive' | 'walk', timeOfDay: 'off_peak' | 'evening_peak') =>
+      estimateMinutes(from, { destinationId: 'ahmedabad-airport', travelMode, timeOfDay })!;
+    expect(at('drive', 'evening_peak')).toBeGreaterThan(at('drive', 'off_peak'));
+    expect(at('walk', 'evening_peak')).toBe(at('walk', 'off_peak'));
   });
 });

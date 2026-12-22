@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { formatInrRange, formatMonthYear, PRICE_ON_REQUEST } from '@/lib/format';
 import { OFFER_MODE_LABEL, regZoneTag, STAGE_LABEL } from '@/lib/rules';
@@ -7,6 +6,7 @@ import type { Mode, ProjectSummary } from '@/data/types';
 import { AreaRange } from './area-text';
 import { Badge } from './badge';
 import { ProjectImage } from './project-image';
+import { ProjectLink } from './project-link';
 import { RegZoneBadge } from './reg-zone-badge';
 import { SaveButton } from './save-button';
 
@@ -62,12 +62,12 @@ export function ProjectCard({
 
       <div className="flex min-w-0 flex-1 flex-col gap-xs p-md">
         <h3 className="text-title-lg text-on-surface">
-          <Link
-            href={`/projects/${project.slug}`}
+          <ProjectLink
+            slug={project.slug}
             className="line-clamp-2 after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-[-2px]"
           >
             {project.name}
-          </Link>
+          </ProjectLink>
         </h3>
         <p className="truncate text-body-sm text-on-surface-variant">{project.developer.name}</p>
         <p className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">

@@ -1,8 +1,8 @@
-import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { Clock, MapPin } from 'lucide-react';
 import { AreaRange, Area } from '@/components/ui/area-text';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
+import { ProjectLink } from '@/components/ui/project-link';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { SaveButton } from '@/components/ui/save-button';
@@ -16,10 +16,13 @@ export function ListingCard({
   project,
   mode,
   priority = false,
+  commuteNote = null,
 }: {
   project: ProjectSummary;
   mode: Mode;
   priority?: boolean;
+  /** "About 12 min by car to …" when the list was filtered by commute. */
+  commuteNote?: string | null;
 }) {
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   const possession = formatMonthYear(project.possessionDate);
@@ -28,7 +31,6 @@ export function ListingCard({
     project.priceMinInr == null
       ? PRICE_ON_REQUEST
       : formatInrRange(project.priceMinInr, project.priceMaxInr);
-  const href = `/projects/${project.slug}`;
   const others = project.offerModes.filter((m) => m !== 'buy');
 
   return (
@@ -73,12 +75,12 @@ export function ListingCard({
         </div>
 
         <h3 className="flex items-center gap-sm text-title-lg text-on-surface">
-          <Link
-            href={href}
+          <ProjectLink
+            slug={project.slug}
             className="min-w-0 truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-[-2px]"
           >
             {project.name}
-          </Link>
+          </ProjectLink>
           <ReraBadge registrationNo={project.reraRegistrationNo} />
         </h3>
         <p className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">
@@ -88,6 +90,13 @@ export function ListingCard({
             {project.footprint ? ` · ${project.footprint}` : ''}
           </span>
         </p>
+
+        {commuteNote ? (
+          <p className="flex items-start gap-xs text-label-md text-primary">
+            <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+            {commuteNote} (estimate)
+          </p>
+        ) : null}
 
         <dl className="grid grid-cols-3 gap-md border-t border-outline-variant pt-sm">
           <div>
@@ -141,18 +150,18 @@ export function ListingCard({
           <p className="text-label-sm text-on-surface-variant">{updated}</p>
           <div className="relative z-10 flex gap-sm">
             {/* Phase 2B: these open the price-details lead sheet. */}
-            <Link
-              href={href}
+            <ProjectLink
+              slug={project.slug}
               className="inline-flex min-h-[44px] items-center rounded-md border border-primary px-md text-label-md text-primary hover:bg-primary-tint"
             >
               View price<span className="sr-only"> for {project.name}</span>
-            </Link>
-            <Link
-              href={href}
+            </ProjectLink>
+            <ProjectLink
+              slug={project.slug}
               className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-md text-label-md text-on-primary hover:bg-[#0b4d5b]"
             >
               Contact<span className="sr-only"> about {project.name}</span>
-            </Link>
+            </ProjectLink>
           </div>
         </div>
       </div>
