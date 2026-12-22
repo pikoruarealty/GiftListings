@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getBlockRepository } from '@/data';
+import { BlockFacts } from '@/components/blocks/block-facts';
+import { BlockMap } from '@/components/blocks/block-map';
+import { ModeChips } from '@/components/blocks/mode-chips';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { ProjectCard } from '@/components/ui/project-card';
+import { blockZoneTag } from '@/lib/blocks';
 import { parseMode } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
 
@@ -24,23 +29,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-// Phase 1 scaffold. The block page with its map position is Phase 2C.
 export default async function BlockPage({ params, searchParams }: Props) {
   const asked = (await searchParams).mode;
+  const { slug } = await params;
   const repo = getBlockRepository();
-  const block = await repo.getBySlug((await params).slug, parseMode(asked));
-  if (!block) notFound();
+  const [residential, commercial] = await Promise.all([
+    repo.getBySlug(slug, 'residential'),
+    repo.getBySlug(slug, 'commercial'),
+  ]);
+  if (!residential || !commercial) notFound();
+
   // Without a chosen mode, a block with only commercial projects shows those, not nothing.
-  let mode = parseMode(asked);
-  let projects = await repo.listProjects(block.id, mode);
-  if (!asked && !projects.length) {
-    mode = 'commercial';
-    projects = await repo.listProjects(block.id, mode);
-  }
+  const mode = asked
+    ? parseMode(asked)
+    : !residential.projectCount && commercial.projectCount
+      ? 'commercial'
+      : 'residential';
+  const block = mode === 'commercial' ? commercial : residential;
+  const projects = await repo.listProjects(block.id, mode);
+  const others = await repo.listBlocks(mode);
+
   return (
     <>
-      <BackHeader title={block.name} backHref="/blocks" />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-xl lg:px-8">
+      <BackHeader title={block.name} backHref={`/blocks?mode=${mode}`} />
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg py-lg lg:px-8 lg:py-xl">
         <Breadcrumbs
           crumbs={[
             { name: 'Home', path: '/' },
@@ -48,11 +60,36 @@ export default async function BlockPage({ params, searchParams }: Props) {
             { name: block.name },
           ]}
         />
-        <h1 className="mt-md text-headline-lg text-on-surface">{block.name}</h1>
-        <div className="mt-lg grid gap-md sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <ProjectCard key={p.id} project={p} mode={mode} />
-          ))}
+        <div className="flex flex-col gap-sm px-lg lg:px-0">
+          <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{block.name}</h1>
+          {residential.projectCount && commercial.projectCount ? (
+            <ModeChips mode={mode} hrefFor={(m) => `/blocks/${slug}?mode=${m}`} />
+          ) : null}
+          <BlockFacts block={block} mode={mode} zone={blockZoneTag(projects, mode)} />
+        </div>
+
+        <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+          <section aria-label={`Projects in ${block.name}`} className="px-lg lg:px-0">
+            {projects.length ? (
+              <div className="grid gap-md sm:grid-cols-2">
+                {projects.map((p) => (
+                  <ProjectCard key={p.id} project={p} mode={mode} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState title={`No ${mode} projects here yet`} />
+            )}
+          </section>
+          <section aria-labelledby="on-the-map" className="flex flex-col gap-sm">
+            <h2 id="on-the-map" className="px-lg text-headline-md text-on-surface lg:px-0">
+              On the block map
+            </h2>
+            <BlockMap
+              blocks={others.map((b) => ({ block: b, zone: null }))}
+              selectedSlug={block.slug}
+              hrefFor={(b) => `/blocks/${b.slug}?mode=${mode}`}
+            />
+          </section>
         </div>
       </div>
     </>

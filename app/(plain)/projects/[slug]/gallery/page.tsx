@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProjectRepository } from '@/data';
+import { GalleryView } from '@/components/gallery/gallery-view';
 import { BackHeader } from '@/components/layout/back-header';
-import { ProjectImage } from '@/components/ui/project-image';
+import { Breadcrumbs } from '@/components/seo/breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
+import { galleryGroups } from '@/lib/gallery';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,29 +25,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : {};
 }
 
-// Phase 1 scaffold. Gallery by category with a viewer is Phase 2B. No tab bar here.
+// No tab bar here: this lives in the (plain) route group.
 export default async function GalleryPage({ params }: Props) {
   const project = await getProjectRepository().getBySlug((await params).slug);
   if (!project) notFound();
-  const photos = project.media.filter((m) => m.kind === 'photo');
+  const groups = galleryGroups(project.media);
+
   return (
     <>
       <BackHeader title={`${project.name} gallery`} backHref={`/projects/${project.slug}`} />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-lg lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col lg:gap-lg lg:px-8 lg:py-lg">
+        <Breadcrumbs
+          crumbs={[
+            { name: 'Home', path: '/' },
+            { name: project.name, path: `/projects/${project.slug}` },
+            { name: 'Gallery' },
+          ]}
+        />
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {project.name} gallery
         </h1>
-        <div className="grid gap-md sm:grid-cols-2 lg:mt-lg lg:grid-cols-3">
-          {photos.map((m) => (
-            <ProjectImage
-              key={m.id}
-              media={m}
-              alt={m.title}
-              sizes="(min-width: 1024px) 400px, 100vw"
-              className="rounded-lg"
-            />
-          ))}
-        </div>
+        {groups.length ? (
+          <GalleryView groups={groups} />
+        ) : (
+          <EmptyState title="No photos uploaded" className="m-lg lg:m-0" />
+        )}
       </div>
     </>
   );

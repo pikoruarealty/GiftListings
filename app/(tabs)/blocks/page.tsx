@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getBlockRepository } from '@/data';
-import { SectionBand } from '@/components/ui/section-band';
+import { BlockExplorer } from '@/components/blocks/block-explorer';
+import { ModeChips } from '@/components/blocks/mode-chips';
+import { TabHeader } from '@/components/layout/tab-header';
+import { blockZoneTag } from '@/lib/blocks';
+import { parseMode } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { pluralise } from '@/lib/format';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Blocks and zones in GIFT City',
@@ -12,45 +14,30 @@ export const metadata: Metadata = pageMetadata({
   path: '/blocks',
 });
 
-// Phase 1 scaffold. The block and zone map arrives in Phase 2C.
-export default async function BlocksPage() {
+type Props = { searchParams: Promise<{ mode?: string; block?: string }> };
+
+export default async function BlocksPage({ searchParams }: Props) {
+  const asked = await searchParams;
+  const mode = parseMode(asked.mode);
   const repo = getBlockRepository();
-  const [residential, commercial] = await Promise.all([
-    repo.listBlocks('residential'),
-    repo.listBlocks('commercial'),
-  ]);
-  const counted = await Promise.all(
-    residential.map(async (b) => {
-      const lists = await Promise.all(
-        (['residential', 'commercial'] as const).map((mode) => repo.listProjects(b.id, mode)),
-      );
-      return { ...b, projectCount: new Set(lists.flat().map((p) => p.id)).size };
+  const blocks = await Promise.all(
+    (await repo.listBlocks(mode)).map(async (block) => {
+      const projects = block.projectCount ? await repo.listProjects(block.id, mode) : [];
+      return { block, projects, tag: blockZoneTag(projects, mode) };
     }),
   );
-  const blocks = counted.filter((b) => b.projectCount > 0);
-  const commercialOnly = new Set(
-    commercial
-      .filter((c) => !residential.some((r) => r.id === c.id && r.projectCount > 0))
-      .map((c) => c.id),
-  );
   return (
-    <SectionBand tone="white">
-      <h1 className="text-headline-lg text-on-surface">Blocks and zones</h1>
-      <ul className="grid gap-sm sm:grid-cols-2 lg:grid-cols-4">
-        {blocks.map((b) => (
-          <li key={b.id}>
-            <Link
-              href={`/blocks/${b.slug}${commercialOnly.has(b.id) ? '?mode=commercial' : ''}`}
-              className="flex min-h-[44px] flex-col rounded-lg border border-outline-variant p-md hover:border-primary"
-            >
-              <span className="text-title-lg text-on-surface">{b.name}</span>
-              <span className="text-body-sm text-on-surface-variant">
-                {pluralise(b.projectCount, 'project')}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </SectionBand>
+    <>
+      <TabHeader title="Blocks" />
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-md py-lg lg:px-8 lg:py-xl">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
+          Blocks and zones
+        </h1>
+        <div className="px-lg lg:px-0">
+          <ModeChips mode={mode} hrefFor={(m) => `/blocks?mode=${m}`} />
+        </div>
+        <BlockExplorer key={mode} blocks={blocks} mode={mode} initialSlug={asked.block} />
+      </div>
+    </>
   );
 }

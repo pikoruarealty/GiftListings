@@ -16,6 +16,7 @@ import { ProjectRow } from '@/components/ui/project-row';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { PRICE_ON_REQUEST, formatInr, formatInrRange } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
+import { blockZoneTag } from '@/lib/blocks';
 import { parseMode } from '@/lib/rules';
 import { siteJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -54,10 +55,17 @@ export default async function HomePage({
     imageAlt: p.heroImage?.altText ?? p.name,
   }));
 
-  const topBlocks = blocks
-    .filter((b) => b.projectCount > 0)
-    .sort((a, b) => b.projectCount - a.projectCount)
-    .slice(0, 3);
+  const topBlocks = await Promise.all(
+    blocks
+      .filter((b) => b.projectCount > 0)
+      .sort((a, b) => b.projectCount - a.projectCount)
+      .slice(0, 3)
+      .map(async (block) => ({
+        block,
+        // The same rule as the block map: what the projects in the block say.
+        tag: blockZoneTag(await getBlockRepository().listProjects(block.id, mode), mode),
+      })),
+  );
 
   const spotlight = await Promise.all(
     devs.slice(0, 3).map(async (d) => ({
@@ -99,8 +107,8 @@ export default async function HomePage({
 
       <HomeSection title="Blocks" tone="tint" href={`/blocks?mode=${mode}`} hrefLabel="Block map">
         <ScrollRow className="lg:grid-cols-3">
-          {topBlocks.map((b) => (
-            <BlockCard key={b.id} block={b} mode={mode} />
+          {topBlocks.map(({ block, tag }) => (
+            <BlockCard key={block.id} block={block} mode={mode} tag={tag} />
           ))}
         </ScrollRow>
       </HomeSection>

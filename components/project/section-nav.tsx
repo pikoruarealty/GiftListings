@@ -12,7 +12,13 @@ export interface SectionLink {
  * Jump bar that sticks under the header once reached and marks the section in view. It fades
  * out once the last listed section has scrolled past, and returns on the way back up.
  */
-export function SectionNav({ sections }: { sections: SectionLink[] }) {
+export function SectionNav({
+  sections,
+  label = 'Project sections',
+}: {
+  sections: SectionLink[];
+  label?: string;
+}) {
   const [active, setActive] = useState(sections[0]?.id);
   const [past, setPast] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
@@ -50,7 +56,7 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
   return (
     <nav
       ref={navRef}
-      aria-label="Project sections"
+      aria-label={label}
       // The page-coloured strip above the box keeps content from showing through the gap.
       className={cn(
         'sticky top-14 z-20 transition-[opacity,visibility] duration-300 lg:top-[68px] lg:-mt-sm lg:bg-surface lg:pt-sm',

@@ -5,22 +5,19 @@ import { ProjectImage } from '@/components/ui/project-image';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { pluralise } from '@/lib/format';
 import { blockPlaceholder } from '@/lib/placeholders';
-import { regZoneTag } from '@/lib/rules';
+import type { RegZoneTag } from '@/lib/rules/reg-zone';
 import type { BlockSummary, Mode } from '@/data/types';
 
-/**
- * Block card. In Commercial mode it shows the block's zone hint. A block default is only a
- * hint (the project's own tag wins), so it is always presented as "Likely", never "Confirmed".
- */
-export function BlockCard({ block, mode }: { block: BlockSummary; mode: Mode }) {
-  const tag =
-    block.defaultRegZone === 'unknown'
-      ? null
-      : regZoneTag(
-          { regZone: block.defaultRegZone, sezSubtype: null, confidence: 'likely' },
-          'commercial',
-          mode,
-        );
+/** Block card. `tag` is the zone its projects agree on, and is null in Residential mode. */
+export function BlockCard({
+  block,
+  mode,
+  tag,
+}: {
+  block: BlockSummary;
+  mode: Mode;
+  tag: RegZoneTag | null;
+}) {
   return (
     <article className="relative flex w-44 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto">
       <ProjectImage

@@ -2,9 +2,9 @@
 
 ## Resume here
 
-Phase 2 is **not finished**. **2B-2** (lead buttons), the one-job-per-button change and the new scrollbars were
-built on 2026-12-22, are not committed, and are waiting for the user's review. Next after approval: **2B-3**
-(gallery page), then 2C, 2D. **Phase 3** (backend) is listed below but not planned in detail or approved to build.
+Phase 2 is **not finished**. **2B-3** (gallery) and **2C-1** (Blocks) are committed. **2C-2 to 2C-4** are being built
+together (asked 2026-12-22: "finish those 3 in one go"), then 2D.
+**Phase 3** (backend) is listed below but not planned in detail or approved to build.
 
 Needed from the user:
 
@@ -34,10 +34,10 @@ reviewed them in the same chat and changed several (see the session log).
 - [x] **10** project and gallery links open a new tab; search stays in the same page
 
 - [x] **2B-1** project page
-- [x] **2B-2** lead buttons: brochure and file downloads, site visit (awaiting review)
-- [ ] **2B-3** gallery page: photos by category with a full-screen viewer; floor plans kept separate
+- [x] **2B-2** lead buttons: brochure and file downloads, site visit
+- [x] **2B-3** gallery page: photos by category with a full-screen viewer; floor plans kept separate
 
-### One job per button (asked and approved 2026-12-22; awaiting review)
+### One job per button (asked and approved 2026-12-22; committed)
 
 - [x] "the brochure should just make the user sign in and then let them download, we can just get their
       number from there so its okay, dont make them fill form for downloading brochure"
@@ -50,8 +50,11 @@ reviewed them in the same chat and changed several (see the session log).
 
 ### Later in Phase 2
 
-- [ ] 2C: Blocks (map), Developer, Saved, My space, Menu, Legal, desktop layouts. Basic versions exist; the
-      footer and some fixes were done early.
+- [ ] **2C** (asked 2026-12-22; "keep using /astryx:astryx for ui"). Basic versions existed; four stops:
+  - [x] 2C-1: Blocks screen with the schematic map, and the block page
+  - [ ] 2C-2: Developers directory and developer page
+  - [ ] 2C-3: Saved, My space (recently viewed, my enquiries, preferences) and Menu
+  - [ ] 2C-4: Legal pages, and a desktop layout pass over every screen
 - [ ] 2D: complete `docs/ui-data-needs.md`, accessibility and performance.
 
 ### Phase 3: backend and data (added 2026-12-22; plan it and get approval before building)
@@ -102,4 +105,6 @@ provider. Everything to swap out is listed in `docs/ui-data-needs.md` under "Rep
 - "redesign the scrollbars of the whole site, each and every popup, filter, everything", then "change the
   color of the scrollbar back to the default, and make it a floating scrollbar, so thin before and when using
   it ... normal size": grey, no track or arrows, thin until hovered (mouse screens; phones keep their own).
-  Dropdown lists are now drawn in the site's style. Awaiting review.
+  Dropdown lists are now drawn in the site's style.
+- Gallery page: photos grouped as Exterior, Interiors and Amenities, plans kept apart, full-screen viewer.
+- Blocks screen: a schematic map by Residential / Commercial; picking a block lists its projects.
