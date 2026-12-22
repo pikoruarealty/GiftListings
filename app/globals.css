@@ -126,6 +126,9 @@
   --app-max-width: 480px;
   --tab-bar-height: 64px;
   --tap-target: 44px;
+  /* The browser's usual scrollbar greys. */
+  --scrollbar-thumb: #8b8b8b;
+  --scrollbar-thumb-active: #636363;
 }
 
 @layer base {
@@ -178,6 +181,128 @@
 
   summary::-webkit-details-marker {
     display: none;
+  }
+}
+
+/*
+ * One scrollbar for the page and every scrolling panel: the usual grey, no track and no
+ * arrows, thin until the pointer is on it, then full width. Mouse screens only, so phones
+ * keep their own fading bars. Firefox is left alone: its own bar already behaves this way.
+ * Never set scrollbar-width or scrollbar-color on an element: Chromium then drops these.
+ */
+@layer base {
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /*
+     * The transparent border is what makes the thumb look thin. The outer side's border never
+     * changes, so it grows inwards only. The uneven radii keep the ends round despite that.
+     */
+    ::-webkit-scrollbar-thumb {
+      min-height: 40px;
+      border: 4px solid transparent;
+      border-radius: 999px;
+      background-color: var(--scrollbar-thumb);
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal {
+      border-width: 7px 2px 1px;
+      border-radius: 4px / 9px 9px 3px 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:vertical {
+      border-width: 2px 1px 2px 7px;
+      border-radius: 9px 3px 3px 9px / 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-active);
+    }
+
+    ::-webkit-scrollbar-thumb:vertical:hover,
+    ::-webkit-scrollbar-thumb:vertical:active {
+      border-left-width: 1px;
+      border-radius: 6px / 7px;
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal:hover,
+    ::-webkit-scrollbar-thumb:horizontal:active {
+      border-top-width: 1px;
+      border-radius: 7px / 6px;
+    }
+  }
+}
+
+/*
+ * Dropdown lists. Left alone, the operating system draws them (and their scrollbar).
+ * Where the browser allows it, mouse screens get our own list; phones keep their picker,
+ * and other browsers keep the standard list. The list's scrollbar is styled in app/layout.tsx.
+ */
+@layer base {
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      select,
+      ::picker(select) {
+        appearance: base-select;
+      }
+
+      select {
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+      }
+
+      /* The thin chevron used elsewhere, in place of the default solid triangle. */
+      select::picker-icon {
+        content: '';
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin-inline-end: 3px;
+        border: solid var(--color-on-surface-variant);
+        border-width: 0 1.5px 1.5px 0;
+        transform: translateY(-2px) rotate(45deg);
+      }
+
+      ::picker(select) {
+        max-height: min(18rem, 50dvh);
+        margin-block: var(--spacing-xs);
+        padding: var(--spacing-xs);
+        border: 1px solid var(--color-outline-variant);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface-container-lowest);
+        box-shadow: 0 8px 24px rgb(25 28 29 / 14%);
+      }
+
+      select option {
+        min-height: 40px;
+        padding-inline: var(--spacing-sm);
+        border-radius: var(--radius-sm);
+        color: var(--color-on-surface);
+        cursor: pointer;
+      }
+
+      select option:hover,
+      select option:focus-visible {
+        background-color: var(--color-primary-tint);
+      }
+
+      select option:checked {
+        background-color: var(--color-primary-container);
+        color: var(--color-on-primary-container);
+      }
+    }
   }
 }
 

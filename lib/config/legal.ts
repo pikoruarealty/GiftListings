@@ -19,7 +19,7 @@ export const FOOTER_DISCLAIMER = 'Information is indicative and prices and avail
 export const LEGAL_PAGE_BODY: Record<LegalSlug, string[]> = {
   terms: ['This page will carry the terms of use. The text is a placeholder pending legal review.'],
   privacy: [
-    'This page will describe what personal data is collected (name, phone number, email), why, how long it is kept, and how to ask for deletion. The text is a placeholder pending legal review.',
+    'This page will describe what personal data is collected (name and phone number), why, how long it is kept, and how to ask for deletion. The text is a placeholder pending legal review.',
   ],
   disclaimer: [SHORT_DISCLAIMER],
   'rera-information': [

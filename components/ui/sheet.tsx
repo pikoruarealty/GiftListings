@@ -42,7 +42,9 @@ export function Sheet({
         padding={4}
       >
         <DialogHeader title={title} subtitle={subtitle} onOpenChange={onOpenChange} hasDivider />
-        <div className="max-h-[70dvh] overflow-y-auto px-[2px] pt-lg pb-[2px]">{children}</div>
+        <div className="max-h-[70dvh] overflow-y-auto pt-lg pr-md pb-[2px] pl-[2px]">
+          {children}
+        </div>
       </Dialog>
     );
   }

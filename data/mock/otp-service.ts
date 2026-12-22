@@ -5,7 +5,8 @@ import { issueMockToken } from './token';
 /** The mock accepts this code. Nothing is ever sent. */
 export const MOCK_OTP_CODE = '123456';
 const OTP_TTL_MS = 5 * 60_000;
-const TOKEN_TTL_MS = 24 * 60 * 60_000;
+/** A year: a visitor is asked for a code once per device. */
+const TOKEN_TTL_MS = 365 * 24 * 60 * 60_000;
 const MAX_ATTEMPTS = 5;
 
 interface Challenge {

@@ -313,6 +313,8 @@ export interface ProjectSummary {
   reraRegistrationNo: string | null;
   heroImage: MediaItem | null;
   photoCount: number;
+  /** A brochure exists. Its URL is gated. */
+  hasBrochure: boolean;
   lastVerifiedAt: IsoDateTime | null;
   updatedAt: IsoDateTime;
   /** Only set when the list was queried with a commute destination. An estimate. */
@@ -519,7 +521,8 @@ export interface EnquiryInput {
   /** Snapshot of the picked unit-type labels for "My enquiries" (the DB derives them). */
   configurationLabels: string[];
   kind: EnquiryKind;
-  name: string;
+  /** null for a download, where only the number is asked. */
+  name: string | null;
   email: string | null;
   message: string | null;
   consent: ConsentRecord;

@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { ChevronRight, FileText, Lock, Eye, FileDown, IndianRupee, LockOpen } from 'lucide-react';
+import { ChevronRight, FileText, Eye, FileDown } from 'lucide-react';
+import { DownloadButton } from '@/components/lead/download-button';
+import { LockedFileRow } from '@/components/lead/locked-file-row';
 import { ProjectCard } from '@/components/ui/project-card';
 import { formatDate } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
+import { cn } from '@/lib/utils';
 import type { Developer, Mode, ProjectDetail, ProjectSummary } from '@/data/types';
-import { CallLink } from './contact-links';
-import { LeadButton, VisitButton } from './lead-button';
+import { VisitButton } from './lead-button';
 import { ProjectSection } from './project-section';
 
 /** Payment and documents, developer, FAQs, similar projects and the closing call to action. */
@@ -14,6 +16,12 @@ const ROW = 'flex items-center gap-md rounded-md border border-outline-variant p
 
 export function PaymentSection({ project }: { project: ProjectDetail }) {
   const hasPlan = project.paymentPlans.length > 0;
+  const lead = { id: project.id, slug: project.slug, name: project.name };
+  const files = project.media.flatMap((m) =>
+    m.kind === 'brochure' || m.kind === 'price_sheet'
+      ? [{ kind: m.kind === 'brochure' ? 'brochure' : 'price', name: m.title } as const]
+      : [],
+  );
   return (
     <ProjectSection
       id="payment"
@@ -69,20 +77,19 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
             </div>
           </li>
         ))}
-        {project.documents.map((doc) => (
-          <li key={doc.id} className={`${ROW} bg-surface-container-lowest`}>
-            {doc.url ? (
+        {files.map((file) => (
+          <LockedFileRow key={file.kind} project={lead} want={file} name={file.name} />
+        ))}
+        {project.documents.map((doc) =>
+          doc.url ? (
+            <li key={doc.id} className={`${ROW} bg-surface-container-lowest`}>
               <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
-            ) : (
-              <Lock className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-title-sm text-on-surface">{doc.name}</p>
-              <p className="text-label-md text-on-surface-variant">
-                {doc.issuer ?? 'Shared after mobile verification'}
-              </p>
-            </div>
-            {doc.url ? (
+              <div className="min-w-0 flex-1">
+                <p className="text-title-sm text-on-surface">{doc.name}</p>
+                {doc.issuer ? (
+                  <p className="text-label-md text-on-surface-variant">{doc.issuer}</p>
+                ) : null}
+              </div>
               <a
                 href={doc.url}
                 target="_blank"
@@ -92,14 +99,16 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                 <Eye className="size-5" aria-hidden="true" />
                 <span className="sr-only">View {doc.name} (opens in a new tab)</span>
               </a>
-            ) : (
-              <LeadButton intent="brochure" variant="tertiary" className="px-sm">
-                <LockOpen className="size-4" aria-hidden="true" />
-                Unlock<span className="sr-only"> {doc.name}</span>
-              </LeadButton>
-            )}
-          </li>
-        ))}
+            </li>
+          ) : (
+            <LockedFileRow
+              key={doc.id}
+              project={lead}
+              want={{ kind: 'document', id: doc.id }}
+              name={doc.name}
+            />
+          ),
+        )}
       </ul>
     </ProjectSection>
   );
@@ -170,8 +179,9 @@ export function SimilarSection({ projects, mode }: { projects: ProjectSummary[];
 
 const ON_TEAL = 'border-on-primary bg-transparent text-on-primary hover:bg-[#0b4d5b]';
 
-/** Closing action. The short enquiry form joins it in stop 2B-2. */
-export function ClosingSection({ name }: { name: string }) {
+/** Closing action: see it, or take the brochure. */
+export function ClosingSection({ project }: { project: ProjectDetail }) {
+  const { id, slug, name, hasBrochure } = project;
   return (
     <section
       id="enquire"
@@ -180,25 +190,27 @@ export function ClosingSection({ name }: { name: string }) {
     >
       <div>
         <h2 id="enquire-title" className="text-headline-md">
-          Brochure and site visit
+          {hasBrochure ? 'Brochure and site visit' : 'Site visit'}
         </h2>
         <p className="text-body-md">
-          Get the brochure and price sheet for {name}, or pick a time to see it.
+          {hasBrochure
+            ? `Download the brochure for ${name}, or pick a time to see it.`
+            : `Pick a time to see ${name}.`}
         </p>
       </div>
-      <div className="grid gap-sm sm:grid-cols-2">
-        <CallLink label="Call now" className="min-h-[52px] border-transparent" />
+      <div className="grid gap-sm sm:auto-cols-fr sm:grid-flow-col">
         <VisitButton />
-      </div>
-      <div className="grid grid-cols-2 gap-sm">
-        <LeadButton intent="brochure" variant="secondary" className={ON_TEAL}>
-          <FileDown className="size-4" aria-hidden="true" />
-          Brochure
-        </LeadButton>
-        <LeadButton intent="price" variant="secondary" className={ON_TEAL}>
-          <IndianRupee className="size-4" aria-hidden="true" />
-          Get price
-        </LeadButton>
+        {hasBrochure ? (
+          <DownloadButton
+            project={{ id, slug, name }}
+            want={{ kind: 'brochure' }}
+            variant="secondary"
+            className={cn(ON_TEAL, 'min-h-[52px]')}
+          >
+            <FileDown className="size-4" aria-hidden="true" />
+            Brochure
+          </DownloadButton>
+        ) : null}
       </div>
     </section>
   );

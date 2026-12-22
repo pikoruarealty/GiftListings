@@ -2,7 +2,7 @@
 
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
 import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
-import type { Id, ProjectSummary, SearchSuggestion } from '@/data/types';
+import type { Id, ProjectSummary, SearchSuggestion, VerificationToken } from '@/data/types';
 
 /**
  * Thin server actions so client components can read through the repositories without
@@ -38,4 +38,33 @@ export async function countListingsAction(query: string): Promise<number> {
     pageSize: 1,
   });
   return total;
+}
+
+export interface UnlockedFile {
+  kind: 'price' | 'brochure' | 'document';
+  /** Tells documents apart; price sheet and brochure use their kind. */
+  id: string;
+  name: string;
+  url: string;
+}
+
+/** The gated files for a verified number. The repository checks the token. */
+export async function unlockedFilesAction(
+  projectId: Id,
+  token: VerificationToken,
+): Promise<UnlockedFile[]> {
+  const unlocked = await getProjectRepository().getUnlocked(projectId, token);
+  const files: UnlockedFile[] = [];
+  if (unlocked.priceSheetUrl) {
+    files.push({ kind: 'price', id: 'price', name: 'Price sheet', url: unlocked.priceSheetUrl });
+  }
+  if (unlocked.brochureUrl) {
+    files.push({ kind: 'brochure', id: 'brochure', name: 'Brochure', url: unlocked.brochureUrl });
+  }
+  for (const doc of unlocked.documents) {
+    if (doc.accessTier === 'otp' && doc.url) {
+      files.push({ kind: 'document', id: doc.id, name: doc.name, url: doc.url });
+    }
+  }
+  return files;
 }

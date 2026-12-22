@@ -161,9 +161,9 @@ export default async function ProjectPage({ params }: Props) {
             {developer ? <DeveloperSection developer={developer} /> : null}
             {project.faqs.length ? <FaqSection faqs={project.faqs} /> : null}
             {similar.length ? <SimilarSection projects={similar} mode={mode} /> : null}
-            <ClosingSection name={project.name} />
+            <ClosingSection project={project} />
           </div>
-          <SideCard message={message} />
+          <SideCard project={project} message={message} />
         </div>
       </div>
 

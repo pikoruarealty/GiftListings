@@ -140,6 +140,7 @@ export function toSummary(p: ProjectRow): ProjectSummary {
     reraRegistrationNo: rera?.registrationNo ?? null,
     heroImage: photos[0] ?? null,
     photoCount: photos.length,
+    hasBrochure: db.media.some((m) => m.projectId === p.id && m.kind === 'brochure'),
     lastVerifiedAt: p.lastVerifiedAt,
     updatedAt: p.updatedAt,
   };

@@ -17,7 +17,7 @@ export const buttonVariants = cva(
       },
       size: {
         md: 'min-h-[44px] px-lg text-label-lg',
-        lg: 'min-h-[48px] px-xl text-title-sm',
+        lg: 'min-h-[48px] px-xl text-label-lg',
         icon: 'size-[44px] p-0',
       },
       fullWidth: { true: 'w-full', false: '' },

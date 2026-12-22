@@ -3,23 +3,20 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { CalendarDays } from 'lucide-react';
-import { useToast } from '@/components/providers/toast-provider';
 import { Button, type ButtonProps } from '@/components/ui/button';
+import type { LeadProject, LeadUnit } from '@/components/lead/lead-record';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { earliestVisitText } from '@/lib/visit-slots';
-import type { LeadProject, LeadUnit } from './site-visit-sheet';
 
 // The sheet (and the form library behind it) loads the first time it is opened.
 const SiteVisitSheet = dynamic(() => import('./site-visit-sheet'), { ssr: false });
 
-export type LeadIntent = 'price' | 'brochure' | 'visit';
-
-type Open = (intent: LeadIntent, configurationId?: string) => void;
+type Open = (configurationId?: string) => void;
 
 const LeadContext = createContext<Open | null>(null);
 
-/** Owns the project page's forms, so any button on the page can open them. */
+/** Owns the project page's visit form, so any button on the page can open it. */
 export function LeadProvider({
   project,
   units,
@@ -29,17 +26,8 @@ export function LeadProvider({
   units: LeadUnit[];
   children: React.ReactNode;
 }) {
-  const { showToast } = useToast();
   const [visit, setVisit] = useState<{ unitId?: string } | null>(null);
-
-  const open = useCallback<Open>(
-    (intent, configurationId) => {
-      if (intent === 'visit') setVisit({ unitId: configurationId });
-      // Price and brochure forms are the rest of stop 2B-2.
-      else showToast('This form is coming in the next update.');
-    },
-    [showToast],
-  );
+  const open = useCallback<Open>((unitId) => setVisit({ unitId }), []);
 
   return (
     <LeadContext.Provider value={open}>
@@ -56,15 +44,14 @@ export function LeadProvider({
   );
 }
 
-/** The one button behind every form-based action on the project page. */
+/** Every "book a visit" button on the page. */
 export function LeadButton({
-  intent,
   configurationId,
   ...props
-}: Omit<ButtonProps, 'onClick'> & { intent: LeadIntent; configurationId?: string }) {
+}: Omit<ButtonProps, 'onClick'> & { configurationId?: string }) {
   const open = useContext(LeadContext);
   if (!open) throw new Error('LeadButton must be used inside <LeadProvider>');
-  return <Button onClick={() => open(intent, configurationId)} {...props} />;
+  return <Button onClick={() => open(configurationId)} {...props} />;
 }
 
 /**
@@ -85,7 +72,6 @@ export function VisitButton({
 
   return (
     <LeadButton
-      intent="visit"
       variant="secondary"
       className={cn(
         'flex-col gap-0 border-2 bg-primary-container py-0 text-on-primary-container hover:bg-primary-tint',

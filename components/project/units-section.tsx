@@ -126,7 +126,6 @@ export function UnitsSection({
                 />
                 <CallLink iconOnly variant="primary" label={`Call about ${title}`} />
                 <LeadButton
-                  intent="visit"
                   variant="secondary"
                   configurationId={unit.id}
                   className="flex-1 gap-xs px-xs"

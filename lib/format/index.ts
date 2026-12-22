@@ -195,3 +195,9 @@ export function formatClock(minutes: number): string {
   const min = String(minutes % 60).padStart(2, '0');
   return `${hour % 12 || 12}:${min} ${hour < 12 ? 'am' : 'pm'}`;
 }
+
+/** "+919876543210" as "+91 98765 43210". */
+export function formatIndianMobile(phoneE164: string): string {
+  const digits = phoneE164.slice(-10);
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}

@@ -1,5 +1,5 @@
-import { Phone } from 'lucide-react';
 import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear } from '@/lib/format';
+import { CallLink } from '@/components/project/contact-links';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -46,16 +46,10 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
             {possession ? ` · ${possession}` : ''}
           </p>
           <div className="pointer-events-auto pt-xs">
-            {/* Phase 2B: this becomes a button that opens the lead sheet. */}
-            <ProjectLink
-              slug={project.slug}
-              mode={mode}
-              className="inline-flex min-h-[44px] items-center gap-xs rounded-lg bg-surface-container-lowest px-md text-label-lg text-primary"
-            >
-              <Phone className="size-4" aria-hidden="true" />
-              Contact
-              <span className="sr-only"> about {project.name}</span>
-            </ProjectLink>
+            <CallLink
+              accessibleName={`Call about ${project.name}`}
+              className="border-transparent"
+            />
           </div>
         </div>
       </div>

@@ -1,4 +1,6 @@
-import { Clock, MapPin, IndianRupee, Phone } from 'lucide-react';
+import { Clock, FileDown, MapPin } from 'lucide-react';
+import { DownloadButton } from '@/components/lead/download-button';
+import { CallLink } from '@/components/project/contact-links';
 import { Area } from '@/components/ui/area-text';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
@@ -139,23 +141,22 @@ export function ListingCard({
         ) : null}
 
         <div className="relative z-10 mt-auto grid grid-cols-2 gap-sm pt-xs">
-          {/* Phase 2B: these open the price-details lead sheet. */}
-          <ProjectLink
-            slug={project.slug}
-            mode={mode}
-            className="inline-flex min-h-[44px] items-center justify-center gap-xs rounded-md border border-primary text-label-lg text-primary hover:bg-primary-tint"
-          >
-            <IndianRupee className="size-4" aria-hidden="true" />
-            Price<span className="sr-only"> of {project.name}</span>
-          </ProjectLink>
-          <ProjectLink
-            slug={project.slug}
-            mode={mode}
-            className="inline-flex min-h-[44px] items-center justify-center gap-xs rounded-md bg-primary text-label-lg text-on-primary hover:bg-[#0b4d5b]"
-          >
-            <Phone className="size-4" aria-hidden="true" />
-            Contact<span className="sr-only"> about {project.name}</span>
-          </ProjectLink>
+          {project.hasBrochure ? (
+            <DownloadButton
+              project={{ id: project.id, slug: project.slug, name: project.name }}
+              want={{ kind: 'brochure' }}
+              variant="secondary"
+              className="px-sm"
+            >
+              <FileDown className="size-4" aria-hidden="true" />
+              Brochure<span className="sr-only"> of {project.name}</span>
+            </DownloadButton>
+          ) : null}
+          <CallLink
+            variant="primary"
+            accessibleName={`Call about ${project.name}`}
+            className={project.hasBrochure ? undefined : 'col-span-2'}
+          />
         </div>
       </div>
     </article>

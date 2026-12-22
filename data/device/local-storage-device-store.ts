@@ -1,4 +1,4 @@
-import type { DeviceSnapshot, DeviceStore } from '../repositories/device-store';
+import type { Contact, DeviceSnapshot, DeviceStore } from '../repositories/device-store';
 import type { AreaUnit, VerificationToken } from '../types';
 
 const KEY = 'gift_listings_device_v1';
@@ -12,6 +12,7 @@ const EMPTY: DeviceSnapshot = Object.freeze({
   recentSearches: [],
   areaUnit: 'sqft',
   verification: null,
+  contact: null,
 }) as DeviceSnapshot;
 
 function parse(raw: string | null): DeviceSnapshot {
@@ -31,6 +32,8 @@ function parse(raw: string | null): DeviceSnapshot {
         : [],
       areaUnit: v.areaUnit === 'sqm' ? 'sqm' : 'sqft',
       verification,
+      contact:
+        v.contact && typeof v.contact.consentVersion === 'string' ? (v.contact as Contact) : null,
     };
   } catch {
     return EMPTY;
@@ -127,6 +130,10 @@ export function createLocalStorageDeviceStore(): DeviceStore {
     setVerification(token: VerificationToken | null) {
       load();
       commit({ ...snapshot, verification: token });
+    },
+    setContact(contact: Contact) {
+      load();
+      commit({ ...snapshot, contact });
     },
   };
 }

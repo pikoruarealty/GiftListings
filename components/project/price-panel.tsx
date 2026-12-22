@@ -1,4 +1,5 @@
-import { BedDouble, HardHat, MapPin, Tag, FileDown, IndianRupee } from 'lucide-react';
+import { BedDouble, HardHat, MapPin, Tag, FileDown } from 'lucide-react';
+import { DownloadButton } from '@/components/lead/download-button';
 import { AreaRange, Rate } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { ADVISOR, CONTACT } from '@/lib/config/site';
@@ -8,7 +9,7 @@ import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project'
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
 import type { ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
-import { LeadButton, VisitButton } from './lead-button';
+import { VisitButton } from './lead-button';
 
 /** The price summary (first card), the desktop side card with the actions, and the phone bar. */
 
@@ -24,6 +25,20 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
       <dt className="text-body-sm text-on-surface-variant">{label}</dt>
       <dd className="text-title-sm break-words text-on-surface tabular-nums">{children}</dd>
     </div>
+  );
+}
+
+function BrochureButton({ project }: { project: ProjectDetail }) {
+  return (
+    <DownloadButton
+      project={{ id: project.id, slug: project.slug, name: project.name }}
+      want={{ kind: 'brochure' }}
+      variant="secondary"
+      fullWidth
+    >
+      <FileDown className="size-4" aria-hidden="true" />
+      Brochure
+    </DownloadButton>
   );
 }
 
@@ -112,22 +127,17 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
         </p>
       ) : null}
 
-      {/* On desktop these sit in the side card next to it. */}
-      <div className="flex flex-col gap-sm border-t border-outline-variant pt-md lg:hidden">
-        <VisitButton />
-        <div className="grid grid-cols-2 gap-sm">
-          <CallLink label="Call now" variant="primary" className="min-h-[52px]" />
-          <LeadButton intent="price" variant="secondary">
-            <IndianRupee className="size-4" aria-hidden="true" />
-            Get price
-          </LeadButton>
+      {/* Visit and call are in the bottom bar here; on desktop all of it is in the side card. */}
+      {project.hasBrochure ? (
+        <div className="border-t border-outline-variant pt-md lg:hidden">
+          <BrochureButton project={project} />
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }
 
-export function SideCard({ message }: { message: string }) {
+export function SideCard({ project, message }: { project: ProjectDetail; message: string }) {
   return (
     <aside
       aria-label="Contact and enquiry"
@@ -153,16 +163,7 @@ export function SideCard({ message }: { message: string }) {
           className="min-h-[52px] w-full"
         />
         <VisitButton />
-        <div className="grid grid-cols-2 gap-sm">
-          <LeadButton intent="price" variant="secondary" className="px-sm">
-            <IndianRupee className="size-4" aria-hidden="true" />
-            Get price
-          </LeadButton>
-          <LeadButton intent="brochure" variant="secondary" className="px-sm">
-            <FileDown className="size-4" aria-hidden="true" />
-            Brochure
-          </LeadButton>
-        </div>
+        {project.hasBrochure ? <BrochureButton project={project} /> : null}
         <WhatsAppLink message={message} label="Chat with us" />
       </div>
     </aside>

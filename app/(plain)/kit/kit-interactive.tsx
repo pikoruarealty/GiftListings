@@ -65,7 +65,7 @@ export function KitInteractive() {
             error={phoneError(phone, phone.length > 0)}
           />
           <CheckboxField
-            label={CONSENT.enquiryCheckbox}
+            label={CONSENT.checkbox}
             checked={consent}
             onChange={setConsent}
             description={CONSENT.dataUseNote}

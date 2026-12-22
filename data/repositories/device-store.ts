@@ -1,4 +1,13 @@
-import type { AreaUnit, VerificationToken } from '../types';
+import type { AreaUnit, IsoDateTime, VerificationToken } from '../types';
+
+/** What a visitor has already told us, so no form asks for it twice. */
+export interface Contact {
+  /** null until a form that needs a name has been filled in. */
+  name: string | null;
+  consentVersion: string;
+  consentAt: IsoDateTime;
+  consentPageUrl: string;
+}
 
 /**
  * Everything that lives on the visitor's device. No login, no server copy.
@@ -11,6 +20,7 @@ export interface DeviceSnapshot {
   areaUnit: AreaUnit;
   /** Last verified session, so a visitor is not asked for an OTP on every action. */
   verification: VerificationToken | null;
+  contact: Contact | null;
 }
 
 export interface DeviceStore {
@@ -25,4 +35,5 @@ export interface DeviceStore {
   clearRecentSearches(): void;
   setAreaUnit(unit: AreaUnit): void;
   setVerification(token: VerificationToken | null): void;
+  setContact(contact: Contact): void;
 }

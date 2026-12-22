@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 import { getDeviceStore } from '@/data/client';
-import type { DeviceSnapshot, DeviceStore } from '@/data/repositories';
+import type { Contact, DeviceSnapshot, DeviceStore } from '@/data/repositories/device-store';
 import type { AreaUnit, VerificationToken } from '@/data/types';
+import { CONSENT_VERSION } from '@/lib/config/consent';
 
 interface DeviceContextValue extends DeviceSnapshot {
   store: DeviceStore;
@@ -46,4 +47,11 @@ export function useVerification(): [
   const { verification, store } = useDevice();
   const set = useCallback((t: VerificationToken | null) => store.setVerification(t), [store]);
   return [verification, set];
+}
+
+/** What this visitor has already given. null if never, or if the consent wording has changed. */
+export function useContact(): [Contact | null, (contact: Contact) => void] {
+  const { contact, store } = useDevice();
+  const set = useCallback((c: Contact) => store.setContact(c), [store]);
+  return [contact?.consentVersion === CONSENT_VERSION ? contact : null, set];
 }

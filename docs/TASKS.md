@@ -2,15 +2,9 @@
 
 ## Resume here
 
-Phase 2 is **not finished**. The work so far was committed on 2026-12-22. Next: the rest of **2B-2** (lead forms),
-then 2B-3, 2C, 2D. **Phase 3** (backend) is listed below but not planned in detail or approved to build.
-
-Left in 2B-2:
-
-- Price and brochure sheets (their buttons still say "coming next"), through `components/project/lead-button.tsx`.
-  Reuse the flow in `components/project/site-visit-sheet.tsx` (consent, one-time code 123456).
-- Item 8: the short form in `ClosingSection` (the user chose a form on the page, not only buttons).
-- Listing "Contact" / "Price" and new-launch "Contact" buttons open the same sheets (they open the project now).
+Phase 2 is **not finished**. **2B-2** (lead buttons), the one-job-per-button change and the new scrollbars were
+built on 2026-12-22, are not committed, and are waiting for the user's review. Next after approval: **2B-3**
+(gallery page), then 2C, 2D. **Phase 3** (backend) is listed below but not planned in detail or approved to build.
 
 Needed from the user:
 
@@ -34,14 +28,25 @@ reviewed them in the same chat and changed several (see the session log).
 - [x] **5** square unit cards with a unit-prefilled site visit button
 - [x] **6** project overview first, outside to inside to unit
 - [x] **7** location just after highlights
-- [ ] **8** "give a contact form or some highlighted CTA at the end and merge that with that brochrure
-      download & site visit section" (closing block built; the form is not)
+- [x] **8** "give a contact form or some highlighted CTA at the end and merge that with that brochrure
+      download & site visit section" (visit and brochure buttons; the form was dropped on review)
 - [x] **9** looping desktop photos with previous / next and fade; only "view all" opens the gallery
 - [x] **10** project and gallery links open a new tab; search stays in the same page
 
 - [x] **2B-1** project page
-- [ ] **2B-2** lead forms (site visit done; the rest is under "Resume here")
+- [x] **2B-2** lead buttons: brochure and file downloads, site visit (awaiting review)
 - [ ] **2B-3** gallery page: photos by category with a full-screen viewer; floor plans kept separate
+
+### One job per button (asked and approved 2026-12-22; awaiting review)
+
+- [x] "the brochure should just make the user sign in and then let them download, we can just get their
+      number from there so its okay, dont make them fill form for downloading brochure"
+- [x] "get price btn doesnt make sense in that page then"
+- [x] "if all the buttons open the same form ... they are just meaningless and redundant ... we need too
+      figure out their uses speifically"
+- [x] "list it under documents for now" (price sheet), "brochure and call" (listing cards)
+- [x] "make sure it doesnt ask for code or form more than once if filled"
+- [x] "the scrollbar shouldnt grow on both sides, only on the left side"
 
 ### Later in Phase 2
 
@@ -91,3 +96,10 @@ provider. Everything to swap out is listed in `docs/ui-data-needs.md` under "Rep
 - Footer rebuilt, showing only options that have data behind them; no "Operated by" line.
 - UI audited with Astryx; desktop grids fixed. Buttons carry icons and one text size.
 - Every fake item is tagged `MOCK-DATA` and listed in `docs/ui-data-needs.md`.
+- One job per button: Call, WhatsApp, Book visit (the only form) and Brochure. New launch cards show Call.
+- Brochure, price sheet and locked documents ask for a mobile number and code the first time on a device,
+  then download at one tap. A visit asks only for what is not already known.
+- "redesign the scrollbars of the whole site, each and every popup, filter, everything", then "change the
+  color of the scrollbar back to the default, and make it a floating scrollbar, so thin before and when using
+  it ... normal size": grey, no track or arrows, thin until hovered (mouse screens; phones keep their own).
+  Dropdown lists are now drawn in the site's style. Awaiting review.
