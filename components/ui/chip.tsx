@@ -48,7 +48,7 @@ export function ChipRow({ className, ...props }: React.HTMLAttributes<HTMLDivEle
   return (
     <div
       className={cn(
-        '-mx-lg no-scrollbar flex gap-sm overflow-x-auto px-lg py-xs lg:mx-0 lg:flex-wrap lg:px-0',
+        'relative -mx-lg no-scrollbar flex gap-sm overflow-x-auto px-lg py-xs lg:mx-0 lg:flex-wrap lg:px-0',
         className,
       )}
       {...props}

@@ -65,7 +65,7 @@ export function ScrollRow({
   return (
     <div
       className={cn(
-        'no-scrollbar flex items-stretch gap-md overflow-x-auto px-lg lg:grid lg:gap-6 lg:overflow-visible lg:px-8',
+        'relative no-scrollbar flex items-stretch gap-md overflow-x-auto px-lg lg:grid lg:gap-6 lg:overflow-visible lg:px-8',
         className,
       )}
     >

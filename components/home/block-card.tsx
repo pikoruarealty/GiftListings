@@ -21,7 +21,7 @@ export function BlockCard({ block, mode }: { block: BlockSummary; mode: Mode }) 
           mode,
         );
   return (
-    <article className="flex w-44 shrink-0 flex-col justify-between gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-sm lg:w-auto lg:p-4">
+    <article className="flex w-44 shrink-0 flex-col gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-sm lg:w-auto lg:p-4">
       <ProjectImage
         media={{
           url: blockPlaceholder(block.landUse),
@@ -49,7 +49,7 @@ export function BlockCard({ block, mode }: { block: BlockSummary; mode: Mode }) 
       </div>
       <Link
         href={`/listings?mode=${mode}&block=${block.slug}`}
-        className="inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
+        className="mt-auto inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
       >
         View properties
         <span className="sr-only"> in {block.name}</span>

@@ -25,7 +25,7 @@ export function DeveloperSpotlight({ developers }: { developers: SpotlightDevelo
       <div
         role="radiogroup"
         aria-label="Developer"
-        className="no-scrollbar flex items-stretch gap-sm overflow-x-auto pb-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
+        className="relative no-scrollbar flex items-stretch gap-sm overflow-x-auto pb-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
       >
         {developers.map((d) => {
           const on = d.id === active.id;

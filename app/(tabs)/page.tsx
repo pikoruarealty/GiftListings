@@ -77,19 +77,23 @@ export default async function HomePage({
       <JsonLd data={siteJsonLd()} />
       <HomeHeader />
       <h1 className="sr-only">GIFT City property listings</h1>
-      <FeaturedCarousel key={mode} slides={slides} />
-      <SearchCard key={mode} mode={mode} />
+      <FeaturedCarousel key={`hero-${mode}`} slides={slides} />
+      <SearchCard key={`search-${mode}`} mode={mode} />
       <QuickTiles mode={mode} />
       <SectionDivider />
 
-      <HomeSection title="New launches" href={`/listings?mode=${mode}&stage=new_launch`}>
-        <ScrollRow className="lg:grid-cols-2">
-          {launches.map((p) => (
-            <NewLaunchCard key={p.id} project={p} />
-          ))}
-        </ScrollRow>
-      </HomeSection>
-      <SectionDivider />
+      {launches.length ? (
+        <>
+          <HomeSection title="New launches" href={`/listings?mode=${mode}&stage=new_launch`}>
+            <ScrollRow className="lg:grid-cols-2">
+              {launches.map((p) => (
+                <NewLaunchCard key={p.id} project={p} />
+              ))}
+            </ScrollRow>
+          </HomeSection>
+          <SectionDivider />
+        </>
+      ) : null}
 
       <HomeSection
         title="Blocks"

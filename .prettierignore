@@ -7,3 +7,5 @@ docs/db-schema.md
 public/placeholders
 theme/gift/gift.*
 theme/gift/*.doc.mjs
+screens/
+.next-*

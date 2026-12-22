@@ -3,6 +3,7 @@ node_modules/
 
 # build output
 .next/
+.next-*/
 out/
 coverage/
 *.tsbuildinfo
@@ -16,3 +17,6 @@ next-env.d.ts
 .DS_Store
 *.log
 .vercel/
+
+# Stitch reference exports (large, fetched on demand)
+screens/
