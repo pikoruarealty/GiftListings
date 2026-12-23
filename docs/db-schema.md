@@ -103,6 +103,10 @@ project   (was Property)
   price_min_inr    cached from configs
   price_max_inr    cached from configs
   seo_title, seo_description
+  rera_exemption   enum: completed_building,
+                   lease_only; nullable. Why it
+                   may be published with no
+                   rera_registration
   publish_status   enum: draft, in_review,
                    published, archived
   last_verified_at

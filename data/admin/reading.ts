@@ -78,7 +78,7 @@ export async function applyReading(projectId: string, picks: Picks) {
       bedrooms: unit.bedrooms,
       carpetAreaSqft: unit.carpetSqft,
       superBuiltUpAreaSqft: unit.superBuiltUpSqft,
-      offerModes: ['buy'],
+      offerModes: found.project.reraExemption === 'lease_only' ? ['lease'] : ['buy'],
       sort: found.configurations.length + i + 1,
     });
   }

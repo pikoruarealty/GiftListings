@@ -66,6 +66,7 @@ public/placeholders/ clearly marked placeholder images
 
 - Every admin page, action and route checks the admin itself (`requireAdmin` / `currentAdmin`): a layout or a hidden button is not a guard. No sign-up, no `/api/auth` route; the first admin comes from `bun run admin:create`.
 - Imports and AI reading only make drafts or suggestions. A person publishes.
+- Publishing needs a RERA registration, or a stated reason why none is needed (completed building, or lease only) that the unit types and stage agree with. The rule lives once, in `lib/rules/publish` (user, 2026-12-23: most commercial property is not on RERA).
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
 - A downloadable brochure carries no developer phone or email, and no tax, return or "upcoming" claims.
 - `bun run db:seed` refuses to wipe projects added in the admin. `test:db` uses its own `_test` database.

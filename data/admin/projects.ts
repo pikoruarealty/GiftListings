@@ -7,6 +7,7 @@ import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
 import { toKm, walkToMetroMetres } from '@/lib/geo/walking';
+import { publishProblems, reraProblem, type ReraFacts } from '@/lib/rules/publish';
 import { removeUpload } from '@/lib/uploads';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
@@ -145,7 +146,31 @@ export async function createProject(
 const touch = (id: string) =>
   db().update(t.projects).set({ updatedAt: new Date() }).where(eq(t.projects.id, id));
 
+const reraFacts = (found: AdminProject): ReraFacts => ({
+  registrations: found.rera.length,
+  exemption: found.project.reraExemption,
+  stage: found.project.stage,
+  offers: found.configurations.map((c) => c.offerModes),
+});
+
+/** Refuses a change that would leave a project on the site breaking the RERA rule. */
+async function keepPublishable(id: string, change: (now: ReraFacts) => Partial<ReraFacts>) {
+  const found = await getProject(id);
+  if (!found || found.project.publishStatus !== 'published') return;
+  const now = reraFacts(found);
+  const problem = reraProblem({ ...now, ...change(now) });
+  if (problem) {
+    throw new InputError(`This project is on the site: ${problem}. Or take it off the site first.`);
+  }
+}
+
 export async function updateProject(id: string, patch: Partial<ProjectInsert>) {
+  if (patch.stage !== undefined || patch.reraExemption !== undefined) {
+    await keepPublishable(id, (now) => ({
+      stage: patch.stage ?? now.stage,
+      exemption: patch.reraExemption === undefined ? now.exemption : patch.reraExemption,
+    }));
+  }
   await db()
     .update(t.projects)
     .set({ ...patch, updatedAt: new Date() })
@@ -157,6 +182,7 @@ export async function saveConfiguration(
   configurationId: string | null,
   values: Omit<ConfigurationInsert, 'id' | 'projectId'>,
 ) {
+  await keepPublishable(projectId, (now) => ({ offers: [...now.offers, values.offerModes ?? []] }));
   if (configurationId) {
     await db()
       .update(t.configurations)
@@ -214,6 +240,7 @@ export async function addRera(values: typeof t.reraRegistrations.$inferInsert) {
 }
 
 export async function deleteRera(projectId: string, reraId: string) {
+  await keepPublishable(projectId, (now) => ({ registrations: now.registrations - 1 }));
   await db()
     .delete(t.reraRegistrations)
     .where(and(eq(t.reraRegistrations.id, reraId), eq(t.reraRegistrations.projectId, projectId)));
@@ -282,12 +309,11 @@ export async function setPublished(id: string, published: boolean) {
   if (published) {
     const found = await getProject(id);
     if (!found) throw new InputError('No such project.');
-    const missing = [
-      !found.project.overview && 'a description',
-      !found.configurations.length && 'at least one unit type',
-      !found.rera.length && 'a RERA registration',
-    ].filter(Boolean);
-    if (missing.length) throw new InputError(`Before publishing, add ${missing.join(', ')}.`);
+    const problems = publishProblems({
+      ...reraFacts(found),
+      overview: found.project.overview,
+    });
+    if (problems.length) throw new InputError(`Before publishing: ${problems.join('; ')}.`);
   }
   await updateProject(id, { publishStatus: published ? 'published' : 'draft' });
 }

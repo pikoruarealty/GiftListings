@@ -54,6 +54,8 @@ export const publishStatus = pgEnum('publish_status', [
   'published',
   'archived',
 ]);
+/** Why a project may be on the site with no RERA registration (`lib/rules/publish`). */
+export const reraExemption = pgEnum('rera_exemption', ['completed_building', 'lease_only']);
 export const constructionStatus = pgEnum('construction_status', [
   'not_started',
   'under_construction',
@@ -195,6 +197,7 @@ export const projects = pgTable('project', {
   totalUnits: integer(),
   seoTitle: text(),
   seoDescription: text(),
+  reraExemption: reraExemption(),
   publishStatus: publishStatus().notNull().default('draft'),
   lastVerifiedAt: time(),
   createdAt: time().notNull().defaultNow(),

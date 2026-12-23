@@ -172,6 +172,17 @@ export async function saveAmenitiesAction(id: string, _: ActionState, form: Form
   });
 }
 
+export async function saveExemptionAction(id: string, _: ActionState, form: FormData) {
+  return act(() => {
+    const value = text(form, 'exemption');
+    return store.updateProject(id, {
+      reraExemption: value
+        ? oneOf(form, 'exemption', t.reraExemption.enumValues, 'reason')
+        : null,
+    });
+  });
+}
+
 export async function addReraAction(projectId: string, _: ActionState, form: FormData) {
   return act(async () => {
     const registrationNo = need(form, 'registrationNo', 'Registration number', 200);

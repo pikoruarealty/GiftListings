@@ -39,6 +39,7 @@ import {
   publishAction,
   saveAmenitiesAction,
   saveBasicsAction,
+  saveExemptionAction,
   saveLocationAction,
   saveTextAction,
   setFloorPlanAction,
@@ -49,6 +50,7 @@ import { requireAdmin } from '@/data/auth/session';
 import { specificationsText } from '@/lib/admin-input';
 import { floorRangeLabel } from '@/lib/floors';
 import { pluralise } from '@/lib/format';
+import { RERA_EXEMPTION_LABEL } from '@/lib/rules/publish';
 
 export const metadata = { title: 'Project' };
 
@@ -254,6 +256,26 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
               ))}
             </Block>
           ) : null}
+          {rera.length ? null : (
+            <Block title="No registration">
+              <Note>
+                A project can be published without RERA only if it needs none: a building already
+                completed, or one offered for lease and never for sale. Check before choosing.
+              </Note>
+              <ActionForm action={saveExemptionAction.bind(null, p.id)} submit="Save reason">
+                <Pick
+                  label="Why there is none"
+                  name="exemption"
+                  blank="It has, or needs, a registration"
+                  options={Object.entries(RERA_EXEMPTION_LABEL).map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  defaultValue={p.reraExemption}
+                />
+              </ActionForm>
+            </Block>
+          )}
           <Block title="Add a registration">
             <ActionForm action={addReraAction.bind(null, p.id)} submit="Add registration" clears>
               <Fields>
