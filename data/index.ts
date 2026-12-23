@@ -1,5 +1,5 @@
-// MOCK-DATA: server-side swap point. Without DATABASE_URL the sample files are served; lead
-// verification and commute times are stand-ins either way.
+// MOCK-DATA: server-side swap point. Without DATABASE_URL the sample files are served, and without
+// SMS_PROVIDER one-time codes are in test mode. Commute times are a stand-in either way.
 import 'server-only';
 import { cache } from 'react';
 import { createBlockRepository } from './catalog/block-repository';
@@ -7,13 +7,17 @@ import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
 import { createProjectRepository } from './catalog/project-repository';
 import { createDbLeadStore } from './db/leads';
+import { createDbChallengeStore } from './db/otp';
+import { createMemoryChallengeStore, createOtpService } from './otp/service';
 import { loadDbCatalog } from './db/load';
 import { loadMockCatalog } from './mock/catalog';
-import { isValidMockToken } from './mock/token';
 import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { ProjectRepository } from './repositories/project-repository';
+import type { VerificationToken } from './types';
+import { sendBuyerOtp } from '@/lib/sms';
+import { readSession, sendsRealCodes, sessionSecret } from '@/lib/session';
 
 /**
  * SERVER-SIDE data access. The one place that decides where the catalogue comes from.
@@ -23,7 +27,22 @@ import type { ProjectRepository } from './repositories/project-repository';
 /** Read once per request, however many repository calls the page makes. */
 const load = cache(process.env.DATABASE_URL ? loadDbCatalog : loadMockCatalog);
 
-const projects = createProjectRepository(load, isValidMockToken);
+/** The session a token stands for, or null when it is forged, old or signed with another key. */
+export function getSession(token: VerificationToken | null | undefined) {
+  return readSession(token, sessionSecret());
+}
+
+const otp = createOtpService({
+  store: process.env.DATABASE_URL ? createDbChallengeStore() : createMemoryChallengeStore(),
+  send: sendsRealCodes() ? (phone, code) => sendBuyerOtp(phone, code) : null,
+  secret: () => sessionSecret(),
+});
+
+export function getOtpServer() {
+  return otp;
+}
+
+const projects = createProjectRepository(load, (token) => !!getSession(token));
 const developers = createDeveloperRepository(load);
 const blocks = createBlockRepository(load);
 const commute = createCommuteService(load);

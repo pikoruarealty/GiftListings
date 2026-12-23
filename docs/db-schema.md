@@ -3,8 +3,9 @@
 Owner's draft, changed where the site needed it (user, 2026-12-23). The tables that exist are in
 `data/db/schema.ts`; keep the two matching.
 
-**Built so far: the catalogue (3A-1), and `customer`, `consent_log`, `enquiry`, `site_visit`
-(3A-2).** `otp_challenge` comes with the real one-time code, and `source_record` with 3C.
+**Built so far: the catalogue (3A-1), and `customer`, `consent_log`, `enquiry`, `site_visit`,
+`otp_challenge` (3A-2).** `source_record` comes with 3C. `otp_challenge` has `used_at` in place of
+`verified_at`, and no `ip_hash`.
 
 **Changes from the draft below**
 

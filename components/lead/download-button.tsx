@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { useToast } from '@/components/providers/toast-provider';
 import { Button, type ButtonProps } from '@/components/ui/button';
+import { getOtpService } from '@/data/client';
 import { downloadFile, type FileWant } from './download';
 import type { LeadProject } from './lead-record';
 
@@ -17,7 +18,7 @@ export function DownloadButton({
   want,
   ...props
 }: Omit<ButtonProps, 'onClick' | 'disabled'> & { project: LeadProject; want: FileWant }) {
-  const [verification] = useVerification();
+  const [verification, setVerification] = useVerification();
   const [contact] = useContact();
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
@@ -30,6 +31,12 @@ export function DownloadButton({
     }
     setBusy(true);
     try {
+      // A session the server no longer accepts: ask for a code again instead of failing.
+      if (!(await getOtpService().checkSession(verification))) {
+        setVerification(null);
+        setOpen(true);
+        return;
+      }
       const file = await downloadFile(project, want, verification, contact);
       showToast(file ? `${file.name} is downloading` : 'This file is not available yet.');
     } catch {

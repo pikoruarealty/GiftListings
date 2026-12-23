@@ -1,7 +1,7 @@
 // MOCK-DATA: the visitor's own list is kept in the browser, and nothing sends a lead to anyone.
 // Replace before launch.
 import type { LeadService } from '../repositories/lead-service';
-import type { EnquiryInput, EnquiryRecord, SiteVisitInput } from '../types';
+import type { EnquiryInput, EnquiryRecord, SiteVisitInput, VerificationToken } from '../types';
 import { isValidMockToken, UnverifiedError } from './token';
 
 const KEY = 'gift_listings_mock_enquiries_v1';
@@ -47,8 +47,9 @@ interface Saved {
   reference: string;
 }
 
-/** Stores a lead somewhere lasting. Null means there is nowhere to store it. */
+/** The lasting store. Null answers mean there is none, or not for this visitor. */
 export interface LeadSink {
+  list?(token: VerificationToken): Promise<EnquiryRecord[] | null>;
   enquiry(input: EnquiryInput): Promise<Saved | null>;
   siteVisit(input: SiteVisitInput): Promise<Saved | null>;
 }
@@ -57,9 +58,13 @@ export interface LeadSink {
  * The list "My enquiries" shows is kept in the browser. With a sink, each lead is also stored
  * there first, and a lead that cannot be stored fails rather than looking sent.
  */
-export const createMockLeadService = (sink?: LeadSink): LeadService => ({
+export const createMockLeadService = (
+  sink?: LeadSink,
+  // The browser cannot check a signed session: the server does, when the lead reaches it.
+  accepts: (token: VerificationToken) => boolean = isValidMockToken,
+): LeadService => ({
   async submitEnquiry(input) {
-    if (!isValidMockToken(input.token)) throw new UnverifiedError();
+    if (!accepts(input.token)) throw new UnverifiedError();
     const saved = await sink?.enquiry(input);
     const id = saved?.id ?? `enq-${Date.now()}`;
     const ref = saved?.reference ?? reference('GL');
@@ -80,7 +85,7 @@ export const createMockLeadService = (sink?: LeadSink): LeadService => ({
   },
 
   async requestSiteVisit(input) {
-    if (!isValidMockToken(input.token)) throw new UnverifiedError();
+    if (!accepts(input.token)) throw new UnverifiedError();
     const saved = await sink?.siteVisit(input);
     const id = saved?.id ?? `visit-${Date.now()}`;
     const ref = saved?.reference ?? reference('SV');
@@ -101,8 +106,8 @@ export const createMockLeadService = (sink?: LeadSink): LeadService => ({
   },
 
   async listEnquiriesByPhone(token) {
-    if (!isValidMockToken(token)) throw new UnverifiedError();
-    return read()[token.phoneE164] ?? [];
+    if (!accepts(token)) throw new UnverifiedError();
+    return (await sink?.list?.(token)) ?? read()[token.phoneE164] ?? [];
   },
 });
 

@@ -7,7 +7,7 @@ import { useContact, useVerification } from '@/components/providers/device-provi
 import { Button } from '@/components/ui/button';
 import { ProjectLink } from '@/components/ui/project-link';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getLeadService } from '@/data/client';
+import { getLeadService, getOtpService } from '@/data/client';
 import type { EnquiryRecord, VerificationToken } from '@/data/types';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { enquirySummary } from '@/lib/enquiry';
@@ -20,19 +20,34 @@ const VerifyNumber = dynamic(() => import('./verify-number'), {
   loading: () => <Skeleton className="h-[134px] max-w-[24rem]" />,
 });
 
-function EnquiryList({ token, onForget }: { token: VerificationToken; onForget: () => void }) {
+function EnquiryList({
+  token,
+  onForget,
+  onExpired,
+}: {
+  token: VerificationToken;
+  onForget: () => void;
+  onExpired: () => void;
+}) {
   const [records, setRecords] = useState<EnquiryRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    getLeadService()
-      .listEnquiriesByPhone(token)
-      .then((found) => live && setRecords(found))
+    getOtpService()
+      .checkSession(token)
+      .then(async (ok) => {
+        if (!live) return;
+        if (!ok) return onExpired();
+        const found = await getLeadService().listEnquiriesByPhone(token);
+        if (live) setRecords(found);
+      })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
+    // `onExpired` only clears the session, which unmounts this list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   return (
@@ -93,6 +108,7 @@ export function MyEnquiries() {
         <EnquiryList
           key={verification.phoneE164}
           token={verification}
+          onExpired={() => setVerification(null)}
           onForget={() => {
             // The name and consent belong to the person, so they go with the number.
             setVerification(null);

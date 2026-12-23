@@ -3,16 +3,10 @@ import { estimateMinutes } from '../catalog/commute-service';
 import { mockCatalog as db } from './catalog';
 import { mockBlockRepository, mockProjectRepository as projects } from './repositories';
 import { mockLeadService } from './lead-service';
-import { MOCK_OTP_CODE, mockOtpService } from './otp-service';
-import { UnverifiedError } from './token';
+import { issueMockToken, UnverifiedError } from './token';
 import type { VerificationToken } from '../types';
 
-async function verifiedToken(phone = '+916354359222'): Promise<VerificationToken> {
-  const { challengeId } = await mockOtpService.requestOtp({ phoneE164: phone, purpose: 'enquiry' });
-  const res = await mockOtpService.verifyOtp({ challengeId, code: MOCK_OTP_CODE });
-  if (!res.ok) throw new Error('mock OTP should verify');
-  return res.token;
-}
+const verifiedToken = async (phone = '+916354359222') => issueMockToken(phone, 60_000);
 
 describe('seed integrity', () => {
   it('every foreign key resolves', () => {
@@ -204,32 +198,7 @@ describe('ProjectRepository: OTP gating', () => {
   });
 });
 
-describe('OtpService and LeadService', () => {
-  it('rejects a wrong code and accepts the mock code', async () => {
-    const { challengeId } = await mockOtpService.requestOtp({
-      phoneE164: '+919876543210',
-      purpose: 'enquiry',
-    });
-    expect(await mockOtpService.verifyOtp({ challengeId, code: '000000' })).toEqual({
-      ok: false,
-      reason: 'wrong_code',
-    });
-    const ok = await mockOtpService.verifyOtp({ challengeId, code: MOCK_OTP_CODE });
-    expect(ok.ok).toBe(true);
-  });
-
-  it('locks a challenge after too many wrong attempts', async () => {
-    const { challengeId } = await mockOtpService.requestOtp({
-      phoneE164: '+919876543211',
-      purpose: 'enquiry',
-    });
-    for (let i = 0; i < 5; i++) await mockOtpService.verifyOtp({ challengeId, code: '000000' });
-    expect(await mockOtpService.verifyOtp({ challengeId, code: MOCK_OTP_CODE })).toEqual({
-      ok: false,
-      reason: 'too_many_attempts',
-    });
-  });
-
+describe('LeadService', () => {
   it('lists enquiries by verified phone, not by device', async () => {
     const mine = await verifiedToken('+919000000001');
     const other = await verifiedToken('+919000000002');

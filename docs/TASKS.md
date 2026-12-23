@@ -2,11 +2,10 @@
 
 ## Resume here
 
-**Start here next session:** step 1 ("real projects") is built and waiting for the user's review
-(questions under step 1 below). After that: 3A-2 (stored leads, consent log, verified session,
-private files).
+**Start here next session:** 3A-2 is done. Next is 3B (admin screens): ask how PIKORUA signs in.
+Step 1 ("real projects") still has questions for the user (under step 1 below).
 
-Step 1, the lead storage and the day's UI changes are not committed. Nothing is pushed.
+Everything is committed with no AI credit; push after each phase once the repo has a remote.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
 
 To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
@@ -56,11 +55,14 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
         (Regalia has no plan images yet; a sample tower shows the tap with a placeholder)
   - [ ] User to confirm: offers (sale and rent / lease), Regalia "under construction" (its filing says
         100% built), and whether brochure floor plans may be shown
-- [ ] 3A-2 Real one-time codes, verified session, consent log, stored leads, private files. Codes later:
-      WhatsApp setup is pending (user, 2026-12-23).
-  - [x] Store leads and consent in the database (user, 2026-12-23: "rn only store them in db"). Not committed.
-  - [ ] With the real code: signed server session, "My enquiries" read from the database
-  - [ ] Private brochure and price sheet files
+- [x] 3A-2 Server-checked codes, signed session, consent log, stored leads, private files. Real codes wait:
+      WhatsApp setup is pending (user, 2026-12-23); then set `SMS_PROVIDER` and `SESSION_SECRET`.
+  - [x] Store leads and consent in the database (user, 2026-12-23: "rn only store them in db")
+  - [x] Campaign tags kept while the visitor moves between pages and tabs
+  - [x] One-time codes checked on the server, signed session; "My enquiries" read from the database only
+        for numbers proved by a real code (test codes prove nothing)
+  - [x] Brochure and price sheet served from a private folder (`private-files/`) by 10-minute signed links
+  - [x] Section bar on the project page no longer collides with the content under it
 - [ ] 3A-3 Later: send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
       Send the stored "pending" leads first. Brief for the CRM developer given in chat 2026-12-23:
       POST leads, POST site visits, status webhook back, lead search, opt-out, erasure, health; later
@@ -124,6 +126,10 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Fixed: a running dev server failed on every page after a database column was added.
 - Cards outline and lift on hover; Listings has a Residential / Commercial switch.
 - Visit bookings and downloads are saved in the database with the consent given.
+- One-time codes are checked on the server; brochures come only through links that expire.
+- A lead now carries the campaign it came from, even after moving between pages.
+- The project page's section bar reads cleanly while scrolling.
+- Commits carry no AI credit; the earlier commits were cleaned before any push.
 
 ### 2026-12-22
 

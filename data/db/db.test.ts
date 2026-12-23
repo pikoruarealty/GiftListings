@@ -190,7 +190,7 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
     const mine = eq(t.customers.phoneE164, phone);
     await db.delete(t.customers).where(mine);
     const store = createDbLeadStore();
-    const context = { userAgent: 'test' };
+    const context = { userAgent: 'test', verified: false };
     try {
       const visit = await store.saveSiteVisit(
         { ...lead, name: 'Test', scheduledAt: '2026-12-30T11:00:00+05:30', notes: null },
@@ -205,6 +205,13 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
 
       const people = await db.select().from(t.customers).where(mine);
       expect(people).toHaveLength(1);
+      const listed = await store.listByPhone(phone);
+      expect(listed.map((r) => r.reference).sort()).toEqual(
+        [download.reference, visit.reference].sort(),
+      );
+      expect(listed.find((r) => r.type === 'site_visit')!.scheduledAt).toBe(
+        '2026-12-30T11:00:00+05:30',
+      );
       // The download gave no name; the one from the visit stays. A test code verifies nobody.
       expect(people[0]).toMatchObject({ name: 'Test', phoneVerifiedAt: null });
       const byCustomer = people[0]!.id;

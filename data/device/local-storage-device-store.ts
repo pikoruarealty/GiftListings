@@ -21,7 +21,11 @@ function parse(raw: string | null): DeviceSnapshot {
     const v = JSON.parse(raw) as Partial<DeviceSnapshot>;
     const token = v.verification;
     const verification =
-      token && typeof token.value === 'string' && new Date(token.expiresAt).getTime() > Date.now()
+      token &&
+      typeof token.value === 'string' &&
+      // Unsigned tokens from before the server signed them: ask for a code again.
+      !token.value.startsWith('mock.') &&
+      new Date(token.expiresAt).getTime() > Date.now()
         ? token
         : null;
     return {

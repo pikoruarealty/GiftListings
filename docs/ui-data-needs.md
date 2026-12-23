@@ -105,19 +105,19 @@ URLs, units available per unit type and tower. Availability is returned but no s
 
 ## What the site writes
 
-| Action                                     | Call                      | Sends                                                                              |
-| ------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------- |
-| Ask for or check a code                    | `requestOtp`, `verifyOtp` | phone, purpose; challenge id, code                                                 |
-| Brochure, price sheet or document download | `submitEnquiry`           | project, kind, name if known, consent, campaign details. Once per project and kind |
-| Site visit                                 | `requestSiteVisit`        | project, unit type, name, time (India), consent, campaign details                  |
+| Action                                     | Call                                      | Sends                                                                              |
+| ------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| Ask for or check a code                    | `requestOtp`, `verifyOtp`, `checkSession` | phone, purpose; challenge id, code                                                 |
+| Brochure, price sheet or document download | `submitEnquiry`                           | project, kind, name if known, consent, campaign details. Once per project and kind |
+| Site visit                                 | `requestSiteVisit`                        | project, unit type, name, time (India), consent, campaign details                  |
 
 Consent: purpose, wording version, time and page. Campaign details: UTM source, medium, campaign
 and content, landing page and referrer. The real service should add the IP hash and browser.
 
 With a database, each lead is also stored there (`customer`, `consent_log`, `enquiry`,
 `site_visit`) with `crm_sync_status` "pending" until there is a CRM to send it to. "My enquiries"
-still reads this device's copy: with a test code, reading by number from the database would show
-anyone's enquiries to anyone.
+reads the database only for a number a real code has proved; in test mode it reads this device's
+copy, or anyone could see anyone's enquiries.
 
 ## Kept on the visitor's device only
 
@@ -137,19 +137,20 @@ construction until December 2028, although its filing reports 100% progress.
 Every item carries `MOCK-DATA:` in the code (search for it). `lib/mock-data.test.ts` fails if a
 mock file or placeholder is unmarked, or a marked file is missing from this list.
 
-| Where                                                             | What is fake now                                                                             | Replace with                                                                                                         |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `data/lead-actions.ts`                                            | Accepts the unsigned test token                                                              | A signed server session from the real one-time code. Needed before launch                                            |
-| `data/index.ts`, `data/client.ts`                                 | Sample files without `DATABASE_URL`; mock codes and leads either way                         | Database everywhere; real OTP and lead services                                                                      |
-| `data/mock/`                                                      | The sample files as a catalogue; commute estimates are straight-line                         | Real data in the database and a routing provider                                                                     |
-| `data/mock/`                                                      | OTP (fixed code, nothing sent), leads (saved in the browser only), unsigned token            | Real OTP, lead delivery and server session, lasting about a year so a visitor is verified once. Needed before launch |
-| `data/seed/`                                                      | Every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data (started in `data/real/`), then delete the folder                                                          |
-| `data/seed/`                                                      | Block positions on the schematic map (`mapGeometry`)                                         | Real block layout                                                                                                    |
-| `public/placeholders/`                                            | All pictures, floor plans, brochure, price sheet and map                                     | Real media                                                                                                           |
-| `lib/config/visits.ts`                                            | Site visit hours (assumed 10 am to 6 pm, every day)                                          | PIKORUA's real visiting hours                                                                                        |
-| `lib/placeholders.ts`, `components/home/block-card.tsx`           | Block pictures                                                                               | Real block images                                                                                                    |
-| `components/ui/project-image.tsx`                                 | Artwork for a missing photo                                                                  | Final "no photo" artwork                                                                                             |
-| `components/project/info-sections.tsx`                            | Location map                                                                                 | Real map                                                                                                             |
-| `lib/config/site.ts`                                              | Brand name, site address, social links, support email                                        | Real values. Advisor and phone numbers are already real                                                              |
-| `lib/config/legal.ts`, `lib/config/consent.ts`                    | Legal pages, disclaimer and consent wording                                                  | Counsel-reviewed text                                                                                                |
-| `app/(plain)/kit/page.tsx`, `app/(plain)/kit/kit-interactive.tsx` | UI kit review page                                                                           | Remove                                                                                                               |
+| Where                                                             | What is fake now                                                                             | Replace with                                                            |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `data/otp/service.ts`, `lib/session.ts`                           | Test mode: nothing sent, code 123456, a fixed signing key, sessions that prove no number     | `SMS_PROVIDER` and `SESSION_SECRET` on the server. Needed before launch |
+| `private-files/`                                                  | A placeholder brochure and price sheet                                                       | The real files                                                          |
+| `data/index.ts`, `data/client.ts`                                 | Sample files without `DATABASE_URL`; mock codes and leads either way                         | Database everywhere; real OTP and lead services                         |
+| `data/mock/`                                                      | The sample files as a catalogue; commute estimates are straight-line                         | Real data in the database and a routing provider                        |
+| `data/mock/`                                                      | The visitor's list of enquiries (kept in the browser); unsigned token used by tests          | Lead delivery to the CRM. Needed before launch                          |
+| `data/seed/`                                                      | Every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data (started in `data/real/`), then delete the folder             |
+| `data/seed/`                                                      | Block positions on the schematic map (`mapGeometry`)                                         | Real block layout                                                       |
+| `public/placeholders/`                                            | All pictures, floor plans, brochure, price sheet and map                                     | Real media                                                              |
+| `lib/config/visits.ts`                                            | Site visit hours (assumed 10 am to 6 pm, every day)                                          | PIKORUA's real visiting hours                                           |
+| `lib/placeholders.ts`, `components/home/block-card.tsx`           | Block pictures                                                                               | Real block images                                                       |
+| `components/ui/project-image.tsx`                                 | Artwork for a missing photo                                                                  | Final "no photo" artwork                                                |
+| `components/project/info-sections.tsx`                            | Location map                                                                                 | Real map                                                                |
+| `lib/config/site.ts`                                              | Brand name, site address, social links, support email                                        | Real values. Advisor and phone numbers are already real                 |
+| `lib/config/legal.ts`, `lib/config/consent.ts`                    | Legal pages, disclaimer and consent wording                                                  | Counsel-reviewed text                                                   |
+| `app/(plain)/kit/page.tsx`, `app/(plain)/kit/kit-interactive.tsx` | UI kit review page                                                                           | Remove                                                                  |

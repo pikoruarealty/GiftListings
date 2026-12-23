@@ -22,7 +22,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { SpecificationGroup } from '../types';
+import type { OtpPurpose, SpecificationGroup } from '../types';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
 export const regZone = pgEnum('reg_zone', ['sez', 'dta', 'unknown']);
@@ -520,4 +520,16 @@ export const siteVisits = pgTable('site_visit', {
   scheduledAt: time().notNull(),
   status: siteVisitStatus().notNull().default('requested'),
   notes: text(),
+});
+
+/** A one-time code waiting to be typed. Only a keyed hash of the code is kept. */
+export const otpChallenges = pgTable('otp_challenge', {
+  id: id(),
+  phoneE164: text('phone_e164').notNull(),
+  purpose: text().$type<OtpPurpose>().notNull(),
+  codeHash: text().notNull(),
+  expiresAt: time().notNull(),
+  attempts: integer().notNull().default(0),
+  usedAt: time(),
+  createdAt: time().notNull().defaultNow(),
 });

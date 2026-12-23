@@ -133,12 +133,8 @@
           "name": "block_zone_id_zone_id_fk",
           "tableFrom": "block",
           "tableTo": "zone",
-          "columnsFrom": [
-            "zone_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["zone_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -148,10 +144,7 @@
         "block_zoneId_blockNo_unique": {
           "name": "block_zoneId_blockNo_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "zone_id",
-            "block_no"
-          ]
+          "columns": ["zone_id", "block_no"]
         }
       },
       "policies": {},
@@ -371,12 +364,8 @@
           "name": "configuration_project_id_project_id_fk",
           "tableFrom": "configuration",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -384,12 +373,8 @@
           "name": "configuration_tower_id_tower_id_fk",
           "tableFrom": "configuration",
           "tableTo": "tower",
-          "columnsFrom": [
-            "tower_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tower_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -462,12 +447,8 @@
           "name": "consent_log_customer_id_customer_id_fk",
           "tableFrom": "consent_log",
           "tableTo": "customer",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["customer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -535,9 +516,7 @@
         "customer_phone_e164_unique": {
           "name": "customer_phone_e164_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone_e164"
-          ]
+          "columns": ["phone_e164"]
         }
       },
       "policies": {},
@@ -610,9 +589,7 @@
         "developer_slug_unique": {
           "name": "developer_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -692,12 +669,8 @@
           "name": "project_document_project_id_project_id_fk",
           "tableFrom": "project_document",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -870,12 +843,8 @@
           "name": "enquiry_customer_id_customer_id_fk",
           "tableFrom": "enquiry",
           "tableTo": "customer",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["customer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -885,9 +854,7 @@
         "enquiry_number_unique": {
           "name": "enquiry_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "number"
-          ]
+          "columns": ["number"]
         }
       },
       "policies": {},
@@ -954,12 +921,8 @@
           "name": "faq_project_id_project_id_fk",
           "tableFrom": "faq",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1037,12 +1000,8 @@
           "name": "featured_slot_project_id_project_id_fk",
           "tableFrom": "featured_slot",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1144,12 +1103,8 @@
           "name": "floor_group_project_id_project_id_fk",
           "tableFrom": "floor_group",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1284,12 +1239,8 @@
           "name": "media_project_id_project_id_fk",
           "tableFrom": "media",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1297,12 +1248,8 @@
           "name": "media_tower_id_tower_id_fk",
           "tableFrom": "media",
           "tableTo": "tower",
-          "columnsFrom": [
-            "tower_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tower_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1310,12 +1257,8 @@
           "name": "media_configuration_id_configuration_id_fk",
           "tableFrom": "media",
           "tableTo": "configuration",
-          "columnsFrom": [
-            "configuration_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["configuration_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1410,12 +1353,8 @@
           "name": "nearby_place_project_id_project_id_fk",
           "tableFrom": "nearby_place",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1492,12 +1431,8 @@
           "name": "payment_installment_plan_id_payment_plan_id_fk",
           "tableFrom": "payment_installment",
           "tableTo": "payment_plan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1548,12 +1483,8 @@
           "name": "payment_plan_project_plan_id_payment_plan_id_fk",
           "tableFrom": "payment_plan_project",
           "tableTo": "payment_plan",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1561,12 +1492,8 @@
           "name": "payment_plan_project_project_id_project_id_fk",
           "tableFrom": "payment_plan_project",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1574,10 +1501,7 @@
       "compositePrimaryKeys": {
         "payment_plan_project_plan_id_project_id_pk": {
           "name": "payment_plan_project_plan_id_project_id_pk",
-          "columns": [
-            "plan_id",
-            "project_id"
-          ]
+          "columns": ["plan_id", "project_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1761,12 +1685,8 @@
           "name": "project_amenity_project_id_project_id_fk",
           "tableFrom": "project_amenity",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1774,12 +1694,8 @@
           "name": "project_amenity_amenity_id_amenity_id_fk",
           "tableFrom": "project_amenity",
           "tableTo": "amenity",
-          "columnsFrom": [
-            "amenity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["amenity_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2018,12 +1934,8 @@
           "name": "project_developer_id_developer_id_fk",
           "tableFrom": "project",
           "tableTo": "developer",
-          "columnsFrom": [
-            "developer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["developer_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2031,12 +1943,8 @@
           "name": "project_promoter_entity_id_promoter_entity_id_fk",
           "tableFrom": "project",
           "tableTo": "promoter_entity",
-          "columnsFrom": [
-            "promoter_entity_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["promoter_entity_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2044,12 +1952,8 @@
           "name": "project_block_id_block_id_fk",
           "tableFrom": "project",
           "tableTo": "block",
-          "columnsFrom": [
-            "block_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["block_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2059,9 +1963,7 @@
         "project_slug_unique": {
           "name": "project_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -2111,12 +2013,8 @@
           "name": "promoter_entity_developer_id_developer_id_fk",
           "tableFrom": "promoter_entity",
           "tableTo": "developer",
-          "columnsFrom": [
-            "developer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["developer_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2222,12 +2120,8 @@
           "name": "rera_registration_project_id_project_id_fk",
           "tableFrom": "rera_registration",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2237,9 +2131,7 @@
         "rera_registration_registrationNo_unique": {
           "name": "rera_registration_registrationNo_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "registration_no"
-          ]
+          "columns": ["registration_no"]
         }
       },
       "policies": {},
@@ -2407,12 +2299,8 @@
           "name": "site_visit_customer_id_customer_id_fk",
           "tableFrom": "site_visit",
           "tableTo": "customer",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["customer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2422,9 +2310,7 @@
         "site_visit_number_unique": {
           "name": "site_visit_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "number"
-          ]
+          "columns": ["number"]
         }
       },
       "policies": {},
@@ -2528,12 +2414,8 @@
           "name": "tower_project_id_project_id_fk",
           "tableFrom": "tower",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2541,12 +2423,8 @@
           "name": "tower_rera_registration_id_rera_registration_id_fk",
           "tableFrom": "tower",
           "tableTo": "rera_registration",
-          "columnsFrom": [
-            "rera_registration_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rera_registration_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2605,9 +2483,7 @@
         "zone_zoneNo_unique": {
           "name": "zone_zoneNo_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "zone_no"
-          ]
+          "columns": ["zone_no"]
         }
       },
       "policies": {},
@@ -2619,70 +2495,37 @@
     "public.access_tier": {
       "name": "access_tier",
       "schema": "public",
-      "values": [
-        "open",
-        "otp"
-      ]
+      "values": ["open", "otp"]
     },
     "public.amenity_category": {
       "name": "amenity_category",
       "schema": "public",
-      "values": [
-        "wellness",
-        "sports",
-        "social",
-        "mobility",
-        "security",
-        "work",
-        "other"
-      ]
+      "values": ["wellness", "sports", "social", "mobility", "security", "work", "other"]
     },
     "public.reg_zone_confidence": {
       "name": "reg_zone_confidence",
       "schema": "public",
-      "values": [
-        "confirmed",
-        "likely",
-        "unverified"
-      ]
+      "values": ["confirmed", "likely", "unverified"]
     },
     "public.consent_purpose": {
       "name": "consent_purpose",
       "schema": "public",
-      "values": [
-        "enquiry",
-        "site_visit",
-        "whatsapp_updates"
-      ]
+      "values": ["enquiry", "site_visit", "whatsapp_updates"]
     },
     "public.construction_status": {
       "name": "construction_status",
       "schema": "public",
-      "values": [
-        "not_started",
-        "under_construction",
-        "completed"
-      ]
+      "values": ["not_started", "under_construction", "completed"]
     },
     "public.crm_sync_status": {
       "name": "crm_sync_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "synced",
-        "failed"
-      ]
+      "values": ["pending", "synced", "failed"]
     },
     "public.enquiry_kind": {
       "name": "enquiry_kind",
       "schema": "public",
-      "values": [
-        "price_details",
-        "brochure",
-        "callback",
-        "whatsapp",
-        "general"
-      ]
+      "values": ["price_details", "brochure", "callback", "whatsapp", "general"]
     },
     "public.enquiry_status": {
       "name": "enquiry_status",
@@ -2700,21 +2543,12 @@
     "public.entity_type": {
       "name": "entity_type",
       "schema": "public",
-      "values": [
-        "llp",
-        "private_limited",
-        "other"
-      ]
+      "values": ["llp", "private_limited", "other"]
     },
     "public.land_use": {
       "name": "land_use",
       "schema": "public",
-      "values": [
-        "residential",
-        "commercial",
-        "mixed",
-        "other"
-      ]
+      "values": ["residential", "commercial", "mixed", "other"]
     },
     "public.media_kind": {
       "name": "media_kind",
@@ -2731,112 +2565,57 @@
     "public.mode": {
       "name": "mode",
       "schema": "public",
-      "values": [
-        "residential",
-        "commercial"
-      ]
+      "values": ["residential", "commercial"]
     },
     "public.nearby_category": {
       "name": "nearby_category",
       "schema": "public",
-      "values": [
-        "metro",
-        "airport",
-        "school",
-        "hospital",
-        "mall",
-        "office_hub",
-        "other"
-      ]
+      "values": ["metro", "airport", "school", "hospital", "mall", "office_hub", "other"]
     },
     "public.offer_mode": {
       "name": "offer_mode",
       "schema": "public",
-      "values": [
-        "buy",
-        "rent",
-        "lease"
-      ]
+      "values": ["buy", "rent", "lease"]
     },
     "public.plan_type": {
       "name": "plan_type",
       "schema": "public",
-      "values": [
-        "construction_linked",
-        "time_linked",
-        "possession_linked",
-        "other"
-      ]
+      "values": ["construction_linked", "time_linked", "possession_linked", "other"]
     },
     "public.project_type": {
       "name": "project_type",
       "schema": "public",
-      "values": [
-        "residential",
-        "commercial",
-        "mixed",
-        "retail",
-        "hospitality"
-      ]
+      "values": ["residential", "commercial", "mixed", "retail", "hospitality"]
     },
     "public.publish_status": {
       "name": "publish_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "in_review",
-        "published",
-        "archived"
-      ]
+      "values": ["draft", "in_review", "published", "archived"]
     },
     "public.reg_zone": {
       "name": "reg_zone",
       "schema": "public",
-      "values": [
-        "sez",
-        "dta",
-        "unknown"
-      ]
+      "values": ["sez", "dta", "unknown"]
     },
     "public.segment": {
       "name": "segment",
       "schema": "public",
-      "values": [
-        "residential",
-        "commercial",
-        "both"
-      ]
+      "values": ["residential", "commercial", "both"]
     },
     "public.sez_subtype": {
       "name": "sez_subtype",
       "schema": "public",
-      "values": [
-        "processing",
-        "non_processing",
-        "dual_use",
-        "sez_only"
-      ]
+      "values": ["processing", "non_processing", "dual_use", "sez_only"]
     },
     "public.site_visit_status": {
       "name": "site_visit_status",
       "schema": "public",
-      "values": [
-        "requested",
-        "confirmed",
-        "completed",
-        "cancelled",
-        "no_show"
-      ]
+      "values": ["requested", "confirmed", "completed", "cancelled", "no_show"]
     },
     "public.stage": {
       "name": "stage",
       "schema": "public",
-      "values": [
-        "upcoming",
-        "new_launch",
-        "under_construction",
-        "ready_to_move"
-      ]
+      "values": ["upcoming", "new_launch", "under_construction", "ready_to_move"]
     },
     "public.unit_kind": {
       "name": "unit_kind",

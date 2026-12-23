@@ -14,7 +14,8 @@ const ENQUIRY_KIND: Record<FileWant['kind'], EnquiryKind> = {
 };
 
 export function saveFile(url: string, name: string): void {
-  const extension = /\.\w+$/.exec(url)?.[0] ?? '';
+  // A signed link carries a query after the file name.
+  const extension = /\.\w+$/.exec(url.split('?')[0]!)?.[0] ?? '';
   const a = document.createElement('a');
   a.href = url;
   a.download = `${name}${extension}`;

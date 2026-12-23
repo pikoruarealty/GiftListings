@@ -2,14 +2,18 @@
  * Writes leads: the person, the consent they gave, and the enquiry or visit. Callers check the
  * input first (data/lead-actions). Nothing here logs: every field is personal data.
  */
-import { sql } from 'drizzle-orm';
-import type { ConsentRecord, EnquiryInput, SiteVisitInput } from '../types';
+import { eq, sql } from 'drizzle-orm';
+import type { ConsentRecord, EnquiryInput, EnquiryRecord, SiteVisitInput } from '../types';
 import { getDb } from './client';
 import * as t from './schema';
+
+const IST_MS = (5 * 60 + 30) * 60_000;
 
 /** What the server knows that the visitor's input does not. */
 export interface LeadContext {
   userAgent: string | null;
+  /** A real code reached this number. Never true in test mode. */
+  verified: boolean;
 }
 
 type Db = ReturnType<typeof getDb>['db'];
@@ -17,16 +21,22 @@ type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 type LeadInput = EnquiryInput | SiteVisitInput;
 
 /** One row per phone number. A name already held is not blanked by a download without one. */
-async function saveCustomer(tx: Tx, input: LeadInput): Promise<string> {
+async function saveCustomer(tx: Tx, input: LeadInput, verified: boolean): Promise<string> {
   const [row] = await tx
     .insert(t.customers)
-    .values({ phoneE164: input.token.phoneE164, name: input.name, email: input.email })
+    .values({
+      phoneE164: input.token.phoneE164,
+      name: input.name,
+      email: input.email,
+      phoneVerifiedAt: verified ? new Date() : null,
+    })
     .onConflictDoUpdate({
       target: t.customers.phoneE164,
       set: {
         name: sql`coalesce(excluded.name, ${t.customers.name})`,
         email: sql`coalesce(excluded.email, ${t.customers.email})`,
         lastSeenAt: new Date(),
+        ...(verified ? { phoneVerifiedAt: new Date() } : {}),
       },
     })
     .returning({ id: t.customers.id });
@@ -63,7 +73,7 @@ export function createDbLeadStore(url?: string) {
   return {
     async saveEnquiry(input: EnquiryInput, context: LeadContext) {
       return getDb(url).db.transaction(async (tx) => {
-        const customerId = await saveCustomer(tx, input);
+        const customerId = await saveCustomer(tx, input, context.verified);
         await saveConsent(tx, customerId, input.consent, context);
         const [row] = await tx
           .insert(t.enquiries)
@@ -75,7 +85,7 @@ export function createDbLeadStore(url?: string) {
 
     async saveSiteVisit(input: SiteVisitInput, context: LeadContext) {
       return getDb(url).db.transaction(async (tx) => {
-        const customerId = await saveCustomer(tx, input);
+        const customerId = await saveCustomer(tx, input, context.verified);
         await saveConsent(tx, customerId, input.consent, context);
         const [row] = await tx
           .insert(t.siteVisits)
@@ -87,6 +97,53 @@ export function createDbLeadStore(url?: string) {
           .returning({ id: t.siteVisits.id, number: t.siteVisits.number });
         return { id: row!.id, reference: `SV-${row!.number}` };
       });
+    },
+
+    /** "My enquiries". Only ever call this for a number a real code has proved. */
+    async listByPhone(phoneE164: string): Promise<EnquiryRecord[]> {
+      const { db } = getDb(url);
+      const mine = eq(t.customers.phoneE164, phoneE164);
+      const [asked, visits] = await Promise.all([
+        db
+          .select()
+          .from(t.enquiries)
+          .innerJoin(t.customers, eq(t.enquiries.customerId, t.customers.id))
+          .where(mine),
+        db
+          .select()
+          .from(t.siteVisits)
+          .innerJoin(t.customers, eq(t.siteVisits.customerId, t.customers.id))
+          .where(mine),
+      ]);
+      const shared = (
+        r: (typeof asked)[number]['enquiry'] | (typeof visits)[number]['site_visit'],
+      ) => ({
+        id: r.id,
+        projectId: r.projectId,
+        projectSlug: r.projectSlug,
+        projectName: r.projectName,
+        configurationLabels: r.configurationLabel ? [r.configurationLabel] : [],
+        createdAt: r.createdAt.toISOString(),
+      });
+      return [
+        ...asked.map(({ enquiry: r }): EnquiryRecord => ({
+          ...shared(r),
+          reference: `GL-${r.number}`,
+          type: 'enquiry',
+          kind: r.kind,
+          status: r.status,
+          scheduledAt: null,
+        })),
+        ...visits.map(({ site_visit: r }): EnquiryRecord => ({
+          ...shared(r),
+          reference: `SV-${r.number}`,
+          type: 'site_visit',
+          kind: null,
+          status: r.status,
+          // Shown as India time, which visit slots are written in.
+          scheduledAt: `${new Date(r.scheduledAt.getTime() + IST_MS).toISOString().slice(0, 19)}+05:30`,
+        })),
+      ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
   };
 }

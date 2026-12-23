@@ -1,6 +1,7 @@
 import type { Attribution, ConsentPurpose, ConsentRecord } from '@/data/types';
 import type { Contact } from '@/data/repositories/device-store';
 import { CONSENT_VERSION } from '@/lib/config/consent';
+import { captureAttribution } from '@/lib/attribution';
 
 /** What every lead form needs to know about the project, and what it records. */
 
@@ -36,13 +37,5 @@ export function consentRecord(purpose: ConsentPurpose, contact: Contact): Consen
 }
 
 export function attribution(): Attribution {
-  const q = new URLSearchParams(window.location.search);
-  return {
-    utmSource: q.get('utm_source') ?? undefined,
-    utmMedium: q.get('utm_medium') ?? undefined,
-    utmCampaign: q.get('utm_campaign') ?? undefined,
-    utmContent: q.get('utm_content') ?? undefined,
-    landingUrl: window.location.href,
-    referrer: document.referrer || undefined,
-  };
+  return captureAttribution();
 }

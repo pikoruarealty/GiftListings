@@ -44,7 +44,9 @@ data/                the ONLY place that knows where data comes from
   seed/              sample JSON data
   real/              real projects (GujRERA and brochures), loaded next to the samples
   catalog/           the one copy of listing, filtering and assembly logic, over either source
-  db/                Drizzle schema, migrations, loader
+  db/                Drizzle schema, migrations, loader, lead and code storage
+  otp/               one-time code rules
+private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
 scripts/             seed-db, test-db, route-metro (`bun run metro:route` after adding a project)
 lib/                 pure helpers: format (Indian numbers, area), rules (SEZ/DTA, gating), config
@@ -60,7 +62,8 @@ public/placeholders/ clearly marked placeholder images
 
 - No component, page or hook imports `data/mock`, `data/seed`, `data/real` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
-- OTP is a mock behind `OtpService`. `LeadService` stores leads in the database (`data/lead-actions`) and keeps the visitor's list on the device. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
+- One-time codes are checked on the server (`data/otp`, signed session in `lib/session`). Without `SMS_PROVIDER` they are in test mode: nothing sent, sessions prove no number, "My enquiries" stays on the device. `LeadService` stores leads in the database. No CRM calls yet.
+- Gated files live in `private-files/` and are served only by signed links (`lib/files`), never from `public/`. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
 - Each side counts only its own units (user, 2026-12-23): a card's price, area, unit types and rent or lease, and every filter and sort, ignore a mixed project's other side. The project page shows the whole project.
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.

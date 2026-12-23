@@ -1,7 +1,9 @@
 'use server';
 
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { fileLink } from '@/lib/files';
 import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
+import { sessionSecret } from '@/lib/session';
 import type { Id, ProjectSummary, SearchSuggestion, VerificationToken } from '@/data/types';
 
 /**
@@ -54,16 +56,27 @@ export async function unlockedFilesAction(
   token: VerificationToken,
 ): Promise<UnlockedFile[]> {
   const unlocked = await getProjectRepository().getUnlocked(projectId, token);
+  const link = (url: string) => fileLink(url, sessionSecret());
   const files: UnlockedFile[] = [];
   if (unlocked.priceSheetUrl) {
-    files.push({ kind: 'price', id: 'price', name: 'Price sheet', url: unlocked.priceSheetUrl });
+    files.push({
+      kind: 'price',
+      id: 'price',
+      name: 'Price sheet',
+      url: link(unlocked.priceSheetUrl),
+    });
   }
   if (unlocked.brochureUrl) {
-    files.push({ kind: 'brochure', id: 'brochure', name: 'Brochure', url: unlocked.brochureUrl });
+    files.push({
+      kind: 'brochure',
+      id: 'brochure',
+      name: 'Brochure',
+      url: link(unlocked.brochureUrl),
+    });
   }
   for (const doc of unlocked.documents) {
     if (doc.accessTier === 'otp' && doc.url) {
-      files.push({ kind: 'document', id: doc.id, name: doc.name, url: doc.url });
+      files.push({ kind: 'document', id: doc.id, name: doc.name, url: link(doc.url) });
     }
   }
   return files;

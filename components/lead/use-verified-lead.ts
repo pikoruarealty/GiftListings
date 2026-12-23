@@ -48,7 +48,8 @@ export function useVerifiedLead(purpose: OtpPurpose) {
     void run(async () => {
       if (
         verification?.phoneE164 === phoneE164 &&
-        new Date(verification.expiresAt).getTime() > Date.now()
+        new Date(verification.expiresAt).getTime() > Date.now() &&
+        (await getOtpService().checkSession(verification))
       ) {
         await finish(action, verification);
         return;
