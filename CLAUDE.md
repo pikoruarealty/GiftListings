@@ -42,10 +42,11 @@ data/                the ONLY place that knows where data comes from
   repositories/      interfaces: ProjectRepository, DeveloperRepository, BlockRepository, LeadService, OtpService, DeviceStore
   mock/              mock implementations (backed by seed/*.json)
   seed/              sample JSON data
+  real/              real projects (GujRERA and brochures), loaded next to the samples
   catalog/           the one copy of listing, filtering and assembly logic, over either source
   db/                Drizzle schema, migrations, loader
   index.ts           factory: the single place that picks sample files vs database
-scripts/             seed-db, test-db
+scripts/             seed-db, test-db, route-metro (`bun run metro:route` after adding a project)
 lib/                 pure helpers: format (Indian numbers, area), rules (SEZ/DTA, gating), config
   rera/ sms/ units/ ops/ security/   copied from PropCompare (not wired up yet)
 lib/config/          site.ts (brand, PIKORUA contact, advisor), consent.ts, legal.ts
@@ -57,9 +58,9 @@ public/placeholders/ clearly marked placeholder images
 
 **Data layer**
 
-- No component, page or hook imports `data/mock`, `data/seed` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
+- No component, page or hook imports `data/mock`, `data/seed`, `data/real` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
-- OTP and lead submission are mocks behind `OtpService` / `LeadService`. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
+- OTP is a mock behind `OtpService`. `LeadService` stores leads in the database (`data/lead-actions`) and keeps the visitor's list on the device. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
 - Each side counts only its own units (user, 2026-12-23): a card's price, area, unit types and rent or lease, and every filter and sort, ignore a mixed project's other side. The project page shows the whole project.
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
@@ -94,7 +95,9 @@ public/placeholders/ clearly marked placeholder images
 ## Housekeeping
 
 - Never commit secrets. `.env*` is git-ignored except `.env.example`. No API keys are needed by this repo.
-- Commit only when the user asks. Do not touch files outside this project folder.
+- **Never credit Claude or any AI in git history** (user, 2026-12-23): no `Co-Authored-By` trailer, no "Generated with" line, no other AI trailer in commits, tags or pull requests. It must never appear as a contributor. `.claude/settings.json` turns the default attribution off.
+- Commit and push after each finished phase (user, 2026-12-23: "commit and keep pushing phase wise"). Run the checks first. Deploying still needs asking.
+- Do not touch files outside this project folder.
 
 ## Learned rules (do not regress)
 

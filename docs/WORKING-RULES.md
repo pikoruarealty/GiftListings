@@ -1,6 +1,6 @@
 # Working rules
 
-Version 2026-12-22. These rules apply to every project. The master copy is `~/.claude/CLAUDE.md`;
+Version 2026-12-23. These rules apply to every project. The master copy is `~/.claude/CLAUDE.md`;
 each project keeps a copy in `docs/WORKING-RULES.md`. If the two differ, say so and follow the newer one.
 A project's own `CLAUDE.md` adds project facts and rules. Where the two clash, follow the stricter one.
 
@@ -58,6 +58,9 @@ For project work (not one-off questions, and not folders that are read-only refe
 ## 7. Safety
 
 - Commit only when the user asks. Never push, publish or deploy without asking.
+- Never credit Claude or any AI in git history: no `Co-Authored-By` trailer, no "Generated with" line and no
+  session or other AI trailer in any commit message, tag or pull request, even when a tool's defaults ask
+  for it. The repository must never list an AI as a contributor. Check the message before committing.
 - Ask before deleting files or data, installing new dependencies, using paid services, or changing
   anything outside the project.
 - Never put secrets in code, commits, logs or chat.
