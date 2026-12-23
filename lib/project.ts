@@ -1,4 +1,6 @@
-import type { Configuration, OfferMode, UnitKind } from '@/data/types';
+import type { Configuration, OfferMode, ProjectSummary, UnitKind } from '@/data/types';
+import { PRICE_ON_REQUEST, formatMonthly } from '@/lib/format';
+import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 
 /** Wording derived from a project's unit types, for the project page. */
@@ -73,4 +75,14 @@ export function minMax(values: (number | null)[]): { min: number | null; max: nu
   return known.length
     ? { min: Math.min(...known), max: Math.max(...known) }
     : { min: null, max: null };
+}
+
+/** "Rent ₹28,000 – ₹48,000 / month", one line for each of rent and lease on offer. */
+export function monthlyLines(project: Pick<ProjectSummary, 'offerModes' | 'monthly'>): string[] {
+  return project.offerModes.flatMap((offer) => {
+    if (offer === 'buy') return [];
+    const range = project.monthly[offer];
+    const amount = range ? formatMonthly(range) : PRICE_ON_REQUEST.toLowerCase();
+    return [`${OFFER_MODE_LABEL[offer]} ${amount}`];
+  });
 }

@@ -1,39 +1,85 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
+import { Building2, Briefcase, FileText, LayoutGrid, Phone, User, Users } from 'lucide-react';
+import { TabHeader } from '@/components/layout/tab-header';
+import { LinkRow, LinkRows } from '@/components/ui/link-rows';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { LEGAL_PAGES } from '@/lib/config/legal';
+import { CONTACT, telHref, whatsappHref } from '@/lib/config/site';
 
 export const metadata: Metadata = { title: 'Menu', robots: { index: false, follow: true } };
 
-// Phase 1 scaffold. The full Menu is built in Phase 2C; the area unit toggle already works.
+const ICON = 'size-5';
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-sm">
+      <h2 className="px-lg text-title-sm text-on-surface-variant lg:px-0">{title}</h2>
+      <LinkRows>{children}</LinkRows>
+    </section>
+  );
+}
+
 export default function MenuPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-lg py-xl lg:px-8">
-      <h1 className="text-headline-lg text-on-surface">Menu</h1>
-      <div className="flex flex-col gap-sm">
-        <p className="text-title-sm text-on-surface">Area unit</p>
-        <AreaUnitToggle className="self-start" />
-      </div>
-      <ul className="flex flex-col">
-        <li>
-          <Link
+    <>
+      <TabHeader title="Menu" />
+      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-xl py-lg lg:px-8 lg:py-xl">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">Menu</h1>
+        <Group title="Explore">
+          <LinkRow
+            href="/listings?mode=residential"
+            icon={<Building2 className={ICON} aria-hidden="true" />}
+            title="Residential projects"
+          />
+          <LinkRow
+            href="/listings?mode=commercial"
+            icon={<Briefcase className={ICON} aria-hidden="true" />}
+            title="Commercial projects"
+          />
+          <LinkRow
+            href="/blocks"
+            icon={<LayoutGrid className={ICON} aria-hidden="true" />}
+            title="Block map"
+          />
+          <LinkRow
+            href="/developers"
+            icon={<Users className={ICON} aria-hidden="true" />}
+            title="Developers"
+          />
+        </Group>
+        <Group title="You">
+          <LinkRow
             href="/my-space"
-            className="inline-flex min-h-[44px] items-center text-body-md text-primary"
-          >
-            My space
-          </Link>
-        </li>
-        {LEGAL_PAGES.map((l) => (
-          <li key={l.slug}>
-            <Link
+            icon={<User className={ICON} aria-hidden="true" />}
+            title="My space"
+            detail="Recently viewed, enquiries and area unit"
+          />
+        </Group>
+        <Group title="Talk to an advisor">
+          <LinkRow
+            href={telHref()}
+            icon={<Phone className={ICON} aria-hidden="true" />}
+            title="Call"
+            detail={CONTACT.phoneDisplay}
+          />
+          <LinkRow
+            href={whatsappHref('Hi, I am looking at property in GIFT City.')}
+            icon={<WhatsAppIcon className={ICON} />}
+            title="Chat with us"
+            detail="On WhatsApp"
+          />
+        </Group>
+        <Group title="Legal">
+          {LEGAL_PAGES.map((l) => (
+            <LinkRow
+              key={l.slug}
               href={`/legal/${l.slug}`}
-              className="inline-flex min-h-[44px] items-center text-body-md text-primary"
-            >
-              {l.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+              icon={<FileText className={ICON} aria-hidden="true" />}
+              title={l.title}
+            />
+          ))}
+        </Group>
+      </div>
+    </>
   );
 }

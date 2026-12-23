@@ -35,5 +35,5 @@ export interface DeviceStore {
   clearRecentSearches(): void;
   setAreaUnit(unit: AreaUnit): void;
   setVerification(token: VerificationToken | null): void;
-  setContact(contact: Contact): void;
+  setContact(contact: Contact | null): void;
 }

@@ -7,7 +7,7 @@ import { PRICE_ON_REQUEST, formatDistanceKm, formatInrRange } from '@/lib/format
 import { monogram } from '@/lib/placeholders';
 import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
-import type { ProjectDetail } from '@/data/types';
+import type { MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
 
@@ -47,7 +47,7 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
   const carpet = minMax(units.map((u) => u.carpetAreaSqft));
   const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
   const offers = offerModesOf(units);
-  const notForSale = offers.filter((m) => m !== 'buy');
+  const notForSale = offers.filter((m): m is MonthlyOffer => m !== 'buy');
   const metro = project.nearbyPlaces.find((n) => n.category === 'metro');
   const groups = [...new Set(units.map(unitGroup))];
 
@@ -108,11 +108,14 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           )}
         </Fact>
         <Fact label="Unit types">{units.length}</Fact>
-        {notForSale.length ? (
-          <Fact label={`${notForSale.map((m) => OFFER_MODE_LABEL[m]).join(' / ')} price`}>
-            {PRICE_ON_REQUEST}
-          </Fact>
-        ) : null}
+        {notForSale.map((offer) => {
+          const range = project.monthly[offer];
+          return (
+            <Fact key={offer} label={`${OFFER_MODE_LABEL[offer]} per month`}>
+              {range ? formatInrRange(range.minInr, range.maxInr) : PRICE_ON_REQUEST}
+            </Fact>
+          );
+        })}
         {project.reraRegistrationNo ? (
           <Fact label="RERA registration">
             <span className="text-label-md">{project.reraRegistrationNo}</span>

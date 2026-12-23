@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { LayoutPanelTop, CalendarDays } from 'lucide-react';
 import { Area, Rate } from '@/components/ui/area-text';
 import { Chip, ChipRow } from '@/components/ui/chip';
-import { PRICE_ON_REQUEST, formatInrRange, pluralise } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatInrRange, formatMonthly, pluralise } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Configuration, MediaItem } from '@/data/types';
@@ -56,13 +56,27 @@ export function UnitsSection({
           const forSale = unit.offerModes.includes('buy') && unit.priceMinInr != null;
           const others = unit.offerModes.filter((m) => m !== 'buy');
           const otherNames = others.map((m) => OFFER_MODE_LABEL[m]).join(' / ');
+          const monthly =
+            unit.rentMinInr != null && unit.rentMaxInr != null
+              ? { minInr: unit.rentMinInr, maxInr: unit.rentMaxInr }
+              : null;
+          const sold = unit.offerModes.includes('buy');
           // The band says what the price is for, so no separate Buy / Lease tag is needed.
-          const priceLabel = unit.offerModes.includes('buy') ? 'Sale price' : `${otherNames} price`;
+          const priceLabel = sold ? 'Sale price' : `${otherNames} per month`;
+          const price = sold
+            ? forSale
+              ? formatInrRange(unit.priceMinInr, unit.priceMaxInr)
+              : PRICE_ON_REQUEST
+            : monthly
+              ? formatInrRange(monthly.minInr, monthly.maxInr)
+              : PRICE_ON_REQUEST;
           const details = [
             forSale && unit.ratePerSqftInr ? (
               <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
             ) : null,
-            unit.offerModes.includes('buy') && others.length ? `${otherNames} on request` : null,
+            sold && others.length
+              ? `${otherNames} ${monthly ? formatMonthly(monthly) : 'on request'}`
+              : null,
           ].filter(Boolean);
           return (
             <li
@@ -103,9 +117,7 @@ export function UnitsSection({
 
               <div className="rounded-md bg-surface-container-low px-md py-sm">
                 <p className="text-label-md text-on-surface-variant">{priceLabel}</p>
-                <p className="text-title-md text-on-surface tabular-nums">
-                  {forSale ? formatInrRange(unit.priceMinInr, unit.priceMaxInr) : PRICE_ON_REQUEST}
-                </p>
+                <p className="text-title-md text-on-surface tabular-nums">{price}</p>
                 {details.length ? (
                   <p className="text-label-md text-on-surface-variant">
                     {details.map((d, i) => (

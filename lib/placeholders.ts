@@ -1,16 +1,14 @@
 // MOCK-DATA: stand-in block pictures, until blocks have images.
-import type { LandUse } from '@/data/types';
+/** How many block pictures there are in public/placeholders. */
+const BLOCK_PICTURES = 5;
 
-/** Blocks have no photo in the schema, so the UI shows a labelled placeholder by land use. */
-export function blockPlaceholder(landUse: LandUse): string {
-  switch (landUse) {
-    case 'commercial':
-      return '/placeholders/commercial-1.svg';
-    case 'mixed':
-      return '/placeholders/commercial-3.svg';
-    default:
-      return '/placeholders/tower-3.svg';
-  }
+/**
+ * Blocks have no photo in the schema, so the UI shows a labelled top-down placeholder,
+ * unlike the front-on buildings used for projects. The block number picks which one, so
+ * neighbouring cards differ.
+ */
+export function blockPlaceholder(blockNo: number): string {
+  return `/placeholders/block-${(blockNo % BLOCK_PICTURES) + 1}.svg`;
 }
 
 /** Two-letter monogram for developers without a logo ("Aurelia Developers" -> "AD"). */

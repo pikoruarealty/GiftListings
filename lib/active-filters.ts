@@ -40,12 +40,16 @@ export function activeFilters(
     );
 
   if (p.q) add('q', `“${p.q}”`, { q: undefined });
-  if (p.offer) add('offer', OFFER_MODE_LABEL[p.offer], { offer: undefined });
+  const monthly = p.offer === 'rent' || p.offer === 'lease';
+  // A monthly budget means nothing as a sale budget, so it goes with the offer.
+  const dropBudget = monthly ? { minPrice: undefined, maxPrice: undefined } : {};
+  if (p.offer) add('offer', OFFER_MODE_LABEL[p.offer], { offer: undefined, ...dropBudget });
   each('stage', p.stages, (s) => STAGE_LABEL[s]);
   each('bedrooms', p.bedrooms, (b) => `${b} BHK`);
   each('kind', p.kinds, (k) => UNIT_KIND_LABEL[k]);
   if (p.minPriceInr || p.maxPriceInr) {
-    add('price', range(p.minPriceInr, p.maxPriceInr, formatInr), {
+    const amounts = range(p.minPriceInr, p.maxPriceInr, formatInr);
+    add('price', monthly ? `${amounts} / month` : amounts, {
       minPrice: undefined,
       maxPrice: undefined,
     });

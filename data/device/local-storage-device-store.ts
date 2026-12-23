@@ -131,7 +131,7 @@ export function createLocalStorageDeviceStore(): DeviceStore {
       load();
       commit({ ...snapshot, verification: token });
     },
-    setContact(contact: Contact) {
+    setContact(contact: Contact | null) {
       load();
       commit({ ...snapshot, contact });
     },

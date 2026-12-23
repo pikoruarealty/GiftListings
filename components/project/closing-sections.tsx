@@ -186,7 +186,7 @@ export function ClosingSection({ project }: { project: ProjectDetail }) {
     <section
       id="enquire"
       aria-labelledby="enquire-title"
-      className="flex flex-col gap-md bg-primary px-lg py-xl text-on-primary lg:rounded-lg lg:p-xl"
+      className="on-dark flex flex-col gap-md bg-primary px-lg py-xl text-on-primary lg:rounded-lg lg:p-xl"
     >
       <div>
         <h2 id="enquire-title" className="text-headline-md">

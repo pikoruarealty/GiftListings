@@ -26,7 +26,7 @@ const KINDS: UnitKind[] = [
 const SORTS: SortKey[] = ['relevance', 'newest', 'price_asc', 'price_desc', 'possession'];
 export const TRAVEL_MODES: TravelMode[] = ['drive', 'two_wheeler', 'transit', 'walk'];
 export const TIMES_OF_DAY: TimeOfDay[] = ['now', 'morning_peak', 'evening_peak', 'off_peak'];
-export const COMMUTE_LIMITS = [60, 45, 30, 15] as const;
+export const COMMUTE_LIMITS = [15, 30, 45, 60] as const;
 
 const first = (v: string | string[] | undefined): string | undefined =>
   Array.isArray(v) ? v[0] : v;

@@ -23,7 +23,7 @@ export function BlockCard({
       <ProjectImage
         media={{
           // MOCK-DATA: stand-in block picture.
-          url: blockPlaceholder(block.landUse),
+          url: blockPlaceholder(block.blockNo),
           altText: `${block.name} (placeholder image)`,
           isArtistImpression: false,
         }}
@@ -33,7 +33,7 @@ export function BlockCard({
       />
       <div className="flex flex-1 flex-col gap-sm p-md">
         <div>
-          <div className="flex items-center justify-between gap-xs">
+          <div className="flex flex-wrap items-center justify-between gap-xs">
             <h3 className="text-title-lg text-on-surface">{block.name}</h3>
             <RegZoneBadge tag={tag} />
           </div>

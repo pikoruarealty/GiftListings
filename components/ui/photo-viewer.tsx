@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Lightbox } from '@astryxdesign/core/Lightbox';
+import './astryx-styles';
 
 export interface ViewerImage {
   src: string;

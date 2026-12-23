@@ -192,10 +192,13 @@ export interface Configuration {
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];
-  /** Sale price range. Lease/rent amounts are never stored or shown. */
+  /** Sale price range. */
   priceMinInr: number | null;
   priceMaxInr: number | null;
   priceOnRequest: boolean;
+  /** Monthly rent or lease range in rupees, for units offered that way. null: on request. */
+  rentMinInr: number | null;
+  rentMaxInr: number | null;
   ratePerSqftInr: number | null;
   unitsTotal: number | null;
   floorPlanMediaId: Id | null;
@@ -280,6 +283,13 @@ export interface UnitPreview {
   priceOnRequest: boolean;
 }
 
+export type MonthlyOffer = Exclude<OfferMode, 'buy'>;
+
+export interface MonthlyRange {
+  minInr: number;
+  maxInr: number;
+}
+
 /** Everything a card, list row or map pin needs. Open data only. */
 export interface ProjectSummary {
   id: Id;
@@ -302,6 +312,8 @@ export interface ProjectSummary {
   priceMaxInr: number | null;
   /** Derived from configurations. */
   offerModes: OfferMode[];
+  /** Monthly rent and lease ranges across configurations. Absent: on request. */
+  monthly: Partial<Record<MonthlyOffer, MonthlyRange>>;
   configurationLabels: string[];
   areaMinSqft: number | null;
   areaMaxSqft: number | null;
@@ -435,6 +447,8 @@ export interface FilterOptions {
   /** SEZ / DTA values present. Always empty in Residential mode. */
   zones: Exclude<RegZone, 'unknown'>[];
   hasSalePrices: boolean;
+  /** Some unit in the mode has a monthly rent or lease amount. */
+  hasMonthlyPrices: boolean;
 }
 
 // ---------------------------------------------------------------- search

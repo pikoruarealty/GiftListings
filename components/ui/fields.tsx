@@ -2,6 +2,7 @@
 
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import './astryx-styles';
 import { isValidIndianMobile } from '@/lib/format';
 
 /**

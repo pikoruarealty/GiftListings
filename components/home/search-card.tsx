@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { PropertySearchBar } from '@/components/search/property-search-bar';
 import { OFFER_MODE_LABEL, offerModesForMode } from '@/lib/rules';
-import type { FilterOptions, Mode, OfferMode } from '@/data/types';
+import type { FilterOptions, Mode, OfferMode, PopularSearch } from '@/data/types';
 import { cn } from '@/lib/utils';
 
 /**
@@ -12,7 +12,17 @@ import { cn } from '@/lib/utils';
  * the URL), Buy / Rent (or Lease) pills, and the search bar. Mount it with `key={mode}` so
  * the pills reset when the mode changes.
  */
-export function SearchCard({ mode, blocks }: { mode: Mode; blocks: FilterOptions['blocks'] }) {
+export function SearchCard({
+  mode,
+  blocks,
+  zones,
+  popular,
+}: {
+  mode: Mode;
+  blocks: FilterOptions['blocks'];
+  zones: FilterOptions['zones'];
+  popular: PopularSearch[];
+}) {
   const [offer, setOffer] = useState<OfferMode>('buy');
   const offers = offerModesForMode(mode);
 
@@ -63,7 +73,13 @@ export function SearchCard({ mode, blocks }: { mode: Mode; blocks: FilterOptions
           ))}
         </div>
 
-        <PropertySearchBar mode={mode} offer={offer} blocks={blocks} />
+        <PropertySearchBar
+          mode={mode}
+          offer={offer}
+          blocks={blocks}
+          zones={zones}
+          popular={popular}
+        />
       </div>
     </section>
   );

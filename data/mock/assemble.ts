@@ -44,6 +44,20 @@ export function toBlockRef(row: BlockRow): BlockRef {
   return { id: b.id, slug: b.slug, name: b.name, zoneNo: b.zoneNo, blockNo: b.blockNo };
 }
 
+function monthlyRanges(configs: ConfigurationRow[]): ProjectSummary['monthly'] {
+  const out: ProjectSummary['monthly'] = {};
+  for (const offer of ['rent', 'lease'] as const) {
+    const priced = configs.filter((c) => c.offerModes.includes(offer) && c.rentMinInr != null);
+    if (priced.length) {
+      out[offer] = {
+        minInr: Math.min(...priced.map((c) => c.rentMinInr!)),
+        maxInr: Math.max(...priced.map((c) => c.rentMaxInr!)),
+      };
+    }
+  }
+  return out;
+}
+
 export function configsOf(projectId: string): ConfigurationRow[] {
   return db.configurations.filter((c) => c.projectId === projectId).sort((a, b) => a.sort - b.sort);
 }
@@ -64,6 +78,8 @@ export function toConfiguration(c: ConfigurationRow): Configuration {
     priceMinInr: c.priceOnRequest ? null : c.priceMinInr,
     priceMaxInr: c.priceOnRequest ? null : c.priceMaxInr,
     priceOnRequest: c.priceOnRequest,
+    rentMinInr: c.rentMinInr,
+    rentMaxInr: c.rentMaxInr,
     ratePerSqftInr: c.priceOnRequest ? null : c.ratePerSqftInr,
     unitsTotal: c.unitsTotal,
     floorPlanMediaId: c.floorPlanMediaId,
@@ -124,6 +140,7 @@ export function toSummary(p: ProjectRow): ProjectSummary {
     priceMinInr: priced.length ? Math.min(...priced.map((c) => c.priceMinInr!)) : null,
     priceMaxInr: priced.length ? Math.max(...priced.map((c) => c.priceMaxInr!)) : null,
     offerModes: [...modes],
+    monthly: monthlyRanges(configs),
     configurationLabels: configs.map((c) => c.label),
     areaMinSqft: configs.length ? Math.min(...configs.map((c) => c.carpetAreaSqft)) : null,
     areaMaxSqft: configs.length ? Math.max(...configs.map((c) => c.carpetAreaSqft)) : null,

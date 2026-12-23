@@ -46,3 +46,9 @@ export const NEARBY_LABEL: Record<NearbyCategory, string> = {
   office_hub: 'Business district',
   other: 'Nearby',
 };
+
+/** Spelled out where a visitor picks a zone. Tags and chips stay "SEZ" and "DTA". */
+export const ZONE_FULL_NAME = {
+  sez: 'Special Economic Zone (SEZ)',
+  dta: 'Domestic Tariff Area (DTA)',
+} as const;

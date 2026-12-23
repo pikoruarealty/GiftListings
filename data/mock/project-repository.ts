@@ -44,10 +44,19 @@ function matchesText(p: ProjectRow, text: string): boolean {
   return q.split(/\s+/).every((word) => haystack.includes(word));
 }
 
+/** What a budget is compared with: monthly amounts when renting or leasing, else sale price. */
+function priceRange(s: ProjectSummary, offer: ProjectQuery['offerMode']): [number, number] | null {
+  if (offer === 'rent' || offer === 'lease') {
+    const range = s.monthly[offer];
+    return range ? [range.minInr, range.maxInr] : null;
+  }
+  return s.priceMinInr == null || s.priceMaxInr == null ? null : [s.priceMinInr, s.priceMaxInr];
+}
+
 function sortProjects(rows: ProjectRow[], query: ProjectQuery): ProjectRow[] {
   const sort = query.sort ?? 'relevance';
   const summaries = new Map(rows.map((r) => [r.id, toSummary(r)]));
-  const price = (r: ProjectRow) => summaries.get(r.id)!.priceMinInr;
+  const price = (r: ProjectRow) => priceRange(summaries.get(r.id)!, query.offerMode)?.[0] ?? null;
   const out = [...rows];
   out.sort((a, b) => {
     switch (sort) {
@@ -120,10 +129,10 @@ function filterProjects(query: ProjectQuery): ProjectRow[] {
       if (minutes == null || minutes > query.commute.maxMinutes) return false;
     }
     if (query.priceMinInr != null || query.priceMaxInr != null) {
-      const s = toSummary(p);
-      if (s.priceMinInr == null || s.priceMaxInr == null) return false;
-      if (query.priceMinInr != null && s.priceMaxInr < query.priceMinInr) return false;
-      if (query.priceMaxInr != null && s.priceMinInr > query.priceMaxInr) return false;
+      const range = priceRange(toSummary(p), query.offerMode);
+      if (!range) return false;
+      if (query.priceMinInr != null && range[1] < query.priceMinInr) return false;
+      if (query.priceMaxInr != null && range[0] > query.priceMaxInr) return false;
     }
     return true;
   });
@@ -282,6 +291,9 @@ export const mockProjectRepository: ProjectRepository = {
             )
           : [],
       hasSalePrices: configs.some((c) => c.offerModes.includes('buy') && !c.priceOnRequest),
+      hasMonthlyPrices: configs.some(
+        (c) => c.rentMinInr != null && c.offerModes.some((o) => o !== 'buy'),
+      ),
     };
   },
 

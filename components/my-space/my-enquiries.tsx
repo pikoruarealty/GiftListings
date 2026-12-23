@@ -1,0 +1,113 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { UserX } from 'lucide-react';
+import { useContact, useVerification } from '@/components/providers/device-provider';
+import { Button } from '@/components/ui/button';
+import { ProjectLink } from '@/components/ui/project-link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { getLeadService } from '@/data/client';
+import type { EnquiryRecord, VerificationToken } from '@/data/types';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { enquirySummary } from '@/lib/enquiry';
+import { formatIndianMobile } from '@/lib/format';
+
+// The form library only loads for someone who still has to confirm a number.
+const VerifyNumber = dynamic(() => import('./verify-number'), {
+  ssr: false,
+  // The height of the number field and button, so nothing moves when they arrive.
+  loading: () => <Skeleton className="h-[134px] max-w-[24rem]" />,
+});
+
+function EnquiryList({ token, onForget }: { token: VerificationToken; onForget: () => void }) {
+  const [records, setRecords] = useState<EnquiryRecord[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getLeadService()
+      .listEnquiriesByPhone(token)
+      .then((found) => live && setRecords(found))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [token]);
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <p className="text-body-md text-on-surface-variant">
+          For {formatIndianMobile(token.phoneE164)}
+        </p>
+        <Button variant="tertiary" className="px-sm" onClick={onForget}>
+          <UserX className="size-4" aria-hidden="true" />
+          Forget this number
+        </Button>
+      </div>
+      {failed ? (
+        <p className="text-body-md text-on-surface-variant">
+          These could not load. Reload to retry.
+        </p>
+      ) : !records ? (
+        <Skeleton className="h-[72px]" />
+      ) : records.length ? (
+        <ul className="divide-y divide-outline-variant border-y border-outline-variant">
+          {records.map((r) => (
+            <li key={r.id} className="py-sm">
+              <ProjectLink
+                slug={r.projectSlug}
+                className="inline-flex min-h-[44px] items-center text-title-sm text-primary hover:underline"
+              >
+                {r.projectName}
+              </ProjectLink>
+              <p className="text-body-md text-on-surface">{enquirySummary(r)}</p>
+              <p className="text-label-md text-on-surface-variant">Reference {r.reference}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-body-md text-on-surface-variant">
+          Nothing asked for with this number yet.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Keyed to the confirmed phone number, not to the device. */
+export function MyEnquiries() {
+  const hydrated = useHydrated();
+  const [verification, setVerification] = useVerification();
+  const [, setContact] = useContact();
+
+  return (
+    <section aria-labelledby="enquiries-title" className="flex flex-col gap-md">
+      <h2 id="enquiries-title" className="text-headline-md">
+        My enquiries
+      </h2>
+      {!hydrated ? (
+        <Skeleton className="h-[72px]" />
+      ) : verification ? (
+        <EnquiryList
+          key={verification.phoneE164}
+          token={verification}
+          onForget={() => {
+            // The name and consent belong to the person, so they go with the number.
+            setVerification(null);
+            setContact(null);
+          }}
+        />
+      ) : (
+        <>
+          {/* Here, not in the form, so it does not wait for the form library. */}
+          <p className="text-body-md text-on-surface-variant">
+            Enter your mobile number to see your downloads and site visits.
+          </p>
+          <VerifyNumber />
+        </>
+      )}
+    </section>
+  );
+}

@@ -69,7 +69,10 @@ export default async function BlockPage({ params, searchParams }: Props) {
         </div>
 
         <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-          <section aria-label={`Projects in ${block.name}`} className="px-lg lg:px-0">
+          <section aria-labelledby="in-this-block" className="px-lg lg:px-0">
+            <h2 id="in-this-block" className="sr-only">
+              Projects in {block.name}
+            </h2>
             {projects.length ? (
               <div className="grid gap-md sm:grid-cols-2">
                 {projects.map((p) => (

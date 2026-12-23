@@ -201,3 +201,8 @@ export function formatIndianMobile(phoneE164: string): string {
   const digits = phoneE164.slice(-10);
   return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
+
+/** "₹28,000 – ₹48,000 / month" */
+export function formatMonthly(range: { minInr: number; maxInr: number }): string {
+  return `${formatInrRange(range.minInr, range.maxInr)} / month`;
+}

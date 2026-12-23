@@ -118,6 +118,8 @@ export interface ConfigurationRow {
   priceMinInr: number | null;
   priceMaxInr: number | null;
   priceOnRequest: boolean;
+  rentMinInr: number | null;
+  rentMaxInr: number | null;
   ratePerSqftInr: number | null;
   unitsTotal: number | null;
   floorPlanMediaId: Id | null;

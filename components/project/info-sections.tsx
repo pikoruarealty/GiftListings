@@ -154,7 +154,12 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
       tone="warm"
       aside={pluralise(project.towers.length, 'tower')}
     >
-      <ul className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3">
+      {/* Focusable so a keyboard can scroll the row on narrow screens. */}
+      <ul
+        tabIndex={0}
+        aria-label="Towers"
+        className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3"
+      >
         {project.towers.map((tower) => (
           <li
             key={tower.id}

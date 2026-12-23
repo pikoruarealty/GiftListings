@@ -50,8 +50,8 @@ export function useVerification(): [
 }
 
 /** What this visitor has already given. null if never, or if the consent wording has changed. */
-export function useContact(): [Contact | null, (contact: Contact) => void] {
+export function useContact(): [Contact | null, (contact: Contact | null) => void] {
   const { contact, store } = useDevice();
-  const set = useCallback((c: Contact) => store.setContact(c), [store]);
+  const set = useCallback((c: Contact | null) => store.setContact(c), [store]);
   return [contact?.consentVersion === CONSENT_VERSION ? contact : null, set];
 }

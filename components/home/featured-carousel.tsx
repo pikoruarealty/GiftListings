@@ -18,8 +18,8 @@ export interface HeroSlide {
 
 /**
  * Full-width featured banner. Native scroll-snap (no carousel library), swipeable,
- * autoplays every 5s, pauses on hover/touch/focus, and does not autoplay for people
- * who prefer reduced motion. Only the first slide is eager-loaded.
+ * autoplays every 5s, pauses on hover/touch/focus, and does not autoplay for people who
+ * prefer reduced motion. No pause button (user decision). Only the first slide is eager-loaded.
  */
 export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: Mode }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -45,7 +45,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
     <section
       aria-label="Featured projects"
       aria-roledescription="carousel"
-      className="relative h-[350px] w-full overflow-hidden lg:h-[460px]"
+      className="on-dark relative h-[350px] w-full overflow-hidden lg:h-[460px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
@@ -67,7 +67,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
             mode={mode}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${slides.length}: ${s.name} (opens in a new tab)`}
-            className="relative block h-full w-full shrink-0 snap-start"
+            className="relative block h-full w-full shrink-0 snap-start focus-visible:outline-offset-[-4px]"
           >
             <Image
               src={s.imageUrl}
@@ -103,7 +103,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
       {slides.length > 1 ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-20 lg:bottom-28">
           <div className="mx-auto flex max-w-[1280px] justify-end px-lg lg:px-8">
-            <div className="pointer-events-auto flex items-center gap-1.5">
+            <div className="pointer-events-auto -mb-[18px] flex items-center">
               {slides.map((s, i) => (
                 <button
                   key={s.slug}
@@ -111,13 +111,17 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
                   aria-label={`Show slide ${i + 1}: ${s.name}`}
                   aria-current={i === index}
                   onClick={() => goTo(i)}
-                  className={cn(
-                    'relative h-2 rounded-full transition-all after:absolute after:-inset-3 after:content-[""]',
-                    i === index
-                      ? 'w-5 bg-surface-container-lowest'
-                      : 'w-2 bg-surface-container-lowest/50',
-                  )}
-                />
+                  className="inline-flex h-[44px] min-w-6 items-center justify-center rounded-full"
+                >
+                  <span
+                    className={cn(
+                      'h-2 rounded-full transition-all',
+                      i === index
+                        ? 'w-5 bg-surface-container-lowest'
+                        : 'w-2 bg-surface-container-lowest/50',
+                    )}
+                  />
+                </button>
               ))}
             </div>
           </div>

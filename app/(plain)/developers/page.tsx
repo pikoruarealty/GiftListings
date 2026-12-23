@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getDeveloperRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { Breadcrumbs } from '@/components/seo/breadcrumbs';
+import { LinkRow, LinkRows } from '@/components/ui/link-rows';
 import { pluralise } from '@/lib/format';
+import { monogram } from '@/lib/placeholders';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Developers in GIFT City',
@@ -11,29 +13,32 @@ export const metadata: Metadata = pageMetadata({
   path: '/developers',
 });
 
-// Phase 1 scaffold. Developer directory polish is Phase 2C.
 export default async function DevelopersPage() {
-  const developers = await getDeveloperRepository().list();
+  const repo = getDeveloperRepository();
+  const developers = await Promise.all(
+    (await repo.list()).map(async (d) => ({
+      ...d,
+      projectNames: (await repo.listProjects(d.id)).map((p) => p.name),
+    })),
+  );
   return (
     <>
       <BackHeader title="Developers" backHref="/menu" />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-xl lg:px-8">
-        <h1 className="hidden text-headline-lg text-on-surface lg:block">Developers</h1>
-        <ul className="mt-lg grid gap-sm lg:grid-cols-2">
+      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-md py-lg lg:px-8 lg:py-xl">
+        <Breadcrumbs crumbs={[{ name: 'Home', path: '/' }, { name: 'Developers' }]} />
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">Developers</h1>
+        <LinkRows>
           {developers.map((d) => (
-            <li key={d.id}>
-              <Link
-                href={`/developers/${d.slug}`}
-                className="flex min-h-[44px] flex-col rounded-lg border border-outline-variant p-md hover:border-primary"
-              >
-                <span className="text-title-lg text-on-surface">{d.name}</span>
-                <span className="text-body-sm text-on-surface-variant">
-                  {pluralise(d.publishedProjectCount, 'project')}
-                </span>
-              </Link>
-            </li>
+            <LinkRow
+              key={d.id}
+              href={`/developers/${d.slug}`}
+              icon={monogram(d.name)}
+              title={d.name}
+              aside={pluralise(d.publishedProjectCount, 'project')}
+              detail={d.projectNames.join(', ')}
+            />
           ))}
-        </ul>
+        </LinkRows>
       </div>
     </>
   );

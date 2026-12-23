@@ -25,7 +25,7 @@ export function HomeHeader() {
         'fixed top-0 left-1/2 z-30 flex w-full max-w-[480px] -translate-x-1/2 items-center justify-between px-lg py-md transition-colors lg:hidden',
         scrolled
           ? 'border-b border-outline-variant bg-surface-container-lowest text-on-surface'
-          : 'text-on-primary',
+          : 'on-dark bg-gradient-to-b from-scrim/60 to-transparent text-on-primary',
       )}
     >
       <Link

@@ -110,11 +110,13 @@ export default async function ListingsPage({ searchParams }: Props) {
           />
         ) : (
           <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <h2 className="sr-only">Results</h2>
             {items.map((project, i) => (
               <ListingCard
                 key={project.id}
                 project={project}
                 mode={p.mode}
+                offer={p.offer}
                 priority={i === 0}
                 commuteNote={
                   p.commute && destination && project.commuteMinutes != null

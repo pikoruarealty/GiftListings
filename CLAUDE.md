@@ -63,7 +63,7 @@ public/placeholders/ clearly marked placeholder images
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
 - Area shows sq ft with a sq m toggle; the choice persists on the device.
 - SEZ/DTA wording appears only in Commercial mode and on commercial projects. A Confirmed zone reads just "SEZ" or "DTA"; Likely and Unverified always say so (`lib/rules`).
-- Never publish a lease/rent rate, stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
+- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
 - Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there).
 - No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
@@ -105,3 +105,5 @@ public/placeholders/ clearly marked placeholder images
 - Scrollbars: the usual grey (not teal), no track or arrows, thin until hovered, then full width. Dropdown lists are drawn by the site, not the operating system. Both are styled once, in `app/globals.css` (the list's own bar in `app/layout.tsx`, because the CSS optimiser drops that selector). Don't set `scrollbar-width` or `scrollbar-color` on an element: it brings back the system bar.
 - One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / Download (no form: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
+- Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
+- No pause/play button on the Home banner (user, 2026-12-22). It still pauses on hover, touch and focus, and stays still for reduced motion.

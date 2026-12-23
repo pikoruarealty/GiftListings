@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { formatInrRange, formatMonthYear, PRICE_ON_REQUEST } from '@/lib/format';
-import { OFFER_MODE_LABEL, regZoneTag, STAGE_LABEL } from '@/lib/rules';
+import { monthlyLines } from '@/lib/project';
+import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { AreaRange } from './area-text';
@@ -13,7 +14,7 @@ import { SaveButton } from './save-button';
 /**
  * The one project card. `vertical` for carousels and grids, `row` for dense lists
  * (image left). Whole card is one link (stretched title link); the save button sits
- * above it. Prices are sale prices only: rent and lease are always "On request".
+ * above it. The sale price leads; monthly rent and lease follow.
  */
 export function ProjectCard({
   project,
@@ -31,7 +32,7 @@ export function ProjectCard({
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   const row = variant === 'row';
   const possession = formatMonthYear(project.possessionDate);
-  const nonBuy = project.offerModes.filter((m) => m !== 'buy');
+  const monthly = monthlyLines(project);
 
   return (
     <article
@@ -102,11 +103,11 @@ export function ProjectCard({
             <p className="text-label-md text-on-surface-variant">Possession {possession}</p>
           ) : null}
         </div>
-        {nonBuy.length ? (
-          <p className="text-label-md text-on-surface-variant">
-            {nonBuy.map((m) => OFFER_MODE_LABEL[m]).join(', ')}: {PRICE_ON_REQUEST}
+        {monthly.map((line) => (
+          <p key={line} className="text-label-md text-on-surface-variant tabular-nums">
+            {line}
           </p>
-        ) : null}
+        ))}
       </div>
     </article>
   );

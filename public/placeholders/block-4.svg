@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Block aerial plan">
+  <rect x="0" y="0" width="1200" height="800" rx="0" fill="#e9e6dc"/>
+  <rect x="78" y="94" width="107" height="120" rx="8" fill="#00000026"/>
+  <rect x="66" y="80" width="107" height="120" rx="8" fill="#d8c9ab"/>
+  <rect x="90" y="109" width="60" height="62" rx="4" fill="#ffffff40"/>
+  <rect x="75" y="371" width="115" height="107" rx="8" fill="#00000026"/>
+  <rect x="63" y="357" width="115" height="107" rx="8" fill="#b9a58a"/>
+  <rect x="88" y="382" width="64" height="56" rx="4" fill="#ffffff40"/>
+  <rect x="76" y="608" width="113" height="89" rx="8" fill="#00000026"/>
+  <rect x="64" y="594" width="113" height="89" rx="8" fill="#b9a58a"/>
+  <rect x="88" y="615" width="63" height="46" rx="4" fill="#ffffff40"/>
+  <rect x="330" y="84" width="163" height="140" rx="8" fill="#00000026"/>
+  <rect x="318" y="70" width="163" height="140" rx="8" fill="#d8c9ab"/>
+  <rect x="354" y="104" width="92" height="73" rx="4" fill="#ffffff40"/>
+  <rect x="284" y="324" width="232" height="172" rx="28" fill="#bcd6a4"/>
+  <circle cx="457" cy="458" r="15" fill="#00000026"/>
+  <circle cx="451" cy="451" r="15" fill="#78a860"/>
+  <circle cx="467" cy="455" r="20" fill="#00000026"/>
+  <circle cx="461" cy="448" r="20" fill="#78a860"/>
+  <circle cx="344" cy="391" r="21" fill="#00000026"/>
+  <circle cx="338" cy="384" r="21" fill="#78a860"/>
+  <circle cx="330" cy="430" r="19" fill="#00000026"/>
+  <circle cx="324" cy="423" r="19" fill="#5f8f4c"/>
+  <circle cx="360" cy="386" r="15" fill="#00000026"/>
+  <circle cx="354" cy="379" r="15" fill="#5f8f4c"/>
+  <circle cx="469" cy="356" r="15" fill="#00000026"/>
+  <circle cx="463" cy="349" r="15" fill="#5f8f4c"/>
+  <circle cx="476" cy="460" r="17" fill="#00000026"/>
+  <circle cx="470" cy="453" r="17" fill="#78a860"/>
+  <rect x="326" y="616" width="173" height="72" rx="8" fill="#00000026"/>
+  <rect x="314" y="602" width="173" height="72" rx="8" fill="#d8c9ab"/>
+  <rect x="352" y="619" width="97" height="38" rx="4" fill="#ffffff40"/>
+  <rect x="652" y="89" width="161" height="129" rx="8" fill="#00000026"/>
+  <rect x="640" y="75" width="161" height="129" rx="8" fill="#b9a58a"/>
+  <rect x="675" y="106" width="90" height="67" rx="4" fill="#ffffff40"/>
+  <rect x="604" y="324" width="232" height="172" rx="28" fill="#bcd6a4"/>
+  <circle cx="649" cy="412" r="22" fill="#00000026"/>
+  <circle cx="643" cy="405" r="22" fill="#5f8f4c"/>
+  <circle cx="732" cy="413" r="15" fill="#00000026"/>
+  <circle cx="726" cy="406" r="15" fill="#5f8f4c"/>
+  <circle cx="670" cy="406" r="14" fill="#00000026"/>
+  <circle cx="664" cy="399" r="14" fill="#5f8f4c"/>
+  <circle cx="715" cy="378" r="16" fill="#00000026"/>
+  <circle cx="709" cy="371" r="16" fill="#5f8f4c"/>
+  <circle cx="693" cy="424" r="21" fill="#00000026"/>
+  <circle cx="687" cy="417" r="21" fill="#78a860"/>
+  <circle cx="788" cy="443" r="15" fill="#00000026"/>
+  <circle cx="782" cy="436" r="15" fill="#5f8f4c"/>
+  <circle cx="747" cy="384" r="15" fill="#00000026"/>
+  <circle cx="741" cy="377" r="15" fill="#78a860"/>
+  <rect x="649" y="619" width="167" height="65" rx="8" fill="#00000026"/>
+  <rect x="637" y="605" width="167" height="65" rx="8" fill="#d8c9ab"/>
+  <rect x="673" y="621" width="93" height="34" rx="4" fill="#ffffff40"/>
+  <rect x="959" y="76" width="185" height="156" rx="8" fill="#00000026"/>
+  <rect x="947" y="62" width="185" height="156" rx="8" fill="#d8c9ab"/>
+  <rect x="988" y="99" width="104" height="81" rx="4" fill="#ffffff40"/>
+  <rect x="958" y="353" width="187" height="143" rx="8" fill="#00000026"/>
+  <rect x="946" y="339" width="187" height="143" rx="8" fill="#b9a58a"/>
+  <rect x="988" y="373" width="105" height="74" rx="4" fill="#ffffff40"/>
+  <rect x="968" y="615" width="168" height="73" rx="8" fill="#00000026"/>
+  <rect x="956" y="601" width="168" height="73" rx="8" fill="#b9a58a"/>
+  <rect x="993" y="619" width="94" height="38" rx="4" fill="#ffffff40"/>
+  <rect x="210" y="0" width="60" height="800" rx="0" fill="#d8d2c4"/>
+  <rect x="218" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="530" y="0" width="60" height="800" rx="0" fill="#d8d2c4"/>
+  <rect x="538" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="850" y="0" width="60" height="800" rx="0" fill="#d8d2c4"/>
+  <rect x="858" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="0" y="250" width="1200" height="60" rx="0" fill="#d8d2c4"/>
+  <rect x="0" y="258" width="1200" height="44" rx="0" fill="#fbfaf6"/>
+  <rect x="0" y="510" width="1200" height="60" rx="0" fill="#d8d2c4"/>
+  <rect x="0" y="518" width="1200" height="44" rx="0" fill="#fbfaf6"/>
+  <rect x="218" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="538" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="858" y="0" width="44" height="800" rx="0" fill="#fbfaf6"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
+  <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Block aerial plan</text>
+</svg>

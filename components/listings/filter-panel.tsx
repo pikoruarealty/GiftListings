@@ -22,16 +22,35 @@ import {
   listingsHref,
   type ListingsParams,
 } from '@/lib/listings-params';
-import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
-import { AREA_STEPS_SQFT, BUDGET_STEPS, orderedRange } from '@/lib/search-options';
+import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
+import { AREA_STEPS_SQFT, budgetSteps, orderedRange } from '@/lib/search-options';
 import { cn } from '@/lib/utils';
 
 const CR = 10_000_000;
-const PRICE_PRESETS = [
-  { label: 'Under ₹1 Cr', min: undefined, max: CR },
+const LAC = 100_000;
+
+interface Preset {
+  label: string;
+  min?: number;
+  max?: number;
+}
+const SALE_PRESETS: Preset[] = [
+  { label: 'Under ₹1 Cr', max: CR },
   { label: '₹1 to 2 Cr', min: CR, max: 2 * CR },
-  { label: 'Above ₹2 Cr', min: 2 * CR, max: undefined },
-] as const;
+  { label: 'Above ₹2 Cr', min: 2 * CR },
+];
+const MONTHLY_PRESETS: Record<'residential' | 'commercial', Preset[]> = {
+  residential: [
+    { label: 'Under ₹35,000', max: 35_000 },
+    { label: '₹35,000 to 75,000', min: 35_000, max: 75_000 },
+    { label: 'Above ₹75,000', min: 75_000 },
+  ],
+  commercial: [
+    { label: 'Under ₹1 Lac', max: LAC },
+    { label: '₹1 to 5 Lac', min: LAC, max: 5 * LAC },
+    { label: 'Above ₹5 Lac', min: 5 * LAC },
+  ],
+};
 
 const toggle = <T,>(list: T[], v: T): T[] =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -119,7 +138,8 @@ export default function FilterPanel({
     });
 
   const renting = d.offer === 'rent' || d.offer === 'lease';
-  const priceOptions = BUDGET_STEPS[d.mode].map((v) => ({
+  const presets = renting ? MONTHLY_PRESETS[d.mode] : SALE_PRESETS;
+  const priceOptions = budgetSteps(d.mode, d.offer).map((v) => ({
     value: String(v),
     label: formatInr(v),
   }));
@@ -166,7 +186,15 @@ export default function FilterPanel({
                   <Choice
                     key={o}
                     selected={d.offer === o}
-                    onClick={() => set({ offer: d.offer === o ? undefined : o })}
+                    onClick={() => {
+                      const next = d.offer === o ? undefined : o;
+                      // Sale and monthly budgets are different scales.
+                      const scaleChanges = renting !== (next === 'rent' || next === 'lease');
+                      set({
+                        offer: next,
+                        ...(scaleChanges ? { minPriceInr: undefined, maxPriceInr: undefined } : {}),
+                      });
+                    }}
                   >
                     {OFFER_MODE_LABEL[o]}
                   </Choice>
@@ -246,12 +274,12 @@ export default function FilterPanel({
       id: 'budget',
       label: 'Budget',
       picked: d.minPriceInr || d.maxPriceInr ? 1 : 0,
-      hidden: !options.hasSalePrices || renting,
+      hidden: renting ? !options.hasMonthlyPrices : !options.hasSalePrices,
       body: (
         <>
           <Group title="Quick pick">
             <div className={CHOICES}>
-              {PRICE_PRESETS.map((pr) => {
+              {presets.map((pr) => {
                 const on = d.minPriceInr === pr.min && d.maxPriceInr === pr.max;
                 return (
                   <Choice
@@ -270,7 +298,7 @@ export default function FilterPanel({
               })}
             </div>
           </Group>
-          <Group title="Or set a range">
+          <Group title={renting ? 'Or set a range, per month' : 'Or set a range'}>
             {rangeFields(d.minPriceInr, d.maxPriceInr, priceOptions, (min, max) =>
               set({ minPriceInr: min, maxPriceInr: max }),
             )}
@@ -323,7 +351,7 @@ export default function FilterPanel({
             </div>
           </Group>
           {options.zones.length ? (
-            <Group title="Zone status">
+            <Group title="Zone type">
               <div className={CHOICES}>
                 {options.zones.map((z) => (
                   <Choice
@@ -331,7 +359,7 @@ export default function FilterPanel({
                     selected={d.zone === z}
                     onClick={() => set({ zone: d.zone === z ? undefined : z })}
                   >
-                    {z.toUpperCase()}
+                    {ZONE_FULL_NAME[z]}
                   </Choice>
                 ))}
               </div>
@@ -452,9 +480,8 @@ export default function FilterPanel({
       listingsHref(
         {
           ...d,
-          // A sale budget means nothing when renting or leasing.
-          minPriceInr: renting ? undefined : minPrice,
-          maxPriceInr: renting ? undefined : maxPrice,
+          minPriceInr: minPrice,
+          maxPriceInr: maxPrice,
           minAreaSqft: minArea,
           maxAreaSqft: maxArea,
         },

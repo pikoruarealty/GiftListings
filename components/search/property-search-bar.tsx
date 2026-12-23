@@ -3,20 +3,37 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Home, IndianRupee, MapPin, Search, X, Check, RotateCcw } from 'lucide-react';
+import {
+  Home,
+  IndianRupee,
+  Landmark,
+  MapPin,
+  Search,
+  X,
+  Check,
+  RotateCcw,
+  TrendingUp,
+} from 'lucide-react';
 import { suggestAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip } from '@/components/ui/chip';
 import { Dropdown } from '@/components/ui/dropdown';
 import { SelectField } from '@/components/ui/select-field';
 import { ProjectLink } from '@/components/ui/project-link';
-import type { FilterOptions, Mode, OfferMode, SearchSuggestion, UnitKind } from '@/data/types';
+import type {
+  FilterOptions,
+  Mode,
+  OfferMode,
+  PopularSearch,
+  SearchSuggestion,
+  UnitKind,
+} from '@/data/types';
 import { formatInr } from '@/lib/format';
-import { OFFER_MODE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
+import { OFFER_MODE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
 import {
   BEDROOM_OPTIONS,
-  BUDGET_STEPS,
   MODE_UNIT_KINDS,
+  budgetSteps,
   budgetSummary,
   configSummary,
   orderedRange,
@@ -25,18 +42,30 @@ import {
 const toggle = <T,>(list: T[], v: T): T[] =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
+const DONE_BUTTON = 'inline-flex min-h-[44px] items-center gap-xs px-md text-label-lg';
+/** A heading inside the suggestion list. */
+const HEADING = 'px-md pt-sm pb-xs text-label-md text-on-surface-variant';
+const OPTION =
+  'flex min-h-[44px] w-full items-center gap-sm px-md text-left text-body-md text-on-surface hover:bg-surface-container-low';
+
 /**
- * Location, configuration and budget in one bar (stacked on phones). The configuration
- * choices follow the Residential / Commercial mode. Searching stays in the same tab.
+ * Configuration, budget, zone (Commercial) and location in one bar, stacked on phones. The
+ * choices follow the Residential / Commercial mode, and the budget follows Buy, Rent or
+ * Lease. Searching stays in the same tab.
  */
 export function PropertySearchBar({
   mode,
   offer,
   blocks,
+  zones,
+  popular,
 }: {
   mode: Mode;
   offer: OfferMode;
   blocks: FilterOptions['blocks'];
+  /** SEZ / DTA values present. Empty in Residential mode. */
+  zones: FilterOptions['zones'];
+  popular: PopularSearch[];
 }) {
   const router = useRouter();
   const { store } = useDevice();
@@ -44,11 +73,15 @@ export function PropertySearchBar({
   const [picked, setPicked] = useState<string[]>([]);
   const [kinds, setKinds] = useState<UnitKind[]>([]);
   const [bedrooms, setBedrooms] = useState<number[]>([]);
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  // Sale and monthly budgets are different scales, so each pick remembers which it was.
+  const [budget, setBudget] = useState({ offer, min: '', max: '' });
+  const [zone, setZone] = useState<FilterOptions['zones'][number] | ''>('');
   const [focused, setFocused] = useState(false);
   const [results, setResults] = useState<SearchSuggestion[]>([]);
-  const priced = offer === 'buy';
+  const monthly = offer !== 'buy';
+  const { min, max } = budget.offer === offer ? budget : { min: '', max: '' };
+  const setMin = (value: string) => setBudget({ offer, min: value, max });
+  const setMax = (value: string) => setBudget({ offer, min, max: value });
   const q = text.trim();
 
   useEffect(() => {
@@ -67,6 +100,11 @@ export function PropertySearchBar({
   const blockMatches = blocks.filter(
     (b) => !picked.includes(b.slug) && b.name.toLowerCase().includes(q.toLowerCase()),
   );
+  const popularMatches = popular.filter((p) => p.label.toLowerCase().includes(q.toLowerCase()));
+  const runSearch = (search: PopularSearch) => {
+    store.addRecentSearch(search.label);
+    router.push(`/listings?${new URLSearchParams(search.params)}`);
+  };
   const addBlock = (slug: string) => {
     setPicked((p) => [...p, slug]);
     setText('');
@@ -82,16 +120,21 @@ export function PropertySearchBar({
     if (q) params.set('q', q);
     if (bedrooms.length) params.set('bedrooms', bedrooms.join(','));
     if (kinds.length) params.set('kind', kinds.join(','));
-    if (priced) {
-      const [lo, hi] = orderedRange(Number(min) || undefined, Number(max) || undefined);
-      if (lo) params.set('minPrice', String(lo));
-      if (hi) params.set('maxPrice', String(hi));
-    }
+    if (zone && zones.length) params.set('zone', zone);
+    const [lo, hi] = orderedRange(Number(min) || undefined, Number(max) || undefined);
+    if (lo) params.set('minPrice', String(lo));
+    if (hi) params.set('maxPrice', String(hi));
     router.push(`/listings?${params.toString()}`);
   };
 
-  const budgetOptions = BUDGET_STEPS[mode].map((v) => ({ value: String(v), label: formatInr(v) }));
-  const showSuggestions = focused && (blockMatches.length > 0 || (!!q && results.length > 0));
+  const budgetOptions = budgetSteps(mode, offer).map((v) => ({
+    value: String(v),
+    label: formatInr(v),
+  }));
+  const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined);
+  const showSuggestions =
+    focused &&
+    (popularMatches.length > 0 || blockMatches.length > 0 || (!!q && results.length > 0));
 
   return (
     <form
@@ -99,102 +142,11 @@ export function PropertySearchBar({
       onSubmit={submit}
       className="flex flex-col gap-sm lg:flex-row lg:items-stretch lg:gap-0 lg:rounded-2xl lg:border lg:border-outline-variant lg:p-1"
     >
-      <div
-        className="relative min-w-0 lg:flex-[1.6]"
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setFocused(false);
-        }}
-      >
-        <div className="flex min-h-[48px] flex-wrap items-center gap-xs rounded-lg border border-outline-variant px-md py-xs focus-within:border-primary lg:h-full lg:rounded-none lg:border-0">
-          <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
-          {picked.map((slug) => {
-            const name = blocks.find((b) => b.slug === slug)?.name ?? slug;
-            return (
-              <button
-                key={slug}
-                type="button"
-                aria-label={`Remove ${name}`}
-                onClick={() => setPicked((p) => p.filter((x) => x !== slug))}
-                className="relative inline-flex min-h-[32px] items-center gap-xs rounded-full bg-primary-container pr-sm pl-md text-label-md text-on-primary-container after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-['']"
-              >
-                {name}
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            );
-          })}
-          <label htmlFor="property-search" className="sr-only">
-            Block, project or developer
-          </label>
-          <input
-            id="property-search"
-            type="search"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setFocused(true);
-            }}
-            placeholder={picked.length ? 'Add more…' : 'Block, project or developer'}
-            onClick={() => setFocused(true)}
-            autoComplete="off"
-            enterKeyHint="search"
-            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
-          />
-        </div>
-
-        {showSuggestions ? (
-          <ul className="absolute inset-x-0 top-full z-40 mt-xs max-h-[18rem] overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest py-xs shadow-lg">
-            {blockMatches.map((b) => (
-              <li key={b.slug}>
-                <button
-                  type="button"
-                  onClick={() => addBlock(b.slug)}
-                  className="flex min-h-[44px] w-full items-center gap-sm px-md text-left text-body-md text-on-surface hover:bg-surface-container-low"
-                >
-                  <MapPin className="size-4 text-on-surface-variant" aria-hidden="true" />
-                  {b.name}
-                </button>
-              </li>
-            ))}
-            {q
-              ? results.map((r) => {
-                  const cls =
-                    'flex min-h-[44px] items-center justify-between gap-md px-md text-body-md text-on-surface hover:bg-surface-container-low';
-                  const body = (
-                    <>
-                      <span className="truncate">{r.label}</span>
-                      <span className="shrink-0 text-label-sm text-on-surface-variant">
-                        {r.sublabel}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={r.href}>
-                      {r.kind === 'project' ? (
-                        <ProjectLink slug={r.href.replace('/projects/', '')} className={cls}>
-                          {body}
-                        </ProjectLink>
-                      ) : (
-                        <Link href={r.href} className={cls}>
-                          {body}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })
-              : null}
-          </ul>
-        ) : null}
-      </div>
-
       <Dropdown
         label={mode === 'residential' ? 'BHK and home type' : 'Space type'}
         summary={configSummary(mode, kinds, bedrooms)}
         icon={<Home className="size-5 shrink-0 text-primary" aria-hidden="true" />}
-        className="lg:flex-1 lg:border-l lg:border-outline-variant"
+        className="lg:flex-1"
       >
         {(close) => (
           <div className="flex flex-col gap-md">
@@ -243,18 +195,18 @@ export function PropertySearchBar({
       </Dropdown>
 
       <Dropdown
-        label="Budget"
-        summary={
-          priced
-            ? budgetSummary(Number(min) || undefined, Number(max) || undefined)
-            : `${OFFER_MODE_LABEL[offer]} price on request`
-        }
-        disabled={!priced}
+        label={monthly ? `${OFFER_MODE_LABEL[offer]} budget per month` : 'Budget'}
+        summary={monthly && (min || max) ? `${budgetText} / month` : budgetText}
         icon={<IndianRupee className="size-5 shrink-0 text-primary" aria-hidden="true" />}
         className="lg:flex-1 lg:border-l lg:border-outline-variant"
       >
         {(close) => (
           <div className="flex flex-col gap-md">
+            {monthly ? (
+              <p className="text-label-md text-on-surface-variant">
+                {OFFER_MODE_LABEL[offer]} per month
+              </p>
+            ) : null}
             <div className="grid grid-cols-2 gap-sm">
               <SelectField
                 label="Minimum"
@@ -274,20 +226,13 @@ export function PropertySearchBar({
             <div className="flex justify-between">
               <button
                 type="button"
-                onClick={() => {
-                  setMin('');
-                  setMax('');
-                }}
-                className="inline-flex min-h-[44px] items-center gap-xs px-md text-label-lg text-on-surface-variant"
+                onClick={() => setBudget({ offer, min: '', max: '' })}
+                className={`${DONE_BUTTON} text-on-surface-variant`}
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
                 Clear
               </button>
-              <button
-                type="button"
-                onClick={close}
-                className="inline-flex min-h-[44px] items-center gap-xs px-md text-label-lg text-primary"
-              >
+              <button type="button" onClick={close} className={`${DONE_BUTTON} text-primary`}>
                 <Check className="size-4" aria-hidden="true" />
                 Done
               </button>
@@ -295,6 +240,132 @@ export function PropertySearchBar({
           </div>
         )}
       </Dropdown>
+
+      {zones.length ? (
+        <Dropdown
+          label="Zone type"
+          summary={zone ? zone.toUpperCase() : 'Zone type'}
+          icon={<Landmark className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+          className="lg:flex-1 lg:border-l lg:border-outline-variant"
+        >
+          {(close) => (
+            <div className="flex flex-col gap-md">
+              <div role="group" aria-label="Zone type" className="flex flex-wrap gap-sm">
+                {zones.map((z) => (
+                  <Chip key={z} selected={zone === z} onClick={() => setZone(zone === z ? '' : z)}>
+                    {ZONE_FULL_NAME[z]}
+                  </Chip>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={close}
+                className={`${DONE_BUTTON} self-end text-primary`}
+              >
+                <Check className="size-4" aria-hidden="true" />
+                Done
+              </button>
+            </div>
+          )}
+        </Dropdown>
+      ) : null}
+
+      <div
+        className="relative min-w-0 lg:flex-[1.6] lg:border-l lg:border-outline-variant"
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setFocused(false);
+        }}
+      >
+        <div className="flex min-h-[48px] flex-wrap items-center gap-xs rounded-lg border border-outline-variant px-md py-xs focus-within:border-primary lg:h-full lg:rounded-none lg:border-0">
+          <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          {picked.map((slug) => {
+            const name = blocks.find((b) => b.slug === slug)?.name ?? slug;
+            return (
+              <button
+                key={slug}
+                type="button"
+                aria-label={`Remove ${name}`}
+                onClick={() => setPicked((p) => p.filter((x) => x !== slug))}
+                className="relative inline-flex min-h-[32px] items-center gap-xs rounded-full bg-primary-container pr-sm pl-md text-label-md text-on-primary-container after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-['']"
+              >
+                {name}
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            );
+          })}
+          <label htmlFor="property-search" className="sr-only">
+            Block, project or developer
+          </label>
+          <input
+            id="property-search"
+            type="search"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setFocused(true);
+            }}
+            placeholder={picked.length ? 'Add more…' : 'Block, project or developer'}
+            onClick={() => setFocused(true)}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
+          />
+        </div>
+
+        {showSuggestions ? (
+          <ul className="absolute inset-x-0 top-full z-40 mt-xs max-h-[22rem] min-w-[16rem] overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest py-xs shadow-lg">
+            {popularMatches.length ? <li className={HEADING}>Popular searches</li> : null}
+            {popularMatches.map((p) => (
+              <li key={p.label}>
+                <button type="button" onClick={() => runSearch(p)} className={OPTION}>
+                  <TrendingUp className="size-4 text-on-surface-variant" aria-hidden="true" />
+                  {p.label}
+                </button>
+              </li>
+            ))}
+            {blockMatches.length ? <li className={HEADING}>Blocks</li> : null}
+            {blockMatches.map((b) => (
+              <li key={b.slug}>
+                <button type="button" onClick={() => addBlock(b.slug)} className={OPTION}>
+                  <MapPin className="size-4 text-on-surface-variant" aria-hidden="true" />
+                  {b.name}
+                </button>
+              </li>
+            ))}
+            {q && results.length ? <li className={HEADING}>Projects and developers</li> : null}
+            {q
+              ? results.map((r) => {
+                  const cls = `${OPTION} justify-between gap-md`;
+                  const body = (
+                    <>
+                      <span className="truncate">{r.label}</span>
+                      <span className="shrink-0 text-label-sm text-on-surface-variant">
+                        {r.sublabel}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={r.href}>
+                      {r.kind === 'project' ? (
+                        <ProjectLink slug={r.href.replace('/projects/', '')} className={cls}>
+                          {body}
+                        </ProjectLink>
+                      ) : (
+                        <Link href={r.href} className={cls}>
+                          {body}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })
+              : null}
+          </ul>
+        ) : null}
+      </div>
 
       <button
         type="submit"

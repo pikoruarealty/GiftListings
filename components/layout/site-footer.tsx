@@ -30,6 +30,7 @@ const EXPLORE: FooterLink[] = [
   { label: 'Block map', href: '/blocks' },
   { label: 'Developers', href: '/developers' },
   { label: 'Saved', href: '/saved' },
+  { label: 'My space', href: '/my-space' },
 ];
 const FOLLOW = [
   { key: 'facebook', name: 'Facebook', Icon: Facebook },

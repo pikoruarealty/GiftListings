@@ -30,7 +30,7 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
           <div className="absolute inset-0 bg-gradient-to-t from-scrim/90 via-scrim/45 to-transparent" />
           <span className="sr-only">{project.name}</span>
         </ProjectLink>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-xs p-md text-on-primary">
+        <div className="on-dark pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-xs p-md text-on-primary">
           <p className="text-title-md tabular-nums">
             {project.priceMinInr == null
               ? PRICE_ON_REQUEST

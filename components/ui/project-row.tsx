@@ -1,10 +1,16 @@
 import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
+import { monthlyLines } from '@/lib/project';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
 
 /** Compact row: thumbnail, name, developer and configs, price and block. Used in short lists. */
 export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: Mode }) {
+  // Lease-only projects have no sale price: show what they do have.
+  const price =
+    project.priceMinInr == null
+      ? (monthlyLines(project)[0] ?? PRICE_ON_REQUEST)
+      : formatInrRange(project.priceMinInr, project.priceMaxInr);
   return (
     <ProjectLink
       slug={project.slug}
@@ -23,15 +29,9 @@ export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: 
         <p className="truncate text-body-sm text-on-surface-variant">
           by {project.developer.name} · {project.configurationLabels.slice(0, 2).join(', ')}
         </p>
-        <div className="flex items-center justify-between gap-sm">
-          <span className="truncate text-title-md text-on-surface tabular-nums">
-            {project.priceMinInr == null
-              ? PRICE_ON_REQUEST
-              : formatInrRange(project.priceMinInr, project.priceMaxInr)}
-          </span>
-          <span className="shrink-0 text-label-sm text-on-surface-variant">
-            {project.block.name}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-x-sm">
+          <span className="text-title-md text-on-surface tabular-nums">{price}</span>
+          <span className="text-label-sm text-on-surface-variant">{project.block.name}</span>
         </div>
       </div>
     </ProjectLink>

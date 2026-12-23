@@ -7,7 +7,7 @@ import { FeaturedCarousel, type HeroSlide } from '@/components/home/featured-car
 import { HomeHeader } from '@/components/home/home-header';
 import { HomeSection, ScrollRow } from '@/components/home/home-section';
 import { NewLaunchCard } from '@/components/home/new-launch-card';
-import { QuickTiles } from '@/components/home/quick-tiles';
+import { NEAR_METRO_KM, QuickTiles } from '@/components/home/quick-tiles';
 import { SearchCard } from '@/components/home/search-card';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
@@ -34,15 +34,18 @@ export default async function HomePage({
 }) {
   const mode = parseMode((await searchParams).mode);
   const projects = getProjectRepository();
-  const [featured, launches, ready, towers, blocks, devs, options] = await Promise.all([
-    projects.listFeatured(mode),
-    projects.listNewLaunches(mode, 4),
-    projects.list({ mode, stages: ['ready_to_move'], pageSize: 2 }),
-    projects.list({ mode: 'commercial', pageSize: 2 }),
-    getBlockRepository().listBlocks(mode),
-    getDeveloperRepository().list(),
-    projects.listFilterOptions(mode),
-  ]);
+  const [featured, launches, ready, towers, blocks, devs, options, popular, metro] =
+    await Promise.all([
+      projects.listFeatured(mode),
+      projects.listNewLaunches(mode, 4),
+      projects.list({ mode, stages: ['ready_to_move'], pageSize: 2 }),
+      projects.list({ mode: 'commercial', pageSize: 2 }),
+      getBlockRepository().listBlocks(mode),
+      getDeveloperRepository().list(),
+      projects.listFilterOptions(mode),
+      projects.listPopularSearches(mode),
+      projects.list({ mode, maxMetroKm: NEAR_METRO_KM, pageSize: 1 }),
+    ]);
 
   const slides: HeroSlide[] = featured.map(({ project: p }) => ({
     slug: p.slug,
@@ -88,8 +91,14 @@ export default async function HomePage({
       <HomeHeader />
       <h1 className="sr-only">GIFT City property listings</h1>
       <FeaturedCarousel key={`hero-${mode}`} slides={slides} mode={mode} />
-      <SearchCard key={`search-${mode}`} mode={mode} blocks={options.blocks} />
-      <QuickTiles mode={mode} />
+      <SearchCard
+        key={`search-${mode}`}
+        mode={mode}
+        blocks={options.blocks}
+        zones={options.zones}
+        popular={popular}
+      />
+      <QuickTiles mode={mode} stages={options.stages} nearMetro={metro.total > 0} />
       <SectionDivider />
 
       {launches.length ? (

@@ -12,11 +12,26 @@
 
 @import 'tailwindcss';
 @import '@astryxdesign/core/reset.css';
-@import '@astryxdesign/core/astryx.css';
+/* Astryx's component styles are not imported here: see components/ui/astryx-styles.ts. */
 
 /* The reset follows the OS light/dark setting; this design is light only. */
 :where(html) {
   color-scheme: light;
+}
+
+/*
+ * The one part of that stylesheet every page needs: the theme's wrapper element, which
+ * would otherwise be a box of its own and leave text at the browser's size. `body` matters:
+ * the theme puts the same attribute on <html>, whose size must stay the browser's.
+ */
+@layer astryx-base {
+  body [data-astryx-theme] {
+    display: contents;
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
 }
 
 @theme inline {
@@ -170,6 +185,11 @@
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  /* A teal ring cannot be seen on teal or on a darkened photo. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-on-primary);
   }
 
   button,

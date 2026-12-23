@@ -11,17 +11,21 @@ import { SaveButton } from '@/components/ui/save-button';
 import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear, formatUpdatedAgo } from '@/lib/format';
 import { OFFER_MODE_LABEL, STAGE_LABEL, regZoneTag } from '@/lib/rules';
 import { monogram } from '@/lib/placeholders';
-import type { Mode, ProjectSummary } from '@/data/types';
+import { monthlyLines } from '@/lib/project';
+import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
 
 /** The full listing card: photo, developer, headline facts, unit rows, actions. */
 export function ListingCard({
   project,
   mode,
+  offer,
   priority = false,
   commuteNote = null,
 }: {
   project: ProjectSummary;
   mode: Mode;
+  /** Buy, Rent or Lease as filtered. Rent and lease lead with the monthly amount. */
+  offer?: OfferMode;
   priority?: boolean;
   /** "About 12 min by car to …" when the list was filtered by commute. */
   commuteNote?: string | null;
@@ -29,11 +33,16 @@ export function ListingCard({
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   const possession = formatMonthYear(project.possessionDate);
   const updated = formatUpdatedAgo(project.updatedAt);
-  const price =
-    project.priceMinInr == null
-      ? PRICE_ON_REQUEST
-      : formatInrRange(project.priceMinInr, project.priceMaxInr);
-  const others = project.offerModes.filter((m) => m !== 'buy');
+  const sale =
+    project.priceMinInr == null ? null : formatInrRange(project.priceMinInr, project.priceMaxInr);
+  const renting = offer && offer !== 'buy' ? offer : null;
+  const range = renting ? project.monthly[renting] : null;
+  const headline = renting
+    ? range
+      ? formatInrRange(range.minInr, range.maxInr)
+      : PRICE_ON_REQUEST
+    : (sale ?? PRICE_ON_REQUEST);
+  const also = renting ? (sale ? [`Buy ${sale}`] : []) : monthlyLines(project);
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
@@ -106,13 +115,15 @@ export function ListingCard({
 
         <dl className="flex items-start justify-between gap-md border-t border-outline-variant pt-sm">
           <div className="min-w-0">
-            <dt className="text-label-sm text-on-surface-variant">Price</dt>
-            <dd className="text-title-md text-on-surface tabular-nums">{price}</dd>
-            {others.length ? (
-              <dd className="text-label-md text-on-surface-variant">
-                {others.map((m) => OFFER_MODE_LABEL[m]).join(' / ')} on request
+            <dt className="text-label-sm text-on-surface-variant">
+              {renting ? `${OFFER_MODE_LABEL[renting]} per month` : 'Price'}
+            </dt>
+            <dd className="text-title-md text-on-surface tabular-nums">{headline}</dd>
+            {also.map((line) => (
+              <dd key={line} className="text-label-md text-on-surface-variant tabular-nums">
+                {line}
               </dd>
-            ) : null}
+            ))}
           </div>
           <div className="shrink-0 text-right">
             <dt className="text-label-sm text-on-surface-variant">

@@ -28,6 +28,7 @@ export function Dropdown({
   children: React.ReactNode | ((close: () => void) => React.ReactNode);
 }) {
   const [open, setOpen] = useState(false);
+  const leaving = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -36,9 +37,29 @@ export function Dropdown({
     buttonRef.current?.focus();
   };
 
+  useEffect(() => () => window.clearTimeout(leaving.current), []);
+
+  /** A mouse opens it by pointing. Touch and keyboard still use the button. */
+  const hover = (e: React.PointerEvent, over: boolean) => {
+    if (e.pointerType !== 'mouse' || disabled) return;
+    window.clearTimeout(leaving.current);
+    if (over) {
+      setOpen(true);
+      return;
+    }
+    // A moment's grace to cross the gap to the panel. An open list keeps it open.
+    leaving.current = window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active?.tagName === 'SELECT' && rootRef.current?.contains(active)) return;
+      setOpen(false);
+    }, 180);
+  };
+
   useEffect(() => {
     if (!open) return;
-    const onPointer = (e: PointerEvent) => {
+    // On click, not on press: on phones the panel is in the page, and closing it as the
+    // finger lands would move the button being tapped out from under it.
+    const onOutside = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -46,23 +67,32 @@ export function Dropdown({
       setOpen(false);
       buttonRef.current?.focus();
     };
-    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('click', onOutside, true);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('click', onOutside, true);
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
   return (
-    <div ref={rootRef} className={cn('relative min-w-0', className)}>
+    <div
+      ref={rootRef}
+      onPointerEnter={(e) => hover(e, true)}
+      onPointerLeave={(e) => hover(e, false)}
+      className={cn('relative min-w-0', className)}
+    >
       <button
         ref={buttonRef}
         type="button"
         disabled={disabled}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
+        // Pointing has already opened it for a mouse, so its click must not close it.
+        onClick={(e) => {
+          const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
+          setOpen((v) => (mouse ? true : !v));
+        }}
         className="flex min-h-[48px] w-full items-center gap-sm rounded-lg border border-outline-variant px-md text-left text-body-md text-on-surface disabled:text-on-surface-variant lg:h-full lg:rounded-none lg:border-0"
       >
         {icon}

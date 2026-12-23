@@ -24,7 +24,9 @@ export default async function SearchPage() {
   return (
     <>
       <TabHeader title="Search" />
-      <h1 className="sr-only">Search</h1>
+      <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mx-auto lg:block lg:w-full lg:max-w-[1280px] lg:px-8 lg:pt-xl">
+        Search
+      </h1>
       <SearchScreen
         popular={[...res.slice(0, 2), ...com.slice(0, 2)]}
         projects={list.items.map((p) => ({

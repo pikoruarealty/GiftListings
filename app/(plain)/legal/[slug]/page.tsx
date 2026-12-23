@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
+import { LinkRow, LinkRows } from '@/components/ui/link-rows';
 import { CONSENT } from '@/lib/config/consent';
 import { LEGAL_PAGE_BODY, LEGAL_PAGES, type LegalSlug } from '@/lib/config/legal';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -41,6 +42,13 @@ export default async function LegalPage({ params }: Props) {
             </p>
           ))}
         </div>
+        <nav aria-label="Other legal pages" className="mt-2xl">
+          <LinkRows className="-mx-lg lg:mx-0">
+            {LEGAL_PAGES.filter((p) => p.slug !== page.slug).map((p) => (
+              <LinkRow key={p.slug} href={`/legal/${p.slug}`} title={p.title} />
+            ))}
+          </LinkRows>
+        </nav>
       </div>
     </>
   );

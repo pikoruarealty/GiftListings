@@ -2,6 +2,7 @@
 
 import { BottomSheet } from '@astryxdesign/core/BottomSheet';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import './astryx-styles';
 import { useIsDesktop } from '@/hooks/use-media-query';
 
 /**
