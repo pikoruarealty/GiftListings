@@ -57,7 +57,10 @@ export async function readUnitList(projectId: string, blocks: string[]): Promise
   for (const block of blocks) {
     await pause();
     const body = object(
-      await gujreraCall('/formthree/public/get-inv-details-for-view', { blockName: block, formThreeId }),
+      await gujreraCall('/formthree/public/get-inv-details-for-view', {
+        blockName: block,
+        formThreeId,
+      }),
     );
     for (const entry of Array.isArray(body?.data) ? body.data : []) {
       const row = object(entry);

@@ -15,6 +15,7 @@ import {
   text,
   ticked,
 } from '@/lib/admin-input';
+import { readingAvailable } from '@/lib/ai/brochure-reading';
 import { codeOf } from '@/lib/rera/gift';
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
@@ -63,12 +64,14 @@ function blockNo(form: FormData): number {
 }
 
 export async function createProjectAction(_: ActionState, form: FormData) {
-  let id = '';
+  let next = '';
   const result = await act(async () => {
-    id = await store.createProject({ ...basics(form), blockNo: blockNo(form) });
+    const brochure = await brochureIn(form);
+    const id = await store.createProject({ ...basics(form), blockNo: blockNo(form) });
+    next = await withBrochure(id, brochure);
   });
   if (result.error) return result;
-  redirect(`/admin/projects/${id}`);
+  redirect(next);
 }
 
 export async function saveBasicsAction(id: string, _: ActionState, form: FormData) {
@@ -176,9 +179,7 @@ export async function saveExemptionAction(id: string, _: ActionState, form: Form
   return act(() => {
     const value = text(form, 'exemption');
     return store.updateProject(id, {
-      reraExemption: value
-        ? oneOf(form, 'exemption', t.reraExemption.enumValues, 'reason')
-        : null,
+      reraExemption: value ? oneOf(form, 'exemption', t.reraExemption.enumValues, 'reason') : null,
     });
   });
 }
@@ -203,38 +204,75 @@ export async function deleteReraAction(projectId: string, reraId: string) {
 
 const FILE_KINDS = ['photo', 'floor_plan', 'master_plan', 'brochure', 'price_sheet'] as const;
 
+/** Checks and keeps one file for a project; `form` holds what was said about it. */
+async function addFile(
+  projectId: string,
+  kind: (typeof FILE_KINDS)[number],
+  file: File,
+  form: FormData,
+): Promise<string> {
+  if (file.size > MAX_UPLOAD_BYTES) throw new InputError('The file is over 25 MB.');
+  const found = await store.getProject(projectId);
+  if (!found) throw new InputError('No such project.');
+  const gated = kind === 'brochure' || kind === 'price_sheet';
+  const data = Buffer.from(await file.arrayBuffer());
+  const stem = `${found.project.slug}-${kind.replace('_', '-')}`;
+  const saved = gated ? await savePrivatePdf(data, stem) : await savePicture(data, stem);
+  const title =
+    text(form, 'title', 80) ??
+    { brochure: 'Brochure', price_sheet: 'Price sheet', floor_plan: 'Floor plan' }[
+      kind as 'brochure'
+    ] ??
+    found.project.name;
+  return store.addMedia({
+    projectId,
+    kind,
+    configurationId: kind === 'floor_plan' ? text(form, 'configurationId') : null,
+    category: text(form, 'category', 40),
+    title,
+    altText: `${title}: ${found.project.name}`,
+    accessTier: gated ? 'otp' : 'open',
+    isArtistImpression: form.get('artist') === 'on',
+    sort: int(form, 'sort', 'Order') ?? 0,
+    ...saved,
+  });
+}
+
 export async function uploadAction(projectId: string, _: ActionState, form: FormData) {
   return act(async () => {
     const kind = oneOf(form, 'kind', FILE_KINDS, 'file type');
     const file = form.get('file');
     if (!(file instanceof File) || !file.size) throw new InputError('Choose a file.');
-    if (file.size > MAX_UPLOAD_BYTES) throw new InputError('The file is over 25 MB.');
-    const found = await store.getProject(projectId);
-    if (!found) throw new InputError('No such project.');
-    const gated = kind === 'brochure' || kind === 'price_sheet';
-    const data = Buffer.from(await file.arrayBuffer());
-    const stem = `${found.project.slug}-${kind.replace('_', '-')}`;
-    const saved = gated ? await savePrivatePdf(data, stem) : await savePicture(data, stem);
-    const title =
-      text(form, 'title', 80) ??
-      { brochure: 'Brochure', price_sheet: 'Price sheet', floor_plan: 'Floor plan' }[
-        kind as 'brochure'
-      ] ??
-      found.project.name;
-    await store.addMedia({
-      projectId,
-      kind,
-      configurationId: kind === 'floor_plan' ? text(form, 'configurationId') : null,
-      category: text(form, 'category', 40),
-      title,
-      altText: `${title}: ${found.project.name}`,
-      accessTier: gated ? 'otp' : 'open',
-      isArtistImpression: form.get('artist') === 'on',
-      sort: int(form, 'sort', 'Order') ?? 0,
-      ...saved,
-    });
+    await addFile(projectId, kind, file, form);
     return 'Uploaded.';
   });
+}
+
+/** The brochure sent with a new project, checked before anything is made. */
+async function brochureIn(form: FormData): Promise<File | null> {
+  const file = form.get('file');
+  if (!(file instanceof File) || !file.size) return null;
+  if (file.size > MAX_UPLOAD_BYTES) throw new InputError('The file is over 25 MB.');
+  if ((await file.slice(0, 5).text()) !== '%PDF-') {
+    throw new InputError('The brochure must be a PDF file.');
+  }
+  return file;
+}
+
+/** Keeps a new project's brochure and reads it if it can. Answers with the screen to go to. */
+async function withBrochure(projectId: string, file: File | null): Promise<string> {
+  const page = `/admin/projects/${projectId}`;
+  if (!file) return page;
+  try {
+    const mediaId = await addFile(projectId, 'brochure', file, new FormData());
+    if (!readingAvailable()) return `${page}?tab=files`;
+    await readIntoSuggestion(projectId, mediaId);
+    return `${page}/reading`;
+  } catch (cause) {
+    // The project is made: a brochure that will not save or read is sorted on its own screen.
+    console.error('brochure not read', cause instanceof Error ? cause.message : cause);
+    return `${page}?tab=files`;
+  }
 }
 
 export async function deleteMediaAction(projectId: string, mediaId: string) {
@@ -311,13 +349,15 @@ export async function deleteProjectAction(id: string, _: ActionState, form: Form
 }
 
 export async function importAction(_: ActionState, form: FormData) {
-  let id = '';
+  let next = '';
   const result = await act(async () => {
     const input = need(form, 'registration', 'Registration number or code', 200);
-    ({ id } = await importFromRera(input, int(form, 'blockNo', 'Block number')));
+    const brochure = await brochureIn(form);
+    const { id } = await importFromRera(input, int(form, 'blockNo', 'Block number'));
+    next = await withBrochure(id, brochure);
   });
   if (result.error) return result;
-  redirect(`/admin/projects/${id}`);
+  redirect(next);
 }
 
 export async function findGiftAction(): Promise<{

@@ -1,4 +1,4 @@
-import { ActionForm, Field, Pick } from '@/components/admin/form';
+import { Field, Pick, UploadForm } from '@/components/admin/form';
 import { STAGE_OPTIONS, TYPE_OPTIONS } from '@/components/admin/options';
 import { Block, Page } from '@/components/admin/page';
 import { createProjectAction } from '@/data/admin/actions';
@@ -18,7 +18,13 @@ export default async function NewProjectPage() {
       width={640}
     >
       <Block>
-        <ActionForm action={createProjectAction} submit="Create draft">
+        <UploadForm
+          action={createProjectAction}
+          submit="Create draft"
+          accept="application/pdf"
+          label="Brochure, PDF (optional)"
+          hint="Saved with the project, and read with AI if that is set up."
+        >
           <Field label="Name" name="name" required />
           <Pick
             label="Developer"
@@ -29,7 +35,7 @@ export default async function NewProjectPage() {
           <Pick label="Type" name="projectType" options={TYPE_OPTIONS} />
           <Pick label="Stage" name="stage" options={STAGE_OPTIONS} />
           <Field label="Block number" name="blockNo" inputMode="numeric" required />
-        </ActionForm>
+        </UploadForm>
       </Block>
     </Page>
   );

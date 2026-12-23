@@ -221,33 +221,52 @@ export function ActionForm({
 }
 
 /** Astryx's file box holds the file itself, so it is added to the form as it is sent. */
-export function UploadForm({ action, children }: { action: Action; children: React.ReactNode }) {
+export function UploadForm({
+  action,
+  children,
+  label = 'File (25 MB at most)',
+  hint,
+  accept = 'image/*,application/pdf',
+  submit = 'Upload',
+}: {
+  action: Action;
+  children: React.ReactNode;
+  label?: string;
+  hint?: string;
+  accept?: string;
+  submit?: string;
+}) {
   const { state, run, busy, round } = useRound(action);
-  const [file, setFile] = useState<File | null>(null);
+  // Cleared once the server has taken it, and kept when it says no.
+  const [held, setHeld] = useState<{ file: File; round: number } | null>(null);
+  const file = held?.round === round ? held.file : null;
   return (
     <form
       action={(form) => {
         if (file) form.set('file', file);
         run(form);
-        setFile(null);
       }}
     >
       <VStack gap={4}>
-        <FileInput
-          label="File (25 MB at most)"
-          accept="image/*,application/pdf"
-          value={file}
-          onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
-          width="100%"
-        />
         <VStack gap={4} key={round}>
           {children}
         </VStack>
+        <FileInput
+          label={label}
+          description={hint}
+          accept={accept}
+          value={file}
+          onChange={(next) => {
+            const one = Array.isArray(next) ? next[0] : next;
+            setHeld(one ? { file: one, round } : null);
+          }}
+          width="100%"
+        />
         <Outcome state={state} />
         <HStack>
           <Button
             type="submit"
-            label="Upload"
+            label={submit}
             variant="primary"
             isLoading={busy}
             icon={<Upload aria-hidden="true" />}

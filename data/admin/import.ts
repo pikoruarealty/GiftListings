@@ -70,7 +70,8 @@ export async function importFromRera(
   if (held) throw new InputError(`That registration is already a project: /admin/projects/${held}`);
 
   const blockNo = givenBlockNo ?? blockNoOf(record.address);
-  if (!blockNo) throw new BlockNeeded('The address does not say the block. Enter the block number.');
+  if (!blockNo)
+    throw new BlockNeeded('The address does not say the block. Enter the block number.');
 
   const projectType = projectTypeOf(record.projectType);
   const units = await readUnitList(
@@ -160,7 +161,11 @@ export async function bringIn(
   } catch (cause) {
     if (cause instanceof BlockNeeded) return { status: 'needs_block' };
     if (cause instanceof InputError) return { status: 'failed', message: cause.message };
-    console.error('bring in failed', candidate.regNo, cause instanceof Error ? cause.message : cause);
+    console.error(
+      'bring in failed',
+      candidate.regNo,
+      cause instanceof Error ? cause.message : cause,
+    );
     return { status: 'failed', message: 'GujRERA did not answer. Press the button again later.' };
   }
 }

@@ -1,6 +1,5 @@
-import { Download } from 'lucide-react';
 import { BringInAll } from '@/components/admin/bring-in-all';
-import { ActionForm, Field } from '@/components/admin/form';
+import { Field, UploadForm } from '@/components/admin/form';
 import { Block, Page } from '@/components/admin/page';
 import { importAction } from '@/data/admin/actions';
 import { requireAdmin } from '@/data/auth/session';
@@ -22,10 +21,12 @@ export default async function ImportPage() {
         <BringInAll />
       </Block>
       <Block title="One project">
-        <ActionForm
+        <UploadForm
           action={importAction}
           submit="Import as draft"
-          icon={<Download aria-hidden="true" />}
+          accept="application/pdf"
+          label="Brochure, PDF (optional)"
+          hint="Saved with the project, and read with AI if that is set up."
         >
           <Field
             label="Registration number, or its code"
@@ -38,7 +39,7 @@ export default async function ImportPage() {
             name="blockNo"
             inputMode="numeric"
           />
-        </ActionForm>
+        </UploadForm>
       </Block>
     </Page>
   );
