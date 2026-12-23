@@ -228,6 +228,7 @@ export function UploadForm({
   hint,
   accept = 'image/*,application/pdf',
   submit = 'Upload',
+  icon,
 }: {
   action: Action;
   children: React.ReactNode;
@@ -235,6 +236,7 @@ export function UploadForm({
   hint?: string;
   accept?: string;
   submit?: string;
+  icon?: React.ReactNode;
 }) {
   const { state, run, busy, round } = useRound(action);
   // Cleared once the server has taken it, and kept when it says no.
@@ -269,7 +271,7 @@ export function UploadForm({
             label={submit}
             variant="primary"
             isLoading={busy}
-            icon={<Upload aria-hidden="true" />}
+            icon={icon ?? <Upload aria-hidden="true" />}
           />
         </HStack>
       </VStack>

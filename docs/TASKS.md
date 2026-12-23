@@ -2,8 +2,10 @@
 
 ## Resume here
 
-**Start here next session:** 3B (admin) and 3C (ingestion) are built. Left in Phase 3: 3A-3 (CRM,
-waiting for the developer), then go live. The user's next step is to try the admin.
+**Start here next session:** 28 of GIFT City's 30 GujRERA projects are in the local database: Regalia and
+Dream Heights already on the site, 26 more as drafts. SOBHA ELYSIA and SHILP TWIN TOWERS EAST still need a
+block number (Import, "Bring in all"). Next is filling the drafts in and publishing.
+Left in Phase 3: 3A-3 (CRM, waiting for the developer), then go live.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -25,15 +27,22 @@ Needed from the user (before launch):
 
 ## Open
 
-### Real properties (asked 2026-12-23) — plan waiting for the user's yes
+### Real properties (asked 2026-12-23; "okay, build it, go ahead")
 
-- [ ] 1. "first priorities is to get all the properties of rera, and i think there are about 48 of them":
-      one "bring in all" button that makes a draft for every GIFT City registration not already held;
-      find them by the plot on the map, not by name (a name-only search misses some, e.g. STELLA).
-- [ ] 2. "like propcompare where i upload a property and its rera number and then the details get extracted and
-      fetched": one "new project" screen taking a RERA number and a brochure together.
-- [ ] 3. "most of commercial properties wont be available on rera, so how do we proceed": publishing needs a
-      RERA registration today. Proposed: allow none with a stated reason (completed building, or lease only).
+- [x] 1. "first priorities is to get all the properties of rera, and i think there are about 48 of them":
+      "Bring in all" on the Import screen; drafts only, skips what is already a project.
+- [x] 2. "like propcompare where i upload a property and its rera number and then the details get extracted and
+      fetched": Import (RERA) and New project (no RERA) both take a brochure.
+- [x] 3. "most of commercial properties wont be available on rera": publishes without RERA with a reason
+      (completed building, or lease only); `lib/rules/publish`.
+- [ ] Fill in and publish the drafts: description, bedrooms, offers, prices or rent, amenities, photos,
+      brochure. Remove the five sample projects before launch.
+- [ ] From the user: block numbers for ELYSIA (likely 46, its plot sits between two Block 46 plots) and
+      TWIN TOWERS EAST; the commercial buildings that are not on RERA; an OpenRouter key if brochures
+      are to be read by AI (it has never read a real one).
+- [ ] Ask: of the 48 the user listed from GujRERA's search for "gift city", 27 are inside GIFT City and 21
+      are outside it (Raysan, Randesan, Sargasan, Koba and further). Should the site ever show neighbours?
+      They have no block number, so it would need a different location model.
 
 ### Phase 3: backend and data (user, 2026-12-23: "lets start phase 3")
 
@@ -158,6 +167,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - There is an admin: sign in with an authenticator app, add and publish projects, upload files.
 - A draft project can be imported from GujRERA; brochure pages become photos and plans.
 - The admin has a side panel and was rebuilt with Astryx.
+- One button brings in every GIFT City project from GujRERA; 30 found, 26 new drafts beside the 2 already on the site.
+- A project not on RERA can be published when it is completed or lease only.
+- A brochure can be added while creating a project.
 
 ### 2026-12-22
 

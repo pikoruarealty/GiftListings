@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { Field, Pick, UploadForm } from '@/components/admin/form';
 import { STAGE_OPTIONS, TYPE_OPTIONS } from '@/components/admin/options';
 import { Block, Page } from '@/components/admin/page';
@@ -21,6 +22,7 @@ export default async function NewProjectPage() {
         <UploadForm
           action={createProjectAction}
           submit="Create draft"
+          icon={<Check aria-hidden="true" />}
           accept="application/pdf"
           label="Brochure, PDF (optional)"
           hint="Saved with the project, and read with AI if that is set up."

@@ -70,7 +70,7 @@ export function BringInAll() {
     <VStack gap={4}>
       <Note>
         Makes a draft for every registration whose plot is in GIFT City and is not a project yet. It
-        takes 15 to 30 minutes the first time: keep this tab open. Nothing is published.
+        can take 10 minutes the first time: keep this tab open. Nothing is published.
       </Note>
       <HStack gap={3}>
         <Button

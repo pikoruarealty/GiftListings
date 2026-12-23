@@ -5,7 +5,7 @@
  */
 import { boundaryCentre, parseBoundary } from './gujrera';
 import type { RegulatorPoint } from './types';
-import { gujreraCall } from './unit-list';
+import { gujreraCall, readDistrictRows } from './unit-list';
 
 export interface DistrictRow {
   projectId: string;
@@ -24,9 +24,7 @@ const clean = (v: unknown) =>
 
 /** GIFT City is in Gandhinagar district. */
 export async function readDistrictList(district = 'Gandhinagar'): Promise<DistrictRow[]> {
-  const list = object(
-    await gujreraCall(`/dashboard/get-district-wise-projectlist/0/0/all/${district}/all`),
-  );
+  const list = object(await readDistrictRows(district));
   return (Array.isArray(list?.data) ? list.data : []).flatMap((entry) => {
     const row = object(entry);
     const projectId = String(row?.projectRegId ?? '');

@@ -21,7 +21,11 @@ const object = (v: unknown): Json | null =>
 const pause = () => new Promise((done) => setTimeout(done, 300));
 
 /** One polite, timed request to GujRERA's public endpoints. */
-export async function gujreraCall(path: string, body?: unknown): Promise<unknown> {
+export async function gujreraCall(
+  path: string,
+  body?: unknown,
+  timeoutMs = 30_000,
+): Promise<unknown> {
   const res = await legacyTlsFetch(`${ORIGIN}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
@@ -30,17 +34,23 @@ export async function gujreraCall(path: string, body?: unknown): Promise<unknown
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`GujRERA answered ${res.status}`);
   return res.json();
 }
 
+/** A district's list is some 1,700 rows, which GujRERA can take over a minute to send. */
+export const readDistrictRows = (district: string) =>
+  gujreraCall(
+    `/dashboard/get-district-wise-projectlist/0/0/all/${district}/all`,
+    undefined,
+    100_000,
+  );
+
 /** The registration number that carries this code ("CAA10420"), from the district's list. */
 export async function findNumberByCode(code: string): Promise<string | null> {
-  const list = object(
-    await gujreraCall('/dashboard/get-district-wise-projectlist/0/0/all/Gandhinagar/all'),
-  );
+  const list = object(await readDistrictRows('Gandhinagar'));
   const rows = Array.isArray(list?.data) ? list.data : [];
   const hit = rows.find((r) => String(object(r)?.regNo ?? '').includes(`/${code}/`));
   return hit ? String(object(hit)!.regNo) : null;

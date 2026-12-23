@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react';
 import { BringInAll } from '@/components/admin/bring-in-all';
 import { Field, UploadForm } from '@/components/admin/form';
 import { Block, Page } from '@/components/admin/page';
@@ -24,6 +25,7 @@ export default async function ImportPage() {
         <UploadForm
           action={importAction}
           submit="Import as draft"
+          icon={<Download aria-hidden="true" />}
           accept="application/pdf"
           label="Brochure, PDF (optional)"
           hint="Saved with the project, and read with AI if that is set up."
