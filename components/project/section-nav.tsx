@@ -57,9 +57,10 @@ export function SectionNav({
     <nav
       ref={navRef}
       aria-label={label}
-      // The page-coloured strip above the box keeps content from showing through the gap.
+      // Page colour above and below the box: without it, the section scrolling underneath shows
+      // its border and tint through the rounded corners.
       className={cn(
-        'sticky top-14 z-20 transition-[opacity,visibility] duration-300 lg:top-[68px] lg:-mt-sm lg:bg-surface lg:pt-sm',
+        'sticky top-14 z-20 transition-[opacity,visibility] duration-300 lg:top-[68px] lg:-my-sm lg:bg-surface lg:py-sm',
         past ? 'invisible opacity-0' : 'visible opacity-100',
       )}
     >
@@ -83,10 +84,11 @@ export function SectionNav({
                 window.history.replaceState(window.history.state, '', `#${s.id}`);
               }}
               className={cn(
-                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border px-md text-label-lg lg:px-sm xl:grow',
+                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-md text-label-lg lg:px-sm xl:grow',
+                // No outline: the bar already has one.
                 active === s.id
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-outline-variant text-on-surface hover:border-primary',
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface hover:bg-primary-tint',
               )}
             >
               {s.label}

@@ -102,13 +102,13 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 ## Done
 
 - 2026-12-21: Phase 1 foundation; Phase 2A Home, Search and Listings.
-- 2026-12-22: Home page bugs fixed (`e0c8c3f`).
-- 2026-12-22: search bar with configuration and budget, Magicbricks filter list, commute filter (`3637f5f`).
+- 2026-12-22: Home page bugs fixed (`a9bdf52`).
+- 2026-12-22: search bar with configuration and budget, Magicbricks filter list, commute filter (`d25d8be`).
 - 2026-12-22: project page (2B-1), site visit booking, one "Filters" panel, footer, UI audit fixes.
-- 2026-12-22: Phase 2B finished: one job per button, downloads with one-time code, new scrollbars (`e08a979`),
-  gallery and block map (`98928ad`). Screenshots of the original requests are in `screens/requests/`.
+- 2026-12-22: Phase 2B finished: one job per button, downloads with one-time code, new scrollbars (`5e5f4f6`),
+  gallery and block map (`a3dea36`). Screenshots of the original requests are in `screens/requests/`.
 - 2026-12-23: Phase 2 confirmed: search bar and rent budget follow-ups, 2C (Developers, Saved, My space, Menu,
-  Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`a69ec14`).
+  Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
 

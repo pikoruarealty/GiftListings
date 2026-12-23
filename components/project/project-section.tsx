@@ -30,7 +30,7 @@ export function ProjectSection({
       aria-labelledby={`${id}-title`}
       className={cn(
         // Offsets the sticky header and section bar when jumped to.
-        'flex scroll-mt-[46px] flex-col gap-md border-b border-outline-variant px-lg py-xl lg:scroll-mt-[134px] lg:rounded-lg lg:border lg:p-xl xl:scroll-mt-[82px]',
+        'flex scroll-mt-[46px] flex-col gap-md border-b border-outline-variant px-lg py-xl lg:scroll-mt-[142px] lg:rounded-lg lg:border lg:p-xl xl:scroll-mt-[90px]',
         tones[tone],
         className,
       )}
