@@ -1,0 +1,109 @@
+/** Turns a GujRERA record and its unit list into what a draft project needs. */
+import type { ProjectType, UnitKind } from '@/data/types';
+import { groupFloors, type FloorRun } from '@/lib/floors';
+import type { ListedUnit } from './unit-list';
+
+const SQFT_PER_SQM = 10.7639;
+const SQM_PER_ACRE = 4046.8564;
+
+export interface DraftUnitType {
+  unitKind: UnitKind;
+  label: string;
+  carpetAreaSqft: number;
+  carpetAreaMaxSqft: number | null;
+  unitsTotal: number;
+  unitsAvailable: number;
+}
+
+export function projectTypeOf(text: string | null): ProjectType {
+  if (/mix/i.test(text ?? '') || (/resid/i.test(text ?? '') && /commer/i.test(text ?? ''))) {
+    return 'mixed';
+  }
+  return /commer|office|retail/i.test(text ?? '') ? 'commercial' : 'residential';
+}
+
+/** The two-digit block from an address: "Block 41", or a plot such as "56C". */
+export function blockNoOf(address: string | null): number | null {
+  const found =
+    /block\s*(?:no\.?)?\s*-?\s*(\d{2})\b/i.exec(address ?? '') ??
+    /(?:plot|building)s?\s*(?:no\.?)?\s*-?\s*(\d{2})\s*-?\s*[A-Z]\b/i.exec(address ?? '');
+  return found ? Number(found[1]) : null;
+}
+
+function kindOf(usage: string, projectType: ProjectType): UnitKind {
+  if (/shop|retail|showroom/i.test(usage)) return 'retail_showroom';
+  if (/office|commercial/i.test(usage)) return 'office';
+  if (/resid|flat|apartment|dwelling/i.test(usage)) return 'apartment';
+  return projectType === 'commercial' ? 'office' : 'apartment';
+}
+
+/** "401" is on floor 4, "12A03" on 12A, and a number of one or two digits on the ground. */
+export function floorOf(number: string): string | null {
+  const flat = number.replace(/^[A-Z]+\d?\s*-\s*/i, '').trim();
+  // A level between two floors, written apart from its unit: "2p1-01".
+  const between = /^(\d{1,2}P\d)\s*-\s*\d{1,2}$/i.exec(flat);
+  if (between) return between[1]!.toUpperCase();
+  if (/^\d{1,2}$/.test(flat)) return 'GF';
+  const found = /^0*(\d{1,2}A?)\d{2}$/i.exec(flat);
+  return found ? found[1]!.toUpperCase() : null;
+}
+
+const level = (floor: string) => {
+  if (floor === 'GF') return 0;
+  const between = /^(\d+)P(\d)$/.exec(floor);
+  if (between) return Number(between[1]) + Number(between[2]) / 10;
+  return floor.endsWith('A') ? Number.parseInt(floor) + 1 : Number(floor);
+};
+
+const sqft = (unit: ListedUnit) => Math.round(unit.carpetSqm * SQFT_PER_SQM);
+
+/**
+ * Homes are listed by size (GujRERA does not say how many bedrooms: that is filled in by hand);
+ * shops and offices as one type each with the range of their sizes.
+ */
+export function unitTypesOf(units: ListedUnit[], projectType: ProjectType): DraftUnitType[] {
+  const groups = new Map<string, { unitKind: UnitKind; units: ListedUnit[] }>();
+  for (const unit of units) {
+    const unitKind = kindOf(unit.usage, projectType);
+    const key = unitKind === 'apartment' ? `${unitKind}:${sqft(unit)}` : unitKind;
+    const group = groups.get(key) ?? { unitKind, units: [] };
+    group.units.push(unit);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .map(({ unitKind, units: held }) => {
+      const sizes = held.map(sqft);
+      const [min, max] = [Math.min(...sizes), Math.max(...sizes)];
+      const label =
+        unitKind === 'apartment' ? `${min} sq ft home` : unitKind === 'office' ? 'Office' : 'Shop';
+      return {
+        unitKind,
+        label,
+        carpetAreaSqft: min,
+        carpetAreaMaxSqft: max > min ? max : null,
+        unitsTotal: held.length,
+        unitsAvailable: held.filter((u) => u.booked === false).length,
+      };
+    })
+    .sort((a, b) => a.carpetAreaSqft - b.carpetAreaSqft);
+}
+
+/** The floor table of shops and offices; empty when the unit numbers do not say their floor. */
+export function floorRunsOf(units: ListedUnit[], projectType: ProjectType): FloorRun[] {
+  const floors = new Map<string, { use: UnitKind; carpetSqft: number }[]>();
+  for (const unit of units) {
+    const use = kindOf(unit.usage, projectType);
+    if (use === 'apartment') continue;
+    const floor = floorOf(unit.number);
+    if (!floor) return [];
+    floors.set(floor, [...(floors.get(floor) ?? []), { use, carpetSqft: sqft(unit) }]);
+  }
+  return groupFloors(
+    [...floors.entries()]
+      .sort(([a], [b]) => level(a) - level(b))
+      .map(([floor, held]) => ({ floor, units: held })),
+  );
+}
+
+export const acresOf = (sqm: number | null) =>
+  sqm ? Math.round((sqm / SQM_PER_ACRE) * 100) / 100 : null;

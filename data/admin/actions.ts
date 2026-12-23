@@ -17,6 +17,7 @@ import {
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
 import * as t from '../db/schema';
+import { importFromRera } from './import';
 import * as store from './projects';
 
 export type ActionState = { error: string | null; done?: string };
@@ -110,6 +111,7 @@ export async function saveLocationAction(id: string, _: ActionState, form: FormD
       regZoneConfidence: oneOf(form, 'confidence', t.confidence.enumValues, 'confidence'),
       regZoneEvidence: text(form, 'evidence', 300),
     });
+    if (lat != null && lng != null) await store.setMetro(id, lat, lng);
   });
 }
 
@@ -250,6 +252,16 @@ export async function deleteProjectAction(id: string, _: ActionState, form: Form
   });
   if (result.error) return result;
   redirect('/admin');
+}
+
+export async function importAction(_: ActionState, form: FormData) {
+  let id = '';
+  const result = await act(async () => {
+    const input = need(form, 'registration', 'Registration number or code', 200);
+    ({ id } = await importFromRera(input, int(form, 'blockNo', 'Block number')));
+  });
+  if (result.error) return result;
+  redirect(`/admin/projects/${id}`);
 }
 
 export async function saveDeveloperAction(id: string | null, _: ActionState, form: FormData) {

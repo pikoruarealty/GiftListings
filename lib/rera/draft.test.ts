@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { blockNoOf, floorOf, floorRunsOf, projectTypeOf, unitTypesOf } from './draft';
+import type { ListedUnit } from './unit-list';
+
+const unit = (number: string, carpetSqm: number, usage: string, booked = true): ListedUnit => ({
+  block: 'A',
+  number,
+  carpetSqm,
+  usage,
+  booked,
+});
+
+describe('GujRERA draft', () => {
+  it('reads the type and the block', () => {
+    expect(projectTypeOf('Residential/Group Housing')).toBe('residential');
+    expect(projectTypeOf('Commercial')).toBe('commercial');
+    expect(projectTypeOf('Mixed Development')).toBe('mixed');
+    expect(blockNoOf('Building No. 41E And 41F, Block 41, Zone 4')).toBe(41);
+    expect(blockNoOf('Regalia, Plot No. 56C, Behind Gift Tower-2')).toBe(56);
+    expect(blockNoOf('Gift City, Gandhinagar')).toBeNull();
+  });
+
+  it('reads the floor from a unit number', () => {
+    expect([
+      floorOf('2'),
+      floorOf('401'),
+      floorOf('1204'),
+      floorOf('12A03'),
+      floorOf('A - 01231'),
+    ]).toEqual(['GF', '4', '12', '12A', '12']);
+    expect(floorOf('A-2p1-03')).toBe('2P1');
+    expect(floorOf('PH')).toBeNull();
+  });
+
+  it('lists homes by size and offices as one range, with what is unbooked', () => {
+    const homes = unitTypesOf(
+      [unit('101', 58.5, 'Residential'), unit('102', 58.5, 'Residential', false)],
+      'residential',
+    );
+    expect(homes).toEqual([
+      expect.objectContaining({ label: '630 sq ft home', unitsTotal: 2, unitsAvailable: 1 }),
+    ]);
+    const work = unitTypesOf([unit('401', 44, 'Office'), unit('402', 163, 'Office')], 'commercial');
+    expect(work).toEqual([
+      expect.objectContaining({ label: 'Office', carpetAreaSqft: 474, carpetAreaMaxSqft: 1755 }),
+    ]);
+  });
+
+  it('builds a floor table for shops and offices only', () => {
+    const rows = floorRunsOf(
+      [unit('1', 100, 'Shop'), unit('401', 50, 'Office'), unit('501', 60, 'Office')],
+      'commercial',
+    );
+    expect(rows.map((r) => [r.floorFrom, r.floorTo, r.unitKind])).toEqual([
+      ['GF', 'GF', 'retail_showroom'],
+      ['4', '5', 'office'],
+    ]);
+    expect(floorRunsOf([unit('101', 58, 'Residential')], 'residential')).toEqual([]);
+  });
+});

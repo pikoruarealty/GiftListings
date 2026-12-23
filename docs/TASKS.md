@@ -74,7 +74,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   - [x] 3B-2 Projects and developers: add, edit, units, amenities, publish and unpublish
   - [x] 3B-3 Files: brochure and price sheet (private), photos and floor plans
 - [ ] 3C Ingestion
-  - [ ] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
+  - [x] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
         metro distance) as a draft
   - [ ] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
   - [ ] 3C-3 Read a brochure with AI into draft fields for review (needs an OpenRouter key: paid)

@@ -5,6 +5,8 @@
 import 'server-only';
 import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
 import { InputError, slugify } from '@/lib/admin-input';
+import { GIFT_METRO } from '@/lib/config/gift-city';
+import { toKm, walkToMetroMetres } from '@/lib/geo/walking';
 import { removeUpload } from '@/lib/uploads';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
@@ -253,6 +255,27 @@ export async function setFloorPlan(projectId: string, groupId: string, mediaId: 
     .set({ floorPlanMediaId: mediaId })
     .where(and(eq(t.floorGroups.id, groupId), eq(t.floorGroups.projectId, projectId)));
   await touch(projectId);
+}
+
+/** The walking distance to the metro, measured again for these coordinates. */
+export async function setMetro(projectId: string, lat: number, lng: number) {
+  const metres = await walkToMetroMetres(lat, lng);
+  // Keep the old figure if the router cannot answer.
+  if (metres == null) return;
+  await db()
+    .delete(t.nearbyPlaces)
+    .where(and(eq(t.nearbyPlaces.projectId, projectId), eq(t.nearbyPlaces.category, 'metro')));
+  await db()
+    .insert(t.nearbyPlaces)
+    .values({
+      projectId,
+      name: GIFT_METRO.name,
+      category: 'metro',
+      distanceKm: toKm(metres),
+      lat: GIFT_METRO.lat,
+      lng: GIFT_METRO.lng,
+      distanceSource: 'openstreetmap',
+    });
 }
 
 export async function setPublished(id: string, published: boolean) {

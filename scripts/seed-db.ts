@@ -82,6 +82,7 @@ await db.transaction(async (tx) => {
   await tx.insert(t.reraRegistrations).values(
     seed.rera.map((r) => ({
       ...r,
+      registrationCode: /\/([A-Z]{2,3}\d{5,6})\//.exec(r.registrationNo)?.[1] ?? null,
       id: u(r.id),
       projectId: u(r.projectId),
       lastSyncedAt: when(r.lastSyncedAt),

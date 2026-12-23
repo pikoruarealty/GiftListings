@@ -8,9 +8,9 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { GIFT_METRO } from '../lib/config/gift-city';
+import { toKm, walkToMetroMetres } from '../lib/geo/walking';
 
 const FILE = new URL('../data/real/projects.json', import.meta.url);
-const ROUTER = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot';
 
 interface Data {
   projects: { id: string; slug: string; name: string; lat: number | null; lng: number | null }[];
@@ -25,16 +25,12 @@ for (const project of data.projects) {
     console.log(`${project.name}: no coordinates, skipped`);
     continue;
   }
-  const url = `${ROUTER}/${project.lng},${project.lat};${GIFT_METRO.lng},${GIFT_METRO.lat}?overview=false`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'listing-research/1.0' } });
-  const route = res.ok
-    ? ((await res.json()) as { routes?: { distance: number }[] }).routes?.[0]
-    : undefined;
+  const metres = await walkToMetroMetres(project.lat, project.lng);
   // Stop without writing: a half-updated file would look complete.
-  if (!route) throw new Error(`No route for ${project.name} (HTTP ${res.status}).`);
+  if (metres == null) throw new Error(`No route for ${project.name}.`);
 
-  const distanceKm = Math.round(route.distance / 100) / 10;
-  console.log(`${project.name}: ${Math.round(route.distance)} m`);
+  const distanceKm = toKm(metres);
+  console.log(`${project.name}: ${Math.round(metres)} m`);
   metro.push({
     id: `np-${project.slug}-metro`,
     projectId: project.id,
