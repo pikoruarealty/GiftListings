@@ -76,7 +76,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - [ ] 3C Ingestion
   - [x] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
         metro distance) as a draft
-  - [ ] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
+  - [x] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
   - [ ] 3C-3 Read a brochure with AI into draft fields for review (needs an OpenRouter key: paid)
 - [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain, backups.
 - [ ] Later: Google Maps place search (paid key), land-record checks (never private owners' records),

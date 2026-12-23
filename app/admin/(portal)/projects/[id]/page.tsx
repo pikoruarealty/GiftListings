@@ -225,6 +225,14 @@ export default async function ProjectAdminPage({ params }: { params: Promise<{ i
                   {FILE_OPTIONS.find((o) => o.value === m.kind)?.label ?? m.kind}
                 </span>
               </p>
+              {m.url?.endsWith('.pdf') ? (
+                <Link
+                  href={`/admin/projects/${p.id}/brochure/${m.id}`}
+                  className="text-label-lg text-primary underline"
+                >
+                  Pages
+                </Link>
+              ) : null}
               {m.url && m.accessTier === 'open' ? (
                 <a
                   href={m.url}

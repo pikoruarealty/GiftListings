@@ -17,6 +17,7 @@ import {
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
 import * as t from '../db/schema';
+import { picturesFromPages, removeBrochurePages } from './brochure';
 import { importFromRera } from './import';
 import * as store from './projects';
 
@@ -227,6 +228,32 @@ export async function uploadAction(projectId: string, _: ActionState, form: Form
 
 export async function deleteMediaAction(projectId: string, mediaId: string) {
   return act(() => store.deleteMedia(projectId, mediaId));
+}
+
+export async function brochurePagesAction(
+  projectId: string,
+  mediaId: string,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    const pages = form
+      .getAll('page')
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0);
+    const todo = oneOf(
+      form,
+      'todo',
+      ['photo', 'floor_plan', 'master_plan', 'remove'],
+      'thing to do',
+    );
+    if (todo === 'remove') {
+      await removeBrochurePages(projectId, mediaId, pages);
+      return 'Pages removed.';
+    }
+    await picturesFromPages(projectId, mediaId, pages, todo, form.get('artist') === 'on');
+    return 'Added to the project.';
+  });
 }
 
 export async function setFloorPlanAction(
