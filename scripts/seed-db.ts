@@ -1,6 +1,7 @@
 /**
  * Empties the database's catalogue tables and fills them from the files (samples and data/real).
- * For local development only: it refuses any database that is not on this machine.
+ * For local development only: it refuses any database that is not on this machine, and any that
+ * holds a project the files do not (one added or imported in the admin), unless SEED_FORCE=1.
  */
 import { getTableName, sql as raw } from 'drizzle-orm';
 import { getDb } from '../data/db/client';
@@ -44,6 +45,18 @@ const tables = [
   t.blocks,
   t.zones,
 ];
+
+const known = new Set(seed.projects.map((p) => u(p.id)));
+const added = (await db.select({ id: t.projects.id, name: t.projects.name }).from(t.projects))
+  .filter((p) => !known.has(p.id))
+  .map((p) => p.name);
+if (added.length && process.env.SEED_FORCE !== '1') {
+  await sql.end();
+  throw new Error(
+    `Not reseeding: it would delete ${added.length} project(s) not in the files (${added.join(', ')}). ` +
+      'Set SEED_FORCE=1 to delete them anyway.',
+  );
+}
 
 await db.transaction(async (tx) => {
   const names = tables.map((table) => `"${getTableName(table)}"`).join(', ');
