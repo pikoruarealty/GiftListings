@@ -2,8 +2,12 @@
 
 ## Resume here
 
-**Start here next session:** building 3B (admin) then 3C (ingestion), phase by phase, committing each.
+**Start here next session:** 3B (admin) and 3C (ingestion) are built. Left in Phase 3: 3A-3 (CRM,
+waiting for the developer), then go live. The user's next step is to try the admin.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
+
+Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
+`BETTER_AUTH_SECRET` in `.env.local`).
 
 Everything is committed with no AI credit; push after each phase once the repo has a remote.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
@@ -65,7 +69,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
       visit change, call/WhatsApp taps, visit slots, advisors, inventory and prices.
       The format follows the CRM's schema where it differs (user, 2026-12-23): map in the sending step.
       Waiting: brief sent; the user will say when the endpoints are live.
-- [ ] 3B Admin (user, 2026-12-23: "email-password with authenticator using better auth, as used in
+- [x] 3B Admin (user, 2026-12-23: "email-password with authenticator using better auth, as used in
       popcompare so you can get the admin panel modules from there"; "finish the whole data ingestion
       pipeline and backend before we start uploading actual properties")
   - [x] 3B-1 Sign-in: email and password plus authenticator app, backup codes, no sign-up, first-admin
@@ -73,12 +77,15 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   - [x] Seeding must never wipe hand-added projects; database tests use their own database
   - [x] 3B-2 Projects and developers: add, edit, units, amenities, publish and unpublish
   - [x] 3B-3 Files: brochure and price sheet (private), photos and floor plans
-- [ ] 3C Ingestion
+- [x] 3C Ingestion
   - [x] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
         metro distance) as a draft
   - [x] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
-  - [ ] 3C-3 Read a brochure with AI into draft fields for review (needs an OpenRouter key: paid)
-- [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain, backups.
+  - [x] 3C-3 Read a brochure with AI into draft fields for review. Built and tested against a stand-in;
+        needs `OPENROUTER_API_KEY` (paid) before it has ever read a real brochure.
+- [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain,
+      backups of the database, `uploads/` and `private-files/`; set `SMS_PROVIDER`, `SESSION_SECRET`,
+      `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`.
 - [ ] Later: Google Maps place search (paid key), land-record checks (never private owners' records),
       "Compare" link to PropCompare.
 
@@ -137,6 +144,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - A lead now carries the campaign it came from, even after moving between pages.
 - The project page's section bar reads cleanly while scrolling.
 - Commits carry no AI credit; the earlier commits were cleaned before any push.
+- Both real projects offer their brochure, without developer phone numbers or emails.
+- There is an admin: sign in with an authenticator app, add and publish projects, upload files.
+- A draft project can be imported from GujRERA; brochure pages become photos and plans.
 
 ### 2026-12-22
 

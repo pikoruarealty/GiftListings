@@ -16,8 +16,8 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 
 ## Status and scope
 
-- Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23** and is built one step at a time (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, sign-in/accounts, app-install banners.
+- Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
+- Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
 
 ## Stack
@@ -35,6 +35,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 app/                 routes only (server components by default)
   (tabs)/            screens WITH the bottom tab bar: Home, Search, Blocks, Saved, Menu
   (plain)/           screens WITHOUT it: Listings, Project detail, Gallery, Developer(s), My space, Legal
+  admin/             staff only: sign-in, projects, developers, GujRERA import, brochure pages
 components/ui/       shared kit: Button, Chip, Sheet, Field, SectionBand, ProjectCard, Footer, ImagePlaceholder, ...
 components/<screen>/ screen-specific parts
 data/                the ONLY place that knows where data comes from
@@ -46,6 +47,9 @@ data/                the ONLY place that knows where data comes from
   catalog/           the one copy of listing, filtering and assembly logic, over either source
   db/                Drizzle schema, migrations, loader, lead and code storage
   otp/               one-time code rules
+  auth/              admin sign-in (Better Auth): config, guard, actions
+  admin/             what the admin reads and writes (drafts included)
+uploads/             pictures added in the admin, served by app/media (not in git)
 private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
 scripts/             seed-db, test-db, route-metro (`bun run metro:route` after adding a project)
@@ -57,6 +61,14 @@ public/placeholders/ clearly marked placeholder images
 ```
 
 ## Rules that must hold
+
+**Admin**
+
+- Every admin page, action and route checks the admin itself (`requireAdmin` / `currentAdmin`): a layout or a hidden button is not a guard. No sign-up, no `/api/auth` route; the first admin comes from `bun run admin:create`.
+- Imports and AI reading only make drafts or suggestions. A person publishes.
+- GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
+- A downloadable brochure carries no developer phone or email, and no tax, return or "upcoming" claims.
+- `bun run db:seed` refuses to wipe projects added in the admin. `test:db` uses its own `_test` database.
 
 **Data layer**
 

@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { ActionForm, Pick, Tick } from '@/components/admin/form';
-import { brochurePagesAction } from '@/data/admin/actions';
+import { brochurePagesAction, readBrochureAction } from '@/data/admin/actions';
 import { getBrochure } from '@/data/admin/brochure';
 import { requireAdmin } from '@/data/auth/session';
+import { readingAvailable } from '@/lib/ai/brochure-reading';
 import { pageCount } from '@/lib/pdf';
 
 export const metadata = { title: 'Brochure pages' };
@@ -40,6 +41,18 @@ export default async function BrochurePage({ params }: Props) {
         &quot;upcoming&quot; claims. Removing cannot be undone: upload the file again to get a page
         back.
       </p>
+      {readingAvailable() ? (
+        <ActionForm
+          action={readBrochureAction.bind(null, id, mediaId)}
+          submit="Read with AI (paid, about a minute)"
+          variant="secondary"
+          icon={<Sparkles className="size-4" aria-hidden="true" />}
+        />
+      ) : (
+        <p className="text-body-md text-on-surface-variant">
+          Reading a brochure with AI is off: set OPENROUTER_API_KEY (a paid service).
+        </p>
+      )}
       <ActionForm action={brochurePagesAction.bind(null, id, mediaId)} submit="Do it">
         <div className="flex flex-wrap items-end gap-lg">
           <Pick label="With the ticked pages" name="todo" options={CHOICES} className="w-[18rem]" />

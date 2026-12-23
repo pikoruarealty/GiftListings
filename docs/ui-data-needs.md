@@ -132,6 +132,13 @@ brochure downloads, payment plans, FAQs. PIKORUA has not reviewed them yet. Assu
 offered for sale and rent (SOBHA) or sale and lease (Regalia); SOBHA ready to move; Regalia under
 construction until December 2028, although its filing reports 100% progress.
 
+## Admin
+
+The admin (`/admin`) writes the same tables the site reads, plus drafts. Publishing needs a
+description, a unit type and a RERA registration, and refreshes the public pages at once. Pictures
+go to `uploads/media`, brochures and price sheets to `private-files/`; both need backing up and
+neither is in git. Reading a brochure with AI needs `OPENROUTER_API_KEY` (paid).
+
 ## Replace before real data
 
 Every item carries `MOCK-DATA:` in the code (search for it). `lib/mock-data.test.ts` fails if a

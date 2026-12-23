@@ -23,6 +23,7 @@ const when = (iso: string | null) => (iso ? new Date(iso) : null);
 const { db, sql } = getDb(url);
 
 const tables = [
+  t.sourceRecords,
   t.commuteDestinations,
   t.popularSearches,
   t.featuredSlots,

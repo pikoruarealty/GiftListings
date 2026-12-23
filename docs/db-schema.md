@@ -4,8 +4,11 @@ Owner's draft, changed where the site needed it (user, 2026-12-23). The tables t
 `data/db/schema.ts`; keep the two matching.
 
 **Built so far: the catalogue (3A-1), and `customer`, `consent_log`, `enquiry`, `site_visit`,
-`otp_challenge` (3A-2).** `source_record` comes with 3C. `otp_challenge` has `used_at` in place of
-`verified_at`, and no `ip_hash`.
+`otp_challenge` (3A-2), `source_record` (3C).** `otp_challenge` has `used_at` in place of
+`verified_at`, and no `ip_hash`. `source_record` holds `project_id`, `source`, `data` (cleaned
+fields read from a brochure, never a raw response) and `created_at`. Admin sign-in uses Better
+Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `verifications`,
+`two_factors`.
 
 **Changes from the draft below**
 

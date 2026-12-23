@@ -533,3 +533,12 @@ export const otpChallenges = pgTable('otp_challenge', {
   usedAt: time(),
   createdAt: time().notNull().defaultNow(),
 });
+
+/** What was read from a source for a project, waiting for an admin. Never published as it is. */
+export const sourceRecords = pgTable('source_record', {
+  id: id(),
+  projectId: projectId(),
+  source: text().notNull(),
+  data: jsonb().notNull(),
+  createdAt: time().notNull().defaultNow(),
+});

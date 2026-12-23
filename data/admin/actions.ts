@@ -20,6 +20,7 @@ import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
 import { importFromRera } from './import';
 import * as store from './projects';
+import { applyReading, readIntoSuggestion } from './reading';
 
 export type ActionState = { error: string | null; done?: string };
 
@@ -253,6 +254,25 @@ export async function brochurePagesAction(
     }
     await picturesFromPages(projectId, mediaId, pages, todo, form.get('artist') === 'on');
     return 'Added to the project.';
+  });
+}
+
+export async function readBrochureAction(projectId: string, mediaId: string) {
+  const result = await act(() => readIntoSuggestion(projectId, mediaId));
+  if (result.error) return result;
+  redirect(`/admin/projects/${projectId}/reading`);
+}
+
+export async function applyReadingAction(projectId: string, _: ActionState, form: FormData) {
+  return act(async () => {
+    await applyReading(projectId, {
+      overview: form.get('overview') === 'on',
+      highlights: form.get('highlights') === 'on',
+      specifications: form.get('specifications') === 'on',
+      amenities: form.get('amenities') === 'on',
+      units: form.getAll('unit').map(Number),
+    });
+    return 'Copied. Check the project before publishing.';
   });
 }
 
