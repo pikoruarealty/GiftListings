@@ -12,6 +12,7 @@ and `source_record` with 3C.
 - `offer_modes` is buy, rent, lease; `configuration` has `rent_min_inr`, `rent_max_inr` (rule 6 no
   longer covers rents).
 - `sez_subtype` is processing, non_processing, dual_use, sez_only.
+- Rule 4: homes in the SEZ also say "GIFT SEZ" in Residential mode (user, 2026-12-23).
 - `project.boundary` (GujRERA's outline); `rera_registration.registration_code`; `tower.units_available`;
   `configuration.floor_from`, `floor_to`.
 - `popular_search` and `commute_destination` tables.

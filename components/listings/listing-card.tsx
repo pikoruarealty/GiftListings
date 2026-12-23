@@ -1,10 +1,10 @@
-import { Clock, FileDown, MapPin } from 'lucide-react';
+import { Clock, FileDown } from 'lucide-react';
 import { DownloadButton } from '@/components/lead/download-button';
 import { CallLink } from '@/components/project/contact-links';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
-import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
+import { LocationLine } from '@/components/ui/location-line';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { SaveButton } from '@/components/ui/save-button';
 import { SizeLine } from '@/components/ui/size-line';
@@ -95,17 +95,7 @@ export function ListingCard({
           </ProjectLink>
           <ReraBadge registrationNo={project.reraRegistrationNo} />
         </h3>
-        {/* The zone tag sits with the location; the row is as tall with it as without. */}
-        <div className="flex min-h-[24px] items-center justify-between gap-sm">
-          <p className="inline-flex min-w-0 items-center gap-xs text-body-sm text-on-surface-variant">
-            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {project.block.name}
-              {project.footprint && !tag ? ` · ${project.footprint}` : ''}
-            </span>
-          </p>
-          <RegZoneBadge tag={tag} />
-        </div>
+        <LocationLine project={project} tag={tag} />
 
         {commuteNote ? (
           <p className="flex items-start gap-xs text-label-md text-primary">

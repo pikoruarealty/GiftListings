@@ -138,6 +138,9 @@ export function toSummary(
   configs.forEach((u) => u.offerModes.forEach((m) => modes.add(m)));
   const photos = openMediaOf(c, p.id).filter((m) => m.kind === 'photo');
   const rera = c.rera.find((r) => r.projectId === p.id);
+  const metroKm = c.nearby
+    .filter((n) => n.projectId === p.id && n.category === 'metro')
+    .map((n) => n.distanceKm);
 
   return {
     id: p.id,
@@ -149,6 +152,7 @@ export function toSummary(
     block: toBlockRef(c, block),
     footprint: p.footprint,
     addressText: p.addressText,
+    metroKm: metroKm.length ? Math.min(...metroKm) : null,
     lat: p.lat,
     lng: p.lng,
     regZone: { regZone: p.regZone, sezSubtype: p.sezSubtype, confidence: p.regZoneConfidence },

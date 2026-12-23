@@ -1,13 +1,12 @@
-import { MapPin } from 'lucide-react';
 import { formatInrRange, formatMonthYear, PRICE_ON_REQUEST } from '@/lib/format';
 import { monthlyLine } from '@/lib/project';
 import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { Badge } from './badge';
+import { LocationLine } from './location-line';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
-import { RegZoneBadge } from './reg-zone-badge';
 import { SaveButton } from './save-button';
 import { SizeLine } from './size-line';
 
@@ -72,17 +71,7 @@ export function ProjectCard({
           </ProjectLink>
         </h3>
         <p className="truncate text-body-sm text-on-surface-variant">{project.developer.name}</p>
-        {/* The zone tag sits with the location; the row is as tall with it as without. */}
-        <div className="flex min-h-[24px] items-center justify-between gap-sm">
-          <p className="inline-flex min-w-0 items-center gap-xs text-body-sm text-on-surface-variant">
-            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {project.block.name}
-              {project.footprint && !tag ? ` · ${project.footprint}` : ''}
-            </span>
-          </p>
-          <RegZoneBadge tag={tag} />
-        </div>
+        <LocationLine project={project} tag={tag} />
         <SizeLine project={project} />
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-md pt-xs">
           <p className="text-title-lg text-primary">

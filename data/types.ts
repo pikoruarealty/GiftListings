@@ -299,6 +299,8 @@ export interface ProjectSummary {
   block: BlockRef;
   footprint: string | null;
   addressText: string | null;
+  /** Distance to the nearest metro station listed for the project. */
+  metroKm: number | null;
   lat: number | null;
   lng: number | null;
   regZone: RegZoneInfo;

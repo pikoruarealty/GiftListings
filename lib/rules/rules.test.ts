@@ -27,10 +27,15 @@ describe('mode rule (schema rule 3)', () => {
 
 describe('SEZ/DTA tag (schema rule 4)', () => {
   it('never appears in residential mode, even on a mixed project', () => {
-    expect(regZoneTag(sez, 'mixed', 'residential')).toBeNull();
+    expect(regZoneTag(dta, 'mixed', 'residential')).toBeNull();
     expect(regZoneTag(dta, 'residential', 'residential')).toBeNull();
   });
-  it('never appears on a residential project, even in commercial mode', () => {
+  it('tells a home in the SEZ so, and says nothing else about zones', () => {
+    expect(regZoneTag(sez, 'residential', 'residential')?.text).toBe('GIFT SEZ');
+    expect(regZoneTag(sez, 'mixed', 'residential')?.text).toBe('GIFT SEZ');
+    expect(regZoneTag(unknown, 'residential', 'residential')).toBeNull();
+  });
+  it('never says DTA on a residential project, even in commercial mode', () => {
     expect(regZoneTag(dta, 'residential', 'commercial')).toBeNull();
   });
   it('shows a confirmed zone plainly and qualifies anything less', () => {

@@ -7,6 +7,8 @@ import { PRICE_ON_REQUEST, formatDistanceKm, formatInrRange } from '@/lib/format
 import { monogram } from '@/lib/placeholders';
 import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
+import { HOME_ELIGIBILITY, HOME_TENURE } from '@/lib/config/gift-city';
+import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
@@ -50,6 +52,7 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
   const notForSale = offers.filter((m): m is MonthlyOffer => m !== 'buy');
   const metro = project.nearbyPlaces.find((n) => n.category === 'metro');
   const groups = [...new Set(units.map(unitGroup))];
+  const hasHomes = units.some((u) => MODE_UNIT_KINDS.residential.includes(u.unitKind));
 
   return (
     <section
@@ -108,6 +111,12 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           )}
         </Fact>
         <Fact label="Unit types">{units.length}</Fact>
+        {hasHomes ? (
+          <>
+            <Fact label="Tenure">{HOME_TENURE}</Fact>
+            <Fact label="Who can live here">{HOME_ELIGIBILITY}</Fact>
+          </>
+        ) : null}
         {notForSale.map((offer) => {
           const range = project.monthly[offer];
           return (

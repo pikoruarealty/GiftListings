@@ -1,5 +1,5 @@
 import type { Mode, ProjectType, RegZoneConfidence, RegZoneInfo, SezSubtype } from '@/data/types';
-import { isCommercialType } from './mode';
+import { isCommercialType, isProjectInMode } from './mode';
 
 export const CONFIDENCE_LABEL: Record<RegZoneConfidence, string> = {
   confirmed: 'Confirmed',
@@ -27,18 +27,32 @@ export interface RegZoneTag {
 }
 
 /**
- * The single gate for SEZ/DTA wording. Returns null (so nothing renders) unless
- * the visitor is in Commercial mode AND the project is a commercial-type project.
- * Never render `regZone` anywhere without going through this function.
+ * The single gate for SEZ/DTA wording. Commercial mode on a commercial-type project shows SEZ or
+ * DTA. Homes say one thing only, "GIFT SEZ" when they are in it, because that limits how they can
+ * be held (user, 2026-12-23). Otherwise null, so nothing renders. Never render `regZone`
+ * anywhere without going through this function.
  */
 export function regZoneTag(
   info: RegZoneInfo,
   projectType: ProjectType,
   mode: Mode,
 ): RegZoneTag | null {
-  if (mode !== 'commercial' || !isCommercialType(projectType)) return null;
-
   const confidenceLabel = CONFIDENCE_LABEL[info.confidence];
+  // A confirmed zone needs no qualifier; anything less always says so.
+  const qualified = (label: string) =>
+    info.confidence === 'confirmed' ? label : `${label} · ${confidenceLabel}`;
+
+  if (mode !== 'commercial' || !isCommercialType(projectType)) {
+    if (!isProjectInMode(projectType, 'residential') || info.regZone !== 'sez') return null;
+    return {
+      label: 'GIFT SEZ',
+      confidence: info.confidence,
+      confidenceLabel,
+      text: qualified('GIFT SEZ'),
+      subtypeLabel: info.sezSubtype ? SEZ_AREA_LABEL[info.sezSubtype] : null,
+    };
+  }
+
   if (info.regZone === 'unknown') {
     return {
       label: 'Zone status',
@@ -55,8 +69,7 @@ export function regZoneTag(
     label,
     confidence: info.confidence,
     confidenceLabel,
-    // A confirmed zone needs no qualifier; anything less always says so.
-    text: info.confidence === 'confirmed' ? label : `${label} · ${confidenceLabel}`,
+    text: qualified(label),
     subtypeLabel,
   };
 }

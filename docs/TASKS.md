@@ -2,16 +2,13 @@
 
 ## Resume here
 
-**3A-1 (database) and the card fixes are committed.** Phase 2 is `a69ec14`; Phase 3 so far is the commit
-after it. Nothing is pushed.
+**Start here next session:** step 1, "real projects". Load Sobha Dream Heights and Regalia from
+`screens/research/*.draft.json` (local only) plus GujRERA, **compute each metro distance along the roads**
+(below), and build the commercial floor-group table on the project page. Confirm with the user first.
+After that: 3A-2 (stored leads, consent log, verified session, private files).
 
-Next, in order (confirm with the user first):
-
-1. Load Sobha Dream Heights and Regalia as real projects from `screens/research/*.draft.json` (local only)
-   plus GujRERA, and build the commercial floor-group table on the project page.
-2. 3A-2: stored leads, consent log, verified session, private files (real codes wait for WhatsApp setup).
-
-Open for the user: area names, the SEZ line on flats, ask GIFTCL who can buy homes.
+Everything up to the home lines and metro distance on cards is committed; nothing is pushed.
+Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
 
 To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
 Check with `typecheck`, `lint`, `test`, `test:db` and a build (`NEXT_DIST_DIR=.next-verify`).
@@ -42,6 +39,15 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
       stored in the database.
 - [x] Cards and filters count only the current side's units (a mixed project's offices no longer set its
       Residential price), one monthly line per card, size rows restyled
+- [x] Home lines, "GIFT SEZ" on SEZ homes, metro distance on cards
+- [ ] "that x meter from y loc should be accurately counted from maps according to roads" (user, 2026-12-23).
+      Today's distances are hand-typed samples. Route each project once on OpenStreetMap roads (walking), store
+      the result, credit OpenStreetMap, and spot-check a few by hand. Tested 2026-12-23 with
+      `routing.openstreetmap.de` (fair-use server, fine for a few one-off calls): Presente 377 m straight,
+      1,000 m by road; Sobha Dream Heights 1.3 km, 1.6 km. It starts from the plot's centre, not its gate.
+      Script: `screens/research/scripts/route.mjs`.
+- [ ] Later (user, 2026-12-23): "a short explanation page for these terminologie specific to gift city, its
+      zones and rules and etc or showing those things in the i btn, but thats for future"
 - [ ] Commercial project page: floor-group table (floors, use, units per floor, carpet) with plans on tap
 - [ ] 3A-2 Real one-time codes, verified session, consent log, stored leads, private files. Codes later:
       WhatsApp setup is pending (user, 2026-12-23).
@@ -62,13 +68,21 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - SEZ or DTA: GIFTCL's master plan; blocks 10-29 SEZ, 30 and up DTA; check coordinates against the line.
   SEZ homes are "dual use" (open to outsiders, lease only) or SEZ-only; dual use seen in SEZ Board papers for
   Shilp North Sky, Accolade and Prana, not yet for Marina, Shivalik Skyview or Presente.
-- Unconfirmed: whether a 5,000-unit / 31 March 2023 limit still applies to who may buy a home (ask GIFTCL).
-  Never say "freehold".
-- Areas, awaiting a yes (no official names exist): West side (blocks 10-29), Central (30-39), East Gate side
-  (40-48), GIFT One side (49-58). Block number stays visible.
+- Who can buy a home (searched 2026-12-23): GIFTCL's tender for 46K/46L quotes the GR of 8 March 2021:
+  the first 5,000 units may be bought and used by anyone, only for units started by 31 March 2023; an
+  extension was applied for and none is announced. A Sobha draft agreement for later-allotted land (likely
+  Elysia, uploaded 2025) still says only people working in GIFT City may live there (GR of 18 Oct 2017).
+  Started after the cut-off: Sobha Elysia, Siban, Prana, Presente. Never publish "anyone can buy and live".
+- Tenure (GIFTCL policy, Sept 2024): all land is 99-year leasehold, counted from the developer's agreement,
+  so it applies to every home, not only SEZ ones. Never say "freehold".
+- Areas: searched; no official or common names exist. The user accepts the four (West 10-29, Central 30-39,
+  East Gate 40-48, GIFT One 49-58) only "if they are confirmed", so show block, zone and distance to a
+  landmark unless the user says otherwise.
 - Commercial units: a range per use, then a table by floor group (floors, use, units per floor, carpet from
   GujRERA; plan on tap), on the project page only. No "half floor" or "full floor" names.
-- To decide: show SEZ and leasehold on SEZ homes (today SEZ wording is commercial only).
+- Decided (user, 2026-12-23, "go ahead with these options for now"): home project pages show "99-year
+  leasehold" and "Who can live here: Ask us"; SEZ homes say "GIFT SEZ"; locations are block, zone and metro
+  distance, no area names.
 
 ## Done
 

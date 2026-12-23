@@ -16,7 +16,16 @@ describe('blockZoneTag', () => {
     expect(blockZoneTag([sez, project('sez', 'likely')], 'commercial')).toBeNull();
   });
 
-  it('says nothing in Residential mode', () => {
+  it('says nothing about commercial projects in Residential mode', () => {
     expect(blockZoneTag([project('sez', 'confirmed')], 'residential')).toBeNull();
+  });
+
+  it('tags a block of homes only when every one of them is in the SEZ', () => {
+    const home = (zone: RegZone) => ({
+      ...project(zone, 'confirmed'),
+      projectType: 'residential' as const,
+    });
+    expect(blockZoneTag([home('sez'), home('sez')], 'residential')?.text).toBe('GIFT SEZ');
+    expect(blockZoneTag([home('sez'), home('dta')], 'residential')).toBeNull();
   });
 });
