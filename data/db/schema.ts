@@ -1,0 +1,402 @@
+/**
+ * Postgres tables for the published catalogue, from docs/db-schema.md. Column names are
+ * snake_case in the database (Drizzle's `casing` option). People, leads and one-time codes are
+ * added with real lead capture (Phase 3A-2).
+ */
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  check,
+  date,
+  doublePrecision,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import type { SpecificationGroup } from '../types';
+
+export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
+export const regZone = pgEnum('reg_zone', ['sez', 'dta', 'unknown']);
+/** `dual_use` can be used by people outside the SEZ (lease only); `sez_only` cannot. */
+export const sezSubtype = pgEnum('sez_subtype', [
+  'processing',
+  'non_processing',
+  'dual_use',
+  'sez_only',
+]);
+export const confidence = pgEnum('reg_zone_confidence', ['confirmed', 'likely', 'unverified']);
+export const entityType = pgEnum('entity_type', ['llp', 'private_limited', 'other']);
+export const projectType = pgEnum('project_type', [
+  'residential',
+  'commercial',
+  'mixed',
+  'retail',
+  'hospitality',
+]);
+export const stage = pgEnum('stage', [
+  'upcoming',
+  'new_launch',
+  'under_construction',
+  'ready_to_move',
+]);
+export const publishStatus = pgEnum('publish_status', [
+  'draft',
+  'in_review',
+  'published',
+  'archived',
+]);
+export const constructionStatus = pgEnum('construction_status', [
+  'not_started',
+  'under_construction',
+  'completed',
+]);
+export const unitKind = pgEnum('unit_kind', [
+  'apartment',
+  'penthouse',
+  'office',
+  'full_floor_plate',
+  'coworking_managed',
+  'retail_showroom',
+  'hospitality_unit',
+]);
+export const offerMode = pgEnum('offer_mode', ['buy', 'rent', 'lease']);
+export const amenityCategory = pgEnum('amenity_category', [
+  'wellness',
+  'sports',
+  'social',
+  'mobility',
+  'security',
+  'work',
+  'other',
+]);
+export const nearbyCategory = pgEnum('nearby_category', [
+  'metro',
+  'airport',
+  'school',
+  'hospital',
+  'mall',
+  'office_hub',
+  'other',
+]);
+export const mediaKind = pgEnum('media_kind', [
+  'photo',
+  'floor_plan',
+  'master_plan',
+  'brochure',
+  'price_sheet',
+  'construction_update',
+]);
+export const accessTier = pgEnum('access_tier', ['open', 'otp']);
+export const planType = pgEnum('plan_type', [
+  'construction_linked',
+  'time_linked',
+  'possession_linked',
+  'other',
+]);
+export const segment = pgEnum('segment', ['residential', 'commercial', 'both']);
+export const mode = pgEnum('mode', ['residential', 'commercial']);
+
+const id = () => uuid().primaryKey().defaultRandom();
+/** Insertion order: lists that have no other order keep the one they were entered in. */
+const seq = () => integer().generatedAlwaysAsIdentity();
+const rupees = () => bigint({ mode: 'number' });
+const area = () => numeric({ mode: 'number' });
+const time = () => timestamp({ withTimezone: true, mode: 'date' });
+
+export const zones = pgTable('zone', {
+  id: id(),
+  seq: seq(),
+  zoneNo: integer().notNull().unique(),
+  name: text().notNull(),
+});
+
+export const blocks = pgTable(
+  'block',
+  {
+    id: id(),
+    seq: seq(),
+    zoneId: uuid()
+      .notNull()
+      .references(() => zones.id),
+    blockNo: integer().notNull(),
+    name: text().notNull(),
+    landUse: landUse().notNull(),
+    defaultRegZone: regZone().notNull(),
+    mapGeometry: jsonb().$type<{
+      kind: 'schematic' | 'geojson';
+      x?: number;
+      y?: number;
+      w?: number;
+      h?: number;
+    } | null>(),
+  },
+  (t) => [unique().on(t.zoneId, t.blockNo)],
+);
+
+export const developers = pgTable('developer', {
+  id: id(),
+  seq: seq(),
+  slug: text().notNull().unique(),
+  name: text().notNull(),
+  logoUrl: text(),
+  about: text(),
+  website: text(),
+});
+
+export const promoterEntities = pgTable('promoter_entity', {
+  id: id(),
+  developerId: uuid()
+    .notNull()
+    .references(() => developers.id),
+  legalName: text().notNull(),
+  entityType: entityType().notNull(),
+  gujreraPromoterRef: text(),
+});
+
+export const projects = pgTable('project', {
+  id: id(),
+  seq: seq(),
+  slug: text().notNull().unique(),
+  name: text().notNull(),
+  projectType: projectType().notNull(),
+  stage: stage().notNull(),
+  developerId: uuid()
+    .notNull()
+    .references(() => developers.id),
+  promoterEntityId: uuid().references(() => promoterEntities.id),
+  blockId: uuid()
+    .notNull()
+    .references(() => blocks.id),
+  footprint: text(),
+  addressText: text(),
+  lat: doublePrecision(),
+  lng: doublePrecision(),
+  /** The outline GujRERA draws for the project, for the map. */
+  boundary: jsonb().$type<{ lat: number; lng: number }[]>(),
+  regZone: regZone().notNull().default('unknown'),
+  sezSubtype: sezSubtype(),
+  regZoneConfidence: confidence().notNull().default('unverified'),
+  regZoneEvidence: text(),
+  launchDate: date(),
+  possessionDate: date(),
+  overview: text().notNull().default(''),
+  highlights: text().array().notNull().default([]),
+  specifications: jsonb().$type<SpecificationGroup[]>().notNull().default([]),
+  landAreaAcres: area(),
+  totalUnits: integer(),
+  seoTitle: text(),
+  seoDescription: text(),
+  publishStatus: publishStatus().notNull().default('draft'),
+  lastVerifiedAt: time(),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
+});
+
+const projectId = () =>
+  uuid()
+    .notNull()
+    .references(() => projects.id, { onDelete: 'cascade' });
+
+export const reraRegistrations = pgTable('rera_registration', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  registrationNo: text().notNull().unique(),
+  /** The code at the heart of the number ("CAA10420"): the rest of it can differ by source. */
+  registrationCode: text(),
+  phaseLabel: text(),
+  approvingAuthority: text(),
+  registeredOn: date(),
+  declaredCompletionDate: date(),
+  status: text(),
+  sourceUrl: text(),
+  lastSyncedAt: time(),
+});
+
+export const towers = pgTable('tower', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  name: text().notNull(),
+  floors: integer(),
+  unitsTotal: integer(),
+  /** OTP-gated. */
+  unitsAvailable: integer(),
+  constructionStatus: constructionStatus().notNull(),
+  progressPct: area(),
+  expectedCompletion: date(),
+  reraRegistrationId: uuid().references(() => reraRegistrations.id),
+  sort: integer().notNull().default(0),
+});
+
+export const configurations = pgTable('configuration', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  towerId: uuid().references(() => towers.id),
+  unitKind: unitKind().notNull(),
+  label: text().notNull(),
+  bedrooms: smallint(),
+  carpetAreaSqft: area().notNull(),
+  builtUpAreaSqft: area(),
+  superBuiltUpAreaSqft: area(),
+  offerModes: offerMode().array().notNull(),
+  priceMinInr: rupees(),
+  priceMaxInr: rupees(),
+  priceOnRequest: boolean().notNull().default(true),
+  rentMinInr: rupees(),
+  rentMaxInr: rupees(),
+  ratePerSqftInr: rupees(),
+  unitsTotal: integer(),
+  /** OTP-gated. */
+  unitsAvailable: integer(),
+  /** For commercial floor groups ("floors 4 to 13"). */
+  floorFrom: smallint(),
+  floorTo: smallint(),
+  /** A media id; no constraint, because media points back at configurations. */
+  floorPlanMediaId: uuid(),
+  sort: integer().notNull().default(0),
+});
+
+export const amenities = pgTable('amenity', {
+  id: id(),
+  seq: seq(),
+  name: text().notNull(),
+  category: amenityCategory().notNull(),
+  iconKey: text(),
+});
+
+export const projectAmenities = pgTable(
+  'project_amenity',
+  {
+    seq: seq().primaryKey(),
+    projectId: projectId(),
+    amenityId: uuid().references(() => amenities.id),
+    customLabel: text(),
+  },
+  (t) => [
+    check('one_of_amenity_or_label', sql`num_nonnulls(${t.amenityId}, ${t.customLabel}) = 1`),
+  ],
+);
+
+export const nearbyPlaces = pgTable('nearby_place', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  name: text().notNull(),
+  category: nearbyCategory().notNull(),
+  distanceKm: area().notNull(),
+  travelTimeMin: integer(),
+  lat: doublePrecision(),
+  lng: doublePrecision(),
+});
+
+export const faqs = pgTable('faq', {
+  id: id(),
+  seq: seq(),
+  projectId: uuid().references(() => projects.id, { onDelete: 'cascade' }),
+  question: text().notNull(),
+  answer: text().notNull(),
+  sort: integer().notNull().default(0),
+});
+
+export const media = pgTable('media', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  towerId: uuid().references(() => towers.id),
+  configurationId: uuid().references(() => configurations.id),
+  kind: mediaKind().notNull(),
+  category: text(),
+  url: text(),
+  title: text().notNull(),
+  altText: text().notNull(),
+  sort: integer().notNull().default(0),
+  accessTier: accessTier().notNull().default('open'),
+  isArtistImpression: boolean().notNull().default(false),
+  capturedOn: date(),
+  width: integer().notNull(),
+  height: integer().notNull(),
+});
+
+export const documents = pgTable('project_document', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  name: text().notNull(),
+  issuer: text(),
+  issuedOn: date(),
+  url: text(),
+  accessTier: accessTier().notNull().default('open'),
+});
+
+export const paymentPlans = pgTable('payment_plan', {
+  id: id(),
+  seq: seq(),
+  name: text().notNull(),
+  planType: planType().notNull(),
+  bookingAmountPct: area(),
+  notes: text(),
+  source: text(),
+  asOf: date(),
+});
+
+export const paymentPlanProjects = pgTable(
+  'payment_plan_project',
+  {
+    seq: seq(),
+    planId: uuid()
+      .notNull()
+      .references(() => paymentPlans.id, { onDelete: 'cascade' }),
+    projectId: projectId(),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.projectId] })],
+);
+
+export const paymentInstallments = pgTable('payment_installment', {
+  id: id(),
+  seq: seq(),
+  planId: uuid()
+    .notNull()
+    .references(() => paymentPlans.id, { onDelete: 'cascade' }),
+  sort: integer().notNull().default(0),
+  milestone: text().notNull(),
+  percent: area().notNull(),
+  dueNote: text(),
+});
+
+export const featuredSlots = pgTable('featured_slot', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  segment: segment().notNull(),
+  sort: integer().notNull().default(0),
+  startsOn: date(),
+  endsOn: date(),
+});
+
+export const popularSearches = pgTable('popular_search', {
+  id: id(),
+  seq: seq(),
+  mode: mode().notNull(),
+  label: text().notNull(),
+  params: jsonb().$type<Record<string, string>>().notNull(),
+});
+
+export const commuteDestinations = pgTable('commute_destination', {
+  /** A readable id: it appears in listing addresses. */
+  id: text().primaryKey(),
+  seq: seq(),
+  name: text().notNull(),
+  lat: doublePrecision().notNull(),
+  lng: doublePrecision().notNull(),
+});

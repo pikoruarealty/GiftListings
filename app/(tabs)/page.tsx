@@ -20,6 +20,7 @@ import { blockZoneTag } from '@/lib/blocks';
 import { parseMode } from '@/lib/rules';
 import { siteJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { unitTypesText } from '@/lib/project';
 
 export const metadata: Metadata = pageMetadata({
   title: 'GIFT City property listings',
@@ -52,7 +53,7 @@ export default async function HomePage({
     name: p.name,
     priceText:
       p.priceMinInr == null ? PRICE_ON_REQUEST : formatInrRange(p.priceMinInr, p.priceMaxInr),
-    locationText: `${p.block.name} · ${p.configurationLabels.join(', ')}`,
+    locationText: `${p.block.name} · ${unitTypesText(p.unitTypes)}`,
     hasRera: !!p.reraRegistrationNo,
     imageUrl: p.heroImage?.url ?? FALLBACK_IMAGE,
     imageAlt: p.heroImage?.altText ?? p.name,

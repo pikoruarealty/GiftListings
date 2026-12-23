@@ -1,4 +1,11 @@
-import type { Configuration, OfferMode, ProjectSummary, UnitKind } from '@/data/types';
+import type {
+  Configuration,
+  Mode,
+  OfferMode,
+  ProjectSummary,
+  UnitKind,
+  UnitType,
+} from '@/data/types';
 import { PRICE_ON_REQUEST, formatMonthly } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
@@ -26,6 +33,37 @@ type Unit = Pick<Configuration, 'unitKind' | 'label' | 'bedrooms' | 'offerModes'
 function joinWords(words: string[]): string {
   if (words.length < 2) return words.join('');
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+}
+
+const TYPE_WORD: Record<UnitKind, string> = {
+  apartment: 'Apartments',
+  penthouse: 'Penthouses',
+  office: 'Offices',
+  full_floor_plate: 'Full floors',
+  coworking_managed: 'Managed offices',
+  retail_showroom: 'Shops',
+  hospitality_unit: 'Serviced units',
+};
+
+/** The distinct kinds in a list of units, in the order they first appear. */
+export function unitTypesOf(units: UnitType[]): UnitType[] {
+  const seen = new Map<string, UnitType>();
+  for (const { unitKind, bedrooms } of units) {
+    const beds = unitKind === 'apartment' ? bedrooms : null;
+    seen.set(`${unitKind}:${beds}`, { unitKind, bedrooms: beds });
+  }
+  return [...seen.values()];
+}
+
+/** "2, 3 BHK" or "Shops, Offices": a project's unit types in one short line. */
+export function unitTypesText(types: UnitType[]): string {
+  const beds = types
+    .flatMap((t) => (t.unitKind === 'apartment' && t.bedrooms != null ? [t.bedrooms] : []))
+    .sort((a, b) => a - b);
+  const words = types
+    .filter((t) => t.unitKind !== 'apartment' || t.bedrooms == null)
+    .map((t) => TYPE_WORD[t.unitKind]);
+  return [...(beds.length ? [`${beds.join(', ')} BHK`] : []), ...words].join(', ');
 }
 
 /** The chip a unit type belongs under: "2 BHK", "Retail", "Office". */
@@ -77,12 +115,16 @@ export function minMax(values: (number | null)[]): { min: number | null; max: nu
     : { min: null, max: null };
 }
 
-/** "Rent ₹28,000 – ₹48,000 / month", one line for each of rent and lease on offer. */
-export function monthlyLines(project: Pick<ProjectSummary, 'offerModes' | 'monthly'>): string[] {
-  return project.offerModes.flatMap((offer) => {
-    if (offer === 'buy') return [];
-    const range = project.monthly[offer];
-    const amount = range ? formatMonthly(range) : PRICE_ON_REQUEST.toLowerCase();
-    return [`${OFFER_MODE_LABEL[offer]} ${amount}`];
-  });
+/**
+ * The one monthly line a card shows: rent in Residential, lease in Commercial (the offers each
+ * mode has). Null when the project has none. "Rent ₹28,000 – ₹48,000 / month"
+ */
+export function monthlyLine(
+  project: Pick<ProjectSummary, 'offerModes' | 'monthly'>,
+  mode: Mode,
+): string | null {
+  const offer = mode === 'residential' ? 'rent' : 'lease';
+  if (!project.offerModes.includes(offer)) return null;
+  const range = project.monthly[offer];
+  return `${OFFER_MODE_LABEL[offer]} ${range ? formatMonthly(range) : PRICE_ON_REQUEST.toLowerCase()}`;
 }

@@ -16,7 +16,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 
 ## Status and scope
 
-- Phases 1 and 2 are the **frontend with a swappable data layer**: no database, API, migration or ORM while they last. The backend is **Phase 3** (`docs/TASKS.md`), planned and approved before anything is built. The owner designs the DB; the reference is `docs/db-schema.md` (may change).
+- Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23** and is built one step at a time (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
 - Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, sign-in/accounts, app-install banners.
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
 
@@ -26,7 +26,8 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 - Tailwind 4 with design tokens in one place (`app/globals.css` `@theme`). Our own components live in `components/ui`.
 - **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our teal (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
 - Fonts: Open Sans, self-hosted via `@fontsource-variable/open-sans` (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.
-- Tests: vitest. Lint: ESLint flat config (`eslint.config.mjs`) + Prettier. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `format`.
+- Database: Postgres 17 with Drizzle, run locally by `docker-compose.yml` on port **5434** (5432 and 5433 belong to other things). Without `DATABASE_URL` the site serves the sample files. `bun run db:up`, `db:generate`, `db:migrate`, `db:seed` (wipes and refills, local only).
+- Tests: vitest. Lint: ESLint flat config (`eslint.config.mjs`) + Prettier. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:db` (needs the database), `format`.
 
 ## Structure
 
@@ -41,8 +42,12 @@ data/                the ONLY place that knows where data comes from
   repositories/      interfaces: ProjectRepository, DeveloperRepository, BlockRepository, LeadService, OtpService, DeviceStore
   mock/              mock implementations (backed by seed/*.json)
   seed/              sample JSON data
-  index.ts           factory: the single place that picks mock vs real
+  catalog/           the one copy of listing, filtering and assembly logic, over either source
+  db/                Drizzle schema, migrations, loader
+  index.ts           factory: the single place that picks sample files vs database
+scripts/             seed-db, test-db
 lib/                 pure helpers: format (Indian numbers, area), rules (SEZ/DTA, gating), config
+  rera/ sms/ units/ ops/ security/   copied from PropCompare (not wired up yet)
 lib/config/          site.ts (brand, PIKORUA contact, advisor), consent.ts, legal.ts
 docs/                db-schema.md, ui-data-needs.md
 public/placeholders/ clearly marked placeholder images
@@ -52,10 +57,12 @@ public/placeholders/ clearly marked placeholder images
 
 **Data layer**
 
-- No component, page or hook imports `data/mock` or `data/seed` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
+- No component, page or hook imports `data/mock`, `data/seed` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
 - OTP and lead submission are mocks behind `OtpService` / `LeadService`. No real SMS or CRM calls. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
-- Until Phase 3 is approved, never write a schema, migration, ORM model or backend here. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
+- Each side counts only its own units (user, 2026-12-23): a card's price, area, unit types and rent or lease, and every filter and sort, ignore a mixed project's other side. The project page shows the whole project.
+- Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
+- A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
 
 **Content**
 
@@ -107,3 +114,5 @@ public/placeholders/ clearly marked placeholder images
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
 - No pause/play button on the Home banner (user, 2026-12-22). It still pauses on hover, touch and focus, and stays still for reduced motion.
+- Cards stay one size (user, 2026-12-23): units are two fixed label and value rows (`components/ui/size-line`), one monthly line (rent in Residential, lease in Commercial; the project page shows both), the zone tag on the location line. Tables go on the project page, never on a card.
+- Brochures offered for download carry no developer phone or email (user, 2026-12-23, "for now").

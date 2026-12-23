@@ -29,9 +29,4 @@ export function isValidMockToken(
   return match[1] === token.phoneE164 && Number(match[2]) > now;
 }
 
-export class UnverifiedError extends Error {
-  constructor() {
-    super('A verified phone number is required for this request.');
-    this.name = 'UnverifiedError';
-  }
-}
+export { UnverifiedError } from '../repositories/errors';

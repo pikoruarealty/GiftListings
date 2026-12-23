@@ -1,20 +1,20 @@
 import { Clock, FileDown, MapPin } from 'lucide-react';
 import { DownloadButton } from '@/components/lead/download-button';
 import { CallLink } from '@/components/project/contact-links';
-import { Area } from '@/components/ui/area-text';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { SaveButton } from '@/components/ui/save-button';
+import { SizeLine } from '@/components/ui/size-line';
 import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear, formatUpdatedAgo } from '@/lib/format';
 import { OFFER_MODE_LABEL, STAGE_LABEL, regZoneTag } from '@/lib/rules';
 import { monogram } from '@/lib/placeholders';
-import { monthlyLines } from '@/lib/project';
+import { monthlyLine } from '@/lib/project';
 import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
 
-/** The full listing card: photo, developer, headline facts, unit rows, actions. */
+/** The full listing card: photo, developer, headline facts, sizes, actions. */
 export function ListingCard({
   project,
   mode,
@@ -42,7 +42,7 @@ export function ListingCard({
       ? formatInrRange(range.minInr, range.maxInr)
       : PRICE_ON_REQUEST
     : (sale ?? PRICE_ON_REQUEST);
-  const also = renting ? (sale ? [`Buy ${sale}`] : []) : monthlyLines(project);
+  const also = renting ? (sale ? `Buy ${sale}` : null) : monthlyLine(project, mode);
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
@@ -82,10 +82,7 @@ export function ListingCard({
             </span>
             <span className="truncate">{project.developer.name}</span>
           </p>
-          <div className="flex shrink-0 items-center gap-sm">
-            <p className="text-label-sm text-on-surface-variant">{updated}</p>
-            <RegZoneBadge tag={tag} />
-          </div>
+          <p className="shrink-0 text-label-sm text-on-surface-variant">{updated}</p>
         </div>
 
         <h3 className="flex items-center gap-sm text-title-lg text-on-surface">
@@ -98,13 +95,17 @@ export function ListingCard({
           </ProjectLink>
           <ReraBadge registrationNo={project.reraRegistrationNo} />
         </h3>
-        <p className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">
-          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {project.block.name}
-            {project.footprint ? ` · ${project.footprint}` : ''}
-          </span>
-        </p>
+        {/* The zone tag sits with the location; the row is as tall with it as without. */}
+        <div className="flex min-h-[24px] items-center justify-between gap-sm">
+          <p className="inline-flex min-w-0 items-center gap-xs text-body-sm text-on-surface-variant">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {project.block.name}
+              {project.footprint && !tag ? ` · ${project.footprint}` : ''}
+            </span>
+          </p>
+          <RegZoneBadge tag={tag} />
+        </div>
 
         {commuteNote ? (
           <p className="flex items-start gap-xs text-label-md text-primary">
@@ -114,16 +115,15 @@ export function ListingCard({
         ) : null}
 
         <dl className="flex items-start justify-between gap-md border-t border-outline-variant pt-sm">
-          <div className="min-w-0">
+          {/* Room for the second price line, so a sale-only card is no shorter than the rest. */}
+          <div className="min-h-[56px] min-w-0">
             <dt className="text-label-sm text-on-surface-variant">
               {renting ? `${OFFER_MODE_LABEL[renting]} per month` : 'Price'}
             </dt>
             <dd className="text-title-md text-on-surface tabular-nums">{headline}</dd>
-            {also.map((line) => (
-              <dd key={line} className="text-label-md text-on-surface-variant tabular-nums">
-                {line}
-              </dd>
-            ))}
+            {also ? (
+              <dd className="text-label-md text-on-surface-variant tabular-nums">{also}</dd>
+            ) : null}
           </div>
           <div className="shrink-0 text-right">
             <dt className="text-label-sm text-on-surface-variant">
@@ -135,21 +135,7 @@ export function ListingCard({
           </div>
         </dl>
 
-        {project.unitPreview.length ? (
-          <div>
-            <p className="mb-xs text-label-sm text-on-surface-variant">Carpet area</p>
-            <ul className="grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-xs">
-              {project.unitPreview.map((u) => (
-                <li key={u.label} className="rounded-md bg-surface-container-low px-sm py-sm">
-                  <p className="line-clamp-3 text-label-md text-on-surface-variant">{u.label}</p>
-                  <p className="text-title-sm text-on-surface tabular-nums">
-                    <Area sqft={u.carpetAreaSqft} />
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <SizeLine project={project} className="border-t border-outline-variant pt-sm" />
 
         <div className="relative z-10 mt-auto grid grid-cols-2 gap-sm pt-xs">
           {project.hasBrochure ? (

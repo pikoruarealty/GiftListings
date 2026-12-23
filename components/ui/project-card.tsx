@@ -1,15 +1,15 @@
 import { MapPin } from 'lucide-react';
 import { formatInrRange, formatMonthYear, PRICE_ON_REQUEST } from '@/lib/format';
-import { monthlyLines } from '@/lib/project';
+import { monthlyLine } from '@/lib/project';
 import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
 import type { Mode, ProjectSummary } from '@/data/types';
-import { AreaRange } from './area-text';
 import { Badge } from './badge';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
 import { RegZoneBadge } from './reg-zone-badge';
 import { SaveButton } from './save-button';
+import { SizeLine } from './size-line';
 
 /**
  * The one project card. `vertical` for carousels and grids, `row` for dense lists
@@ -32,7 +32,7 @@ export function ProjectCard({
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   const row = variant === 'row';
   const possession = formatMonthYear(project.possessionDate);
-  const monthly = monthlyLines(project);
+  const monthly = monthlyLine(project, mode);
 
   return (
     <article
@@ -72,27 +72,18 @@ export function ProjectCard({
           </ProjectLink>
         </h3>
         <p className="truncate text-body-sm text-on-surface-variant">{project.developer.name}</p>
-        <p className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">
-          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {project.block.name}
-            {project.footprint ? ` · ${project.footprint}` : ''}
-          </span>
-        </p>
-        {tag ? (
-          <div className="flex flex-wrap gap-xs">
-            <RegZoneBadge tag={tag} />
-          </div>
-        ) : null}
-        <p className="text-body-sm text-on-surface-variant">
-          {project.configurationLabels.slice(0, 3).join(' · ')}
-          {project.areaMinSqft != null ? (
-            <>
-              {' · '}
-              <AreaRange min={project.areaMinSqft} max={project.areaMaxSqft} />
-            </>
-          ) : null}
-        </p>
+        {/* The zone tag sits with the location; the row is as tall with it as without. */}
+        <div className="flex min-h-[24px] items-center justify-between gap-sm">
+          <p className="inline-flex min-w-0 items-center gap-xs text-body-sm text-on-surface-variant">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {project.block.name}
+              {project.footprint && !tag ? ` · ${project.footprint}` : ''}
+            </span>
+          </p>
+          <RegZoneBadge tag={tag} />
+        </div>
+        <SizeLine project={project} />
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-md pt-xs">
           <p className="text-title-lg text-primary">
             {project.priceMinInr == null
@@ -103,11 +94,9 @@ export function ProjectCard({
             <p className="text-label-md text-on-surface-variant">Possession {possession}</p>
           ) : null}
         </div>
-        {monthly.map((line) => (
-          <p key={line} className="text-label-md text-on-surface-variant tabular-nums">
-            {line}
-          </p>
-        ))}
+        {monthly ? (
+          <p className="text-label-md text-on-surface-variant tabular-nums">{monthly}</p>
+        ) : null}
       </div>
     </article>
   );

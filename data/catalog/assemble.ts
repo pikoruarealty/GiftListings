@@ -1,0 +1,262 @@
+/** Builds the UI's read models from catalogue rows. */
+import { ADVISOR } from '@/lib/config/site';
+import { unitTypesOf } from '@/lib/project';
+import { isProjectInMode, projectPageMode } from '@/lib/rules/mode';
+import { MODE_UNIT_KINDS } from '@/lib/search-options';
+import type {
+  Advisor,
+  Block,
+  BlockRef,
+  BlockSummary,
+  Configuration,
+  Mode,
+  OfferMode,
+  PaymentPlan,
+  ProjectDetail,
+  ProjectDocument,
+  ProjectSummary,
+  MediaItem,
+} from '../types';
+import type { Catalog } from './catalog';
+import type { BlockRow, ConfigurationRow, DocumentRow, MediaRow, ProjectRow } from './rows';
+
+/** Slug for a block: "block-41-zone-4". */
+export function blockSlug(c: Catalog, row: BlockRow): string {
+  const zone = c.index.zone.get(row.zoneId);
+  return `block-${row.blockNo}-zone-${zone?.zoneNo ?? 0}`;
+}
+
+export function toBlock(c: Catalog, row: BlockRow): Block {
+  const zone = c.index.zone.get(row.zoneId);
+  return {
+    id: row.id,
+    slug: blockSlug(c, row),
+    zoneId: row.zoneId,
+    zoneNo: zone?.zoneNo ?? 0,
+    blockNo: row.blockNo,
+    name: row.name,
+    landUse: row.landUse,
+    defaultRegZone: row.defaultRegZone,
+    mapGeometry: row.mapGeometry,
+  };
+}
+
+export function toBlockRef(c: Catalog, row: BlockRow): BlockRef {
+  const b = toBlock(c, row);
+  return { id: b.id, slug: b.slug, name: b.name, zoneNo: b.zoneNo, blockNo: b.blockNo };
+}
+
+function monthlyRanges(configs: ConfigurationRow[]): ProjectSummary['monthly'] {
+  const out: ProjectSummary['monthly'] = {};
+  for (const offer of ['rent', 'lease'] as const) {
+    const priced = configs.filter((c) => c.offerModes.includes(offer) && c.rentMinInr != null);
+    if (priced.length) {
+      out[offer] = {
+        minInr: Math.min(...priced.map((c) => c.rentMinInr!)),
+        maxInr: Math.max(...priced.map((c) => c.rentMaxInr!)),
+      };
+    }
+  }
+  return out;
+}
+
+/**
+ * A project's unit types. With a mode, only the ones that belong to that side: a mixed
+ * project's offices never count towards what Residential shows, nor its homes in Commercial.
+ */
+export function configsOf(c: Catalog, projectId: string, mode?: Mode): ConfigurationRow[] {
+  return c.configurations
+    .filter(
+      (u) => u.projectId === projectId && (!mode || MODE_UNIT_KINDS[mode].includes(u.unitKind)),
+    )
+    .sort((a, b) => a.sort - b.sort);
+}
+
+export function toConfiguration(u: ConfigurationRow): Configuration {
+  // `unitsAvailable` is intentionally not copied: it is OTP-gated.
+  return {
+    id: u.id,
+    projectId: u.projectId,
+    towerId: u.towerId,
+    unitKind: u.unitKind,
+    label: u.label,
+    bedrooms: u.bedrooms,
+    carpetAreaSqft: u.carpetAreaSqft,
+    builtUpAreaSqft: u.builtUpAreaSqft,
+    superBuiltUpAreaSqft: u.superBuiltUpAreaSqft,
+    offerModes: u.offerModes,
+    priceMinInr: u.priceOnRequest ? null : u.priceMinInr,
+    priceMaxInr: u.priceOnRequest ? null : u.priceMaxInr,
+    priceOnRequest: u.priceOnRequest,
+    rentMinInr: u.rentMinInr,
+    rentMaxInr: u.rentMaxInr,
+    ratePerSqftInr: u.priceOnRequest ? null : u.ratePerSqftInr,
+    unitsTotal: u.unitsTotal,
+    floorPlanMediaId: u.floorPlanMediaId,
+    sort: u.sort,
+  };
+}
+
+/** Gated media keep their row but lose the URL unless the caller is verified. */
+export function toMedia(m: MediaRow, verified: boolean): MediaItem {
+  const locked = m.accessTier === 'otp' && !verified;
+  return { ...m, url: locked ? null : m.url };
+}
+
+export function toDocument(d: DocumentRow, verified: boolean): ProjectDocument {
+  const locked = d.accessTier === 'otp' && !verified;
+  return { ...d, url: locked ? null : d.url };
+}
+
+export function openMediaOf(c: Catalog, projectId: string): MediaItem[] {
+  return c.media
+    .filter((m) => m.projectId === projectId)
+    .sort((a, b) => a.sort - b.sort)
+    .map((m) => toMedia(m, false));
+}
+
+/**
+ * A project's card figures, worked out from the units of one side. Callers without a side (saved
+ * lists, developer pages) get the side the project's own page opens in; 'all' is the whole project.
+ */
+export function toSummary(
+  c: Catalog,
+  p: ProjectRow,
+  mode: Mode | 'all' = projectPageMode(p.projectType),
+): ProjectSummary {
+  const block = c.index.block.get(p.blockId)!;
+  const developer = c.index.developer.get(p.developerId)!;
+  const configs = configsOf(c, p.id, mode === 'all' ? undefined : mode);
+  const priced = configs.filter(
+    (u) =>
+      u.offerModes.includes('buy') &&
+      !u.priceOnRequest &&
+      u.priceMinInr != null &&
+      u.priceMaxInr != null,
+  );
+  const modes = new Set<OfferMode>();
+  configs.forEach((u) => u.offerModes.forEach((m) => modes.add(m)));
+  const photos = openMediaOf(c, p.id).filter((m) => m.kind === 'photo');
+  const rera = c.rera.find((r) => r.projectId === p.id);
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    projectType: p.projectType,
+    stage: p.stage,
+    developer: { id: developer.id, slug: developer.slug, name: developer.name },
+    block: toBlockRef(c, block),
+    footprint: p.footprint,
+    addressText: p.addressText,
+    lat: p.lat,
+    lng: p.lng,
+    regZone: { regZone: p.regZone, sezSubtype: p.sezSubtype, confidence: p.regZoneConfidence },
+    launchDate: p.launchDate,
+    possessionDate: p.possessionDate,
+    totalUnits: p.totalUnits,
+    priceMinInr: priced.length ? Math.min(...priced.map((u) => u.priceMinInr!)) : null,
+    priceMaxInr: priced.length ? Math.max(...priced.map((u) => u.priceMaxInr!)) : null,
+    offerModes: [...modes],
+    monthly: monthlyRanges(configs),
+    unitTypes: unitTypesOf(configs),
+    areaMinSqft: configs.length ? Math.min(...configs.map((u) => u.carpetAreaSqft)) : null,
+    areaMaxSqft: configs.length ? Math.max(...configs.map((u) => u.carpetAreaSqft)) : null,
+    ratePerSqftMinInr: priced.some((u) => u.ratePerSqftInr)
+      ? Math.min(...priced.filter((u) => u.ratePerSqftInr).map((u) => u.ratePerSqftInr!))
+      : null,
+    reraRegistrationNo: rera?.registrationNo ?? null,
+    heroImage: photos[0] ?? null,
+    photoCount: photos.length,
+    hasBrochure: c.media.some((m) => m.projectId === p.id && m.kind === 'brochure'),
+    lastVerifiedAt: p.lastVerifiedAt,
+    updatedAt: p.updatedAt,
+  };
+}
+
+export function toAdvisor(): Advisor {
+  return {
+    id: ADVISOR.id,
+    name: ADVISOR.name,
+    phoneE164: ADVISOR.phoneE164,
+    whatsappE164: ADVISOR.whatsappE164,
+    photoUrl: ADVISOR.photoUrl,
+  };
+}
+
+export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
+  const summary = toSummary(c, p, 'all');
+  const amenities = c.projectAmenities
+    .filter((a) => a.projectId === p.id)
+    .map((a) => {
+      if (a.amenityId) {
+        const am = c.index.amenity.get(a.amenityId)!;
+        return { amenityId: am.id, label: am.name, category: am.category, iconKey: am.iconKey };
+      }
+      return {
+        amenityId: null,
+        label: a.customLabel ?? '',
+        category: 'other' as const,
+        iconKey: null,
+      };
+    });
+
+  const plans: PaymentPlan[] = c.paymentPlanProjects
+    .filter((j) => j.projectId === p.id)
+    .map((j) => c.paymentPlans.find((pl) => pl.id === j.planId))
+    .filter((pl): pl is NonNullable<typeof pl> => !!pl)
+    .map((pl) => ({
+      ...pl,
+      installments: c.installments
+        .filter((i) => i.planId === pl.id)
+        .sort((a, b) => a.sort - b.sort),
+    }));
+
+  return {
+    ...summary,
+    overview: p.overview,
+    highlights: p.highlights,
+    specifications: p.specifications,
+    landAreaAcres: p.landAreaAcres,
+    reraRegistrations: c.rera.filter((r) => r.projectId === p.id),
+    towers: c.towers.filter((t) => t.projectId === p.id).sort((a, b) => a.sort - b.sort),
+    configurations: configsOf(c, p.id).map(toConfiguration),
+    amenities,
+    nearbyPlaces: c.nearby
+      .filter((n) => n.projectId === p.id)
+      .sort((a, b) => a.distanceKm - b.distanceKm),
+    faqs: c.faqs.filter((f) => f.projectId === p.id).sort((a, b) => a.sort - b.sort),
+    media: openMediaOf(c, p.id),
+    documents: c.documents.filter((d) => d.projectId === p.id).map((d) => toDocument(d, false)),
+    paymentPlans: plans,
+    advisor: toAdvisor(),
+    seoTitle: p.seoTitle,
+    seoDescription: p.seoDescription,
+    regZoneEvidence: p.regZoneEvidence,
+  };
+}
+
+/** Projects of a matching type with units for this side (or with no units listed yet). */
+export function projectsInMode(c: Catalog, mode: Mode): ProjectRow[] {
+  return c.projects.filter(
+    (p) =>
+      isProjectInMode(p.projectType, mode) &&
+      (configsOf(c, p.id, mode).length > 0 || configsOf(c, p.id).length === 0),
+  );
+}
+
+export function toBlockSummary(c: Catalog, row: BlockRow, mode: Mode): BlockSummary {
+  const inBlock = projectsInMode(c, mode).filter((p) => p.blockId === row.id);
+  const rates = inBlock.flatMap((p) =>
+    configsOf(c, p.id, mode)
+      .filter((u) => u.offerModes.includes('buy') && !u.priceOnRequest && u.ratePerSqftInr)
+      .map((u) => u.ratePerSqftInr!),
+  );
+  return {
+    ...toBlock(c, row),
+    projectCount: inBlock.length,
+    avgRatePerSqftInr: rates.length
+      ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length / 50) * 50
+      : null,
+  };
+}

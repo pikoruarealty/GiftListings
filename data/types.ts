@@ -26,7 +26,7 @@ export type ProjectType = 'residential' | 'commercial' | 'mixed' | 'retail' | 'h
 export type Stage = 'upcoming' | 'new_launch' | 'under_construction' | 'ready_to_move';
 export type LandUse = 'residential' | 'commercial' | 'mixed' | 'other';
 export type RegZone = 'sez' | 'dta' | 'unknown';
-export type SezSubtype = 'processing' | 'non_processing';
+export type SezSubtype = 'processing' | 'non_processing' | 'dual_use' | 'sez_only';
 export type RegZoneConfidence = 'confirmed' | 'likely' | 'unverified';
 export type ConstructionStatus = 'not_started' | 'under_construction' | 'completed';
 export type UnitKind =
@@ -275,12 +275,10 @@ export interface RegZoneInfo {
   confidence: RegZoneConfidence;
 }
 
-export interface UnitPreview {
-  label: string;
-  carpetAreaSqft: number;
-  priceMinInr: number | null;
-  priceMaxInr: number | null;
-  priceOnRequest: boolean;
+/** A kind of unit a project has, for the one-line summary on cards. */
+export interface UnitType {
+  unitKind: UnitKind;
+  bedrooms: number | null;
 }
 
 export type MonthlyOffer = Exclude<OfferMode, 'buy'>;
@@ -314,11 +312,11 @@ export interface ProjectSummary {
   offerModes: OfferMode[];
   /** Monthly rent and lease ranges across configurations. Absent: on request. */
   monthly: Partial<Record<MonthlyOffer, MonthlyRange>>;
-  configurationLabels: string[];
+  /** Distinct kinds of unit, one entry per bedroom count for homes. */
+  unitTypes: UnitType[];
+  /** Smallest and largest carpet area across all units. */
   areaMinSqft: number | null;
   areaMaxSqft: number | null;
-  /** First unit types for list cards (label, carpet area, sale price). Open data only. */
-  unitPreview: UnitPreview[];
   /** Lowest sale rate per sq ft across configurations (derived; null when on request). */
   ratePerSqftMinInr: number | null;
   /** Primary RERA registration number, shown on cards and the legal block. */

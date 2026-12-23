@@ -5,6 +5,7 @@ import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { SaveButton } from '@/components/ui/save-button';
 import type { Mode, ProjectSummary } from '@/data/types';
+import { unitTypesText } from '@/lib/project';
 
 /** Photo card with the details overlaid on a dark scrim, as in the design. */
 export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
@@ -42,7 +43,7 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
           </div>
           <p className="truncate text-body-sm opacity-90">by {project.developer.name}</p>
           <p className="truncate text-body-sm opacity-90">
-            {project.configurationLabels.join(', ')} · {project.block.name}
+            {unitTypesText(project.unitTypes)} · {project.block.name}
             {possession ? ` · ${possession}` : ''}
           </p>
           <div className="pointer-events-auto pt-xs">

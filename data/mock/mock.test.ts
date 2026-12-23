@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { estimateMinutes } from './commute-service';
-import { db } from './db';
-import { mockBlockRepository } from './block-repository';
+import { estimateMinutes } from '../catalog/commute-service';
+import { mockCatalog as db } from './catalog';
+import { mockBlockRepository, mockProjectRepository as projects } from './repositories';
 import { mockLeadService } from './lead-service';
 import { MOCK_OTP_CODE, mockOtpService } from './otp-service';
-import { mockProjectRepository as projects } from './project-repository';
 import { UnverifiedError } from './token';
 import type { VerificationToken } from '../types';
 
@@ -84,6 +83,22 @@ describe('ProjectRepository: modes', () => {
     items.forEach((p) =>
       expect(['commercial', 'mixed', 'retail', 'hospitality']).toContain(p.projectType),
     );
+  });
+
+  it('counts only the units of the current side on a mixed project', async () => {
+    const court = async (mode: 'residential' | 'commercial') =>
+      (await projects.list({ mode, pageSize: 50 })).items.find((p) => p.projectType === 'mixed')!;
+    const homes = await court('residential');
+    expect(homes.unitTypes).toEqual([{ unitKind: 'apartment', bedrooms: 1 }]);
+    expect([homes.priceMinInr, homes.priceMaxInr]).toEqual([7_800_000, 9_500_000]);
+    expect(Object.keys(homes.monthly)).toEqual(['rent']);
+    const work = await court('commercial');
+    expect(work.unitTypes.map((t) => t.unitKind)).toEqual(['retail_showroom', 'office']);
+    expect([work.priceMinInr, work.priceMaxInr]).toEqual([7_200_000, 21_000_000]);
+    expect(Object.keys(work.monthly)).toEqual(['lease']);
+    // A budget below the cheapest home does not match it through an office.
+    const cheap = await projects.list({ mode: 'residential', priceMaxInr: 7_500_000 });
+    expect(cheap.items.some((p) => p.projectType === 'mixed')).toBe(false);
   });
 
   it('a mixed project appears in both modes', async () => {
@@ -278,7 +293,11 @@ describe('extended filters and commute', () => {
   it('is slower at peak, never at walking pace', () => {
     const from = { lat: 23.1604, lng: 72.6841 };
     const at = (travelMode: 'drive' | 'walk', timeOfDay: 'off_peak' | 'evening_peak') =>
-      estimateMinutes(from, { destinationId: 'ahmedabad-airport', travelMode, timeOfDay })!;
+      estimateMinutes(db.destinations, from, {
+        destinationId: 'ahmedabad-airport',
+        travelMode,
+        timeOfDay,
+      })!;
     expect(at('drive', 'evening_peak')).toBeGreaterThan(at('drive', 'off_peak'));
     expect(at('walk', 'evening_peak')).toBe(at('walk', 'off_peak'));
   });

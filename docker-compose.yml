@@ -1,0 +1,21 @@
+# Local database for development. Listens on this machine only.
+name: gift-listings
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gift
+      POSTGRES_PASSWORD: ${GIFT_DB_PASSWORD:-gift_local_dev}
+      POSTGRES_DB: gift
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gift -d gift']
+      interval: 2s
+      retries: 30
+
+volumes:
+  db-data:

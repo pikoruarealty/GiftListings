@@ -1,7 +1,22 @@
 # GIFT Listings: logical schema v1 (reference only)
 
-Owner's draft. The UI repository types are aligned with this. It may still change.
-Do NOT write migrations, an ORM schema or any backend from this until Phase 3 is planned and approved (`docs/TASKS.md`).
+Owner's draft, changed where the site needed it (user, 2026-12-23). The tables that exist are in
+`data/db/schema.ts`; keep the two matching.
+
+**Built so far (Phase 3A-1): the catalogue.** People, leads and one-time codes come with 3A-2,
+and `source_record` with 3C.
+
+**Changes from the draft below**
+
+- `media` has `width` and `height`.
+- `offer_modes` is buy, rent, lease; `configuration` has `rent_min_inr`, `rent_max_inr` (rule 6 no
+  longer covers rents).
+- `sez_subtype` is processing, non_processing, dual_use, sez_only.
+- `project.boundary` (GujRERA's outline); `rera_registration.registration_code`; `tower.units_available`;
+  `configuration.floor_from`, `floor_to`.
+- `popular_search` and `commute_destination` tables.
+- Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
+  config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).
 
 ```

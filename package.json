@@ -12,7 +12,12 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "theme:build": "astryx theme build theme/gift/giftTheme.ts"
+    "theme:build": "astryx theme build theme/gift/giftTheme.ts",
+    "db:up": "docker compose up -d --wait db",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "bun scripts/seed-db.ts",
+    "test:db": "bun --env-file=.env.local scripts/test-db.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.31",
@@ -21,8 +26,10 @@
     "@stylexjs/stylex": "0.19.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^0.553.0",
     "next": "^15.5.0",
+    "postgres": "^3.4.9",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "server-only": "^0.0.1",
@@ -35,6 +42,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.1",
     "eslint-config-next": "^15.5.0",
     "postcss": "^8.5.6",

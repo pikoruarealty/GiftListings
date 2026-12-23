@@ -1,10 +1,17 @@
-import type { Mode, ProjectType, RegZoneConfidence, RegZoneInfo } from '@/data/types';
+import type { Mode, ProjectType, RegZoneConfidence, RegZoneInfo, SezSubtype } from '@/data/types';
 import { isCommercialType } from './mode';
 
 export const CONFIDENCE_LABEL: Record<RegZoneConfidence, string> = {
   confirmed: 'Confirmed',
   likely: 'Likely',
   unverified: 'Unverified',
+};
+
+const SEZ_AREA_LABEL: Record<SezSubtype, string> = {
+  processing: 'Processing area',
+  non_processing: 'Non-processing area',
+  dual_use: 'Dual use area',
+  sez_only: 'SEZ-only area',
 };
 
 export interface RegZoneTag {
@@ -37,17 +44,13 @@ export function regZoneTag(
       label: 'Zone status',
       confidence: 'unverified',
       confidenceLabel: CONFIDENCE_LABEL.unverified,
-      text: 'Zone status · Unverified',
+      text: 'SEZ/DTA unverified',
       subtypeLabel: null,
     };
   }
   const label = info.regZone === 'sez' ? 'SEZ' : 'DTA';
   const subtypeLabel =
-    info.regZone === 'sez' && info.sezSubtype
-      ? info.sezSubtype === 'processing'
-        ? 'Processing area'
-        : 'Non-processing area'
-      : null;
+    info.regZone === 'sez' && info.sezSubtype ? SEZ_AREA_LABEL[info.sezSubtype] : null;
   return {
     label,
     confidence: info.confidence,

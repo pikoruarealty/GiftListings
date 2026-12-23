@@ -1,4 +1,3 @@
-// MOCK-DATA: row shapes of the sample JSON.
 import type {
   Advisor,
   ConstructionStatus,
@@ -19,7 +18,7 @@ import type {
   UnitKind,
 } from '../types';
 
-/** Row shapes of the seed JSON. These mirror DB tables (camelCase), not read models. */
+/** Row shapes of the catalogue. These mirror DB tables (camelCase), not read models. */
 
 export interface ZoneRow {
   id: Id;

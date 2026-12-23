@@ -1,13 +1,12 @@
-// MOCK-DATA: straight-line estimates. Replace with a routing provider.
-import commuteSeed from '../seed/commute.json';
-import type { CommuteService } from '../repositories/commute-service';
-import type { CommuteQuery, TimeOfDay, TravelMode } from '../types';
-
 /**
- * Mock commute estimate: straight-line distance, stretched for road layout, divided by a
- * typical speed, plus a fixed overhead (parking, waiting). No traffic data: the UI must
- * always call the result an estimate.
+ * Straight-line commute estimate: distance stretched for road layout, divided by a typical
+ * speed, plus a fixed overhead (parking, waiting). No traffic data, so the UI must always call
+ * the result an estimate. To be replaced by a routing provider.
  */
+import type { CommuteService } from '../repositories/commute-service';
+import type { CommuteDestination, CommuteQuery, TimeOfDay, TravelMode } from '../types';
+import type { LoadCatalog } from './catalog';
+
 const ROAD_FACTOR = 1.35;
 const PROFILE: Record<TravelMode, { kmh: number; overheadMin: number; trafficWeight: number }> = {
   drive: { kmh: 28, overheadMin: 3, trafficWeight: 1 },
@@ -40,10 +39,11 @@ function straightKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 }
 
 export function estimateMinutes(
+  destinations: CommuteDestination[],
   from: { lat: number | null; lng: number | null },
   query: Pick<CommuteQuery, 'destinationId' | 'travelMode' | 'timeOfDay'>,
 ): number | null {
-  const to = commuteSeed.destinations.find((d) => d.id === query.destinationId);
+  const to = destinations.find((d) => d.id === query.destinationId);
   if (!to || from.lat == null || from.lng == null) return null;
   const profile = PROFILE[query.travelMode];
   const km = straightKm({ lat: from.lat, lng: from.lng }, to) * ROAD_FACTOR;
@@ -51,11 +51,14 @@ export function estimateMinutes(
   return Math.max(1, Math.round((km / profile.kmh) * 60 * traffic + profile.overheadMin));
 }
 
-export const mockCommuteService: CommuteService = {
-  async listDestinations() {
-    return commuteSeed.destinations;
-  },
-  async estimate(from, destinationId, travelMode, timeOfDay) {
-    return estimateMinutes(from, { destinationId, travelMode, timeOfDay });
-  },
-};
+export function createCommuteService(load: LoadCatalog): CommuteService {
+  return {
+    async listDestinations() {
+      return (await load()).destinations;
+    },
+    async estimate(from, destinationId, travelMode, timeOfDay) {
+      const { destinations } = await load();
+      return estimateMinutes(destinations, from, { destinationId, travelMode, timeOfDay });
+    },
+  };
+}

@@ -1,0 +1,144 @@
+/**
+ * Empties the database's catalogue tables and fills them with the sample data.
+ * For local development only: it refuses any database that is not on this machine.
+ */
+import { getTableName, sql as raw } from 'drizzle-orm';
+import { getDb } from '../data/db/client';
+import * as t from '../data/db/schema';
+import { seedUuid } from '../data/db/seed-id';
+import { mockCatalog as seed } from '../data/mock/catalog';
+
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL is not set (see .env.example).');
+const host = new URL(url).hostname;
+if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
+  throw new Error(`Refusing to wipe and reseed the database on ${host}.`);
+}
+
+const u = seedUuid;
+const maybe = (id: string | null) => (id ? u(id) : null);
+const when = (iso: string | null) => (iso ? new Date(iso) : null);
+
+const { db, sql } = getDb(url);
+
+const tables = [
+  t.commuteDestinations,
+  t.popularSearches,
+  t.featuredSlots,
+  t.paymentInstallments,
+  t.paymentPlanProjects,
+  t.paymentPlans,
+  t.documents,
+  t.media,
+  t.faqs,
+  t.nearbyPlaces,
+  t.projectAmenities,
+  t.amenities,
+  t.configurations,
+  t.towers,
+  t.reraRegistrations,
+  t.projects,
+  t.promoterEntities,
+  t.developers,
+  t.blocks,
+  t.zones,
+];
+
+await db.transaction(async (tx) => {
+  const names = tables.map((table) => `"${getTableName(table)}"`).join(', ');
+  await tx.execute(raw.raw(`TRUNCATE ${names} RESTART IDENTITY CASCADE`));
+
+  await tx.insert(t.zones).values(seed.zones.map((r) => ({ ...r, id: u(r.id) })));
+  await tx
+    .insert(t.blocks)
+    .values(seed.blocks.map((r) => ({ ...r, id: u(r.id), zoneId: u(r.zoneId) })));
+  await tx.insert(t.developers).values(seed.developers.map((r) => ({ ...r, id: u(r.id) })));
+  await tx.insert(t.projects).values(
+    seed.projects.map((r) => ({
+      ...r,
+      id: u(r.id),
+      developerId: u(r.developerId),
+      promoterEntityId: null,
+      blockId: u(r.blockId),
+      lastVerifiedAt: when(r.lastVerifiedAt),
+      createdAt: new Date(r.createdAt),
+      updatedAt: new Date(r.updatedAt),
+    })),
+  );
+  await tx.insert(t.reraRegistrations).values(
+    seed.rera.map((r) => ({
+      ...r,
+      id: u(r.id),
+      projectId: u(r.projectId),
+      lastSyncedAt: when(r.lastSyncedAt),
+    })),
+  );
+  await tx.insert(t.towers).values(
+    seed.towers.map((r) => ({
+      ...r,
+      id: u(r.id),
+      projectId: u(r.projectId),
+      reraRegistrationId: maybe(r.reraRegistrationId),
+      unitsAvailable: seed.unlocked.projects[r.projectId]?.towerAvailability[r.id] ?? null,
+    })),
+  );
+  await tx.insert(t.configurations).values(
+    seed.configurations.map((r) => ({
+      ...r,
+      id: u(r.id),
+      projectId: u(r.projectId),
+      towerId: maybe(r.towerId),
+      floorPlanMediaId: maybe(r.floorPlanMediaId),
+      unitsAvailable: seed.unlocked.projects[r.projectId]?.configurationAvailability[r.id] ?? null,
+    })),
+  );
+  await tx.insert(t.amenities).values(seed.amenities.map((r) => ({ ...r, id: u(r.id) })));
+  await tx.insert(t.projectAmenities).values(
+    seed.projectAmenities.map((r) => ({
+      projectId: u(r.projectId),
+      amenityId: maybe(r.amenityId),
+      customLabel: r.customLabel,
+    })),
+  );
+  await tx
+    .insert(t.nearbyPlaces)
+    .values(seed.nearby.map((r) => ({ ...r, id: u(r.id), projectId: u(r.projectId) })));
+  await tx
+    .insert(t.faqs)
+    .values(seed.faqs.map((r) => ({ ...r, id: u(r.id), projectId: maybe(r.projectId) })));
+  await tx.insert(t.media).values(
+    seed.media.map((r) => ({
+      ...r,
+      id: u(r.id),
+      projectId: u(r.projectId),
+      towerId: maybe(r.towerId),
+      configurationId: maybe(r.configurationId),
+    })),
+  );
+  await tx
+    .insert(t.documents)
+    .values(seed.documents.map((r) => ({ ...r, id: u(r.id), projectId: u(r.projectId) })));
+  await tx.insert(t.paymentPlans).values(seed.paymentPlans.map((r) => ({ ...r, id: u(r.id) })));
+  await tx
+    .insert(t.paymentPlanProjects)
+    .values(
+      seed.paymentPlanProjects.map((r) => ({ planId: u(r.planId), projectId: u(r.projectId) })),
+    );
+  await tx
+    .insert(t.paymentInstallments)
+    .values(seed.installments.map((r) => ({ ...r, id: u(r.id), planId: u(r.planId) })));
+  await tx
+    .insert(t.featuredSlots)
+    .values(seed.featured.map((r) => ({ ...r, id: u(r.id), projectId: u(r.projectId) })));
+  await tx
+    .insert(t.popularSearches)
+    .values(
+      (['residential', 'commercial'] as const).flatMap((mode) =>
+        seed.popularSearches[mode].map((s) => ({ mode, label: s.label, params: s.params })),
+      ),
+    );
+  await tx.insert(t.commuteDestinations).values(seed.destinations);
+});
+
+console.log(`Seeded ${seed.projects.length} sample projects.`);
+await sql.end();

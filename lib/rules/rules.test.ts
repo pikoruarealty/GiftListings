@@ -41,7 +41,7 @@ describe('SEZ/DTA tag (schema rule 4)', () => {
     expect(regZoneTag(dta, 'retail', 'commercial')?.text).toBe('DTA · Likely');
   });
   it('shows an unknown zone as Unverified', () => {
-    expect(regZoneTag(unknown, 'commercial', 'commercial')?.text).toBe('Zone status · Unverified');
+    expect(regZoneTag(unknown, 'commercial', 'commercial')?.text).toBe('SEZ/DTA unverified');
   });
 });
 

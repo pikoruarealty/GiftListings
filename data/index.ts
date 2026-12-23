@@ -1,34 +1,46 @@
-// MOCK-DATA: server-side swap point. Return the real repositories here.
+// MOCK-DATA: server-side swap point. Without DATABASE_URL the sample files are served; lead
+// verification and commute times are stand-ins either way.
 import 'server-only';
+import { cache } from 'react';
+import { createBlockRepository } from './catalog/block-repository';
+import { createCommuteService } from './catalog/commute-service';
+import { createDeveloperRepository } from './catalog/developer-repository';
+import { createProjectRepository } from './catalog/project-repository';
+import { loadDbCatalog } from './db/load';
+import { loadMockCatalog } from './mock/catalog';
+import { isValidMockToken } from './mock/token';
 import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
-import { mockCommuteService } from './mock/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { ProjectRepository } from './repositories/project-repository';
-import { mockBlockRepository } from './mock/block-repository';
-import { mockDeveloperRepository } from './mock/developer-repository';
-import { mockProjectRepository } from './mock/project-repository';
 
 /**
- * SERVER-SIDE data access. The one place that decides mock vs real.
- * Pages and server actions call these; components never import data/mock or data/seed.
- *
- * To plug in the real backend: return the real implementations here. Nothing else changes.
+ * SERVER-SIDE data access. The one place that decides where the catalogue comes from.
+ * Pages and server actions call these; components never import data/mock, data/seed or data/db.
  */
+
+/** Read once per request, however many repository calls the page makes. */
+const load = cache(process.env.DATABASE_URL ? loadDbCatalog : loadMockCatalog);
+
+const projects = createProjectRepository(load, isValidMockToken);
+const developers = createDeveloperRepository(load);
+const blocks = createBlockRepository(load);
+const commute = createCommuteService(load);
+
 export function getProjectRepository(): ProjectRepository {
-  return mockProjectRepository;
+  return projects;
 }
 
 export function getDeveloperRepository(): DeveloperRepository {
-  return mockDeveloperRepository;
+  return developers;
 }
 
 export function getBlockRepository(): BlockRepository {
-  return mockBlockRepository;
+  return blocks;
 }
 
 export function getCommuteService(): CommuteService {
-  return mockCommuteService;
+  return commute;
 }
 
 export type * from './types';

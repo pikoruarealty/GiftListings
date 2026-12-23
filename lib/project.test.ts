@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Configuration } from '@/data/types';
-import { minMax, projectHeadline, unitGroup, unitTitle } from './project';
+import {
+  minMax,
+  monthlyLine,
+  projectHeadline,
+  unitGroup,
+  unitTitle,
+  unitTypesOf,
+  unitTypesText,
+} from './project';
 import { projectPageMode } from './rules/mode';
 
 type Unit = Pick<Configuration, 'unitKind' | 'label' | 'bedrooms' | 'offerModes'>;
@@ -32,6 +40,27 @@ describe('unit wording', () => {
     expect(projectHeadline([retail], 'Block 53, Zone 5')).toBe(
       'Retail spaces for sale or lease in Block 53, Zone 5',
     );
+  });
+
+  it('sums up the unit types in one short line', () => {
+    const office: Unit = { ...retail, unitKind: 'office', label: 'Office suite' };
+    expect(unitTypesText(unitTypesOf([flat(3), flat(2), flat(3)]))).toBe('2, 3 BHK');
+    expect(unitTypesText(unitTypesOf([retail, office, office]))).toBe('Shops, Offices');
+    expect(unitTypesText(unitTypesOf([office, flat(1)]))).toBe('1 BHK, Offices');
+  });
+
+  it('gives a card one monthly line: rent in Residential, lease in Commercial', () => {
+    const mixed = {
+      offerModes: ['buy', 'rent', 'lease'] as const,
+      monthly: {
+        rent: { minInr: 22_000, maxInr: 26_000 },
+        lease: { minInr: 50_000, maxInr: 62_000 },
+      },
+    };
+    const project = { ...mixed, offerModes: [...mixed.offerModes] };
+    expect(monthlyLine(project, 'residential')).toMatch(/^Rent ₹22,000/);
+    expect(monthlyLine(project, 'commercial')).toMatch(/^Lease ₹50,000/);
+    expect(monthlyLine({ offerModes: ['buy'], monthly: {} }, 'residential')).toBeNull();
   });
 
   it('ignores missing numbers', () => {

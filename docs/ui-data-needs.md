@@ -6,6 +6,9 @@ Field names are those in `data/types.ts`; the methods are in `data/repositories/
 
 ## Decide before building the database
 
+The catalogue tables were built on 2026-12-23 with rents, picture sizes and the SEZ sub-types added
+(`docs/db-schema.md`, "Changes from the draft"). The rows about visitors, leads and codes are still open.
+
 ### The site needs it, the schema lacks it
 
 | Need                                                                         | Used by                            | Note                                                                                       |
@@ -54,16 +57,15 @@ Field names are those in `data/types.ts`; the methods are in `data/repositories/
 
 Worked out from other tables, not stored on the project:
 
-| Field                                                             | From                                                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------- |
-| `priceMinInr`, `priceMaxInr`                                      | Sale prices of its unit types; empty when on request      |
-| `offerModes`, `configurationLabels`, `areaMinSqft`, `areaMaxSqft` | Its unit types                                            |
-| `monthly`                                                         | Lowest and highest rent, and lease, across its unit types |
-| `unitPreview`                                                     | First three unit types: label, carpet area, sale price    |
-| `ratePerSqftMinInr`                                               | Lowest sale rate across unit types                        |
-| `reraRegistrationNo`                                              | First RERA registration                                   |
-| `heroImage`, `photoCount`                                         | Open photos                                               |
-| `hasBrochure`                                                     | A brochure exists (its address is gated)                  |
+| Field                                                   | From                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| `priceMinInr`, `priceMaxInr`                            | Sale prices of its unit types; empty when on request      |
+| `offerModes`, `unitTypes`, `areaMinSqft`, `areaMaxSqft` | Its unit types                                            |
+| `monthly`                                               | Lowest and highest rent, and lease, across its unit types |
+| `ratePerSqftMinInr`                                     | Lowest sale rate across unit types                        |
+| `reraRegistrationNo`                                    | First RERA registration                                   |
+| `heroImage`, `photoCount`                               | Open photos                                               |
+| `hasBrochure`                                           | A brochure exists (its address is gated)                  |
 
 ## What each screen reads
 
@@ -123,8 +125,8 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 
 | Where                                                             | What is fake now                                                                  | Replace with                                                                                                         |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `data/index.ts`, `data/client.ts`                                 | Point at the mocks                                                                | Real repositories and services                                                                                       |
-| `data/mock/`                                                      | Project, block and developer reads; commute estimates                             | Real database and routing provider                                                                                   |
+| `data/index.ts`, `data/client.ts`                                 | Sample files without `DATABASE_URL`; mock codes and leads either way              | Database everywhere; real OTP and lead services                                                                      |
+| `data/mock/`                                                      | The sample files as a catalogue; commute estimates are straight-line              | Real data in the database and a routing provider                                                                     |
 | `data/mock/`                                                      | OTP (fixed code, nothing sent), leads (saved in the browser only), unsigned token | Real OTP, lead delivery and server session, lasting about a year so a visitor is verified once. Needed before launch |
 | `data/seed/`                                                      | Every project, developer, price, RERA number, amenity, FAQ and payment plan       | Real data, then delete the folder                                                                                    |
 | `data/seed/`                                                      | Block positions on the schematic map (`mapGeometry`)                              | Real block layout                                                                                                    |
