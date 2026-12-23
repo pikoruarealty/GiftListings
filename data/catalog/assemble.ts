@@ -82,6 +82,7 @@ export function toConfiguration(u: ConfigurationRow): Configuration {
     label: u.label,
     bedrooms: u.bedrooms,
     carpetAreaSqft: u.carpetAreaSqft,
+    carpetAreaMaxSqft: u.carpetAreaMaxSqft,
     builtUpAreaSqft: u.builtUpAreaSqft,
     superBuiltUpAreaSqft: u.superBuiltUpAreaSqft,
     offerModes: u.offerModes,
@@ -165,7 +166,9 @@ export function toSummary(
     monthly: monthlyRanges(configs),
     unitTypes: unitTypesOf(configs),
     areaMinSqft: configs.length ? Math.min(...configs.map((u) => u.carpetAreaSqft)) : null,
-    areaMaxSqft: configs.length ? Math.max(...configs.map((u) => u.carpetAreaSqft)) : null,
+    areaMaxSqft: configs.length
+      ? Math.max(...configs.map((u) => u.carpetAreaMaxSqft ?? u.carpetAreaSqft))
+      : null,
     ratePerSqftMinInr: priced.some((u) => u.ratePerSqftInr)
       ? Math.min(...priced.filter((u) => u.ratePerSqftInr).map((u) => u.ratePerSqftInr!))
       : null,
@@ -225,6 +228,7 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     reraRegistrations: c.rera.filter((r) => r.projectId === p.id),
     towers: c.towers.filter((t) => t.projectId === p.id).sort((a, b) => a.sort - b.sort),
     configurations: configsOf(c, p.id).map(toConfiguration),
+    floorGroups: c.floorGroups.filter((f) => f.projectId === p.id).sort((a, b) => a.sort - b.sort),
     amenities,
     nearbyPlaces: c.nearby
       .filter((n) => n.projectId === p.id)

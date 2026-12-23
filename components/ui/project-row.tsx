@@ -5,6 +5,8 @@ import type { Mode, ProjectSummary } from '@/data/types';
 import { unitTypesText } from '@/lib/project';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
+import { CARD_HOVER } from '@/components/ui/card-hover';
+import { cn } from '@/lib/utils';
 
 /** Compact row: thumbnail, name, developer and configs, price and block. Used in short lists. */
 export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: Mode }) {
@@ -17,7 +19,10 @@ export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: 
     <ProjectLink
       slug={project.slug}
       mode={mode}
-      className="flex items-center gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md hover:border-primary"
+      className={cn(
+        'flex items-center gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md',
+        CARD_HOVER,
+      )}
     >
       <ProjectImage
         media={project.heroImage}

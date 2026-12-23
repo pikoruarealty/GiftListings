@@ -1,5 +1,5 @@
 /**
- * Empties the database's catalogue tables and fills them with the sample data.
+ * Empties the database's catalogue tables and fills them from the files (samples and data/real).
  * For local development only: it refuses any database that is not on this machine.
  */
 import { getTableName, sql as raw } from 'drizzle-orm';
@@ -34,6 +34,7 @@ const tables = [
   t.nearbyPlaces,
   t.projectAmenities,
   t.amenities,
+  t.floorGroups,
   t.configurations,
   t.towers,
   t.reraRegistrations,
@@ -92,6 +93,14 @@ await db.transaction(async (tx) => {
       unitsAvailable: seed.unlocked.projects[r.projectId]?.configurationAvailability[r.id] ?? null,
     })),
   );
+  await tx.insert(t.floorGroups).values(
+    seed.floorGroups.map((r) => ({
+      ...r,
+      id: u(r.id),
+      projectId: u(r.projectId),
+      floorPlanMediaId: maybe(r.floorPlanMediaId),
+    })),
+  );
   await tx.insert(t.amenities).values(seed.amenities.map((r) => ({ ...r, id: u(r.id) })));
   await tx.insert(t.projectAmenities).values(
     seed.projectAmenities.map((r) => ({
@@ -140,5 +149,5 @@ await db.transaction(async (tx) => {
   await tx.insert(t.commuteDestinations).values(seed.destinations);
 });
 
-console.log(`Seeded ${seed.projects.length} sample projects.`);
+console.log(`Seeded ${seed.projects.length} projects.`);
 await sql.end();

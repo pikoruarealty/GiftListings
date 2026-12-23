@@ -1,0 +1,1 @@
+ALTER TABLE "configuration" ADD COLUMN "carpet_area_max_sqft" numeric;

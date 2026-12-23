@@ -46,7 +46,7 @@ function BrochureButton({ project }: { project: ProjectDetail }) {
 
 export function SummaryCard({ project }: { project: ProjectDetail }) {
   const units = project.configurations;
-  const carpet = minMax(units.map((u) => u.carpetAreaSqft));
+  const carpet = minMax(units.flatMap((u) => [u.carpetAreaSqft, u.carpetAreaMaxSqft]));
   const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
   const offers = offerModesOf(units);
   const notForSale = offers.filter((m): m is MonthlyOffer => m !== 'buy');

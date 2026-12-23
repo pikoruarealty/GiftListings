@@ -9,6 +9,7 @@ import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
 import { SaveButton } from './save-button';
 import { SizeLine } from './size-line';
+import { CARD_HOVER } from '@/components/ui/card-hover';
 
 /**
  * The one project card. `vertical` for carousels and grids, `row` for dense lists
@@ -37,6 +38,7 @@ export function ProjectCard({
     <article
       className={cn(
         'relative flex overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest',
+        CARD_HOVER,
         row ? 'flex-row' : 'flex-col',
         className,
       )}

@@ -246,7 +246,9 @@ export const configurations = pgTable('configuration', {
   unitKind: unitKind().notNull(),
   label: text().notNull(),
   bedrooms: smallint(),
+  /** The smallest, when the unit type covers a range of sizes. */
   carpetAreaSqft: area().notNull(),
+  carpetAreaMaxSqft: area(),
   builtUpAreaSqft: area(),
   superBuiltUpAreaSqft: area(),
   offerModes: offerMode().array().notNull(),
@@ -259,10 +261,24 @@ export const configurations = pgTable('configuration', {
   unitsTotal: integer(),
   /** OTP-gated. */
   unitsAvailable: integer(),
-  /** For commercial floor groups ("floors 4 to 13"). */
-  floorFrom: smallint(),
-  floorTo: smallint(),
   /** A media id; no constraint, because media points back at configurations. */
+  floorPlanMediaId: uuid(),
+  sort: integer().notNull().default(0),
+});
+
+/** Commercial floor table: neighbouring floors with one use and the same units per floor. */
+export const floorGroups = pgTable('floor_group', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  /** Labels, not numbers: "GF", "12A". */
+  floorFrom: text().notNull(),
+  floorTo: text().notNull(),
+  unitKind: unitKind().notNull(),
+  unitsPerFloor: integer().notNull(),
+  carpetMinSqft: area().notNull(),
+  carpetMaxSqft: area().notNull(),
+  /** A media id, like configuration.floor_plan_media_id. */
   floorPlanMediaId: uuid(),
   sort: integer().notNull().default(0),
 });
@@ -298,6 +314,8 @@ export const nearbyPlaces = pgTable('nearby_place', {
   travelTimeMin: integer(),
   lat: doublePrecision(),
   lng: doublePrecision(),
+  /** 'openstreetmap' when the distance was routed on its roads; it then needs a credit. */
+  distanceSource: text().$type<'openstreetmap'>(),
 });
 
 export const faqs = pgTable('faq', {
@@ -399,4 +417,107 @@ export const commuteDestinations = pgTable('commute_destination', {
   name: text().notNull(),
   lat: doublePrecision().notNull(),
   lng: doublePrecision().notNull(),
+});
+
+// ---------------------------------------------------------------- people and leads
+// Personal data. No constraint ties a lead to a catalogue row: a reseed or a removed project
+// must never delete one, so the project's name is copied onto it.
+
+export const consentPurpose = pgEnum('consent_purpose', [
+  'enquiry',
+  'site_visit',
+  'whatsapp_updates',
+]);
+export const enquiryKind = pgEnum('enquiry_kind', [
+  'price_details',
+  'brochure',
+  'callback',
+  'whatsapp',
+  'general',
+]);
+export const enquiryStatus = pgEnum('enquiry_status', [
+  'new',
+  'contacted',
+  'qualified',
+  'visit_scheduled',
+  'closed_won',
+  'closed_lost',
+  'spam',
+]);
+export const siteVisitStatus = pgEnum('site_visit_status', [
+  'requested',
+  'confirmed',
+  'completed',
+  'cancelled',
+  'no_show',
+]);
+export const crmSyncStatus = pgEnum('crm_sync_status', ['pending', 'synced', 'failed']);
+
+export const customers = pgTable('customer', {
+  id: id(),
+  /** Empty for someone who has only downloaded a file: only the number is asked. */
+  name: text(),
+  // Named by hand: the automatic name would be phone_e_164.
+  phoneE164: text('phone_e164').notNull().unique(),
+  /** Stays empty while the one-time code is a test code that proves nothing. */
+  phoneVerifiedAt: time(),
+  email: text(),
+  createdAt: time().notNull().defaultNow(),
+  lastSeenAt: time().notNull().defaultNow(),
+});
+
+const customerId = () =>
+  uuid()
+    .notNull()
+    .references(() => customers.id, { onDelete: 'cascade' });
+
+export const consentLog = pgTable('consent_log', {
+  id: id(),
+  customerId: customerId(),
+  purpose: consentPurpose().notNull(),
+  consentTextVersion: text().notNull(),
+  acceptedAt: time().notNull(),
+  pageUrl: text().notNull(),
+  userAgent: text(),
+  createdAt: time().notNull().defaultNow(),
+});
+
+/** What both kinds of lead carry: the project as it was, and where CRM delivery stands. */
+const leadColumns = () => ({
+  id: id(),
+  customerId: customerId(),
+  projectId: uuid().notNull(),
+  projectSlug: text().notNull(),
+  projectName: text().notNull(),
+  configurationId: uuid(),
+  configurationLabel: text(),
+  utmSource: text(),
+  utmMedium: text(),
+  utmCampaign: text(),
+  utmContent: text(),
+  landingUrl: text(),
+  referrer: text(),
+  crmLeadId: text(),
+  crmSyncStatus: crmSyncStatus().notNull().default('pending'),
+  crmSyncedAt: time(),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
+});
+
+export const enquiries = pgTable('enquiry', {
+  ...leadColumns(),
+  /** Numbers the reference shown to the visitor ("GL-1001"). */
+  number: integer().generatedAlwaysAsIdentity({ startWith: 1001 }).unique(),
+  kind: enquiryKind().notNull(),
+  message: text(),
+  status: enquiryStatus().notNull().default('new'),
+});
+
+export const siteVisits = pgTable('site_visit', {
+  ...leadColumns(),
+  /** "SV-1001". */
+  number: integer().generatedAlwaysAsIdentity({ startWith: 1001 }).unique(),
+  scheduledAt: time().notNull(),
+  status: siteVisitStatus().notNull().default('requested'),
+  notes: text(),
 });

@@ -13,6 +13,8 @@ import { OFFER_MODE_LABEL, STAGE_LABEL, regZoneTag } from '@/lib/rules';
 import { monogram } from '@/lib/placeholders';
 import { monthlyLine } from '@/lib/project';
 import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
+import { CARD_HOVER } from '@/components/ui/card-hover';
+import { cn } from '@/lib/utils';
 
 /** The full listing card: photo, developer, headline facts, sizes, actions. */
 export function ListingCard({
@@ -45,7 +47,12 @@ export function ListingCard({
   const also = renting ? (sale ? `Buy ${sale}` : null) : monthlyLine(project, mode);
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest">
+    <article
+      className={cn(
+        'relative flex flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest',
+        CARD_HOVER,
+      )}
+    >
       <div className="relative">
         <ProjectImage
           media={project.heroImage}

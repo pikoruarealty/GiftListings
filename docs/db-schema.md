@@ -3,8 +3,8 @@
 Owner's draft, changed where the site needed it (user, 2026-12-23). The tables that exist are in
 `data/db/schema.ts`; keep the two matching.
 
-**Built so far (Phase 3A-1): the catalogue.** People, leads and one-time codes come with 3A-2,
-and `source_record` with 3C.
+**Built so far: the catalogue (3A-1), and `customer`, `consent_log`, `enquiry`, `site_visit`
+(3A-2).** `otp_challenge` comes with the real one-time code, and `source_record` with 3C.
 
 **Changes from the draft below**
 
@@ -14,8 +14,17 @@ and `source_record` with 3C.
 - `sez_subtype` is processing, non_processing, dual_use, sez_only.
 - Rule 4: homes in the SEZ also say "GIFT SEZ" in Residential mode (user, 2026-12-23).
 - `project.boundary` (GujRERA's outline); `rera_registration.registration_code`; `tower.units_available`;
-  `configuration.floor_from`, `floor_to`.
+  `configuration.carpet_area_max_sqft` (a unit type can cover a range of sizes; `carpet_area_sqft`
+  is then the smallest).
+- `floor_group` (commercial floor table: `floor_from` and `floor_to` as labels such as "GF" and
+  "12A", `unit_kind`, `units_per_floor`, `carpet_min_sqft`, `carpet_max_sqft`,
+  `floor_plan_media_id`). It replaces the planned `configuration.floor_from` / `floor_to`.
+- `nearby_place.distance_source` ("openstreetmap" when routed; the page then credits it).
 - `popular_search` and `commute_destination` tables.
+- Leads copy the project's id, slug and name and have no constraint to the catalogue, so a reseed
+  or a removed project never deletes one. Both lead tables have `number` (the visitor's reference,
+  GL-1001 or SV-1001), `configuration_id`, `configuration_label`, the `utm_*` and `crm_*`
+  columns. `customer.name` and `phone_verified_at` can be empty. `consent_log` has no `ip_hash` yet.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

@@ -188,7 +188,10 @@ export interface Configuration {
   /** "3 BHK", "Full floor" */
   label: string;
   bedrooms: number | null;
+  /** The smallest, when the unit type covers a range of sizes. */
   carpetAreaSqft: number;
+  /** The largest; null when the unit type is one size. */
+  carpetAreaMaxSqft: number | null;
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];
@@ -201,6 +204,23 @@ export interface Configuration {
   rentMaxInr: number | null;
   ratePerSqftInr: number | null;
   unitsTotal: number | null;
+  floorPlanMediaId: Id | null;
+  sort: number;
+}
+
+/**
+ * A run of neighbouring floors with one use and the same number of units on each, for the
+ * floor table of a commercial project. Floors are labels ("GF", "12A"), as GujRERA lists them.
+ */
+export interface FloorGroup {
+  id: Id;
+  projectId: Id;
+  floorFrom: string;
+  floorTo: string;
+  unitKind: UnitKind;
+  unitsPerFloor: number;
+  carpetMinSqft: number;
+  carpetMaxSqft: number;
   floorPlanMediaId: Id | null;
   sort: number;
 }
@@ -221,6 +241,8 @@ export interface NearbyPlace {
   travelTimeMin: number | null;
   lat: number | null;
   lng: number | null;
+  /** Set when the distance was routed along roads on map data, which has to be credited. */
+  distanceSource: 'openstreetmap' | null;
 }
 
 export interface Faq {
@@ -343,6 +365,7 @@ export interface ProjectDetail extends ProjectSummary {
   reraRegistrations: ReraRegistrationOpen[];
   towers: Tower[];
   configurations: Configuration[];
+  floorGroups: FloorGroup[];
   amenities: ProjectAmenity[];
   nearbyPlaces: NearbyPlace[];
   faqs: Faq[];

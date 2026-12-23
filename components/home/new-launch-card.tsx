@@ -6,12 +6,19 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { SaveButton } from '@/components/ui/save-button';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { unitTypesText } from '@/lib/project';
+import { CARD_HOVER } from '@/components/ui/card-hover';
+import { cn } from '@/lib/utils';
 
 /** Photo card with the details overlaid on a dark scrim, as in the design. */
 export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
   const possession = formatMonthYear(project.possessionDate);
   return (
-    <article className="relative w-[85%] shrink-0 overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest only:w-full lg:w-auto lg:rounded-xl">
+    <article
+      className={cn(
+        'relative w-[85%] shrink-0 overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest only:w-full lg:w-auto lg:rounded-xl',
+        CARD_HOVER,
+      )}
+    >
       <span className="absolute top-sm left-sm z-10 rounded-sm bg-primary px-sm py-0.5 text-label-sm text-on-primary">
         New launch
       </span>

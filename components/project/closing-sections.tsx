@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, FileText, Eye, FileDown } from 'lucide-react';
+import { ChevronRight, ExternalLink, FileText, Eye, FileDown } from 'lucide-react';
 import { DownloadButton } from '@/components/lead/download-button';
 import { LockedFileRow } from '@/components/lead/locked-file-row';
 import { ProjectCard } from '@/components/ui/project-card';
@@ -74,6 +74,17 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                   .filter(Boolean)
                   .join(' · ')}
               </p>
+              {r.sourceUrl ? (
+                <a
+                  href={r.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline"
+                >
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  View on GujRERA<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : null}
             </div>
           </li>
         ))}
@@ -163,7 +174,7 @@ export function FaqSection({ faqs }: { faqs: ProjectDetail['faqs'] }) {
 export function SimilarSection({ projects, mode }: { projects: ProjectSummary[]; mode: Mode }) {
   return (
     <ProjectSection id="similar" title="Similar projects" tone="plain">
-      <div className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3">
+      <div className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 xl:grid-cols-3">
         {projects.map((p) => (
           <ProjectCard
             key={p.id}

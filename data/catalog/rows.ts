@@ -2,6 +2,7 @@ import type {
   Advisor,
   ConstructionStatus,
   FeaturedSlot,
+  FloorGroup,
   Id,
   IsoDate,
   IsoDateTime,
@@ -111,6 +112,7 @@ export interface ConfigurationRow {
   label: string;
   bedrooms: number | null;
   carpetAreaSqft: number;
+  carpetAreaMaxSqft: number | null;
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];
@@ -144,7 +146,9 @@ export interface NearbyRow {
   travelTimeMin: number | null;
   lat: number | null;
   lng: number | null;
+  distanceSource: 'openstreetmap' | null;
 }
+export type FloorGroupRow = FloorGroup;
 export interface FaqRow {
   id: Id;
   projectId: Id | null;

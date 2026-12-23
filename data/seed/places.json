@@ -94,7 +94,7 @@
       "blockNo": 41,
       "name": "Block 41, Zone 4",
       "landUse": "residential",
-      "defaultRegZone": "unknown",
+      "defaultRegZone": "dta",
       "mapGeometry": {
         "kind": "schematic",
         "x": 34,
@@ -138,8 +138,8 @@
       "zoneId": "zone-5",
       "blockNo": 56,
       "name": "Block 56, Zone 5",
-      "landUse": "residential",
-      "defaultRegZone": "unknown",
+      "landUse": "mixed",
+      "defaultRegZone": "dta",
       "mapGeometry": {
         "kind": "schematic",
         "x": 48,

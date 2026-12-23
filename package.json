@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "bun scripts/seed-db.ts",
+    "metro:route": "bun scripts/route-metro.ts",
     "test:db": "bun --env-file=.env.local scripts/test-db.ts"
   },
   "dependencies": {

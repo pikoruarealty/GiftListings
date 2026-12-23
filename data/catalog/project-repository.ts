@@ -97,7 +97,7 @@ function filterProjects(c: Catalog, query: ProjectQuery): ProjectRow[] {
       (query.areaMinSqft != null || query.areaMaxSqft != null) &&
       !configs.some(
         (u) =>
-          u.carpetAreaSqft >= (query.areaMinSqft ?? 0) &&
+          (u.carpetAreaMaxSqft ?? u.carpetAreaSqft) >= (query.areaMinSqft ?? 0) &&
           u.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER),
       )
     )

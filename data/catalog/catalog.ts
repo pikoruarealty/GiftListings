@@ -12,6 +12,7 @@ import type {
   DocumentRow,
   FaqRow,
   FeaturedSlotRow,
+  FloorGroupRow,
   InstallmentRow,
   MediaRow,
   NearbyRow,
@@ -35,6 +36,7 @@ export interface CatalogTables {
   /** No availability here: tower rows are sent to the open project page as they are. */
   towers: TowerRow[];
   configurations: ConfigurationRow[];
+  floorGroups: FloorGroupRow[];
   amenities: AmenityRow[];
   projectAmenities: ProjectAmenityRow[];
   nearby: NearbyRow[];

@@ -152,6 +152,7 @@ export default async function ProjectPage({ params }: Props) {
             {project.configurations.length ? (
               <UnitsSection
                 units={project.configurations}
+                floorGroups={project.floorGroups}
                 floorPlans={floorPlans}
                 totalUnits={project.totalUnits}
                 projectName={project.name}

@@ -1,6 +1,7 @@
 // MOCK-DATA: browser-side swap point. Return the real OTP and lead services here.
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
-import { mockLeadService } from './mock/lead-service';
+import { storeEnquiryAction, storeSiteVisitAction } from './lead-actions';
+import { createMockLeadService } from './mock/lead-service';
 import { mockOtpService } from './mock/otp-service';
 import type { DeviceStore } from './repositories/device-store';
 import type { LeadService } from './repositories/lead-service';
@@ -17,8 +18,13 @@ export function getOtpService(): OtpService {
   return mockOtpService;
 }
 
+const leadService = createMockLeadService({
+  enquiry: storeEnquiryAction,
+  siteVisit: storeSiteVisitAction,
+});
+
 export function getLeadService(): LeadService {
-  return mockLeadService;
+  return leadService;
 }
 
 let deviceStore: DeviceStore | null = null;

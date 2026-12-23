@@ -5,6 +5,8 @@ import { ReraBadge } from '@/components/ui/rera-badge';
 import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { regZoneTag } from '@/lib/rules';
 import type { Mode, ProjectSummary } from '@/data/types';
+import { CARD_HOVER } from '@/components/ui/card-hover';
+import { cn } from '@/lib/utils';
 
 export function CommercialTowerCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
   const tag = regZoneTag(project.regZone, project.projectType, mode);
@@ -12,7 +14,10 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
     <ProjectLink
       slug={project.slug}
       mode={mode}
-      className="flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto lg:flex-row lg:rounded-xl"
+      className={cn(
+        'flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest lg:w-auto lg:flex-row lg:rounded-xl',
+        CARD_HOVER,
+      )}
     >
       <ProjectImage
         media={project.heroImage}

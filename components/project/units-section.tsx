@@ -3,26 +3,32 @@
 import { Fragment, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { LayoutPanelTop, CalendarDays } from 'lucide-react';
-import { Area, Rate } from '@/components/ui/area-text';
+import { Area, AreaRange, Rate } from '@/components/ui/area-text';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { PRICE_ON_REQUEST, formatInrRange, formatMonthly, pluralise } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
-import type { Configuration, MediaItem } from '@/data/types';
+import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
+import { FloorTable } from './floor-table';
 import { LeadButton } from './lead-button';
 import { ProjectSection } from './project-section';
 
 const FloorPlanSheet = dynamic(() => import('./floor-plan-sheet'), { ssr: false });
 
-/** Unit types as square cards: a swipe row on phones, a grid on desktop. */
+/**
+ * Unit types as square cards (a swipe row on phones, a grid on desktop), then the floor table
+ * of a commercial building.
+ */
 export function UnitsSection({
   units,
+  floorGroups,
   floorPlans,
   totalUnits,
   projectName,
 }: {
   units: Configuration[];
+  floorGroups: FloorGroup[];
   floorPlans: MediaItem[];
   totalUnits: number | null;
   projectName: string;
@@ -31,11 +37,15 @@ export function UnitsSection({
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
   const groups = ['All', ...new Set(units.map(unitGroup))];
   const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
+  const visibleFloors = floorGroups.filter((f) => visible.some((u) => u.unitKind === f.unitKind));
+  const hasPlans = [...units, ...floorGroups].some((x) =>
+    floorPlans.some((m) => m.id === x.floorPlanMediaId),
+  );
 
   return (
     <ProjectSection
       id="units"
-      title="Units and floor plans"
+      title={hasPlans ? 'Units and floor plans' : 'Units'}
       tone="plain"
       aside={totalUnits ? pluralise(totalUnits, 'unit') : null}
     >
@@ -99,10 +109,10 @@ export function UnitsSection({
               </div>
 
               <dl className="grid grid-cols-2 divide-x divide-outline-variant">
-                <div className="pr-sm">
+                <div className={unit.superBuiltUpAreaSqft ? 'pr-sm' : 'col-span-2'}>
                   <dt className="text-label-md text-on-surface-variant">Carpet</dt>
                   <dd className="text-title-sm text-on-surface tabular-nums">
-                    <Area sqft={unit.carpetAreaSqft} />
+                    <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
                   </dd>
                 </div>
                 {unit.superBuiltUpAreaSqft ? (
@@ -150,6 +160,14 @@ export function UnitsSection({
           );
         })}
       </ul>
+
+      {visibleFloors.length ? (
+        <FloorTable
+          groups={visibleFloors}
+          plans={floorPlans}
+          onOpenPlan={(plan, title) => setOpen({ plan, title })}
+        />
+      ) : null}
 
       {open ? <FloorPlanSheet {...open} isOpen onClose={() => setOpen(null)} /> : null}
     </ProjectSection>

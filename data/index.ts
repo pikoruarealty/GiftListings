@@ -6,6 +6,7 @@ import { createBlockRepository } from './catalog/block-repository';
 import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
 import { createProjectRepository } from './catalog/project-repository';
+import { createDbLeadStore } from './db/leads';
 import { loadDbCatalog } from './db/load';
 import { loadMockCatalog } from './mock/catalog';
 import { isValidMockToken } from './mock/token';
@@ -26,6 +27,13 @@ const projects = createProjectRepository(load, isValidMockToken);
 const developers = createDeveloperRepository(load);
 const blocks = createBlockRepository(load);
 const commute = createCommuteService(load);
+
+/** Null without a database: there is nowhere lasting to keep a lead. */
+const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
+
+export function getLeadStore() {
+  return leadStore;
+}
 
 export function getProjectRepository(): ProjectRepository {
   return projects;

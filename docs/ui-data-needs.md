@@ -94,7 +94,8 @@ Worked out from other tables, not stored on the project:
 | Location              | `addressText`, `footprint`, nearby places (name, category, distance, travel time). The map is a placeholder; `lat`, `lng` will place it |
 | Towers                | name, construction status, floors, units, progress, expected completion                                                                 |
 | Amenities             | label, category, icon key; `specifications[]` (title, lines)                                                                            |
-| Units                 | label, kind, bedrooms, carpet and super built-up area, sale price, rate, offer modes, floor plan                                        |
+| Units                 | label, kind, bedrooms, carpet (or its range) and super built-up area, sale price, rate, offer modes, floor plan                         |
+| Floor table           | `floorGroups`: floors, use, units per floor, carpet range, plan                                                                         |
 | Payment and documents | plans (name, date, notes, milestones with percent and due note), RERA rows, documents (name, issuer, open or gated)                     |
 | Developer             | name, about                                                                                                                             |
 | FAQs                  | question, answer                                                                                                                        |
@@ -113,10 +114,23 @@ URLs, units available per unit type and tower. Availability is returned but no s
 Consent: purpose, wording version, time and page. Campaign details: UTM source, medium, campaign
 and content, landing page and referrer. The real service should add the IP hash and browser.
 
+With a database, each lead is also stored there (`customer`, `consent_log`, `enquiry`,
+`site_visit`) with `crm_sync_status` "pending" until there is a CRM to send it to. "My enquiries"
+still reads this device's copy: with a test code, reading by number from the database would show
+anyone's enquiries to anyone.
+
 ## Kept on the visitor's device only
 
 Saved and recently viewed project ids, recent searches, area unit, the verified session, and the
 name and consent already given. Nothing is stored about a visitor who has not sent a form.
+
+## Real projects (`data/real/projects.json`)
+
+SOBHA Dream Heights and Regalia, from GujRERA and the developers' brochures (2026-12-23). Still
+missing, and shown as "On request" or left out: prices and monthly amounts, photos, floor plans,
+brochure downloads, payment plans, FAQs. PIKORUA has not reviewed them yet. Assumed, to confirm:
+offered for sale and rent (SOBHA) or sale and lease (Regalia); SOBHA ready to move; Regalia under
+construction until December 2028, although its filing reports 100% progress.
 
 ## Replace before real data
 
@@ -125,10 +139,11 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 
 | Where                                                             | What is fake now                                                                             | Replace with                                                                                                         |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `data/lead-actions.ts`                                            | Accepts the unsigned test token                                                              | A signed server session from the real one-time code. Needed before launch                                            |
 | `data/index.ts`, `data/client.ts`                                 | Sample files without `DATABASE_URL`; mock codes and leads either way                         | Database everywhere; real OTP and lead services                                                                      |
 | `data/mock/`                                                      | The sample files as a catalogue; commute estimates are straight-line                         | Real data in the database and a routing provider                                                                     |
 | `data/mock/`                                                      | OTP (fixed code, nothing sent), leads (saved in the browser only), unsigned token            | Real OTP, lead delivery and server session, lasting about a year so a visitor is verified once. Needed before launch |
-| `data/seed/`                                                      | Every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data, then delete the folder                                                                                    |
+| `data/seed/`                                                      | Every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data (started in `data/real/`), then delete the folder                                                          |
 | `data/seed/`                                                      | Block positions on the schematic map (`mapGeometry`)                                         | Real block layout                                                                                                    |
 | `public/placeholders/`                                            | All pictures, floor plans, brochure, price sheet and map                                     | Real media                                                                                                           |
 | `lib/config/visits.ts`                                            | Site visit hours (assumed 10 am to 6 pm, every day)                                          | PIKORUA's real visiting hours                                                                                        |

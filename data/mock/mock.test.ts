@@ -60,6 +60,27 @@ describe('seed integrity', () => {
     [...keys].forEach((k) => expect(banned.test(k), k).toBe(false));
   });
 
+  it('floor tables point at a project and, when they have one, a plan', () => {
+    for (const f of db.floorGroups) {
+      expect(db.index.project.has(f.projectId), f.id).toBe(true);
+      if (f.floorPlanMediaId) expect(db.index.media.has(f.floorPlanMediaId), f.id).toBe(true);
+    }
+  });
+
+  it('counts the same units in a floor table as in the unit types', () => {
+    for (const projectId of new Set(db.floorGroups.map((f) => f.projectId))) {
+      const units = db.configurations.filter((u) => u.projectId === projectId);
+      for (const u of units) {
+        const rows = db.floorGroups.filter(
+          (f) => f.projectId === projectId && f.unitKind === u.unitKind,
+        );
+        const sizes = rows.flatMap((f) => [f.carpetMinSqft, f.carpetMaxSqft]);
+        expect(Math.min(...sizes), u.id).toBe(u.carpetAreaSqft);
+        expect(Math.max(...sizes), u.id).toBe(u.carpetAreaMaxSqft ?? u.carpetAreaSqft);
+      }
+    }
+  });
+
   it('payment installments add up to 100 percent', () => {
     db.paymentPlans.forEach((plan) => {
       const total = db.installments
@@ -249,7 +270,8 @@ describe('BlockRepository', () => {
   it('derives per-mode project counts', async () => {
     const res = await mockBlockRepository.listBlocks('residential');
     const com = await mockBlockRepository.listBlocks('commercial');
-    expect(res.find((b) => b.slug === 'block-41-zone-4')!.projectCount).toBe(1);
+    // One sample project and SOBHA Dream Heights.
+    expect(res.find((b) => b.slug === 'block-41-zone-4')!.projectCount).toBe(2);
     expect(com.find((b) => b.slug === 'block-41-zone-4')!.projectCount).toBe(0);
     expect(com.find((b) => b.slug === 'block-14-zone-1')!.projectCount).toBe(1);
   });

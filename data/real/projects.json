@@ -1,0 +1,621 @@
+{
+  "_note": "Real projects. Sources: GujRERA (registration, units, plot) and the developers' brochures (homes, plans, amenities), read 2026-12-23. Metro distance is written by scripts/route-metro.ts. No prices: price and rent are on request. Not yet reviewed by PIKORUA.",
+  "developers": [
+    {
+      "id": "dev-sobha",
+      "slug": "sobha",
+      "name": "SOBHA Limited",
+      "logoUrl": null,
+      "about": null,
+      "website": null
+    },
+    {
+      "id": "dev-nakshatra",
+      "slug": "nakshatra-group",
+      "name": "Nakshatra Group",
+      "logoUrl": null,
+      "about": null,
+      "website": null
+    }
+  ],
+  "projects": [
+    {
+      "stage": "ready_to_move",
+      "promoterEntityId": null,
+      "sezSubtype": null,
+      "regZone": "dta",
+      "regZoneConfidence": "confirmed",
+      "launchDate": null,
+      "seoTitle": null,
+      "seoDescription": null,
+      "publishStatus": "published",
+      "lastVerifiedAt": null,
+      "createdAt": "2026-12-23T16:30:00+05:30",
+      "updatedAt": "2026-12-23T16:30:00+05:30",
+      "id": "prj-sobha-dream-heights",
+      "slug": "sobha-dream-heights",
+      "name": "SOBHA Dream Heights",
+      "projectType": "residential",
+      "developerId": "dev-sobha",
+      "blockId": "blk-41-z4",
+      "footprint": "Plots 41E and 41F",
+      "addressText": "Shram Marg, Block 41, Zone 4, GIFT City, Gandhinagar",
+      "lat": 23.161409,
+      "lng": 72.694984,
+      "regZoneEvidence": "GIFTCL master plan: blocks 30 and up are in the DTA.",
+      "possessionDate": "2025-09-29",
+      "totalUnits": 474,
+      "landAreaAcres": 2.23,
+      "overview": "SOBHA Dream Heights is a residential project by SOBHA Limited on Shram Marg in Block 41, Zone 4, with 1 and 2 BHK homes in two towers.",
+      "highlights": [
+        "Two towers with homes from the 4th floor up",
+        "Vehicle-free landscaped podium",
+        "District cooling: air conditioning fitted in the living room and main bedroom",
+        "Optical fibre to each home and garbage chutes on each floor"
+      ],
+      "specifications": [
+        {
+          "title": "Structure and parking",
+          "lines": [
+            "RCC framed structure",
+            "Basement and 3 floors of parking and services, with 30 floors above",
+            "5 lifts in each tower"
+          ]
+        },
+        {
+          "title": "Flooring and walls",
+          "lines": [
+            "Vitrified or ceramic tiles in living, dining and bedrooms",
+            "Anti-skid ceramic tiles in bathrooms",
+            "Emulsion paint on walls and ceilings"
+          ]
+        },
+        {
+          "title": "Kitchen and bathrooms",
+          "lines": [
+            "Ceramic wall tiling in the kitchen",
+            "Utility area with a sliding glass door",
+            "Water treatment for all taps",
+            "Granite vanity counter in the main bathroom of 2 BHK homes"
+          ]
+        },
+        {
+          "title": "Safety",
+          "lines": [
+            "Sprinklers in all rooms",
+            "Smoke detectors in common areas",
+            "Fire-resistant doors and refuge areas",
+            "CCTV in common areas"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "under_construction",
+      "promoterEntityId": null,
+      "sezSubtype": null,
+      "regZone": "dta",
+      "regZoneConfidence": "confirmed",
+      "launchDate": null,
+      "seoTitle": null,
+      "seoDescription": null,
+      "publishStatus": "published",
+      "lastVerifiedAt": null,
+      "createdAt": "2026-12-23T16:30:00+05:30",
+      "updatedAt": "2026-12-23T16:30:00+05:30",
+      "id": "prj-regalia",
+      "slug": "regalia",
+      "name": "Regalia",
+      "projectType": "commercial",
+      "developerId": "dev-nakshatra",
+      "blockId": "blk-56-z5",
+      "footprint": "Plot 56C",
+      "addressText": "Plot 56C, behind GIFT Tower 2, Block 56, Zone 5, GIFT City, Gandhinagar",
+      "lat": 23.1653507,
+      "lng": 72.6811734,
+      "regZoneEvidence": "GujRERA address says DTA; GIFTCL master plan agrees.",
+      "possessionDate": "2028-12-31",
+      "totalUnits": 190,
+      "landAreaAcres": 0.63,
+      "overview": "Regalia is a commercial building by Nakshatra Group on plot 56C in Block 56, Zone 5, with shops on the lower floors and offices above, up to the 29th floor.",
+      "highlights": [
+        "Shops from the ground floor to the 2nd floor",
+        "Shared facilities on the 3rd floor",
+        "Offices from single rooms to whole-floor plates",
+        "8 passenger lifts and 1 service lift"
+      ],
+      "specifications": []
+    }
+  ],
+  "reraRegistrations": [
+    {
+      "id": "rera-sobha-1",
+      "projectId": "prj-sobha-dream-heights",
+      "registrationNo": "PR/GJ/GANDHINAGAR/GANDHINAGAR/Others/RAA05158/EX1/180924/290925",
+      "phaseLabel": null,
+      "approvingAuthority": "GIFT Urban Development Authority",
+      "registeredOn": "2019-03-28",
+      "declaredCompletionDate": "2025-09-29",
+      "status": null,
+      "sourceUrl": "https://gujrera.gujarat.gov.in/?/#/pp?id=ODAyMw==",
+      "lastSyncedAt": "2026-12-23T16:30:00+05:30"
+    },
+    {
+      "id": "rera-regalia-1",
+      "projectId": "prj-regalia",
+      "registrationNo": "PR/GJ/GANDHINAGAR/GANDHINAGAR/GIFT Urban Development Authority/CAA10420/A1C/130225/311228",
+      "phaseLabel": null,
+      "approvingAuthority": "GIFT Urban Development Authority",
+      "registeredOn": "2022-07-11",
+      "declaredCompletionDate": "2028-12-31",
+      "status": null,
+      "sourceUrl": "https://gujrera.gujarat.gov.in/?/#/pp?id=MTc0ODg=",
+      "lastSyncedAt": "2026-12-23T16:30:00+05:30"
+    }
+  ],
+  "towers": [
+    {
+      "id": "twr-sobha-1",
+      "projectId": "prj-sobha-dream-heights",
+      "name": "Tower 1",
+      "floors": 33,
+      "unitsTotal": null,
+      "constructionStatus": "completed",
+      "progressPct": null,
+      "expectedCompletion": null,
+      "reraRegistrationId": "rera-sobha-1",
+      "sort": 1
+    },
+    {
+      "id": "twr-sobha-2",
+      "projectId": "prj-sobha-dream-heights",
+      "name": "Tower 2",
+      "floors": 33,
+      "unitsTotal": null,
+      "constructionStatus": "completed",
+      "progressPct": null,
+      "expectedCompletion": null,
+      "reraRegistrationId": "rera-sobha-1",
+      "sort": 2
+    }
+  ],
+  "configurations": [
+    {
+      "id": "cfg-sobha-1",
+      "projectId": "prj-sobha-dream-heights",
+      "towerId": null,
+      "unitKind": "apartment",
+      "label": "1 BHK",
+      "bedrooms": 1,
+      "carpetAreaSqft": 457,
+      "carpetAreaMaxSqft": 489,
+      "builtUpAreaSqft": null,
+      "superBuiltUpAreaSqft": null,
+      "offerModes": ["buy", "rent"],
+      "priceMinInr": null,
+      "priceMaxInr": null,
+      "priceOnRequest": true,
+      "rentMinInr": null,
+      "rentMaxInr": null,
+      "ratePerSqftInr": null,
+      "unitsTotal": 16,
+      "floorPlanMediaId": null,
+      "sort": 1
+    },
+    {
+      "id": "cfg-sobha-2",
+      "projectId": "prj-sobha-dream-heights",
+      "towerId": null,
+      "unitKind": "apartment",
+      "label": "2 BHK",
+      "bedrooms": 2,
+      "carpetAreaSqft": 630,
+      "carpetAreaMaxSqft": null,
+      "builtUpAreaSqft": null,
+      "superBuiltUpAreaSqft": null,
+      "offerModes": ["buy", "rent"],
+      "priceMinInr": null,
+      "priceMaxInr": null,
+      "priceOnRequest": true,
+      "rentMinInr": null,
+      "rentMaxInr": null,
+      "ratePerSqftInr": null,
+      "unitsTotal": 458,
+      "floorPlanMediaId": null,
+      "sort": 2
+    },
+    {
+      "id": "cfg-regalia-shop",
+      "projectId": "prj-regalia",
+      "towerId": null,
+      "unitKind": "retail_showroom",
+      "label": "Shop",
+      "bedrooms": null,
+      "carpetAreaSqft": 1049,
+      "carpetAreaMaxSqft": 1659,
+      "builtUpAreaSqft": null,
+      "superBuiltUpAreaSqft": null,
+      "offerModes": ["buy", "lease"],
+      "priceMinInr": null,
+      "priceMaxInr": null,
+      "priceOnRequest": true,
+      "rentMinInr": null,
+      "rentMaxInr": null,
+      "ratePerSqftInr": null,
+      "unitsTotal": 12,
+      "floorPlanMediaId": null,
+      "sort": 1
+    },
+    {
+      "id": "cfg-regalia-office",
+      "projectId": "prj-regalia",
+      "towerId": null,
+      "unitKind": "office",
+      "label": "Office",
+      "bedrooms": null,
+      "carpetAreaSqft": 396,
+      "carpetAreaMaxSqft": 9869,
+      "builtUpAreaSqft": null,
+      "superBuiltUpAreaSqft": null,
+      "offerModes": ["buy", "lease"],
+      "priceMinInr": null,
+      "priceMaxInr": null,
+      "priceOnRequest": true,
+      "rentMinInr": null,
+      "rentMaxInr": null,
+      "ratePerSqftInr": null,
+      "unitsTotal": 178,
+      "floorPlanMediaId": null,
+      "sort": 2
+    }
+  ],
+  "floorGroups": [
+    {
+      "id": "floor-regalia-1",
+      "projectId": "prj-regalia",
+      "floorFrom": "GF",
+      "floorTo": "2",
+      "unitKind": "retail_showroom",
+      "unitsPerFloor": 4,
+      "carpetMinSqft": 1049,
+      "carpetMaxSqft": 1659,
+      "floorPlanMediaId": null,
+      "sort": 1
+    },
+    {
+      "id": "floor-regalia-2",
+      "projectId": "prj-regalia",
+      "floorFrom": "4",
+      "floorTo": "5",
+      "unitKind": "office",
+      "unitsPerFloor": 8,
+      "carpetMinSqft": 471,
+      "carpetMaxSqft": 1756,
+      "floorPlanMediaId": null,
+      "sort": 2
+    },
+    {
+      "id": "floor-regalia-3",
+      "projectId": "prj-regalia",
+      "floorFrom": "6",
+      "floorTo": "6",
+      "unitKind": "office",
+      "unitsPerFloor": 11,
+      "carpetMinSqft": 553,
+      "carpetMaxSqft": 1611,
+      "floorPlanMediaId": null,
+      "sort": 3
+    },
+    {
+      "id": "floor-regalia-4",
+      "projectId": "prj-regalia",
+      "floorFrom": "7",
+      "floorTo": "9",
+      "unitKind": "office",
+      "unitsPerFloor": 12,
+      "carpetMinSqft": 448,
+      "carpetMaxSqft": 1611,
+      "floorPlanMediaId": null,
+      "sort": 4
+    },
+    {
+      "id": "floor-regalia-5",
+      "projectId": "prj-regalia",
+      "floorFrom": "10",
+      "floorTo": "10",
+      "unitKind": "office",
+      "unitsPerFloor": 11,
+      "carpetMinSqft": 396,
+      "carpetMaxSqft": 1539,
+      "floorPlanMediaId": null,
+      "sort": 5
+    },
+    {
+      "id": "floor-regalia-6",
+      "projectId": "prj-regalia",
+      "floorFrom": "11",
+      "floorTo": "12A",
+      "unitKind": "office",
+      "unitsPerFloor": 12,
+      "carpetMinSqft": 448,
+      "carpetMaxSqft": 1503,
+      "floorPlanMediaId": null,
+      "sort": 6
+    },
+    {
+      "id": "floor-regalia-7",
+      "projectId": "prj-regalia",
+      "floorFrom": "14",
+      "floorTo": "15",
+      "unitKind": "office",
+      "unitsPerFloor": 2,
+      "carpetMinSqft": 3594,
+      "carpetMaxSqft": 4604,
+      "floorPlanMediaId": null,
+      "sort": 7
+    },
+    {
+      "id": "floor-regalia-8",
+      "projectId": "prj-regalia",
+      "floorFrom": "16",
+      "floorTo": "16",
+      "unitKind": "office",
+      "unitsPerFloor": 8,
+      "carpetMinSqft": 917,
+      "carpetMaxSqft": 1443,
+      "floorPlanMediaId": null,
+      "sort": 8
+    },
+    {
+      "id": "floor-regalia-9",
+      "projectId": "prj-regalia",
+      "floorFrom": "17",
+      "floorTo": "17",
+      "unitKind": "office",
+      "unitsPerFloor": 2,
+      "carpetMinSqft": 4370,
+      "carpetMaxSqft": 4794,
+      "floorPlanMediaId": null,
+      "sort": 9
+    },
+    {
+      "id": "floor-regalia-10",
+      "projectId": "prj-regalia",
+      "floorFrom": "19",
+      "floorTo": "19",
+      "unitKind": "office",
+      "unitsPerFloor": 5,
+      "carpetMinSqft": 934,
+      "carpetMaxSqft": 4768,
+      "floorPlanMediaId": null,
+      "sort": 10
+    },
+    {
+      "id": "floor-regalia-11",
+      "projectId": "prj-regalia",
+      "floorFrom": "20",
+      "floorTo": "23",
+      "unitKind": "office",
+      "unitsPerFloor": 2,
+      "carpetMinSqft": 3821,
+      "carpetMaxSqft": 4856,
+      "floorPlanMediaId": null,
+      "sort": 11
+    },
+    {
+      "id": "floor-regalia-12",
+      "projectId": "prj-regalia",
+      "floorFrom": "24",
+      "floorTo": "24",
+      "unitKind": "office",
+      "unitsPerFloor": 1,
+      "carpetMinSqft": 9869,
+      "carpetMaxSqft": 9869,
+      "floorPlanMediaId": null,
+      "sort": 12
+    },
+    {
+      "id": "floor-regalia-13",
+      "projectId": "prj-regalia",
+      "floorFrom": "25",
+      "floorTo": "29",
+      "unitKind": "office",
+      "unitsPerFloor": 8,
+      "carpetMinSqft": 549,
+      "carpetMaxSqft": 1611,
+      "floorPlanMediaId": null,
+      "sort": 13
+    }
+  ],
+  "projectAmenities": [
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": "am-pool",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": "am-club",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": "am-cctv",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Kids pool"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Pool deck"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Multi-purpose hall"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Table tennis"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Pool table"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Activity room"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Activity lawn"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Canopy garden"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Alcove garden"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Island plaza"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Alfresco deck"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Entry plaza"
+    },
+    {
+      "projectId": "prj-sobha-dream-heights",
+      "amenityId": null,
+      "customLabel": "Water curtain"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": "am-gym",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": "am-biz",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": "am-park",
+      "customLabel": null
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Triple-height entrance"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Cafeteria"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Canteen and kitchen"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Banquet hall"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "3 conference rooms"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Daycare"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Relaxation room"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "First-aid room"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Sky garden"
+    },
+    {
+      "projectId": "prj-regalia",
+      "amenityId": null,
+      "customLabel": "Lawns"
+    }
+  ],
+  "nearbyPlaces": [
+    {
+      "id": "np-sobha-dream-heights-metro",
+      "projectId": "prj-sobha-dream-heights",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 1.6,
+      "travelTimeMin": null,
+      "lat": 23.15335,
+      "lng": 72.68558,
+      "distanceSource": "openstreetmap"
+    },
+    {
+      "id": "np-regalia-metro",
+      "projectId": "prj-regalia",
+      "name": "GIFT City Metro Station",
+      "category": "metro",
+      "distanceKm": 2.2,
+      "travelTimeMin": null,
+      "lat": 23.15335,
+      "lng": 72.68558,
+      "distanceSource": "openstreetmap"
+    }
+  ],
+  "availability": {
+    "prj-sobha-dream-heights": {
+      "cfg-sobha-1": 0,
+      "cfg-sobha-2": 1
+    },
+    "prj-regalia": {
+      "cfg-regalia-shop": 5,
+      "cfg-regalia-office": 45
+    }
+  }
+}

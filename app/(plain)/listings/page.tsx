@@ -7,6 +7,7 @@ import {
   getDeveloperRepository,
   getProjectRepository,
 } from '@/data';
+import { ModeChips } from '@/components/blocks/mode-chips';
 import { BackHeader } from '@/components/layout/back-header';
 import { ActiveFilters } from '@/components/listings/active-filters';
 import { FiltersButton } from '@/components/listings/filters-button';
@@ -25,6 +26,7 @@ import {
 } from '@/lib/listings-params';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
+import type { Mode } from '@/data';
 
 type Props = { searchParams: Promise<RawParams> };
 
@@ -72,6 +74,16 @@ export default async function ListingsPage({ searchParams }: Props) {
     ]),
   );
   const clear = p.mode === 'commercial' ? '/listings?mode=commercial' : '/listings';
+  // Switching side keeps what means the same on both; budgets, sizes and types do not.
+  const modeHref = (mode: Mode) =>
+    listingsHref({
+      ...parseListingsParams({ mode }),
+      q: p.q,
+      stages: p.stages,
+      blockSlugs: p.blockSlugs,
+      developerSlug: p.developerSlug,
+      sort: p.sort,
+    });
 
   return (
     <>
@@ -81,6 +93,10 @@ export default async function ListingsPage({ searchParams }: Props) {
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-md">
           {p.mode === 'commercial' ? 'Commercial' : 'Residential'} projects in GIFT City
         </h1>
+
+        <div className="lg:mt-md">
+          <ModeChips mode={p.mode} hrefFor={modeHref} />
+        </div>
 
         {/* One toolbar: how many, then the two ways to change the list. */}
         <div className="mt-sm flex flex-wrap items-center justify-between gap-sm border-b border-outline-variant pb-sm">

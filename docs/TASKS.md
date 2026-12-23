@@ -2,12 +2,11 @@
 
 ## Resume here
 
-**Start here next session:** step 1, "real projects". Load Sobha Dream Heights and Regalia from
-`screens/research/*.draft.json` (local only) plus GujRERA, **compute each metro distance along the roads**
-(below), and build the commercial floor-group table on the project page. Confirm with the user first.
-After that: 3A-2 (stored leads, consent log, verified session, private files).
+**Start here next session:** step 1 ("real projects") is built and waiting for the user's review
+(questions under step 1 below). After that: 3A-2 (stored leads, consent log, verified session,
+private files).
 
-Everything up to the home lines and metro distance on cards is committed; nothing is pushed.
+Step 1, the lead storage and the day's UI changes are not committed. Nothing is pushed.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
 
 To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
@@ -48,10 +47,26 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
       Script: `screens/research/scripts/route.mjs`.
 - [ ] Later (user, 2026-12-23): "a short explanation page for these terminologie specific to gift city, its
       zones and rules and etc or showing those things in the i btn, but thats for future"
-- [ ] Commercial project page: floor-group table (floors, use, units per floor, carpet) with plans on tap
+- [ ] Step 1, real projects (user, 2026-12-23: "continue with step 1")
+  - [x] Load Sobha Dream Heights and Regalia from the drafts and GujRERA, next to the samples
+        (`data/real/`; 7 projects now). Not committed.
+  - [x] Metro distance along the roads for both (1.6 km and 2.2 km), `bun run metro:route`,
+        OpenStreetMap credited on the project page
+  - [x] Commercial project page: floor-group table (floors, use, units per floor, carpet) with plans on tap
+        (Regalia has no plan images yet; a sample tower shows the tap with a placeholder)
+  - [ ] User to confirm: offers (sale and rent / lease), Regalia "under construction" (its filing says
+        100% built), and whether brochure floor plans may be shown
 - [ ] 3A-2 Real one-time codes, verified session, consent log, stored leads, private files. Codes later:
       WhatsApp setup is pending (user, 2026-12-23).
-- [ ] 3A-3 Later: send leads to a CRM endpoint. No Adflow (user, 2026-12-23).
+  - [x] Store leads and consent in the database (user, 2026-12-23: "rn only store them in db"). Not committed.
+  - [ ] With the real code: signed server session, "My enquiries" read from the database
+  - [ ] Private brochure and price sheet files
+- [ ] 3A-3 Later: send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
+      Send the stored "pending" leads first. Brief for the CRM developer given in chat 2026-12-23:
+      POST leads, POST site visits, status webhook back, lead search, opt-out, erasure, health; later
+      visit change, call/WhatsApp taps, visit slots, advisors, inventory and prices.
+      The format follows the CRM's schema where it differs (user, 2026-12-23): map in the sending step.
+      Waiting: brief sent; the user will say when the endpoints are live.
 - [ ] 3B Admin screens (with sign-in) to add, review and publish projects and upload files.
 - [ ] 3C Bulk data: GujRERA import, brochure reading, real photos, plans and maps.
 - [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain, backups.
@@ -104,6 +119,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Phase 2 committed. The site now runs on a local database and looks the same; cards are one size.
 - Residential and Commercial each show and filter only their own units; rent in one, lease in the other.
 - Phase 3 work committed.
+- SOBHA Dream Heights and Regalia show as real projects, with walking distance to the metro and a
+  floor-by-floor table for Regalia. Not committed.
+- Fixed: a running dev server failed on every page after a database column was added.
+- Cards outline and lift on hover; Listings has a Residential / Commercial switch.
+- Visit bookings and downloads are saved in the database with the consent given.
 
 ### 2026-12-22
 

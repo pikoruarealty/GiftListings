@@ -7,6 +7,8 @@ import { pluralise } from '@/lib/format';
 import { blockPlaceholder } from '@/lib/placeholders';
 import type { RegZoneTag } from '@/lib/rules/reg-zone';
 import type { BlockSummary, Mode } from '@/data/types';
+import { CARD_HOVER } from '@/components/ui/card-hover';
+import { cn } from '@/lib/utils';
 
 /** Block card. `tag` is the zone its projects agree on, and is null in Residential mode. */
 export function BlockCard({
@@ -19,7 +21,12 @@ export function BlockCard({
   tag: RegZoneTag | null;
 }) {
   return (
-    <article className="relative flex w-44 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-primary lg:w-auto">
+    <article
+      className={cn(
+        'relative flex w-44 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest lg:w-auto',
+        CARD_HOVER,
+      )}
+    >
       <ProjectImage
         media={{
           // MOCK-DATA: stand-in block picture.

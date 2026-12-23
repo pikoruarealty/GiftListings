@@ -1,0 +1,96 @@
+import { LayoutPanelTop } from 'lucide-react';
+import { AreaRange } from '@/components/ui/area-text';
+import { floorRangeLabel } from '@/lib/floors';
+import { unitGroup } from '@/lib/project';
+import { cn } from '@/lib/utils';
+import type { FloorGroup, MediaItem } from '@/data/types';
+
+const HEAD = 'py-sm pr-sm text-left align-bottom text-label-md font-normal text-on-surface-variant';
+const CELL = 'py-sm pr-sm align-middle';
+
+/**
+ * A commercial building floor by floor: which floors, what use, how many units on each and their
+ * carpet areas. The plan column appears only when some row has a drawing.
+ */
+export function FloorTable({
+  groups,
+  plans,
+  onOpenPlan,
+}: {
+  groups: FloorGroup[];
+  plans: MediaItem[];
+  onOpenPlan: (plan: MediaItem, title: string) => void;
+}) {
+  const planOf = (g: FloorGroup) => plans.find((m) => m.id === g.floorPlanMediaId);
+  const hasPlans = groups.some(planOf);
+
+  return (
+    <div className="flex flex-col gap-xs">
+      <h3 id="floor-table" className="text-title-lg text-on-surface">
+        Floor by floor
+      </h3>
+      <table aria-labelledby="floor-table" className="w-full text-body-md text-on-surface">
+        <thead>
+          <tr className="border-b border-outline">
+            <th scope="col" className={HEAD}>
+              Floors
+            </th>
+            <th scope="col" className={HEAD}>
+              Use
+            </th>
+            <th scope="col" className={cn(HEAD, 'text-right')}>
+              Units per floor
+            </th>
+            <th scope="col" className={cn(HEAD, 'pl-sm')}>
+              Carpet area
+            </th>
+            {hasPlans ? (
+              <th scope="col" className="w-[44px]">
+                <span className="sr-only">Floor plan</span>
+              </th>
+            ) : null}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-outline-variant">
+          {groups.map((g) => {
+            const floors = floorRangeLabel(g.floorFrom, g.floorTo);
+            const plan = planOf(g);
+            return (
+              <tr key={g.id} className="h-[44px]">
+                <th scope="row" className={cn(CELL, 'text-left font-semibold tabular-nums')}>
+                  {floors}
+                </th>
+                {/* The same short names as the chips above. */}
+                <td className={CELL}>
+                  {unitGroup({ unitKind: g.unitKind, bedrooms: null, label: '', offerModes: [] })}
+                </td>
+                <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor}</td>
+                <td className={cn(CELL, 'pl-sm tabular-nums')}>
+                  <AreaRange min={g.carpetMinSqft} max={g.carpetMaxSqft} />
+                </td>
+                {hasPlans ? (
+                  <td className="relative">
+                    {plan ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPlan(plan, `Floors ${floors}`)}
+                        aria-label={`Floor plan, floors ${floors}`}
+                        title="Floor plan"
+                        className="inline-flex size-[44px] items-center justify-center rounded-full text-primary hover:bg-primary-tint"
+                      >
+                        <LayoutPanelTop className="size-5" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </td>
+                ) : null}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="text-label-md text-on-surface-variant">
+        Unit counts and carpet areas as registered with GujRERA.
+      </p>
+    </div>
+  );
+}

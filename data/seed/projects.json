@@ -361,6 +361,32 @@
       "sort": 2
     }
   ],
+  "floorGroups": [
+    {
+      "id": "floor-ifsc-1",
+      "projectId": "prj-ifsc",
+      "floorFrom": "2",
+      "floorTo": "11",
+      "unitKind": "office",
+      "unitsPerFloor": 12,
+      "carpetMinSqft": 1200,
+      "carpetMaxSqft": 1200,
+      "floorPlanMediaId": "med-ifsc-fp",
+      "sort": 1
+    },
+    {
+      "id": "floor-ifsc-2",
+      "projectId": "prj-ifsc",
+      "floorFrom": "12",
+      "floorTo": "23",
+      "unitKind": "full_floor_plate",
+      "unitsPerFloor": 1,
+      "carpetMinSqft": 14500,
+      "carpetMaxSqft": 14500,
+      "floorPlanMediaId": null,
+      "sort": 2
+    }
+  ],
   "configurations": [
     {
       "id": "cfg-sky-2",

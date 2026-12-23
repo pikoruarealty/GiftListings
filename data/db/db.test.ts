@@ -12,6 +12,7 @@ import { loadMockCatalog, mockCatalog } from '../mock/catalog';
 import { isValidMockToken, issueMockToken } from '../mock/token';
 import type { Mode, ProjectQuery } from '../types';
 import { getDb } from './client';
+import { createDbLeadStore } from './leads';
 import { loadDbCatalog } from './load';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
@@ -160,6 +161,65 @@ describe.skipIf(!process.env.DATABASE_URL)('database catalogue', () => {
       expect(await database.projects.getBySlug('test-draft')).toBeNull();
     } finally {
       await db.delete(t.projects).where(eq(t.projects.id, id));
+    }
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
+  // A number no one holds: 90000 00000 is kept for this test and its rows are removed.
+  const phone = '+919000000000';
+  const lead = {
+    token: issueMockToken(phone, 60_000),
+    projectId: seedUuid('prj-skyline'),
+    projectSlug: 'aurelia-skyline-residences',
+    projectName: 'Aurelia Skyline Residences',
+    configurationIds: [],
+    configurationLabels: [],
+    email: null,
+    consent: {
+      purpose: 'enquiry' as const,
+      consentTextVersion: 'test',
+      acceptedAt: new Date().toISOString(),
+      pageUrl: '/',
+    },
+    attribution: { utmSource: 'test' },
+  };
+
+  it('keeps one person per number, each consent, and a reference per lead', async () => {
+    const { db } = getDb();
+    const mine = eq(t.customers.phoneE164, phone);
+    await db.delete(t.customers).where(mine);
+    const store = createDbLeadStore();
+    const context = { userAgent: 'test' };
+    try {
+      const visit = await store.saveSiteVisit(
+        { ...lead, name: 'Test', scheduledAt: '2026-12-30T11:00:00+05:30', notes: null },
+        context,
+      );
+      const download = await store.saveEnquiry(
+        { ...lead, kind: 'brochure', name: null, message: null },
+        context,
+      );
+      expect(visit.reference).toMatch(/^SV-\d{4,}$/);
+      expect(download.reference).toMatch(/^GL-\d{4,}$/);
+
+      const people = await db.select().from(t.customers).where(mine);
+      expect(people).toHaveLength(1);
+      // The download gave no name; the one from the visit stays. A test code verifies nobody.
+      expect(people[0]).toMatchObject({ name: 'Test', phoneVerifiedAt: null });
+      const byCustomer = people[0]!.id;
+      const consents = await db
+        .select()
+        .from(t.consentLog)
+        .where(eq(t.consentLog.customerId, byCustomer));
+      expect(consents).toHaveLength(2);
+      const [stored] = await db
+        .select()
+        .from(t.enquiries)
+        .where(eq(t.enquiries.customerId, byCustomer));
+      expect(stored).toMatchObject({ status: 'new', crmSyncStatus: 'pending', utmSource: 'test' });
+    } finally {
+      await db.delete(t.customers).where(mine);
     }
   });
 });

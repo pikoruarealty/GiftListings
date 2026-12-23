@@ -135,6 +135,20 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
           ))}
         </ul>
       ) : null}
+      {project.nearbyPlaces.some((p) => p.distanceSource === 'openstreetmap') ? (
+        <p className="text-label-md text-on-surface-variant">
+          Metro distance is a walking route along roads, from the middle of the plot. Map data{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            © OpenStreetMap contributors
+          </a>
+          .
+        </p>
+      ) : null}
       <Link
         href={`/blocks/${project.block.slug}`}
         className="inline-flex min-h-[44px] items-center gap-xs self-start text-label-lg text-primary hover:underline"

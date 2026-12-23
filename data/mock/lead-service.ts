@@ -1,6 +1,7 @@
-// MOCK-DATA: leads stay in the browser and reach nobody. Replace before launch.
+// MOCK-DATA: the visitor's own list is kept in the browser, and nothing sends a lead to anyone.
+// Replace before launch.
 import type { LeadService } from '../repositories/lead-service';
-import type { EnquiryRecord } from '../types';
+import type { EnquiryInput, EnquiryRecord, SiteVisitInput } from '../types';
 import { isValidMockToken, UnverifiedError } from './token';
 
 const KEY = 'gift_listings_mock_enquiries_v1';
@@ -41,11 +42,27 @@ function push(phone: string, record: EnquiryRecord): void {
   write(store);
 }
 
-export const mockLeadService: LeadService = {
+interface Saved {
+  id: string;
+  reference: string;
+}
+
+/** Stores a lead somewhere lasting. Null means there is nowhere to store it. */
+export interface LeadSink {
+  enquiry(input: EnquiryInput): Promise<Saved | null>;
+  siteVisit(input: SiteVisitInput): Promise<Saved | null>;
+}
+
+/**
+ * The list "My enquiries" shows is kept in the browser. With a sink, each lead is also stored
+ * there first, and a lead that cannot be stored fails rather than looking sent.
+ */
+export const createMockLeadService = (sink?: LeadSink): LeadService => ({
   async submitEnquiry(input) {
     if (!isValidMockToken(input.token)) throw new UnverifiedError();
-    const id = `enq-${Date.now()}`;
-    const ref = reference('GL');
+    const saved = await sink?.enquiry(input);
+    const id = saved?.id ?? `enq-${Date.now()}`;
+    const ref = saved?.reference ?? reference('GL');
     push(input.token.phoneE164, {
       id,
       reference: ref,
@@ -64,8 +81,9 @@ export const mockLeadService: LeadService = {
 
   async requestSiteVisit(input) {
     if (!isValidMockToken(input.token)) throw new UnverifiedError();
-    const id = `visit-${Date.now()}`;
-    const ref = reference('SV');
+    const saved = await sink?.siteVisit(input);
+    const id = saved?.id ?? `visit-${Date.now()}`;
+    const ref = saved?.reference ?? reference('SV');
     push(input.token.phoneE164, {
       id,
       reference: ref,
@@ -86,4 +104,6 @@ export const mockLeadService: LeadService = {
     if (!isValidMockToken(token)) throw new UnverifiedError();
     return read()[token.phoneE164] ?? [];
   },
-};
+});
+
+export const mockLeadService = createMockLeadService();
