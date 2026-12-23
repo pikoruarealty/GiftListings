@@ -617,5 +617,41 @@
       "cfg-regalia-shop": 5,
       "cfg-regalia-office": 45
     }
-  }
+  },
+  "media": [
+    {
+      "id": "med-sobha-brochure",
+      "projectId": "prj-sobha-dream-heights",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/private/sobha-dream-heights-brochure.pdf",
+      "title": "Brochure",
+      "altText": "Brochure for SOBHA Dream Heights",
+      "sort": 1,
+      "accessTier": "otp",
+      "isArtistImpression": false,
+      "capturedOn": null,
+      "width": 595,
+      "height": 842
+    },
+    {
+      "id": "med-regalia-brochure",
+      "projectId": "prj-regalia",
+      "towerId": null,
+      "configurationId": null,
+      "kind": "brochure",
+      "category": null,
+      "url": "/private/regalia-brochure.pdf",
+      "title": "Brochure",
+      "altText": "Brochure for Regalia",
+      "sort": 1,
+      "accessTier": "otp",
+      "isArtistImpression": false,
+      "capturedOn": null,
+      "width": 1191,
+      "height": 595
+    }
+  ]
 }

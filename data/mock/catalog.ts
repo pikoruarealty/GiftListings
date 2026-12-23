@@ -41,7 +41,7 @@ export const mockCatalog: Catalog = buildCatalog({
     ...real.nearbyPlaces,
   ],
   faqs: contentSeed.faqs,
-  media: contentSeed.media,
+  media: [...contentSeed.media, ...real.media],
   documents: contentSeed.documents,
   paymentPlans: contentSeed.paymentPlans,
   paymentPlanProjects: contentSeed.paymentPlanProjects,

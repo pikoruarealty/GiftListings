@@ -20,3 +20,7 @@ next-env.d.ts
 
 # Stitch reference exports (large, fetched on demand)
 screens/
+
+# Developers' files and uploads: served by signed link, never committed. One placeholder is.
+private-files/*
+!private-files/brochure.svg
