@@ -33,22 +33,18 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - [x] Cards one size: two fixed rows for sizes in place of unit boxes
 - [x] Standalone PropCompare modules copied with their tests: GujRERA reader, SMS and WhatsApp sending, log
       redaction, rate limit, units (not wired up). Still to port with their step: brochure reader (needs its
-      tables, `pdf-lib`, `sharp`, OpenRouter key), private file storage (needs the S3 package), code limits
-      stored in the database.
+      tables, `pdf-lib`, `sharp`, OpenRouter key), file storage in the cloud if one server is not enough.
 - [x] Cards and filters count only the current side's units (a mixed project's offices no longer set its
       Residential price), one monthly line per card, size rows restyled
 - [x] Home lines, "GIFT SEZ" on SEZ homes, metro distance on cards
-- [ ] "that x meter from y loc should be accurately counted from maps according to roads" (user, 2026-12-23).
-      Today's distances are hand-typed samples. Route each project once on OpenStreetMap roads (walking), store
-      the result, credit OpenStreetMap, and spot-check a few by hand. Tested 2026-12-23 with
-      `routing.openstreetmap.de` (fair-use server, fine for a few one-off calls): Presente 377 m straight,
-      1,000 m by road; Sobha Dream Heights 1.3 km, 1.6 km. It starts from the plot's centre, not its gate.
-      Script: `screens/research/scripts/route.mjs`.
+- [x] "that x meter from y loc should be accurately counted from maps according to roads" (user, 2026-12-23):
+      real projects are routed by `bun run metro:route` and OpenStreetMap is credited. Sample projects keep
+      hand-typed figures. It starts from the plot's centre, not its gate; not yet spot-checked on the ground.
 - [ ] Later (user, 2026-12-23): "a short explanation page for these terminologie specific to gift city, its
       zones and rules and etc or showing those things in the i btn, but thats for future"
-- [ ] Step 1, real projects (user, 2026-12-23: "continue with step 1")
+- [x] Step 1, real projects (user, 2026-12-23: "continue with step 1")
   - [x] Load Sobha Dream Heights and Regalia from the drafts and GujRERA, next to the samples
-        (`data/real/`; 7 projects now). Not committed.
+        (`data/real/`; 7 projects now).
   - [x] Metro distance along the roads for both (1.6 km and 2.2 km), `bun run metro:route`,
         OpenStreetMap credited on the project page
   - [x] Commercial project page: floor-group table (floors, use, units per floor, carpet) with plans on tap
