@@ -33,7 +33,7 @@ export function AuthenticatorSetup({ alreadyOn }: { alreadyOn: boolean }) {
         <>
           <p className="text-body-md text-on-surface">
             The admin needs an authenticator app (Google Authenticator, Microsoft Authenticator or
-            similar). Enter your password to begin.
+            similar). Enter your password and press Continue: the QR code to scan comes next.
           </p>
           <Field label="Password" name="password" type="password" required />
         </>
