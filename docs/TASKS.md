@@ -2,8 +2,8 @@
 
 ## Resume here
 
-**Start here next session:** 3A-2 is done. Next is 3B (admin screens): ask how PIKORUA signs in.
-Step 1 ("real projects") still has questions for the user (under step 1 below).
+**Start here next session:** building 3B (admin) then 3C (ingestion), phase by phase, committing each.
+The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Everything is committed with no AI credit; push after each phase once the repo has a remote.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
@@ -65,8 +65,19 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
       visit change, call/WhatsApp taps, visit slots, advisors, inventory and prices.
       The format follows the CRM's schema where it differs (user, 2026-12-23): map in the sending step.
       Waiting: brief sent; the user will say when the endpoints are live.
-- [ ] 3B Admin screens (with sign-in) to add, review and publish projects and upload files.
-- [ ] 3C Bulk data: GujRERA import, brochure reading, real photos, plans and maps.
+- [ ] 3B Admin (user, 2026-12-23: "email-password with authenticator using better auth, as used in
+      popcompare so you can get the admin panel modules from there"; "finish the whole data ingestion
+      pipeline and backend before we start uploading actual properties")
+  - [x] 3B-1 Sign-in: email and password plus authenticator app, backup codes, no sign-up, first-admin
+        script, admin shell
+  - [ ] Seeding must never wipe hand-added projects; database tests use their own database
+  - [ ] 3B-2 Projects and developers: add, edit, units, amenities, publish and unpublish
+  - [ ] 3B-3 Files: brochure and price sheet (private), photos and floor plans
+- [ ] 3C Ingestion
+  - [ ] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
+        metro distance) as a draft
+  - [ ] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
+  - [ ] 3C-3 Read a brochure with AI into draft fields for review (needs an OpenRouter key: paid)
 - [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain, backups.
 - [ ] Later: Google Maps place search (paid key), land-record checks (never private owners' records),
       "Compare" link to PropCompare.

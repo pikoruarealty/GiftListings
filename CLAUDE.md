@@ -105,7 +105,7 @@ public/placeholders/ clearly marked placeholder images
 ## Learned rules (do not regress)
 
 - Every link to a project or its gallery uses `components/ui/project-link` (opens a new tab). Search, filters and developer/block links stay in the same tab. Pass it `mode` where the list knows it: a mixed-use project page shows SEZ/DTA only when opened from Commercial.
-- A `next dev` server is often running on port 3000. Never `bun run build` into `.next`: use `NEXT_DIST_DIR=.next-verify` for build and start (port 3200), then `git checkout tsconfig.json` (the build rewrites it).
+- A `next dev` server is often running on port 3000. Never `bun run build` into `.next`: use `NEXT_DIST_DIR=.next-verify` for build and start (port 3200), then `git checkout tsconfig.json` and point `next-env.d.ts` back at `./.next/types` (the build rewrites both, or the type check fails on stale routes).
 - Load sheets with `next/dynamic` on first open: importing Astryx dialogs or fields eagerly doubled a page's JavaScript.
 - Horizontal scroll rows need `relative`, or `sr-only` text inside escapes and widens the page on phones.
 - Buttons are icon only, or icon with a short label, never text alone. Filter chips, tabs and toggles are the exception. WhatsApp is its logo (`components/ui/whatsapp-icon`) with a short label, "Chat" or "Chat with us"; logo alone only beside other icon buttons in tight rows (unit cards).
