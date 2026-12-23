@@ -25,6 +25,16 @@ Needed from the user (before launch):
 
 ## Open
 
+### Real properties (asked 2026-12-23) — plan waiting for the user's yes
+
+- [ ] 1. "first priorities is to get all the properties of rera, and i think there are about 48 of them":
+      one "bring in all" button that makes a draft for every GIFT City registration not already held;
+      find them by the plot on the map, not by name (a name-only search misses some, e.g. STELLA).
+- [ ] 2. "like propcompare where i upload a property and its rera number and then the details get extracted and
+      fetched": one "new project" screen taking a RERA number and a brochure together.
+- [ ] 3. "most of commercial properties wont be available on rera, so how do we proceed": publishing needs a
+      RERA registration today. Proposed: allow none with a stated reason (completed building, or lease only).
+
 ### Phase 3: backend and data (user, 2026-12-23: "lets start phase 3")
 
 Build our own backend in this repo, reusing PropCompare code. Database design:

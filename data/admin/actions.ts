@@ -15,11 +15,13 @@ import {
   text,
   ticked,
 } from '@/lib/admin-input';
+import { codeOf } from '@/lib/rera/gift';
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
-import { importFromRera } from './import';
+import { bringIn, findGiftCandidates, importFromRera } from './import';
+import type { BringInResult, GiftCandidate } from './import';
 import * as store from './projects';
 import { applyReading, readIntoSuggestion } from './reading';
 
@@ -176,7 +178,7 @@ export async function addReraAction(projectId: string, _: ActionState, form: For
     await store.addRera({
       projectId,
       registrationNo,
-      registrationCode: /\b([A-Z]{2,3}\d{5,6})\b/.exec(registrationNo)?.[1] ?? null,
+      registrationCode: codeOf(registrationNo),
       approvingAuthority: text(form, 'authority', 120),
       registeredOn: date(form, 'registeredOn', 'Registration date'),
       declaredCompletionDate: date(form, 'completion', 'Completion date'),
@@ -305,6 +307,32 @@ export async function importAction(_: ActionState, form: FormData) {
   });
   if (result.error) return result;
   redirect(`/admin/projects/${id}`);
+}
+
+export async function findGiftAction(): Promise<{
+  error: string | null;
+  found: GiftCandidate[];
+}> {
+  await requireAdmin();
+  try {
+    return { error: null, found: await findGiftCandidates() };
+  } catch (cause) {
+    console.error('district list failed', cause instanceof Error ? cause.message : cause);
+    return { error: 'GujRERA did not answer. Try again in a few minutes.', found: [] };
+  }
+}
+
+/** One project of "bring in all". Drafts are on no public page, so nothing is rebuilt. */
+export async function bringInAction(
+  projectId: string,
+  regNo: string,
+  blockNo: number | null,
+): Promise<BringInResult> {
+  await requireAdmin();
+  if (!/^\d{1,12}$/.test(projectId) || !/^PR\/GJ\//i.test(regNo) || regNo.length > 200) {
+    return { status: 'failed', message: 'That is not a GujRERA project.' };
+  }
+  return bringIn({ projectId, regNo }, blockNo);
 }
 
 export async function saveDeveloperAction(id: string | null, _: ActionState, form: FormData) {

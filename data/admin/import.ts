@@ -1,10 +1,12 @@
 /** Makes a draft project from GujRERA's public record. Money and people are never read. */
 import 'server-only';
-import { eq, like, or, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
 import { createGujreraAdapter, boundaryCentre } from '@/lib/rera/gujrera';
 import { acresOf, blockNoOf, floorRunsOf, projectTypeOf, unitTypesOf } from '@/lib/rera/draft';
 import { findNumberByCode, readUnitList, type ListedUnit } from '@/lib/rera/unit-list';
+import { readDistrictList, readPlotCentre } from '@/lib/rera/district';
+import { codeOf, hasGiftNumber, inGiftCity, isCode, worthChecking } from '@/lib/rera/gift';
 import type { ProjectType } from '../types';
 import type { RegulatorRecord } from '@/lib/rera/types';
 import { getDb } from '../db/client';
@@ -21,12 +23,12 @@ async function developerNamed(name: string): Promise<string> {
   return found?.id ?? saveDeveloper(null, { name, about: null, website: null });
 }
 
-async function lookUp(input: string): Promise<RegulatorRecord> {
-  const code = /^[A-Z]{2,3}\d{5,6}$/i.test(input) ? input.toUpperCase() : null;
+async function lookUp(input: string, knownProjectId?: string): Promise<RegulatorRecord> {
+  const code = isCode(input) ? input.toUpperCase() : null;
   try {
     const number = code ? await findNumberByCode(code) : input;
     if (!number) throw new InputError(`GujRERA lists no project in Gandhinagar with code ${code}.`);
-    return await createGujreraAdapter().lookupByRegistrationNumber(number);
+    return await createGujreraAdapter().lookupByRegistrationNumber(number, { knownProjectId });
   } catch (cause) {
     if (cause instanceof InputError) throw cause;
     // The adapter's own messages are written for this screen.
@@ -36,24 +38,39 @@ async function lookUp(input: string): Promise<RegulatorRecord> {
   }
 }
 
-export async function importFromRera(input: string, givenBlockNo: number | null) {
-  const record = await lookUp(input.trim());
-  const code = /\/([A-Z]{2,3}\d{5,6})\//.exec(`${record.registrationNumber}/`)?.[1] ?? null;
-  const [held] = await db()
-    .select({ id: t.reraRegistrations.projectId })
-    .from(t.reraRegistrations)
-    .where(
-      or(
-        eq(t.reraRegistrations.registrationNo, record.registrationNumber),
-        // The rest of a number differs between sources: the code is what identifies it.
-        ...(code ? [like(t.reraRegistrations.registrationNo, `%/${code}/%`)] : []),
-      ),
-    );
-  if (held)
-    throw new InputError(`That registration is already a project: /admin/projects/${held.id}`);
+/** The registration did not say which block it is on: a person has to. */
+class BlockNeeded extends InputError {}
+
+/** The projects already holding a registration, looked up by number and by its code. */
+async function heldRegistrations() {
+  const rows = await db()
+    .select({
+      projectId: t.reraRegistrations.projectId,
+      registrationNo: t.reraRegistrations.registrationNo,
+    })
+    .from(t.reraRegistrations);
+  const byKey = new Map<string, string>();
+  for (const row of rows) {
+    byKey.set(row.registrationNo.toUpperCase(), row.projectId);
+    const code = codeOf(row.registrationNo);
+    if (code) byKey.set(code, row.projectId);
+  }
+  return (registrationNo: string): string | null =>
+    byKey.get(registrationNo.toUpperCase()) ?? byKey.get(codeOf(registrationNo) ?? '') ?? null;
+}
+
+export async function importFromRera(
+  input: string,
+  givenBlockNo: number | null,
+  knownProjectId?: string,
+) {
+  const record = await lookUp(input.trim(), knownProjectId);
+  const code = codeOf(record.registrationNumber);
+  const held = (await heldRegistrations())(record.registrationNumber);
+  if (held) throw new InputError(`That registration is already a project: /admin/projects/${held}`);
 
   const blockNo = givenBlockNo ?? blockNoOf(record.address);
-  if (!blockNo) throw new InputError('The address does not say the block. Enter the block number.');
+  if (!blockNo) throw new BlockNeeded('The address does not say the block. Enter the block number.');
 
   const projectType = projectTypeOf(record.projectType);
   const units = await readUnitList(
@@ -97,6 +114,55 @@ export async function importFromRera(input: string, givenBlockNo: number | null)
   if (centre) await setMetro(id, centre.lat, centre.lng);
 
   return { id, units: units.length };
+}
+
+export interface GiftCandidate {
+  /** GujRERA's own id, which finds the project without a search. */
+  projectId: string;
+  regNo: string;
+  name: string;
+  /** The project already holding this registration. */
+  heldBy: string | null;
+}
+
+/** Every registration that could be in GIFT City, from GujRERA's district list. */
+export async function findGiftCandidates(): Promise<GiftCandidate[]> {
+  const [rows, held] = await Promise.all([readDistrictList(), heldRegistrations()]);
+  return rows.filter(worthChecking).map(({ projectId, regNo, name }) => ({
+    projectId,
+    regNo,
+    name,
+    heldBy: held(regNo),
+  }));
+}
+
+export type BringInResult =
+  | { status: 'added'; id: string }
+  | { status: 'outside' | 'no_map' | 'needs_block' }
+  | { status: 'failed'; message: string };
+
+/**
+ * One candidate of "bring in all": a draft if its plot is in GIFT City. It answers rather than
+ * throws, so one project that fails does not stop the rest.
+ */
+export async function bringIn(
+  candidate: { projectId: string; regNo: string },
+  blockNo: number | null,
+): Promise<BringInResult> {
+  try {
+    if (!hasGiftNumber(candidate.regNo)) {
+      const centre = await readPlotCentre(candidate.projectId);
+      if (!centre) return { status: 'no_map' };
+      if (!inGiftCity(centre)) return { status: 'outside' };
+    }
+    const { id } = await importFromRera(candidate.regNo, blockNo, candidate.projectId);
+    return { status: 'added', id };
+  } catch (cause) {
+    if (cause instanceof BlockNeeded) return { status: 'needs_block' };
+    if (cause instanceof InputError) return { status: 'failed', message: cause.message };
+    console.error('bring in failed', candidate.regNo, cause instanceof Error ? cause.message : cause);
+    return { status: 'failed', message: 'GujRERA did not answer. Press the button again later.' };
+  }
 }
 
 interface Details {

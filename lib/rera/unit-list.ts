@@ -20,7 +20,8 @@ const object = (v: unknown): Json | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : null;
 const pause = () => new Promise((done) => setTimeout(done, 300));
 
-async function call(path: string, body?: unknown): Promise<unknown> {
+/** One polite, timed request to GujRERA's public endpoints. */
+export async function gujreraCall(path: string, body?: unknown): Promise<unknown> {
   const res = await legacyTlsFetch(`${ORIGIN}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
@@ -38,7 +39,7 @@ async function call(path: string, body?: unknown): Promise<unknown> {
 /** The registration number that carries this code ("CAA10420"), from the district's list. */
 export async function findNumberByCode(code: string): Promise<string | null> {
   const list = object(
-    await call('/dashboard/get-district-wise-projectlist/0/0/all/Gandhinagar/all'),
+    await gujreraCall('/dashboard/get-district-wise-projectlist/0/0/all/Gandhinagar/all'),
   );
   const rows = Array.isArray(list?.data) ? list.data : [];
   const hit = rows.find((r) => String(object(r)?.regNo ?? '').includes(`/${code}/`));
@@ -48,7 +49,7 @@ export async function findNumberByCode(code: string): Promise<string | null> {
 export async function readUnitList(projectId: string, blocks: string[]): Promise<ListedUnit[]> {
   if (!/^\d{1,12}$/.test(projectId)) return [];
   const quarter = object(
-    object(await call(`/quarter/public/get-qtr-form-details/${projectId}`))?.data,
+    object(await gujreraCall(`/quarter/public/get-qtr-form-details/${projectId}`))?.data,
   );
   const formThreeId = Number(quarter?.formThreeId);
   if (!Number.isInteger(formThreeId)) return [];
@@ -56,7 +57,7 @@ export async function readUnitList(projectId: string, blocks: string[]): Promise
   for (const block of blocks) {
     await pause();
     const body = object(
-      await call('/formthree/public/get-inv-details-for-view', { blockName: block, formThreeId }),
+      await gujreraCall('/formthree/public/get-inv-details-for-view', { blockName: block, formThreeId }),
     );
     for (const entry of Array.isArray(body?.data) ? body.data : []) {
       const row = object(entry);

@@ -17,6 +17,8 @@ describe('GujRERA draft', () => {
     expect(projectTypeOf('Mixed Development')).toBe('mixed');
     expect(blockNoOf('Building No. 41E And 41F, Block 41, Zone 4')).toBe(41);
     expect(blockNoOf('Regalia, Plot No. 56C, Behind Gift Tower-2')).toBe(56);
+    expect(blockNoOf('Block No.41H, Zone-04, Road 4A')).toBe(41);
+    expect(blockNoOf('Block 2019 Road')).toBeNull();
     expect(blockNoOf('Gift City, Gandhinagar')).toBeNull();
   });
 

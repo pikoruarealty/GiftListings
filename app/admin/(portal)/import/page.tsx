@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react';
+import { BringInAll } from '@/components/admin/bring-in-all';
 import { ActionForm, Field } from '@/components/admin/form';
 import { Block, Page } from '@/components/admin/page';
 import { importAction } from '@/data/admin/actions';
@@ -17,7 +18,10 @@ export default async function ImportPage() {
       lead="Makes a draft from the public registration: name, developer, unit sizes, floor table, location and the walking distance to the metro. Check everything before publishing: GujRERA does not say bedrooms, prices, amenities or what is on offer."
       width={640}
     >
-      <Block>
+      <Block title="Every GIFT City project">
+        <BringInAll />
+      </Block>
+      <Block title="One project">
         <ActionForm
           action={importAction}
           submit="Import as draft"
