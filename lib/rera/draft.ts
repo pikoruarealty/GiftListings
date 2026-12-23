@@ -25,7 +25,7 @@ export function projectTypeOf(text: string | null): ProjectType {
 /** The two-digit block from an address: "Block 41", "Block No.41G", or a plot such as "56C". */
 export function blockNoOf(address: string | null): number | null {
   const found =
-    /block\s*(?:no\.?)?\s*-?\s*(\d{2})(?!\d)/i.exec(address ?? '') ??
+    /block[\s:.\-]*(?:no\.?)?[\s:.\-]*(\d{2})(?!\d)/i.exec(address ?? '') ??
     /(?:plot|building)s?\s*(?:no\.?)?\s*-?\s*(\d{2})\s*-?\s*[A-Z]\b/i.exec(address ?? '');
   return found ? Number(found[1]) : null;
 }

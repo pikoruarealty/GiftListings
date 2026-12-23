@@ -156,6 +156,7 @@ describe('GujRERA adapter — a full record', () => {
     });
     expect(record.details?.planPassingAuthority).toBe('AUDA');
     expect(displayCase('the kimana towers')).toBe('The Kimana Towers');
+    expect(displayCase('WTC GIFT  TOWER II')).toBe('WTC GIFT Tower II');
   });
 
   it('reads what else the registration says, without turning it into counts', async () => {

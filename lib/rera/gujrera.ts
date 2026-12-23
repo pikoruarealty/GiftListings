@@ -128,7 +128,11 @@ export const pinCodeOf = (value: unknown): string | null => {
 /** Initialisms GujRERA uses as names or authority labels, where changing case
  * would make the actual name harder to recognise. Registration numbers and
  * opaque values do not come through this helper. */
-const DISPLAY_INITIALISMS = new Set(['AMC', 'AUDA', 'BHK', 'GIDC', 'GJ', 'LLP', 'RERA']);
+const DISPLAY_INITIALISMS = new Set([
+  ...['AMC', 'AUDA', 'BHK', 'GIDC', 'GJ', 'LLP', 'RERA'],
+  // GIFT City's own, and the phase numbers in project names.
+  ...['ATS', 'DTA', 'GIFT', 'IFSC', 'II', 'III', 'IV', 'SEZ', 'WTC'],
+]);
 
 /** GujRERA mixes all-caps and title case in the same record. Its free text is
  * copied into the normalised record, so clean it at that boundary rather than
@@ -136,7 +140,7 @@ const DISPLAY_INITIALISMS = new Set(['AMC', 'AUDA', 'BHK', 'GIDC', 'GJ', 'LLP', 
 export const displayCase = (value: unknown): string | null => {
   const raw = text(value);
   if (raw === null) return null;
-  return raw.replace(/[A-Za-z]+/g, (word) => {
+  return raw.replace(/\s+/g, ' ').replace(/[A-Za-z]+/g, (word) => {
     const upper = word.toUpperCase();
     if (DISPLAY_INITIALISMS.has(upper)) return upper;
     return `${word.slice(0, 1).toUpperCase()}${word.slice(1).toLowerCase()}`;

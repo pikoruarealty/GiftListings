@@ -41,6 +41,12 @@ export async function readDistrictList(district = 'Gandhinagar'): Promise<Distri
 /** The middle of the plot as drawn on GujRERA's map, or null when none is drawn. */
 export async function readPlotCentre(projectId: string): Promise<RegulatorPoint | null> {
   if (!/^\d{1,12}$/.test(projectId)) return null;
-  const body = object(await gujreraCall(`/maplocation/public/getProjectLocations/${projectId}`));
+  const body = object(
+    await gujreraCall(`/maplocation/public/getProjectLocations/${projectId}`).catch((cause) => {
+      // GujRERA answers 400, not an empty list, for some registrations with no map.
+      if (cause instanceof Error && cause.message.endsWith('400')) return null;
+      throw cause;
+    }),
+  );
   return boundaryCentre(parseBoundary(body?.coordinates));
 }
