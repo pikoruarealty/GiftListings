@@ -1,47 +1,71 @@
-import Link from 'next/link';
-import { LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { signOutAction } from '@/data/auth/actions';
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { Building2, Download, FolderKanban, LogOut } from 'lucide-react';
+import { AppShell } from '@astryxdesign/core/AppShell';
+import { Button } from '@astryxdesign/core/Button';
+import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { SITE } from '@/lib/config/site';
 
 const LINKS = [
-  { href: '/admin', label: 'Projects' },
-  { href: '/admin/developers', label: 'Developers' },
-  { href: '/admin/import', label: 'Import' },
+  { href: '/admin', label: 'Projects', icon: FolderKanban },
+  { href: '/admin/developers', label: 'Developers', icon: Building2 },
+  { href: '/admin/import', label: 'Import', icon: Download },
 ];
 
-/** The bar above every signed-in admin screen. */
-export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+/** The frame of every signed-in admin screen: a side panel beside the page (a drawer on phones). */
+export function AdminShell({
+  email,
+  signOut,
+  children,
+}: {
+  email: string;
+  signOut: () => Promise<void>;
+  children: React.ReactNode;
+}) {
+  const path = usePathname();
+  // Project screens sit under Projects.
+  const current = (href: string) =>
+    href === '/admin' ? path === href || path.startsWith('/admin/projects') : path.startsWith(href);
+
   return (
-    <>
-      <header className="border-b border-outline-variant bg-surface-container-lowest">
-        <div className="mx-auto flex max-w-[64rem] flex-wrap items-center gap-x-lg px-lg py-sm">
-          <Link href="/admin" className="text-title-md text-primary">
-            {SITE.name} admin
-          </Link>
-          <nav aria-label="Admin" className="flex gap-md">
+    <AppShell
+      contentPadding={6}
+      sideNav={
+        <SideNav
+          collapsible
+          header={<SideNavHeading heading={SITE.name} subheading="Admin" headingHref="/admin" />}
+          footer={
+            <VStack gap={2}>
+              <Text type="supporting">{email}</Text>
+              <form action={signOut}>
+                <Button
+                  type="submit"
+                  label="Sign out"
+                  variant="ghost"
+                  icon={<LogOut aria-hidden="true" />}
+                />
+              </form>
+            </VStack>
+          }
+        >
+          <SideNavSection title="Manage" isHeaderHidden>
             {LINKS.map((l) => (
-              <Link
+              <SideNavItem
                 key={l.href}
+                label={l.label}
                 href={l.href}
-                className="inline-flex min-h-[44px] items-center text-label-lg text-on-surface hover:text-primary"
-              >
-                {l.label}
-              </Link>
+                icon={l.icon}
+                isSelected={current(l.href)}
+              />
             ))}
-          </nav>
-          <form action={signOutAction} className="ml-auto flex items-center gap-sm">
-            <span className="text-label-md text-on-surface-variant max-sm:sr-only">{email}</span>
-            <Button type="submit" variant="tertiary" className="px-sm">
-              <LogOut className="size-4" aria-hidden="true" />
-              Sign out
-            </Button>
-          </form>
-        </div>
-      </header>
-      <main id="main" className="mx-auto flex max-w-[64rem] flex-col gap-lg px-lg py-lg">
-        {children}
-      </main>
-    </>
+          </SideNavSection>
+        </SideNav>
+      }
+    >
+      <div id="main">{children}</div>
+    </AppShell>
   );
 }

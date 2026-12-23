@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { Plus } from 'lucide-react';
-import { LinkButton } from '@/components/ui/button';
+import { Page, PageLink } from '@/components/admin/page';
+import { ProjectsTable } from '@/components/admin/projects-table';
 import { listProjects } from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { formatDate } from '@/lib/format';
@@ -12,35 +12,27 @@ export default async function AdminHomePage() {
   await requireAdmin();
   const projects = await listProjects();
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-md">
-        <h1 className="text-headline-lg text-on-surface">Projects</h1>
-        <LinkButton href="/admin/projects/new">
-          <Plus className="size-4" aria-hidden="true" />
-          New project
-        </LinkButton>
-      </div>
-      <ul className="divide-y divide-outline-variant border-y border-outline-variant">
-        {projects.map((p) => (
-          <li key={p.id}>
-            <Link
-              href={`/admin/projects/${p.id}`}
-              className="flex min-h-[56px] flex-wrap items-center justify-between gap-x-lg py-sm hover:bg-primary-tint"
-            >
-              <span>
-                <span className="block text-title-sm text-on-surface">{p.name}</span>
-                <span className="text-label-md text-on-surface-variant">
-                  {p.developer} · {PROJECT_TYPE_LABEL[p.type]} · changed{' '}
-                  {formatDate(p.updatedAt.toISOString())}
-                </span>
-              </span>
-              <span className="text-label-md text-on-surface-variant">
-                {p.status === 'published' ? 'On the site' : 'Draft'}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <Page
+      title="Projects"
+      width="100%"
+      actions={
+        <PageLink
+          href="/admin/projects/new"
+          label="New project"
+          icon={<Plus aria-hidden="true" />}
+        />
+      }
+    >
+      <ProjectsTable
+        projects={projects.map((p) => ({
+          id: p.id,
+          name: p.name,
+          developer: p.developer,
+          type: PROJECT_TYPE_LABEL[p.type],
+          live: p.status === 'published',
+          changed: formatDate(p.updatedAt.toISOString()) ?? '',
+        }))}
+      />
+    </Page>
   );
 }

@@ -1,0 +1,177 @@
+'use client';
+
+/** The pieces every admin page is laid out with. */
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Link } from '@astryxdesign/core/Link';
+import { StackItem } from '@astryxdesign/core/Stack';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+
+export function Page({
+  title,
+  lead,
+  status,
+  back,
+  actions,
+  width = 960,
+  children,
+}: {
+  title: string;
+  lead?: string;
+  status?: { live: boolean; label: string };
+  back?: { href: string; label: string };
+  actions?: React.ReactNode;
+  /** 640 suits a form, 960 mixed content, '100%' a table. */
+  width?: number | '100%';
+  children: React.ReactNode;
+}) {
+  return (
+    <VStack gap={6} maxWidth={width}>
+      <VStack gap={2}>
+        {back ? (
+          <Link href={back.href}>
+            <HStack gap={1} vAlign="center">
+              <ArrowLeft size={16} aria-hidden="true" />
+              {back.label}
+            </HStack>
+          </Link>
+        ) : null}
+        <HStack gap={4} vAlign="start" wrap="wrap">
+          <StackItem size="fill">
+            <VStack gap={1}>
+              <Heading level={1}>{title}</Heading>
+              {status ? (
+                <HStack gap={2} vAlign="center">
+                  <StatusDot variant={status.live ? 'success' : 'neutral'} label={status.label} />
+                  <Text color="secondary">{status.label}</Text>
+                </HStack>
+              ) : null}
+              {lead ? <Text color="secondary">{lead}</Text> : null}
+            </VStack>
+          </StackItem>
+          {actions}
+        </HStack>
+      </VStack>
+      {children}
+    </VStack>
+  );
+}
+
+/** One self-contained group of settings. */
+export function Block({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <Card padding={5}>
+      <VStack gap={4}>
+        {title ? <Heading level={2}>{title}</Heading> : null}
+        {children}
+      </VStack>
+    </Card>
+  );
+}
+
+/** Fields side by side where there is room, one column where there is not. */
+export function Fields({ min = 240, children }: { min?: number; children: React.ReactNode }) {
+  return (
+    <Grid columns={{ minWidth: min, repeat: 'fill' }} gap={4}>
+      {children}
+    </Grid>
+  );
+}
+
+/** A link drawn as the page's main button. */
+export function PageLink({
+  href,
+  label,
+  icon,
+  quiet,
+}: {
+  href: string;
+  label: string;
+  icon?: React.ReactNode;
+  quiet?: boolean;
+}) {
+  return <Button href={href} label={label} icon={icon} variant={quiet ? 'secondary' : 'primary'} />;
+}
+
+/** A line of supporting text. */
+export function Note({ children }: { children: React.ReactNode }) {
+  return <Text color="secondary">{children}</Text>;
+}
+
+export function Words({ children }: { children: React.ReactNode }) {
+  return <Text>{children}</Text>;
+}
+
+/** One record in a list: what it is, then what can be done with it. */
+export function Line({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <HStack gap={4} vAlign="center" wrap="wrap">
+      <StackItem size="fill">
+        <VStack gap={0}>
+          <Text weight="semibold">{title}</Text>
+          {note ? <Text type="supporting">{note}</Text> : null}
+        </VStack>
+      </StackItem>
+      {children}
+    </HStack>
+  );
+}
+
+export function OpenLink({
+  href,
+  label,
+  newTab,
+}: {
+  href: string;
+  label: string;
+  newTab?: boolean;
+}) {
+  return (
+    <Link href={href} isExternalLink={newTab}>
+      {label}
+    </Link>
+  );
+}
+
+export function Stack({ children, gap = 4 }: { children: React.ReactNode; gap?: 2 | 3 | 4 | 6 }) {
+  return <VStack gap={gap}>{children}</VStack>;
+}
+
+/** A group that can be folded away, for long lists of the same thing. */
+export function Fold({
+  title,
+  open,
+  children,
+}: {
+  title: string;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Collapsible trigger={<Heading level={3}>{title}</Heading>} defaultIsOpen={!!open}>
+      <VStack gap={4} paddingBlock={3}>
+        {children}
+      </VStack>
+    </Collapsible>
+  );
+}
+
+export function Rule() {
+  return <Divider />;
+}

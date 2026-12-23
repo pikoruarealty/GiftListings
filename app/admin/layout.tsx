@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@/components/ui/astryx-styles';
 
 export const metadata: Metadata = {
   title: { default: 'Admin', template: '%s | Admin' },

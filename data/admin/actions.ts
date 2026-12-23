@@ -13,6 +13,7 @@ import {
   oneOf,
   parseSpecifications,
   text,
+  ticked,
 } from '@/lib/admin-input';
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
@@ -165,11 +166,7 @@ export async function deleteUnitAction(projectId: string, unitId: string) {
 
 export async function saveAmenitiesAction(id: string, _: ActionState, form: FormData) {
   return act(async () => {
-    await store.setAmenities(
-      id,
-      form.getAll('amenity').map(String),
-      lines(form, 'custom').slice(0, 40),
-    );
+    await store.setAmenities(id, ticked(form, 'amenity-'), lines(form, 'custom').slice(0, 40));
   });
 }
 
@@ -238,8 +235,7 @@ export async function brochurePagesAction(
   form: FormData,
 ) {
   return act(async () => {
-    const pages = form
-      .getAll('page')
+    const pages = ticked(form, 'page-')
       .map(Number)
       .filter((n) => Number.isInteger(n) && n > 0);
     const todo = oneOf(
@@ -270,7 +266,7 @@ export async function applyReadingAction(projectId: string, _: ActionState, form
       highlights: form.get('highlights') === 'on',
       specifications: form.get('specifications') === 'on',
       amenities: form.get('amenities') === 'on',
-      units: form.getAll('unit').map(Number),
+      units: ticked(form, 'unit-').map(Number),
     });
     return 'Copied. Check the project before publishing.';
   });

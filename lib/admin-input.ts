@@ -52,6 +52,11 @@ export function oneOf<T extends string>(
   return value;
 }
 
+/** The ids of ticked boxes named "<prefix><id>": each box needs its own name. */
+export function ticked(form: FormData, prefix: string): string[] {
+  return [...form.keys()].filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
+}
+
 /** One entry a line, blank lines dropped. */
 export function lines(form: FormData, name: string): string[] {
   return String(form.get(name) ?? '')

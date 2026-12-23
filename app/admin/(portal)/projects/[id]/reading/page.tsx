@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { ActionForm, Tick } from '@/components/admin/form';
+import { Block, Page, Words } from '@/components/admin/page';
 import { applyReadingAction } from '@/data/admin/actions';
 import { getProject } from '@/data/admin/projects';
 import { latestReading } from '@/data/admin/reading';
@@ -10,23 +9,6 @@ import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 
 export const metadata = { title: 'What the brochure says' };
 
-function Part({
-  name,
-  title,
-  children,
-}: {
-  name: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-xs border-b border-outline-variant pb-md">
-      <Tick name={name} label={`Use this ${title}`} />
-      <div className="text-body-md text-on-surface">{children}</div>
-    </section>
-  );
-}
-
 export default async function ReadingPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
@@ -34,61 +16,58 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
   if (!found) notFound();
 
   return (
-    <>
-      <Link
-        href={`/admin/projects/${id}`}
-        className="inline-flex items-center gap-xs text-label-lg text-primary"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Back to {found.project.name}
-      </Link>
-      <h1 className="text-headline-lg text-on-surface">What the brochure says</h1>
-      {!reading ? (
-        <p className="text-body-md text-on-surface-variant">
-          Nothing has been read yet. Use &quot;Read with AI&quot; on the brochure&apos;s pages.
-        </p>
-      ) : (
-        <>
-          <p className="max-w-[40rem] text-body-md text-on-surface-variant">
-            Read by {reading.model}. It can be wrong: check each part against the brochure and
-            GujRERA before using it. Unit types are added beside the ones already there.
-          </p>
-          <ActionForm action={applyReadingAction.bind(null, id)} submit="Copy the ticked parts">
-            {reading.overview ? (
-              <Part name="overview" title="overview">
-                {reading.overview}
-              </Part>
-            ) : null}
-            {reading.highlights.length ? (
-              <Part name="highlights" title="list of highlights">
-                {reading.highlights.join(' · ')}
-              </Part>
-            ) : null}
-            {reading.amenities.length ? (
-              <Part name="amenities" title="list of amenities">
-                {reading.amenities.join(' · ')}
-              </Part>
-            ) : null}
-            {reading.specifications.length ? (
-              <Part name="specifications" title="specification">
-                {reading.specifications.map((g) => (
-                  <p key={g.title}>
-                    <strong>{g.title}:</strong> {g.lines.join('; ')}
-                  </p>
-                ))}
-              </Part>
-            ) : null}
-            {reading.units.map((u, i) => (
-              <Tick
-                key={`${u.label}-${i}`}
-                name="unit"
-                value={i}
-                label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.carpetSqft} sq ft carpet${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}`}
-              />
-            ))}
-          </ActionForm>
-        </>
-      )}
-    </>
+    <Page
+      title="What the brochure says"
+      lead={
+        reading
+          ? `Read by ${reading.model}. It can be wrong: check each part against the brochure and GujRERA before using it. Unit types are added beside the ones already there.`
+          : 'Nothing has been read yet. Use "Read with AI" on the brochure\'s pages.'
+      }
+      back={{ href: `/admin/projects/${id}`, label: found.project.name }}
+    >
+      {reading ? (
+        <ActionForm action={applyReadingAction.bind(null, id)} submit="Copy the ticked parts">
+          {reading.overview ? (
+            <Block>
+              <Tick name="overview" label="Use this overview" />
+              <Words>{reading.overview}</Words>
+            </Block>
+          ) : null}
+          {reading.highlights.length ? (
+            <Block>
+              <Tick name="highlights" label="Use this list of highlights" />
+              <Words>{reading.highlights.join(' · ')}</Words>
+            </Block>
+          ) : null}
+          {reading.amenities.length ? (
+            <Block>
+              <Tick name="amenities" label="Use this list of amenities" />
+              <Words>{reading.amenities.join(' · ')}</Words>
+            </Block>
+          ) : null}
+          {reading.specifications.length ? (
+            <Block>
+              <Tick name="specifications" label="Use this specification" />
+              {reading.specifications.map((g) => (
+                <Words key={g.title}>
+                  {g.title}: {g.lines.join('; ')}
+                </Words>
+              ))}
+            </Block>
+          ) : null}
+          {reading.units.length ? (
+            <Block title="Unit types">
+              {reading.units.map((u, i) => (
+                <Tick
+                  key={`${u.label}-${i}`}
+                  name={`unit-${i}`}
+                  label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.carpetSqft} sq ft carpet${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}`}
+                />
+              ))}
+            </Block>
+          ) : null}
+        </ActionForm>
+      ) : null}
+    </Page>
   );
 }

@@ -1,60 +1,69 @@
 'use client';
 
-import { useActionState, useId, useState } from 'react';
-import { Check, Eye, EyeOff } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-
 /**
- * Admin forms: plain inputs that post to a server action, so they need no state of their own.
- * The public site's fields are controlled ones; these are for staff and many fields at once.
+ * Admin form fields on Astryx. Astryx inputs are controlled; these keep their own value and put
+ * it under `name`, so a form posts straight to a server action.
  */
+import { useActionState, useState } from 'react';
+import { Check, Eye, EyeOff, Upload } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { FileInput } from '@astryxdesign/core/FileInput';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Selector } from '@astryxdesign/core/Selector';
+import { StackItem } from '@astryxdesign/core/Stack';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
 
-const INPUT =
-  'w-full rounded-md border border-outline bg-surface-container-lowest px-sm text-body-md text-on-surface';
+type Value = string | number | null | undefined;
+
+interface FieldProps {
+  label: string;
+  name: string;
+  hint?: string;
+  type?: 'text' | 'email' | 'password' | 'url';
+  defaultValue?: Value;
+  required?: boolean;
+  inputMode?: 'text' | 'numeric' | 'decimal';
+  autoComplete?: string;
+}
 
 /** A password box always has the eye: what was typed can be checked before sending it. */
-export function Field({
-  label,
-  name,
-  hint,
-  className,
-  type,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label: string; name: string; hint?: string }) {
-  const id = useId();
+export function Field({ label, name, hint, type = 'text', defaultValue, ...props }: FieldProps) {
+  const [value, setValue] = useState(String(defaultValue ?? ''));
   const [shown, setShown] = useState(false);
   const secret = type === 'password';
-  const Icon = shown ? EyeOff : Eye;
+  const input = (
+    <TextInput
+      label={label}
+      htmlName={name}
+      description={hint}
+      type={secret && shown ? 'text' : type}
+      value={value}
+      onChange={(v) => setValue(v)}
+      isRequired={props.required}
+      inputMode={props.inputMode}
+      autoComplete={props.autoComplete}
+      width="100%"
+    />
+  );
+  if (!secret) return input;
   return (
-    // Not a wrapping label: the eye button would become part of the field's name.
-    <div className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
-      <label htmlFor={id} className="text-on-surface-variant">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          name={name}
-          type={secret && shown ? 'text' : type}
-          className={cn(INPUT, 'min-h-[44px]', secret && 'pr-[48px]')}
-          {...props}
-        />
-        {secret ? (
-          <button
-            type="button"
-            onClick={() => setShown(!shown)}
-            aria-label={shown ? 'Hide password' : 'Show password'}
-            aria-controls={id}
-            title={shown ? 'Hide password' : 'Show password'}
-            className="absolute top-0 right-0 inline-flex size-[44px] items-center justify-center rounded-md text-on-surface-variant hover:text-primary"
-          >
-            <Icon className="size-5" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
-      {hint ? <span className="text-on-surface-variant">{hint}</span> : null}
-    </div>
+    <HStack gap={1} vAlign="end">
+      <StackItem size="fill">{input}</StackItem>
+      <Button
+        label={shown ? 'Hide password' : 'Show password'}
+        tooltip={shown ? 'Hide password' : 'Show password'}
+        variant="ghost"
+        isIconOnly
+        icon={shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        onClick={() => setShown(!shown)}
+      />
+    </HStack>
   );
 }
 
@@ -62,19 +71,26 @@ export function Area({
   label,
   name,
   hint,
-  className,
-  ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  defaultValue,
+  rows = 4,
+}: {
   label: string;
   name: string;
   hint?: string;
+  defaultValue?: Value;
+  rows?: number;
 }) {
+  const [value, setValue] = useState(String(defaultValue ?? ''));
   return (
-    <label className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
-      <span className="text-on-surface-variant">{label}</span>
-      <textarea name={name} rows={4} className={cn(INPUT, 'py-sm')} {...props} />
-      {hint ? <span className="text-on-surface-variant">{hint}</span> : null}
-    </label>
+    <TextArea
+      label={label}
+      htmlName={name}
+      description={hint}
+      rows={rows}
+      value={value}
+      onChange={(v) => setValue(v)}
+      width="100%"
+    />
   );
 }
 
@@ -83,77 +99,161 @@ export function Pick({
   name,
   options,
   blank,
-  className,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement> & {
+  defaultValue,
+}: {
   label: string;
   name: string;
   options: readonly { value: string; label: string }[];
+  /** A first choice meaning "none". */
   blank?: string;
+  defaultValue?: Value;
 }) {
+  const choices = blank === undefined ? [...options] : [{ value: '', label: blank }, ...options];
+  const [value, setValue] = useState(String(defaultValue ?? choices[0]?.value ?? ''));
   return (
-    <label className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
-      <span className="text-on-surface-variant">{label}</span>
-      <select name={name} className={cn(INPUT, 'min-h-[44px]')} {...props}>
-        {blank !== undefined ? <option value="">{blank}</option> : null}
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Selector
+      label={label}
+      htmlName={name}
+      options={choices}
+      value={value}
+      onChange={(v) => setValue(v ?? '')}
+      width="100%"
+    />
   );
 }
 
+export function DateField({
+  label,
+  name,
+  defaultValue,
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string | null;
+}) {
+  const [value, setValue] = useState<ISODateString | undefined>(
+    (defaultValue ?? undefined) as ISODateString | undefined,
+  );
+  return (
+    <>
+      <DateInput label={label} value={value} onChange={setValue} hasClear width="100%" />
+      <input type="hidden" name={name} value={value ?? ''} />
+    </>
+  );
+}
+
+/** Submits "on" under `name` when ticked: give each box its own name. */
 export function Tick({
   label,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
-  return (
-    <label className="flex min-h-[44px] items-center gap-sm text-body-md text-on-surface">
-      <input type="checkbox" className="size-4 accent-primary" {...props} />
-      {label}
-    </label>
-  );
+  name,
+  defaultChecked = false,
+}: {
+  label: string;
+  name: string;
+  defaultChecked?: boolean;
+}) {
+  const [on, setOn] = useState(defaultChecked);
+  return <CheckboxInput label={label} htmlName={name} value={on} onChange={(v) => setOn(v)} />;
 }
 
 export type ActionState = { error: string | null; done?: string };
+
+type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
+
+function Outcome({ state }: { state: ActionState }) {
+  if (state.error) return <Banner status="error" title={state.error} />;
+  if (state.done) return <Banner status="success" title={state.done} />;
+  return null;
+}
+
+/** An action's answer, and how many times it has succeeded. */
+function useRound(action: Action) {
+  const [round, setRound] = useState(0);
+  const [state, run, busy] = useActionState(
+    async (previous: ActionState, form: FormData) => {
+      const next = await action(previous, form);
+      // A redirect answers with nothing.
+      if (next && !next.error) setRound((n) => n + 1);
+      return next;
+    },
+    { error: null },
+  );
+  return { state: state ?? { error: null }, run, busy, round };
+}
 
 /** A form that shows what the server said and waits while it works. */
 export function ActionForm({
   action,
   submit,
   children,
-  className,
   variant = 'primary',
   icon,
+  clears = false,
 }: {
-  action: (state: ActionState, form: FormData) => Promise<ActionState>;
+  action: Action;
   submit: string;
   children?: React.ReactNode;
-  className?: string;
-  variant?: 'primary' | 'secondary' | 'tertiary';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
   icon?: React.ReactNode;
+  /** For "add" forms: empty the fields once the server has taken them. */
+  clears?: boolean;
 }) {
-  const [state, run, busy] = useActionState(action, { error: null });
+  const { state, run, busy, round } = useRound(action);
   return (
-    <form action={run} className={cn('flex flex-col gap-md', className)}>
-      {children}
-      {state.error ? (
-        <p role="alert" className="text-body-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? (
-        <p role="status" className="text-body-sm text-on-surface-variant">
-          {state.done}
-        </p>
-      ) : null}
-      <Button type="submit" variant={variant} disabled={busy} className="self-start">
-        {icon ?? <Check className="size-4" aria-hidden="true" />}
-        {submit}
-      </Button>
+    <form action={run}>
+      <VStack gap={4}>
+        <VStack gap={4} key={clears ? round : 0}>
+          {children}
+        </VStack>
+        <Outcome state={state} />
+        <HStack>
+          <Button
+            type="submit"
+            label={submit}
+            variant={variant}
+            isLoading={busy}
+            icon={icon ?? <Check aria-hidden="true" />}
+          />
+        </HStack>
+      </VStack>
+    </form>
+  );
+}
+
+/** Astryx's file box holds the file itself, so it is added to the form as it is sent. */
+export function UploadForm({ action, children }: { action: Action; children: React.ReactNode }) {
+  const { state, run, busy, round } = useRound(action);
+  const [file, setFile] = useState<File | null>(null);
+  return (
+    <form
+      action={(form) => {
+        if (file) form.set('file', file);
+        run(form);
+        setFile(null);
+      }}
+    >
+      <VStack gap={4}>
+        <FileInput
+          label="File (25 MB at most)"
+          accept="image/*,application/pdf"
+          value={file}
+          onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
+          width="100%"
+        />
+        <VStack gap={4} key={round}>
+          {children}
+        </VStack>
+        <Outcome state={state} />
+        <HStack>
+          <Button
+            type="submit"
+            label="Upload"
+            variant="primary"
+            isLoading={busy}
+            icon={<Upload aria-hidden="true" />}
+          />
+        </HStack>
+      </VStack>
     </form>
   );
 }

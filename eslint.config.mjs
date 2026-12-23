@@ -75,8 +75,12 @@ const eslintConfig = [
     },
   },
   {
-    // Allowed to import Astryx: our wrapper kit and the root providers.
-    files: ['components/ui/**/*.{ts,tsx}', 'components/providers/**/*.{ts,tsx}'],
+    // Allowed to import Astryx: our wrapper kit, the root providers and the admin's components.
+    files: [
+      'components/ui/**/*.{ts,tsx}',
+      'components/providers/**/*.{ts,tsx}',
+      'components/admin/**/*.{ts,tsx}',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',

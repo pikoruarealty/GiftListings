@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { int, num, parseSpecifications, slugify, specificationsText } from './admin-input';
+import { int, num, parseSpecifications, slugify, specificationsText, ticked } from './admin-input';
 
 const form = (values: Record<string, string>) => {
   const f = new FormData();
@@ -13,6 +13,13 @@ describe('admin input', () => {
     expect(num(form({ a: ' ' }), 'a', 'A')).toBeNull();
     expect(() => num(form({ a: '-3' }), 'a', 'A')).toThrow('number');
     expect(() => int(form({ a: '2.5' }), 'a', 'A')).toThrow('whole');
+  });
+
+  it('reads the ids of ticked boxes', () => {
+    expect(ticked(form({ 'page-2': 'on', 'page-11': 'on', artist: 'on' }), 'page-')).toEqual([
+      '2',
+      '11',
+    ]);
   });
 
   it('turns specification text into groups and back', () => {

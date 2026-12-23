@@ -1,7 +1,13 @@
+'use client';
+
+import { Trash2 } from 'lucide-react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
 import { deleteUnitAction, saveUnitAction } from '@/data/admin/actions';
 import type { AdminProject } from '@/data/admin/projects';
 import { ActionForm, Field, Pick, Tick } from './form';
 import { KIND_OPTIONS } from './options';
+import { Fields } from './page';
 
 /** Add a unit type, or change one. Prices left empty show as "On request". */
 export function UnitForm({
@@ -13,15 +19,16 @@ export function UnitForm({
 }) {
   const offers = unit?.offerModes ?? ['buy'];
   const number = (name: string, label: string, value: number | null | undefined) => (
-    <Field label={label} name={name} inputMode="decimal" defaultValue={value ?? ''} />
+    <Field label={label} name={name} inputMode="decimal" defaultValue={value} />
   );
   return (
-    <div className="flex flex-col gap-sm">
+    <VStack gap={2}>
       <ActionForm
         action={saveUnitAction.bind(null, projectId, unit?.id ?? null)}
         submit={unit ? 'Save unit type' : 'Add unit type'}
+        clears={!unit}
       >
-        <div className="grid grid-cols-2 gap-md lg:grid-cols-4">
+        <Fields min={200}>
           <Field label="Label (e.g. 2 BHK)" name="label" defaultValue={unit?.label} required />
           <Pick label="Kind" name="unitKind" options={KIND_OPTIONS} defaultValue={unit?.unitKind} />
           {number('bedrooms', 'Bedrooms', unit?.bedrooms)}
@@ -36,8 +43,8 @@ export function UnitForm({
           {number('rentMax', 'Rent or lease up to, ₹', unit?.rentMaxInr)}
           {number('unitsTotal', 'Units in total', unit?.unitsTotal)}
           {number('unitsAvailable', 'Available (behind the code)', unit?.unitsAvailable)}
-        </div>
-        <div className="flex flex-wrap gap-lg">
+        </Fields>
+        <HStack gap={6} wrap="wrap">
           {(['buy', 'rent', 'lease'] as const).map((m) => (
             <Tick
               key={m}
@@ -46,15 +53,16 @@ export function UnitForm({
               defaultChecked={offers.includes(m)}
             />
           ))}
-        </div>
+        </HStack>
       </ActionForm>
       {unit ? (
         <ActionForm
           action={deleteUnitAction.bind(null, projectId, unit.id)}
           submit="Remove unit type"
-          variant="tertiary"
+          variant="ghost"
+          icon={<Trash2 aria-hidden="true" />}
         />
       ) : null}
-    </div>
+    </VStack>
   );
 }

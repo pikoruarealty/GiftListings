@@ -147,6 +147,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Both real projects offer their brochure, without developer phone numbers or emails.
 - There is an admin: sign in with an authenticator app, add and publish projects, upload files.
 - A draft project can be imported from GujRERA; brochure pages become photos and plans.
+- The admin has a side panel and was rebuilt with Astryx.
 
 ### 2026-12-22
 
