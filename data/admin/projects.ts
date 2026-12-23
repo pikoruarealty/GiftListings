@@ -1,0 +1,295 @@
+/**
+ * What the admin reads and writes. Unlike the site's catalogue this sees drafts. Server only,
+ * and every caller has already passed `requireAdmin`.
+ */
+import 'server-only';
+import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
+import { InputError, slugify } from '@/lib/admin-input';
+import { removeUpload } from '@/lib/uploads';
+import { getDb } from '../db/client';
+import * as t from '../db/schema';
+
+const db = () => getDb().db;
+
+export type ProjectInsert = typeof t.projects.$inferInsert;
+export type ConfigurationInsert = typeof t.configurations.$inferInsert;
+export type MediaInsert = typeof t.media.$inferInsert;
+
+export async function listProjects() {
+  return db()
+    .select({
+      id: t.projects.id,
+      name: t.projects.name,
+      slug: t.projects.slug,
+      status: t.projects.publishStatus,
+      type: t.projects.projectType,
+      developer: t.developers.name,
+      updatedAt: t.projects.updatedAt,
+    })
+    .from(t.projects)
+    .innerJoin(t.developers, eq(t.projects.developerId, t.developers.id))
+    .orderBy(desc(t.projects.updatedAt));
+}
+
+export async function getProject(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const [row] = await db()
+    .select()
+    .from(t.projects)
+    .innerJoin(t.blocks, eq(t.projects.blockId, t.blocks.id))
+    .where(eq(t.projects.id, id));
+  if (!row) return null;
+  const [configurations, rera, chosen, media, nearby, floorGroups] = await Promise.all([
+    db()
+      .select()
+      .from(t.configurations)
+      .where(eq(t.configurations.projectId, id))
+      .orderBy(asc(t.configurations.sort), asc(t.configurations.seq)),
+    db()
+      .select()
+      .from(t.reraRegistrations)
+      .where(eq(t.reraRegistrations.projectId, id))
+      .orderBy(asc(t.reraRegistrations.seq)),
+    db().select().from(t.projectAmenities).where(eq(t.projectAmenities.projectId, id)),
+    db()
+      .select()
+      .from(t.media)
+      .where(eq(t.media.projectId, id))
+      .orderBy(asc(t.media.sort), asc(t.media.seq)),
+    db().select().from(t.nearbyPlaces).where(eq(t.nearbyPlaces.projectId, id)),
+    db()
+      .select()
+      .from(t.floorGroups)
+      .where(eq(t.floorGroups.projectId, id))
+      .orderBy(asc(t.floorGroups.sort)),
+  ]);
+  return {
+    project: row.project,
+    block: row.block,
+    configurations,
+    rera,
+    amenities: chosen,
+    media,
+    nearby,
+    floorGroups,
+  };
+}
+
+export type AdminProject = NonNullable<Awaited<ReturnType<typeof getProject>>>;
+
+export const listDevelopers = () =>
+  db().select().from(t.developers).orderBy(asc(t.developers.name));
+
+export const listAmenities = () => db().select().from(t.amenities).orderBy(asc(t.amenities.name));
+
+/** `name`, or `name-2`, `name-3` when taken. */
+async function freeSlug(table: typeof t.projects | typeof t.developers, name: string) {
+  const base = slugify(name);
+  const taken = new Set(
+    (
+      await db()
+        .select({ slug: table.slug })
+        .from(table)
+        .where(like(table.slug, `${base}%`))
+    ).map((r) => r.slug),
+  );
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+/**
+ * The block with this number, made if it is new. A GIFT City block's zone is its tens digit
+ * (41 is in Zone 4), and blocks 10-29 are SEZ, 30 and up DTA (GIFTCL master plan).
+ */
+export async function ensureBlock(blockNo: number): Promise<string> {
+  if (!Number.isInteger(blockNo) || blockNo < 10 || blockNo > 99) {
+    throw new InputError('The block number is two digits, such as 41.');
+  }
+  const [found] = await db().select().from(t.blocks).where(eq(t.blocks.blockNo, blockNo));
+  if (found) return found.id;
+  const zoneNo = Math.floor(blockNo / 10);
+  await db()
+    .insert(t.zones)
+    .values({ zoneNo, name: `Zone ${zoneNo}` })
+    .onConflictDoNothing();
+  const [zone] = await db().select().from(t.zones).where(eq(t.zones.zoneNo, zoneNo));
+  const [block] = await db()
+    .insert(t.blocks)
+    .values({
+      zoneId: zone!.id,
+      blockNo,
+      name: `Block ${blockNo}, Zone ${zoneNo}`,
+      landUse: 'mixed',
+      defaultRegZone: blockNo >= 30 ? 'dta' : 'sez',
+    })
+    .returning({ id: t.blocks.id });
+  return block!.id;
+}
+
+export async function createProject(
+  input: Omit<ProjectInsert, 'id' | 'slug' | 'blockId'> & { blockNo: number },
+): Promise<string> {
+  const { blockNo, ...values } = input;
+  const blockId = await ensureBlock(blockNo);
+  const slug = await freeSlug(t.projects, values.name);
+  const [row] = await db()
+    .insert(t.projects)
+    .values({ ...values, blockId, slug, publishStatus: 'draft' })
+    .returning({ id: t.projects.id });
+  return row!.id;
+}
+
+const touch = (id: string) =>
+  db().update(t.projects).set({ updatedAt: new Date() }).where(eq(t.projects.id, id));
+
+export async function updateProject(id: string, patch: Partial<ProjectInsert>) {
+  await db()
+    .update(t.projects)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(t.projects.id, id));
+}
+
+export async function saveConfiguration(
+  projectId: string,
+  configurationId: string | null,
+  values: Omit<ConfigurationInsert, 'id' | 'projectId'>,
+) {
+  if (configurationId) {
+    await db()
+      .update(t.configurations)
+      .set(values)
+      .where(
+        and(eq(t.configurations.id, configurationId), eq(t.configurations.projectId, projectId)),
+      );
+  } else {
+    await db()
+      .insert(t.configurations)
+      .values({ ...values, projectId });
+  }
+  await touch(projectId);
+}
+
+export async function deleteConfiguration(projectId: string, configurationId: string) {
+  await db()
+    .update(t.media)
+    .set({ configurationId: null })
+    .where(and(eq(t.media.configurationId, configurationId), eq(t.media.projectId, projectId)));
+  await db()
+    .delete(t.configurations)
+    .where(
+      and(eq(t.configurations.id, configurationId), eq(t.configurations.projectId, projectId)),
+    );
+  await touch(projectId);
+}
+
+export async function setAmenities(projectId: string, amenityIds: string[], custom: string[]) {
+  await db().transaction(async (tx) => {
+    await tx.delete(t.projectAmenities).where(eq(t.projectAmenities.projectId, projectId));
+    const known = amenityIds.length
+      ? await tx
+          .select({ id: t.amenities.id })
+          .from(t.amenities)
+          .where(inArray(t.amenities.id, amenityIds))
+      : [];
+    const rows = [
+      ...known.map((a) => ({ projectId, amenityId: a.id, customLabel: null })),
+      ...custom.map((label) => ({ projectId, amenityId: null, customLabel: label.slice(0, 80) })),
+    ];
+    if (rows.length) await tx.insert(t.projectAmenities).values(rows);
+  });
+  await touch(projectId);
+}
+
+export async function addRera(values: typeof t.reraRegistrations.$inferInsert) {
+  const inserted = await db()
+    .insert(t.reraRegistrations)
+    .values(values)
+    .onConflictDoNothing()
+    .returning({ id: t.reraRegistrations.id });
+  if (!inserted.length) throw new InputError('That registration number is already on a project.');
+  await touch(values.projectId);
+}
+
+export async function deleteRera(projectId: string, reraId: string) {
+  await db()
+    .delete(t.reraRegistrations)
+    .where(and(eq(t.reraRegistrations.id, reraId), eq(t.reraRegistrations.projectId, projectId)));
+  await touch(projectId);
+}
+
+export async function addMedia(values: MediaInsert) {
+  const [row] = await db().insert(t.media).values(values).returning({ id: t.media.id });
+  if (values.kind === 'floor_plan' && values.configurationId) {
+    await db()
+      .update(t.configurations)
+      .set({ floorPlanMediaId: row!.id })
+      .where(eq(t.configurations.id, values.configurationId));
+  }
+  await touch(values.projectId);
+  return row!.id;
+}
+
+export async function deleteMedia(projectId: string, mediaId: string) {
+  const mine = and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId));
+  const [row] = await db().select().from(t.media).where(mine);
+  if (!row) return;
+  await db()
+    .update(t.configurations)
+    .set({ floorPlanMediaId: null })
+    .where(eq(t.configurations.floorPlanMediaId, mediaId));
+  await db()
+    .update(t.floorGroups)
+    .set({ floorPlanMediaId: null })
+    .where(eq(t.floorGroups.floorPlanMediaId, mediaId));
+  await db().delete(t.media).where(mine);
+  await removeUpload(row.url);
+  await touch(projectId);
+}
+
+export async function setFloorPlan(projectId: string, groupId: string, mediaId: string | null) {
+  await db()
+    .update(t.floorGroups)
+    .set({ floorPlanMediaId: mediaId })
+    .where(and(eq(t.floorGroups.id, groupId), eq(t.floorGroups.projectId, projectId)));
+  await touch(projectId);
+}
+
+export async function setPublished(id: string, published: boolean) {
+  if (published) {
+    const found = await getProject(id);
+    if (!found) throw new InputError('No such project.');
+    const missing = [
+      !found.project.overview && 'a description',
+      !found.configurations.length && 'at least one unit type',
+      !found.rera.length && 'a RERA registration',
+    ].filter(Boolean);
+    if (missing.length) throw new InputError(`Before publishing, add ${missing.join(', ')}.`);
+  }
+  await updateProject(id, { publishStatus: published ? 'published' : 'draft' });
+}
+
+export async function deleteDraft(id: string) {
+  const found = await getProject(id);
+  if (!found) return;
+  if (found.project.publishStatus === 'published') {
+    throw new InputError('Unpublish the project before deleting it.');
+  }
+  await db().delete(t.projects).where(eq(t.projects.id, id));
+  for (const m of found.media) await removeUpload(m.url);
+}
+
+export async function saveDeveloper(
+  id: string | null,
+  values: { name: string; about: string | null; website: string | null },
+): Promise<string> {
+  if (id) {
+    await db().update(t.developers).set(values).where(eq(t.developers.id, id));
+    return id;
+  }
+  const [row] = await db()
+    .insert(t.developers)
+    .values({ ...values, slug: await freeSlug(t.developers, values.name) })
+    .returning({ id: t.developers.id });
+  return row!.id;
+}

@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Images are local placeholders for now (public/placeholders, served as-is).
   // When real media arrives, allow its host here explicitly via `remotePatterns`;
   // never hot-link third-party photos.
+  // Admin uploads (brochures, photos) go through server actions, whose default limit is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: '26mb' } },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

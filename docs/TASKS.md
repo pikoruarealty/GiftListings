@@ -70,9 +70,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
       pipeline and backend before we start uploading actual properties")
   - [x] 3B-1 Sign-in: email and password plus authenticator app, backup codes, no sign-up, first-admin
         script, admin shell
-  - [ ] Seeding must never wipe hand-added projects; database tests use their own database
-  - [ ] 3B-2 Projects and developers: add, edit, units, amenities, publish and unpublish
-  - [ ] 3B-3 Files: brochure and price sheet (private), photos and floor plans
+  - [x] Seeding must never wipe hand-added projects; database tests use their own database
+  - [x] 3B-2 Projects and developers: add, edit, units, amenities, publish and unpublish
+  - [x] 3B-3 Files: brochure and price sheet (private), photos and floor plans
 - [ ] 3C Ingestion
   - [ ] 3C-1 Import a project from GujRERA by registration number (RERA, units, floor table, location,
         metro distance) as a draft

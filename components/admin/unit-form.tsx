@@ -1,0 +1,60 @@
+import { deleteUnitAction, saveUnitAction } from '@/data/admin/actions';
+import type { AdminProject } from '@/data/admin/projects';
+import { ActionForm, Field, Pick, Tick } from './form';
+import { KIND_OPTIONS } from './options';
+
+/** Add a unit type, or change one. Prices left empty show as "On request". */
+export function UnitForm({
+  projectId,
+  unit,
+}: {
+  projectId: string;
+  unit?: AdminProject['configurations'][number];
+}) {
+  const offers = unit?.offerModes ?? ['buy'];
+  const number = (name: string, label: string, value: number | null | undefined) => (
+    <Field label={label} name={name} inputMode="decimal" defaultValue={value ?? ''} />
+  );
+  return (
+    <div className="flex flex-col gap-sm">
+      <ActionForm
+        action={saveUnitAction.bind(null, projectId, unit?.id ?? null)}
+        submit={unit ? 'Save unit type' : 'Add unit type'}
+      >
+        <div className="grid grid-cols-2 gap-md lg:grid-cols-4">
+          <Field label="Label (e.g. 2 BHK)" name="label" defaultValue={unit?.label} required />
+          <Pick label="Kind" name="unitKind" options={KIND_OPTIONS} defaultValue={unit?.unitKind} />
+          {number('bedrooms', 'Bedrooms', unit?.bedrooms)}
+          {number('sort', 'Order', unit?.sort)}
+          {number('carpet', 'Carpet, sq ft (smallest)', unit?.carpetAreaSqft)}
+          {number('carpetMax', 'Carpet, largest (if a range)', unit?.carpetAreaMaxSqft)}
+          {number('superBuiltUp', 'Super built-up, sq ft', unit?.superBuiltUpAreaSqft)}
+          {number('rate', 'Rate per sq ft, ₹', unit?.ratePerSqftInr)}
+          {number('priceMin', 'Price from, ₹', unit?.priceMinInr)}
+          {number('priceMax', 'Price up to, ₹', unit?.priceMaxInr)}
+          {number('rentMin', 'Rent or lease a month from, ₹', unit?.rentMinInr)}
+          {number('rentMax', 'Rent or lease up to, ₹', unit?.rentMaxInr)}
+          {number('unitsTotal', 'Units in total', unit?.unitsTotal)}
+          {number('unitsAvailable', 'Available (behind the code)', unit?.unitsAvailable)}
+        </div>
+        <div className="flex flex-wrap gap-lg">
+          {(['buy', 'rent', 'lease'] as const).map((m) => (
+            <Tick
+              key={m}
+              name={`offer-${m}`}
+              label={m[0]!.toUpperCase() + m.slice(1)}
+              defaultChecked={offers.includes(m)}
+            />
+          ))}
+        </div>
+      </ActionForm>
+      {unit ? (
+        <ActionForm
+          action={deleteUnitAction.bind(null, projectId, unit.id)}
+          submit="Remove unit type"
+          variant="tertiary"
+        />
+      ) : null}
+    </div>
+  );
+}
