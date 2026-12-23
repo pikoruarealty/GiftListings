@@ -1,7 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
-import { Check } from 'lucide-react';
+import { useActionState, useId, useState } from 'react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -13,19 +13,48 @@ import { cn } from '@/lib/utils';
 const INPUT =
   'w-full rounded-md border border-outline bg-surface-container-lowest px-sm text-body-md text-on-surface';
 
+/** A password box always has the eye: what was typed can be checked before sending it. */
 export function Field({
   label,
   name,
   hint,
   className,
+  type,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; name: string; hint?: string }) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  const secret = type === 'password';
+  const Icon = shown ? EyeOff : Eye;
   return (
-    <label className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
-      <span className="text-on-surface-variant">{label}</span>
-      <input name={name} className={cn(INPUT, 'min-h-[44px]')} {...props} />
+    // Not a wrapping label: the eye button would become part of the field's name.
+    <div className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
+      <label htmlFor={id} className="text-on-surface-variant">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          name={name}
+          type={secret && shown ? 'text' : type}
+          className={cn(INPUT, 'min-h-[44px]', secret && 'pr-[48px]')}
+          {...props}
+        />
+        {secret ? (
+          <button
+            type="button"
+            onClick={() => setShown(!shown)}
+            aria-label={shown ? 'Hide password' : 'Show password'}
+            aria-controls={id}
+            title={shown ? 'Hide password' : 'Show password'}
+            className="absolute top-0 right-0 inline-flex size-[44px] items-center justify-center rounded-md text-on-surface-variant hover:text-primary"
+          >
+            <Icon className="size-5" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
       {hint ? <span className="text-on-surface-variant">{hint}</span> : null}
-    </label>
+    </div>
   );
 }
 

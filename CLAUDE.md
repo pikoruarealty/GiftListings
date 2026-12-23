@@ -125,6 +125,7 @@ public/placeholders/ clearly marked placeholder images
 - Anything fake (sample data, placeholder art, draft wording, stand-in service) gets a `MOCK-DATA:` comment and a row in `docs/ui-data-needs.md` ("Replace before real data").
 - Designs are UI ideas only. Show an option, column or link only when real data backs it (no "Popular" without popularity data, no empty filters, no links without URLs).
 - Before building or changing UI, follow Astryx's guidance (`bunx astryx docs principles`, `docs layout/structure`, `component <Name>`; never run `astryx init`). Never place an element without it: one lead per block; group by spacing, then a rule, then a tint, a border last; no boxes inside boxes; support text is secondary colour, not smaller; counts sit beside their heading.
+- Every password box has an eye button to show and hide it (user, 2026-12-23: "always remember"). Admin forms get it from `components/admin/form` `Field`; any other password input needs it too.
 - One `<h1>` per page. `BackHeader` shows the title presentationally; the page's own `<h1>` is `sr-only lg:not-sr-only` when the header already shows it.
 - Never put a `loading.tsx` above a dynamic `[slug]` route: it streams a 200 before `notFound()` runs, so unknown URLs stop returning 404. Put `loading.tsx` only on list/search routes.
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).
