@@ -2,7 +2,6 @@
 
 /** The pieces every admin page is laid out with. */
 import { ArrowLeft } from 'lucide-react';
-import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
@@ -98,12 +97,31 @@ export function Notice({
   label: string;
 }) {
   return (
-    <Banner
-      status="info"
-      title={title}
-      description={text}
-      endContent={<Button href={href} label={label} variant="primary" />}
-    />
+    <Card padding={4}>
+      <HStack gap={4} vAlign="center" wrap="wrap">
+        <StackItem size="fill">
+          <VStack gap={0}>
+            <Text weight="semibold">{title}</Text>
+            <Text color="secondary">{text}</Text>
+          </VStack>
+        </StackItem>
+        <Button href={href} label={label} variant="primary" />
+      </HStack>
+    </Card>
+  );
+}
+
+/** A state as a small dot and its word: colour never carries it alone. */
+export function Status({
+  of,
+}: {
+  of: { label: string; variant: 'accent' | 'warning' | 'neutral' | 'success' | 'error' };
+}) {
+  return (
+    <HStack gap={2} vAlign="center">
+      <StatusDot variant={of.variant} label={of.label} />
+      <Text>{of.label}</Text>
+    </HStack>
   );
 }
 

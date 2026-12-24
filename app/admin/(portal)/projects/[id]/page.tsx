@@ -88,15 +88,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'description', label: 'Description' },
     { value: 'details', label: 'Details' },
     { value: 'location', label: 'Location' },
-    { value: 'units', label: `Units ${configurations.length}` },
+    { value: 'units', label: 'Units', count: configurations.length },
     { value: 'rera', label: 'RERA' },
     { value: 'amenities', label: 'Amenities' },
-    { value: 'files', label: `Files ${media.length}` },
+    { value: 'files', label: 'Files', count: media.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
-  // A dot on a tab with something still to add.
-  const marked = tabs.map((t) => (missing.has(t.value) ? { ...t, label: `${t.label} •` } : t));
+  // Marked: a tab with something still to add.
+  const marked = tabs.map((t) => ({ ...t, missing: missing.has(t.value) }));
 
   return (
     <Page

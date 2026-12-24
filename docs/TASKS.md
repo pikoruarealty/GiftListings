@@ -264,6 +264,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
 - Visitors can search any place to commute to, and see time and distance by road.
 - The admin lists brochure downloads and site visits, with call, WhatsApp and a follow-up tick.
+- The admin looks calmer and clearer: dark side menu, tabs with round counts, numbered projects.
 - Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
 - 9 buildings have brochures and 9 are read (about $1.22 in all).
 - 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.

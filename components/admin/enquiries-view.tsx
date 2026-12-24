@@ -17,6 +17,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -25,6 +26,8 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
 import { formatIndiaDateTime, formatIndianMobile } from '@/lib/format';
+import { TabMarks } from './marks';
+import { Status } from './page';
 
 const KIND: Record<EnquiryKind, string> = {
   price_details: 'Price sheet',
@@ -65,19 +68,6 @@ function source(lead: AdminLead): string {
   } catch {
     return 'Direct';
   }
-}
-
-function Status({
-  of,
-}: {
-  of: { label: string; variant: 'accent' | 'warning' | 'neutral' | 'success' | 'error' };
-}) {
-  return (
-    <HStack gap={2} vAlign="center">
-      <StatusDot variant={of.variant} label={of.label} />
-      <Text>{of.label}</Text>
-    </HStack>
-  );
 }
 
 /** One lead in full, with the ways to reach the person and where the staff are with them. */
@@ -318,23 +308,32 @@ export function EnquiriesView({
   return (
     <VStack gap={4}>
       {testCodes ? (
-        <Banner
-          status="info"
-          title="One-time codes are in test mode"
-          description="No number has been checked yet, so treat each one as unconfirmed."
-        />
+        <HStack gap={2} vAlign="center">
+          <StatusDot variant="warning" label="Test mode" />
+          <Text color="secondary">
+            One-time codes are in test mode, so no number has been checked yet.
+          </Text>
+        </HStack>
       ) : null}
+      <TabList value={follow} onChange={setFollow} hasDivider>
+        {[
+          ['all', 'All'] as const,
+          ...(Object.keys(FOLLOW) as FollowUp[]).map((v) => [v, FOLLOW[v].label] as const),
+        ].map(([value, label]) => (
+          <Tab
+            key={value}
+            value={value}
+            label={label}
+            endContent={
+              <TabMarks
+                count={value === 'all' ? leads.length : count(value)}
+                selected={follow === value}
+              />
+            }
+          />
+        ))}
+      </TabList>
       <HStack gap={3} vAlign="center" wrap="wrap">
-        <SegmentedControl label="Follow-up" value={follow} onChange={setFollow}>
-          <SegmentedControlItem value="all" label="All" />
-          {(Object.keys(FOLLOW) as FollowUp[]).map((value) => (
-            <SegmentedControlItem
-              key={value}
-              value={value}
-              label={`${FOLLOW[value].label} ${count(value)}`}
-            />
-          ))}
-        </SegmentedControl>
         <SegmentedControl label="Kind" value={type} onChange={setType}>
           <SegmentedControlItem value="all" label="Everything" />
           <SegmentedControlItem value="site_visit" label="Visits" />
@@ -363,13 +362,14 @@ export function EnquiriesView({
         {beside ? (
           <>
             <Divider orientation="vertical" />
-            <VStack as="aside" width={360} aria-label="Enquiry details">
+            {/* Keeps its width: the table beside it takes what is left. */}
+            <aside className="w-[360px] shrink-0" aria-label="Enquiry details">
               {picked ? (
                 <Detail key={picked.reference} lead={picked} />
               ) : (
                 <EmptyState title="Pick a person to see the details" />
               )}
-            </VStack>
+            </aside>
           </>
         ) : null}
       </HStack>

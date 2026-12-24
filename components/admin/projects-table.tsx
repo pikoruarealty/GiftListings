@@ -1,22 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, FileQuestion, Globe, ImageOff, PencilLine, Search } from 'lucide-react';
-import { Badge } from '@astryxdesign/core/Badge';
-import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Search } from 'lucide-react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Grid } from '@astryxdesign/core/Grid';
-import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { StackItem } from '@astryxdesign/core/Stack';
-import { Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
+import { TabMarks } from './marks';
+import { Status } from './page';
 
 export interface ProjectLine extends Record<string, unknown> {
   id: string;
@@ -33,62 +32,32 @@ export interface ProjectLine extends Record<string, unknown> {
   missing: string[];
 }
 
-/** Homes, business and both are told apart at a glance. */
-const TYPE_COLOUR = {
-  residential: 'blue',
-  commercial: 'purple',
-  mixed: 'teal',
-  retail: 'purple',
-  hospitality: 'orange',
-} as const;
+/** The row as shown: numbered in the order on screen. */
+type Row = ProjectLine & { no: number };
 
 const BROCHURE = {
   attached: { label: 'Attached', variant: 'success' },
-  review: { label: 'Read, to review', variant: 'warning' },
+  review: { label: 'To review', variant: 'accent' },
   none: { label: 'Needed', variant: 'neutral' },
 } as const;
 
-/** The counts at the top: each is also a filter. */
+const LIVE = {
+  true: { label: 'On the site', variant: 'success' },
+  false: { label: 'Draft', variant: 'neutral' },
+} as const;
+
+/** The lists a person works through, each a tab with its count. */
 const VIEWS = [
-  {
-    value: 'drafts',
-    label: 'Drafts to review',
-    icon: PencilLine,
-    colour: 'orange',
-    is: (p: ProjectLine) => !p.live,
-  },
-  {
-    value: 'live',
-    label: 'On the site',
-    icon: Globe,
-    colour: 'green',
-    is: (p: ProjectLine) => p.live,
-  },
-  {
-    value: 'review',
-    label: 'Brochure to review',
-    icon: BookOpen,
-    colour: 'blue',
-    is: (p: ProjectLine) => p.brochure === 'review',
-  },
-  {
-    value: 'brochure',
-    label: 'No brochure yet',
-    icon: FileQuestion,
-    colour: 'purple',
-    is: (p: ProjectLine) => p.brochure === 'none',
-  },
-  {
-    value: 'photos',
-    label: 'No photos',
-    icon: ImageOff,
-    colour: 'pink',
-    is: (p: ProjectLine) => p.missing.includes('Photos'),
-  },
-] as const;
+  { value: 'all', label: 'All', is: () => true },
+  { value: 'drafts', label: 'Drafts', is: (p: ProjectLine) => !p.live },
+  { value: 'live', label: 'On the site', is: (p: ProjectLine) => p.live },
+  { value: 'review', label: 'Brochure to review', is: (p: ProjectLine) => p.brochure === 'review' },
+  { value: 'brochure', label: 'No brochure', is: (p: ProjectLine) => p.brochure === 'none' },
+  { value: 'photos', label: 'No photos', is: (p: ProjectLine) => p.missing.includes('Photos') },
+];
 
 const TYPES = [
-  { value: 'all', label: 'All' },
+  { value: 'all', label: 'All types' },
   { value: 'residential', label: 'Homes' },
   { value: 'commercial', label: 'Offices' },
   { value: 'mixed', label: 'Mixed' },
@@ -96,27 +65,18 @@ const TYPES = [
 
 function Progress({ project: p }: { project: ProjectLine }) {
   return (
-    <ProgressBar
-      label={`${p.name}: ${p.done} of ${p.total} filled in`}
-      isLabelHidden
-      value={p.done}
-      max={p.total}
-      variant={p.done === p.total ? 'success' : p.done >= p.total / 2 ? 'accent' : 'warning'}
-      hasValueLabel
-      formatValueLabel={(value, max) => `${value}/${max}`}
-    />
-  );
-}
-
-function Missing({ items }: { items: string[] }) {
-  if (!items.length) return <Badge variant="success" label="Complete" />;
-  return (
-    <HStack gap={1} wrap="wrap">
-      {items.slice(0, 4).map((item) => (
-        <Badge key={item} label={item} />
-      ))}
-      {items.length > 4 ? <Badge label={`+${items.length - 4}`} /> : null}
-    </HStack>
+    <VStack gap={1}>
+      <Text>
+        {p.done} of {p.total}
+      </Text>
+      <ProgressBar
+        label={`${p.name}: ${p.done} of ${p.total} filled in`}
+        isLabelHidden
+        value={p.done}
+        max={p.total}
+        variant="accent"
+      />
+    </VStack>
   );
 }
 
@@ -125,40 +85,33 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
   const [view, setView] = useState('all');
   const [type, setType] = useState('all');
   const q = text.trim().toLowerCase();
-  const filter = VIEWS.find((v) => v.value === view);
-  const rows = projects
+  const inView = VIEWS.find((v) => v.value === view) ?? VIEWS[0]!;
+  const rows: Row[] = projects
     .filter(
       (p) =>
-        (!filter || filter.is(p)) &&
+        inView.is(p) &&
         (type === 'all' || p.type === type) &&
         (!q || `${p.name} ${p.developer} block ${p.blockNo}`.toLowerCase().includes(q)),
     )
     // Nearest to finished first: the quickest ones to publish.
-    .sort((a, b) => b.done / b.total - a.done / a.total || a.name.localeCompare(b.name));
+    .sort((a, b) => b.done / b.total - a.done / a.total || a.name.localeCompare(b.name))
+    .map((p, i) => ({ ...p, no: i + 1 }));
   const empty = <EmptyState title="No projects match" />;
 
   return (
-    <VStack gap={5}>
-      <Grid columns={{ minWidth: 150, repeat: 'fill' }} gap={3}>
+    <VStack gap={4}>
+      <TabList value={view} onChange={setView} hasDivider>
         {VIEWS.map((v) => (
-          <ClickableCard
+          <Tab
             key={v.value}
-            label={`${v.label}: ${projects.filter(v.is).length}. Show these`}
-            variant={v.colour}
-            elevation={view === v.value ? 'med' : 'none'}
-            onClick={() => setView(view === v.value ? 'all' : v.value)}
-          >
-            <VStack gap={1}>
-              <HStack gap={2} vAlign="center">
-                <v.icon size={18} aria-hidden="true" />
-                <Text type="supporting">{v.label}</Text>
-              </HStack>
-              <Heading level={2}>{String(projects.filter(v.is).length)}</Heading>
-              <Text type="supporting">{view === v.value ? 'Showing, press to clear' : ' '}</Text>
-            </VStack>
-          </ClickableCard>
+            value={v.value}
+            label={v.label}
+            endContent={
+              <TabMarks count={projects.filter(v.is).length} selected={view === v.value} />
+            }
+          />
         ))}
-      </Grid>
+      </TabList>
 
       <HStack gap={3} vAlign="center" wrap="wrap">
         <SegmentedControl label="Property type" value={type} onChange={setType}>
@@ -193,12 +146,8 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
                 label={p.name}
                 description={`${p.typeLabel} · Block ${p.blockNo} · ${p.done} of ${p.total} filled in`}
                 href={`/admin/projects/${p.id}`}
-                endContent={
-                  <Badge
-                    variant={p.live ? 'success' : 'orange'}
-                    label={p.live ? 'Live' : 'Draft'}
-                  />
-                }
+                startContent={<Text color="secondary">{p.no}</Text>}
+                endContent={<Status of={LIVE[`${p.live}`]} />}
               />
             ))}
           </List>
@@ -214,9 +163,16 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
           emptyState={empty}
           columns={[
             {
+              key: 'no',
+              header: 'Sr. no.',
+              width: pixel(80),
+              renderCell: (p: Row) => <Text color="secondary">{p.no}</Text>,
+            },
+            {
               key: 'name',
               header: 'Project',
-              renderCell: (p: ProjectLine) => (
+              width: proportional(3, { minWidth: 220 }),
+              renderCell: (p: Row) => (
                 <VStack gap={0}>
                   <Link href={`/admin/projects/${p.id}`}>{p.name}</Link>
                   <Text type="supporting">
@@ -228,36 +184,34 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
             {
               key: 'type',
               header: 'Type',
-              renderCell: (p: ProjectLine) => (
-                <Badge variant={TYPE_COLOUR[p.type]} label={p.typeLabel} />
-              ),
+              width: proportional(1, { minWidth: 110 }),
+              renderCell: (p: Row) => <Text>{p.typeLabel}</Text>,
             },
             {
               key: 'done',
               header: 'Filled in',
-              renderCell: (p: ProjectLine) => <Progress project={p} />,
+              width: proportional(1, { minWidth: 100 }),
+              renderCell: (p: Row) => <Progress project={p} />,
             },
             {
               key: 'missing',
               header: 'Still missing',
-              renderCell: (p: ProjectLine) => <Missing items={p.missing} />,
+              width: proportional(2, { minWidth: 160 }),
+              renderCell: (p: Row) => (
+                <Text color="secondary">{p.missing.length ? p.missing.join(', ') : 'Nothing'}</Text>
+              ),
             },
             {
               key: 'brochure',
               header: 'Brochure',
-              renderCell: (p: ProjectLine) => (
-                <Badge variant={BROCHURE[p.brochure].variant} label={BROCHURE[p.brochure].label} />
-              ),
+              width: proportional(1, { minWidth: 120 }),
+              renderCell: (p: Row) => <Status of={BROCHURE[p.brochure]} />,
             },
             {
               key: 'live',
               header: 'Status',
-              renderCell: (p: ProjectLine) => (
-                <Badge
-                  variant={p.live ? 'success' : 'orange'}
-                  label={p.live ? 'On the site' : 'Draft'}
-                />
-              ),
+              width: proportional(1, { minWidth: 120 }),
+              renderCell: (p: Row) => <Status of={LIVE[`${p.live}`]} />,
             },
           ]}
         />

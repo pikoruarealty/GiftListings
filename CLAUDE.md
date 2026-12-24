@@ -148,5 +148,9 @@ public/placeholders/ clearly marked placeholder images
 - Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
   metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.
 - Developer brochures are read, never attached for download as received.
+- The admin looks like a working tool (user, 2026-12-24: "too childish", "too subtle"): no multicolour
+  cards or pill badges. States are a small dot and a word (`Status`), counts on tabs are round marks
+  (`TabMarks`), something missing is an amber icon, lists are numbered ("Sr. no."), the side menu is
+  dark teal and corners are squarer (`app/admin/admin.css`).
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.

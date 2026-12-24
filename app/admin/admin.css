@@ -1,0 +1,35 @@
+/*
+ * The admin is a working tool: squarer corners than the public site. Set where the theme sets
+ * them, so dialogs and menus follow, and only while an admin screen is up.
+ */
+:root:has([data-admin]),
+body:has([data-admin]) [data-astryx-theme] {
+  --radius-element: 6px;
+  --radius-container: 8px;
+  --radius-page: 8px;
+}
+
+/*
+ * The side menu (a top bar and a drawer on phones) in the brand's darkest teal, so it reads
+ * as the frame of the tool rather than
+ * part of the page. Its components take these names, so they are set here for it alone.
+ */
+[data-admin] .astryx-app-shell-header,
+[data-admin] .astryx-side-nav,
+[data-admin] .astryx-mobile-nav-drawer {
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c2dce2;
+  --color-text-accent: #ffffff;
+  --color-icon-primary: #ffffff;
+  --color-icon-secondary: #c2dce2;
+  --color-icon-accent: #ffffff;
+  --color-neutral: rgb(255 255 255 / 14%);
+  --color-accent-muted: rgb(255 255 255 / 16%);
+  --color-overlay-hover: rgb(255 255 255 / 10%);
+  --color-overlay-pressed: rgb(255 255 255 / 16%);
+  --color-background-surface: var(--color-on-primary-container);
+  --color-background-muted: var(--color-on-primary-container);
+  --color-border: rgb(255 255 255 / 18%);
+  background-color: var(--color-on-primary-container);
+  color: var(--color-text-primary);
+}
