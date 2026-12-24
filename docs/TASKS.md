@@ -3,8 +3,8 @@
 ## Resume here
 
 **Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
-left" (brochure downloads without developer contacts, real one-time codes, going live). 38 real
-listings are in the local database (36 drafts, 2 on the site) and 7 brochure readings wait for review.
+left" (brochure downloads without developer contacts, real one-time codes, going live). 37 real
+listings are in the local database (35 drafts, 2 on the site) and 7 brochure readings wait for review.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -260,6 +260,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-24
 
+- Smart Life I and II are one project, "Smart Life" (two phases, 4 towers, 357 units). Pragya (15A) and
+  Savvy Pragya-2 (15C1) stay apart: different plots and companies.
 - The two WTC entries are one, "WTC Towers" (4 towers, 1,500 units, both registrations), as the user asked.
 - Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
 - Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
