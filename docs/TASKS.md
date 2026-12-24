@@ -60,10 +60,10 @@ Needed from the user (before launch):
 
 - [ ] Review the 7 brochure readings, then review and publish drafts.
 - [ ] Say sale, rent or lease per project (the 9 city offices are marked lease, unconfirmed).
-- [ ] Prices and rents; photos the site may use; brochures for the other 30.
+- [ ] Prices and rents; photos the site may use; brochures for the 22 still missing.
 - [x] Map pins for GIFT City Club and Grand Mercure (2026-12-24).
 - [ ] Map pins for LIC, Prestige Fintech Tower, FlexOne,
-      Savvy Pragya-2 and the IFSCA building (projects).
+      Savvy Pragya-2, the IFSCA building and the six unfinished buildings added on 2026-12-24.
 
 **B. Before launch**
 
