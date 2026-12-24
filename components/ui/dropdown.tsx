@@ -30,11 +30,12 @@ export function Dropdown({
   const [open, setOpen] = useState(false);
   const leaving = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  // State, not a ref: close() is handed to the children while rendering.
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const panelId = useId();
   const close = () => {
     setOpen(false);
-    buttonRef.current?.focus();
+    button?.focus();
   };
 
   useEffect(() => () => window.clearTimeout(leaving.current), []);
@@ -65,7 +66,7 @@ export function Dropdown({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setOpen(false);
-      buttonRef.current?.focus();
+      button?.focus();
     };
     document.addEventListener('click', onOutside, true);
     document.addEventListener('keydown', onKey);
@@ -73,7 +74,7 @@ export function Dropdown({
       document.removeEventListener('click', onOutside, true);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, button]);
 
   return (
     <div
@@ -83,7 +84,7 @@ export function Dropdown({
       className={cn('relative min-w-0', className)}
     >
       <button
-        ref={buttonRef}
+        ref={setButton}
         type="button"
         disabled={disabled}
         aria-expanded={open}

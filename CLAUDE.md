@@ -23,7 +23,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 
 ## Stack
 
-- Next.js 15 App Router, React 19, strict TypeScript. Package manager: **bun** (`bun install`, `bun run <script>`).
+- Next.js 16 App Router (Turbopack), React 19, strict TypeScript. Stay on the Active LTS major. Package manager: **bun** (`bun install`, `bun run <script>`).
 - Tailwind 4 with design tokens in one place (`app/globals.css` `@theme`). Our own components live in `components/ui`.
 - **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our teal (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The admin is built wholly on Astryx (user, 2026-12-23: side panel, `AppShell` + `SideNav`): `components/admin` imports it directly, `app/admin` does not. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
 - Fonts: Open Sans, self-hosted via `@fontsource-variable/open-sans` (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.

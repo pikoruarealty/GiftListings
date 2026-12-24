@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // No generated AGENTS.md: the project keeps its own rules in CLAUDE.md.
+  agentRules: false,
   // Set NEXT_DIST_DIR to verify a production build without overwriting a running `next dev`.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Images are local placeholders for now (public/placeholders, served as-is).

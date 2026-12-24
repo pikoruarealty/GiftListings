@@ -78,20 +78,20 @@ Needed from the user (before launch):
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
 - [ ] A downloadable brochure per project with no developer phone or email.
 
-**C. Maps (needs a Google Maps key, paid; the user will get one)**
+**C. Maps on OpenStreetMap** (user, 2026-12-24: "use the openstreetmap until we buy a domain for it")
 
-APIs to enable: Maps JavaScript API, Places API (New), Routes API. One new browser key for this site,
-restricted to its address. Free allowances are per SKU per billing account, shared with PropCompare
-(checked on Google's pricing pages, 2026-12-24).
+Decided 2026-12-24: Leaflet with OpenStreetMap tiles; place suggestions as the visitor types (Photon).
+Google Maps later, with a domain: Maps JavaScript, Places (New) and Routes APIs, one key restricted to the
+site's address.
 
-- [ ] Commute filter: place search box, travel distance and time (shown live, never stored).
-- [ ] A real map on the project page in place of the placeholder.
-- [ ] Block map: highlight **GIFT SEZ** against DTA (user, 2026-12-24: "highlight the thing which is
-      official and more intuitive ... totallly accurate with confidence"). The line is the only division
-      the city's master plan draws (no zone 1 to 5 borders). It is ready in `lib/geo/sez`: placed to
-      within about 20 m, area 109 ha against 105.43 notified, all 24 surveyed plots on the right side.
-      A project's zone still comes from its own record.
-- [ ] Block and plot outlines: GujRERA has exact ones for its 30.
+- [ ] C1. A real map on the project page in place of the placeholder, with the plot outline where GujRERA
+      has one.
+- [ ] C2. Block map on real streets (the drawn one left out 10 of 18 blocks): highlight **GIFT SEZ** against
+      DTA (user: "highlight the thing which is official and more intuitive ... totallly accurate with
+      confidence"). Line in `lib/geo/sez`, within about 20 m. A project's zone still comes from its own
+      record. Homes never say DTA.
+- [ ] C3. Commute filter: place search box, travel distance and time by road. No live traffic, so no
+      time-of-day or transit choices.
 
 **D. Admin, not built**
 
@@ -257,6 +257,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 ## Session log
 
 ### 2026-12-24
+
+- Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
 
 - Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
 - 9 buildings have brochures and 9 are read (about $1.22 in all).
