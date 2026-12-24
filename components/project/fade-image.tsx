@@ -46,7 +46,8 @@ function Layer({
       alt={media.altText}
       fill
       sizes={sizes}
-      priority={priority}
+      loading={priority ? 'eager' : undefined}
+      fetchPriority={priority ? 'high' : undefined}
       onLoad={() => setReady(true)}
       className={cn(
         'object-cover transition-opacity duration-500',

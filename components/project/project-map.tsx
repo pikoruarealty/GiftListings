@@ -35,7 +35,7 @@ export function ProjectMap({ project }: { project: ProjectDetail }) {
       pins={pins}
       shapes={shapes}
       fit={[...pins, ...(boundary ?? [])]}
-      className="aspect-square sm:aspect-[2/1]"
+      className="aspect-square sm:aspect-[16/9]"
     />
   );
 }

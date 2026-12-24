@@ -79,25 +79,41 @@
   background: var(--color-on-surface-variant);
 }
 
+/* The project: a location pin standing on the spot, its name above. */
 .map-pin-project {
-  transform: translate(-50%, calc(-100% - 8px));
-  padding: 4px 12px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  flex-direction: column;
+  gap: 2px;
+  transform: translate(-50%, -100%);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-/* The exact spot, under the project's name. */
-.map-pin-project::after {
-  content: '';
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  transform: translateX(-50%);
+.map-pin-name {
+  padding: 3px 10px;
   border-radius: 9999px;
-  border: 2px solid var(--color-surface-container-lowest);
-  background: var(--color-primary);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+/* The tip of the drawing sits a unit above its box: nudged down onto the spot. */
+.map-pin-drop {
+  display: block;
+  margin-bottom: -1px;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+}
+
+.map-pin-drop path {
+  fill: var(--color-danger);
+  stroke: var(--color-surface-container-lowest);
+  stroke-width: 1.5;
+}
+
+.map-pin-drop circle {
+  fill: var(--color-surface-container-lowest);
 }
 
 .map-anchor:focus-visible {

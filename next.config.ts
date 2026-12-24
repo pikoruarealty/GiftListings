@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   // Native or file-reading packages the build must not bundle.
   serverExternalPackages: ['sharp', '@napi-rs/canvas', 'pdfjs-dist'],
   // Admin uploads (brochures, photos) go through server actions, whose default limit is 1 MB.
-  experimental: { serverActions: { bodySizeLimit: '26mb' } },
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: '26mb' } },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

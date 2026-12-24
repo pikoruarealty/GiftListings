@@ -83,15 +83,20 @@ export default async function DeveloperPage({ params }: Props) {
         </div>
 
         {groups.length ? (
-          groups.map((group) => (
+          groups.map((group, g) => (
             <section key={group.title} className="flex flex-col gap-md px-lg lg:px-0">
               <h2 className="flex items-baseline gap-sm text-headline-md text-on-surface">
                 {group.title}
                 <span className="text-label-md text-on-surface-variant">{group.items.length}</span>
               </h2>
               <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
-                {group.items.map((p) => (
-                  <ProjectCard key={p.id} project={p} mode={projectPageMode(p.projectType)} />
+                {group.items.map((p, i) => (
+                  <ProjectCard
+                    key={p.id}
+                    project={p}
+                    mode={projectPageMode(p.projectType)}
+                    priority={g === 0 && i === 0}
+                  />
                 ))}
               </div>
             </section>

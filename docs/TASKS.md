@@ -218,6 +218,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 **Data findings and decisions (2026-12-23)**
 
+- GujRERA outlines are not plot boundaries (checked 2026-12-24): only 4 of 29 are within 10% of the
+  registered land area (Regalia 5,410 vs 2,553 sq m; Stella 223 vs 6,515). Our copy is exact. Cause: drawings nobody checks (phases repeat one site, different developers overlap). Waiting for the
+  user: stop drawing them, or draw only the ones that agree.
 - Sources, in order: GujRERA (29+ projects in GIFT City, with outlines; filter by coordinates, store named
   fields only, credit it), then brochure, then PIKORUA (price, rent, payment plan, gated files), then a person
   approves. Trial drafts for Sobha Dream Heights and Regalia: `screens/research/*.draft.json` (local only).

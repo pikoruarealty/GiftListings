@@ -17,6 +17,12 @@ const middle = (points: { lat: number; lng: number }[]): [number, number] => [
   points.reduce((sum, p) => sum + p.lng, 0) / points.length,
 ];
 
+/** The familiar teardrop location pin; its tip is the spot. A fixed drawing, never data. */
+const LOCATION_PIN =
+  '<svg class="map-pin-drop" viewBox="0 0 24 32" width="30" height="40" aria-hidden="true">' +
+  '<path d="M12 1C5.9 1 1 5.9 1 12c0 8.3 11 19 11 19s11-10.7 11-19C23 5.9 18.1 1 12 1Z"/>' +
+  '<circle cx="12" cy="12" r="4.5"/></svg>';
+
 /** Room a pin needs on screen: a block's number, or the wider "8 blocks". */
 const ONE_PX = 40;
 const MANY_PX = 84;
@@ -97,7 +103,12 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
     points.current = fit;
   });
   useEffect(() => {
-    map.current?.fitBounds(bounds(points.current), { padding: [24, 24], maxZoom: 17 });
+    // Pins stand above their spots, so more room is left at the top.
+    map.current?.fitBounds(bounds(points.current), {
+      paddingTopLeft: [32, 72],
+      paddingBottomRight: [32, 28],
+      maxZoom: 17,
+    });
   }, [view]);
 
   const picked = useRef(selectedId);
@@ -139,7 +150,15 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
         // Built as an element so a project's name is never read as HTML.
         const tag = document.createElement('span');
         tag.className = `map-pin map-pin-${many ? 'group' : first.kind}`;
-        tag.textContent = many ? `${members.length} blocks` : first.text;
+        if (first.kind === 'project') {
+          const name = document.createElement('span');
+          name.className = 'map-pin-name';
+          name.textContent = first.text;
+          tag.append(name);
+          tag.insertAdjacentHTML('beforeend', LOCATION_PIN);
+        } else {
+          tag.textContent = many ? `${members.length} blocks` : first.text;
+        }
         const marker = L.marker(many ? middle(members) : [first.lat, first.lng], {
           icon: L.divIcon({ html: tag, className: 'map-anchor', iconSize: [0, 0] }),
           title,

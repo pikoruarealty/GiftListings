@@ -75,8 +75,8 @@ export default async function BlockPage({ params, searchParams }: Props) {
             </h2>
             {projects.length ? (
               <div className="grid gap-md sm:grid-cols-2">
-                {projects.map((p) => (
-                  <ProjectCard key={p.id} project={p} mode={mode} />
+                {projects.map((p, i) => (
+                  <ProjectCard key={p.id} project={p} mode={mode} priority={i === 0} />
                 ))}
               </div>
             ) : (

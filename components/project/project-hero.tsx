@@ -32,7 +32,9 @@ export function ProjectHero({
   const [swiped, setSwiped] = useState(0);
   const count = photos.length;
   if (!count) {
-    return <ProjectImage media={null} alt="No photos uploaded" ratio="3 / 1" sizes="100vw" />;
+    return (
+      <ProjectImage media={null} alt="No photos uploaded" ratio="3 / 1" sizes="100vw" priority />
+    );
   }
 
   const current = photos[index % count];

@@ -81,8 +81,13 @@ export function SavedList() {
       </div>
       <h2 className="sr-only">Saved projects</h2>
       <div className={GRID}>
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} mode={projectPageMode(p.projectType)} />
+        {projects.map((p, i) => (
+          <ProjectCard
+            key={p.id}
+            project={p}
+            mode={projectPageMode(p.projectType)}
+            priority={i === 0}
+          />
         ))}
       </div>
     </>

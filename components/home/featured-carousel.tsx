@@ -74,7 +74,8 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
               alt={s.imageAlt}
               fill
               sizes="100vw"
-              priority={i === 0}
+              loading={i === 0 ? 'eager' : undefined}
+              fetchPriority={i === 0 ? 'high' : undefined}
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-scrim/85 via-scrim/30 to-scrim/25" />

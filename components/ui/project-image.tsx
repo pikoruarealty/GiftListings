@@ -49,7 +49,8 @@ export function ProjectImage({
         alt={media?.altText ?? alt}
         fill
         sizes={sizes}
-        priority={priority}
+        loading={priority ? 'eager' : undefined}
+        fetchPriority={priority ? 'high' : undefined}
         className={cn('object-cover', imageClassName)}
       />
       {showImpressionLabel && media?.isArtistImpression ? (
