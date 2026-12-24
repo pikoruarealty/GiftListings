@@ -62,26 +62,36 @@ Needed from the user (before launch):
 - [ ] Review the 7 brochure readings, then review and publish drafts.
 - [ ] Say sale, rent or lease per project (the 9 city offices are marked lease, unconfirmed).
 - [ ] Prices and rents; photos the site may use; brochures for the other 30.
-- [ ] Map pins: GIFT City Club and Grand Mercure (landmarks); LIC, Prestige Fintech Tower, FlexOne,
+- [x] Map pins for GIFT City Club and Grand Mercure (2026-12-24).
+- [ ] Map pins for LIC, Prestige Fintech Tower, FlexOne,
       Savvy Pragya-2 and the IFSCA building (projects).
 
 **B. Before launch**
 
-- [ ] Admin screen for enquiries and visit bookings (today they are only in the database).
+- [ ] Admin screen for enquiries and visit bookings (today they are only in the database). "the
+      enquiries screen should be in sync with the crm" (user, 2026-12-24): status and visit changes come
+      back from the CRM and leads go to it (3A-3), so build the screen around the CRM's statuses and
+      each lead's sync state.
 - [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
 - [ ] Legal and consent wording reviewed; RERA agent number; support email and social links; real
       visiting hours.
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
 - [ ] A downloadable brochure per project with no developer phone or email.
 
-**C. Maps (needs a Google Maps API key, paid; asked 2026-12-22)**
+**C. Maps (needs a Google Maps key, paid; the user will get one)**
 
-- [ ] Commute filter: Google place search box, travel distance and time (shown live, never stored).
+APIs to enable: Maps JavaScript API, Places API (New), Routes API. One new browser key for this site,
+restricted to its address. Free allowances are per SKU per billing account, shared with PropCompare
+(checked on Google's pricing pages, 2026-12-24).
+
+- [ ] Commute filter: place search box, travel distance and time (shown live, never stored).
 - [ ] A real map on the project page in place of the placeholder.
-- [ ] Block map with real outlines. Google has no GIFT block data, but can draw outlines we supply:
-      trace them from the master plan (GIFT City brochure page 10); GujRERA gives exact plot outlines for
-      its 30. To decide: highlight the official zones 1 to 5 and the SEZ line, or the four areas we made up
-      (West 10-29, Central 30-39, East Gate 40-48, GIFT One 49-58; unofficial).
+- [ ] Block map: highlight **GIFT SEZ** against DTA (user, 2026-12-24: "highlight the thing which is
+      official and more intuitive ... totallly accurate with confidence"). The line is the only division
+      the city's master plan draws (no zone 1 to 5 borders). It is ready in `lib/geo/sez`: placed to
+      within about 20 m, area 109 ha against 105.43 notified, all 24 surveyed plots on the right side.
+      A project's zone still comes from its own record.
+- [ ] Block and plot outlines: GujRERA has exact ones for its 30.
 
 **D. Admin, not built**
 

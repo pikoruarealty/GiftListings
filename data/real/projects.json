@@ -599,12 +599,12 @@
     {
       "id": "np-sobha-dream-heights-landmark",
       "projectId": "prj-sobha-dream-heights",
-      "name": "World Trade Center",
+      "name": "GIFT City Club",
       "category": "landmark",
-      "distanceKm": 1,
+      "distanceKm": 0.9,
       "travelTimeMin": null,
-      "lat": 23.16302,
-      "lng": 72.6873,
+      "lat": 23.16072,
+      "lng": 72.68999,
       "distanceSource": "openstreetmap"
     },
     {

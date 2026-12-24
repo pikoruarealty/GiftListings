@@ -4,12 +4,14 @@
 export const GIFT_METRO = { name: 'GIFT City Metro Station', lat: 23.15335, lng: 72.68558 };
 
 /**
- * Places most people know, where OpenStreetMap puts them (read 2026-12-24). A card names the one
- * nearest the project. Add the GIFT City Club and Grand Mercure when their map pins are known.
+ * Places most people know. A card names the one nearest the project. The towers are where
+ * OpenStreetMap puts them; the club and the hotel are the user's own map pins (both 2026-12-24).
  */
 export const LANDMARKS: readonly { name: string; lat: number; lng: number }[] = [
   { name: 'GIFT One Tower', lat: 23.16472, lng: 72.68016 },
   { name: 'World Trade Center', lat: 23.16302, lng: 72.6873 },
+  { name: 'GIFT City Club', lat: 23.16072, lng: 72.68999 },
+  { name: 'Grand Mercure', lat: 23.16379, lng: 72.68528 },
   GIFT_METRO,
 ];
 
