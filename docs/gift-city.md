@@ -54,6 +54,38 @@ Operating: a school (JNS), a hotel (Grand Mercure), a club (West India Recreatio
 IFSCA, a data centre (STT). Under construction: a hospital (Lilavati), a supermarket (DMart), another data
 centre (CtrlS), the International Fintech Institute.
 
+## Offices in particular buildings
+
+Read on 2026-12-24 from documents the user shared. S9 and S10 are IL&FS sale documents marked private and
+confidential: use them to understand the buildings, don't copy from them or quote them on the site, and
+confirm a fact elsewhere before publishing it. Availability in all three is as of their date, not today.
+
+### GIFT One and GIFT Two Towers (Block 56; S9, S10)
+
+- IL&FS's two Grade A office towers: basement, ground and 28 floors, 122 m, 3.9 m floor to floor, about
+  8,00,000 sq ft built-up each. LEED Gold.
+- 12 passenger lifts and 2 service lifts; district cooling, piped waste collection, building management
+  system; glazed front; offices handed over as warm shell; multi-level car parking.
+- GIFT One in use since 2013, GIFT Two since 2016; 99-year lease from 2013.
+- Carpet area is about 64% of saleable area (GIFT Two: 3,41,970 sq ft carpet against 5,36,670 saleable).
+- **The city list's office sizes for GIFT Two are saleable areas, not carpet** (its largest, 29,518 sq ft,
+  is 18,805 carpet). Keep showing them as "Area".
+- February 2024: IL&FS offered 58 units in GIFT Two, about 3,41,970 sq ft carpet, for sale together "as is".
+  Whether they sold is not known.
+
+### IFSCA Headquarters Building (Block 12, plot 12B; S11)
+
+- Zone 1, Road 1A, processing area of the GIFT SEZ. Two basements, ground and 26 floors; 28,156.73 sq m
+  (3,03,079 sq ft) built-up; 99-year lease.
+- 17 floors (2 to 15 and 18 to 20) offered for rent as bare shell: 11,200 sq ft carpet each, 9,405 on the
+  refuge floors 5, 9 and 13. Half and quarter floors possible; smallest about 2,800 sq ft.
+- Four passenger lifts for the let floors, about 300 basement car spaces (stacked), a cafe on the ground
+  floor (about 5,000 sq ft), chilled-water cooling.
+- Terms offered: 6 or 15 years with a 3-year lock-in, 60 days rent-free for fit-out, maintenance Rs 15 per
+  sq ft a month, parking Rs 3,500 per car a month (10 spaces a floor). Rent was by bid. No sub-letting.
+- A tenant has to be, or become, a SEZ unit (its approval within 45 days).
+- Bids closed on 17 July 2025; what was let is not known. Floors were due for fit-out from August 2025.
+
 ## Don't publish
 
 The sources also say things the site's rules bar: no stamp duty or registration charges, tax holidays and
@@ -71,6 +103,9 @@ exemptions, rent or power subsidies, cost savings, and the bullet train ("upcomi
 | S6  | Residential building pre-operation handbook   | not dated     | https://giftgujarat.aflip.in/ResidentialBuildingPreOperationEBook                                      |
 | S7  | Commercial building pre-operation handbook    | not dated     | https://giftgujarat.aflip.in/CommercialBuildingsPre-operationFamiliarizationEbook                      |
 | S8  | Citizen handbook (approvals and applications) | Feb 2024      | https://giftgujarat.aflip.in/citizenhandbook                                                           |
+| S9  | IL&FS teaser: sale of offices in GIFT Two     | Feb 2024      | https://www.ilfsindia.com/media/2624/teaser_office-space_gift-1-2.pdf                                  |
+| S10 | Information memorandum, GIFT One and Two      | Jul 2019      | https://www.ilfsindia.com/pdf/Gift-two-teaser.pdf                                                      |
+| S11 | IFSCA request for proposal, HQ building lease | 24 Jun 2025   | ifsca.gov.in, "Leasing of Office Space at different floors in IFSCA HQ Building" (RFP 3/2025-GA)       |
 
 ## The official building list
 
