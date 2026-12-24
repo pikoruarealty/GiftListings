@@ -3,8 +3,8 @@
 ## Resume here
 
 **Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
-left" (brochure downloads without developer contacts, real one-time codes, going live). 39 real
-listings are in the local database (37 drafts, 2 on the site) and 7 brochure readings wait for review.
+left" (brochure downloads without developer contacts, real one-time codes, going live). 38 real
+listings are in the local database (36 drafts, 2 on the site) and 7 brochure readings wait for review.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -260,6 +260,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-24
 
+- The two WTC entries are one, "WTC Towers" (4 towers, 1,500 units, both registrations), as the user asked.
 - Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
 - Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
 - Visitors can search any place to commute to, and see time and distance by road.
