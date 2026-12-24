@@ -3,6 +3,7 @@ import 'server-only';
 import { desc, eq } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
 import { readBrochure, type Reading } from '@/lib/ai/brochure-reading';
+import { outranked, sameUnit } from '@/lib/units/match';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
 import { getBrochure } from './brochure';
@@ -17,7 +18,13 @@ import {
 export async function readIntoSuggestion(projectId: string, mediaId: string) {
   const found = await getBrochure(mediaId);
   if (!found || found.media.projectId !== projectId) throw new InputError('No such brochure.');
-  const { reading, model } = await readBrochure(found.bytes);
+  const project = (await getProject(projectId))!.project;
+  const { reading, model } = await readBrochure(
+    found.bytes,
+    project.projectType,
+    process.env,
+    (await listAmenities()).map((a) => a.name),
+  );
   await getDb()
     .db.insert(t.sourceRecords)
     .values({ projectId, source: 'brochure', data: { ...reading, model } });
@@ -41,6 +48,7 @@ export interface Picks {
   highlights: boolean;
   specifications: boolean;
   amenities: boolean;
+  facts: boolean;
   /** Positions in the reading's unit list. */
   units: number[];
 }
@@ -53,6 +61,8 @@ export async function applyReading(projectId: string, picks: Picks) {
     ...(picks.overview && reading.overview ? { overview: reading.overview } : {}),
     ...(picks.highlights ? { highlights: reading.highlights } : {}),
     ...(picks.specifications ? { specifications: reading.specifications } : {}),
+    // What was typed by hand stays unless the reading states the same fact.
+    ...(picks.facts ? { facts: { ...found.project.facts, ...reading.facts } } : {}),
   });
 
   if (picks.amenities) {
@@ -69,17 +79,33 @@ export async function applyReading(projectId: string, picks: Picks) {
     await setAmenities(projectId, [...ids], [...custom]);
   }
 
-  // Added beside what is there: an admin removes any that repeat.
+  // A unit already listed (GujRERA lists homes by size, with no bedrooms) is filled in, not repeated.
+  const listed = [...found.configurations];
   for (const [i, unit] of reading.units.entries()) {
     if (!picks.units.includes(i)) continue;
+    if (outranked(found.configurations, unit)) continue;
+    const at = sameUnit(listed, unit);
+    if (at >= 0) {
+      const [held] = listed.splice(at, 1);
+      const byRera = / sq ft home$|^(Office|Shop)$/.test(held!.label);
+      await saveConfiguration(projectId, held!.id, {
+        ...held!,
+        label: byRera ? unit.label : held!.label,
+        bedrooms: held!.bedrooms ?? unit.bedrooms,
+        superBuiltUpAreaSqft: held!.superBuiltUpAreaSqft ?? unit.superBuiltUpSqft,
+      });
+      continue;
+    }
     await saveConfiguration(projectId, null, {
       label: unit.label,
       unitKind: unit.unitKind,
       bedrooms: unit.bedrooms,
-      carpetAreaSqft: unit.carpetSqft,
+      carpetAreaSqft: unit.areaSqft,
+      carpetAreaMaxSqft: unit.areaMaxSqft,
+      areaBasis: unit.areaBasis,
       superBuiltUpAreaSqft: unit.superBuiltUpSqft,
       offerModes: found.project.reraExemption === 'lease_only' ? ['lease'] : ['buy'],
-      sort: found.configurations.length + i + 1,
+      sort: listed.length + i + 1,
     });
   }
 }

@@ -92,7 +92,7 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
 
       <dl className="grid grid-cols-2 gap-lg border-t border-outline-variant pt-md lg:grid-cols-3">
         {carpet.min != null ? (
-          <Fact label="Carpet area">
+          <Fact label={units.every((u) => u.areaIsCarpet) ? 'Carpet area' : 'Area'}>
             <AreaRange min={carpet.min} max={carpet.max} />
           </Fact>
         ) : null}

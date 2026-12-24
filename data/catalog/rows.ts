@@ -73,6 +73,8 @@ export interface ProjectRow {
   specifications: { title: string; lines: string[] }[];
   landAreaAcres: number | null;
   totalUnits: number | null;
+  /** Absent in the sample files. */
+  facts?: Record<string, string>;
   seoTitle: string | null;
   seoDescription: string | null;
   publishStatus: 'draft' | 'in_review' | 'published' | 'archived';
@@ -113,6 +115,8 @@ export interface ConfigurationRow {
   bedrooms: number | null;
   carpetAreaSqft: number;
   carpetAreaMaxSqft: number | null;
+  /** Absent in the sample files, which give carpet area. */
+  areaBasis?: 'carpet' | 'not_stated';
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];

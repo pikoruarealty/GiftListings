@@ -13,6 +13,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 **Changes from the draft below**
 
 - `media` has `width` and `height`.
+- `project.facts` (jsonb): building facts by property type, keys in `lib/config/project-facts.ts`.
+- `configuration.area_basis`: `carpet`, or `not_stated` when the source gives an area without saying
+  it is carpet area (GIFT City's building list). The page then says "Area".
 - `offer_modes` is buy, rent, lease; `configuration` has `rent_min_inr`, `rent_max_inr` (rule 6 no
   longer covers rents).
 - `sez_subtype` is processing, non_processing, dual_use, sez_only.

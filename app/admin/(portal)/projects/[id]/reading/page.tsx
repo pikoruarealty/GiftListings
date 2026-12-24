@@ -5,6 +5,7 @@ import { applyReadingAction } from '@/data/admin/actions';
 import { getProject } from '@/data/admin/projects';
 import { latestReading } from '@/data/admin/reading';
 import { requireAdmin } from '@/data/auth/session';
+import { factRows } from '@/lib/config/project-facts';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 
 export const metadata = { title: 'What the brochure says' };
@@ -20,13 +21,37 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
       title="What the brochure says"
       lead={
         reading
-          ? `Read by ${reading.model}. It can be wrong: check each part against the brochure and GujRERA before using it. Unit types are added beside the ones already there.`
+          ? `Read by ${reading.model}. It can be wrong: check each part against the brochure and GujRERA before using it. A unit type already listed at that size is filled in, not added again. A size that is not carpet area is left out where carpet sizes are already listed.`
           : 'Nothing has been read yet. Use "Read with AI" on the brochure\'s pages.'
       }
       back={{ href: `/admin/projects/${id}`, label: found.project.name }}
     >
       {reading ? (
         <ActionForm action={applyReadingAction.bind(null, id)} submit="Copy the ticked parts">
+          {reading.projectName || reading.reraNumbers.length ? (
+            <Words>
+              The brochure says it is {reading.projectName || 'unnamed'}
+              {reading.reraNumbers.length ? `, RERA ${reading.reraNumbers.join(', ')}` : ''}. This
+              project is {found.project.name}.
+            </Words>
+          ) : null}
+          {reading.doubts?.length ? (
+            <Block title="Check these">
+              {reading.doubts.map((d) => (
+                <Words key={d}>{d}</Words>
+              ))}
+            </Block>
+          ) : null}
+          {factRows(reading.facts, found.project.projectType).length ? (
+            <Block>
+              <Tick name="facts" label="Use these building facts" />
+              <Words>
+                {factRows(reading.facts, found.project.projectType)
+                  .map((f) => `${f.label}: ${f.value}`)
+                  .join(' · ')}
+              </Words>
+            </Block>
+          ) : null}
           {reading.overview ? (
             <Block>
               <Tick name="overview" label="Use this overview" />
@@ -61,7 +86,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
                 <Tick
                   key={`${u.label}-${i}`}
                   name={`unit-${i}`}
-                  label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.carpetSqft} sq ft carpet${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}`}
+                  label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.areaSqft}${u.areaMaxSqft ? ` to ${u.areaMaxSqft}` : ''} sq ft${u.areaBasis === 'carpet' ? ' carpet' : ' (not stated as carpet)'}${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}${u.page ? `, page ${u.page}` : ''}`}
                 />
               ))}
             </Block>

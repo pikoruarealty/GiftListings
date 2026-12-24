@@ -83,6 +83,7 @@ export function toConfiguration(u: ConfigurationRow): Configuration {
     bedrooms: u.bedrooms,
     carpetAreaSqft: u.carpetAreaSqft,
     carpetAreaMaxSqft: u.carpetAreaMaxSqft,
+    areaIsCarpet: u.areaBasis !== 'not_stated',
     builtUpAreaSqft: u.builtUpAreaSqft,
     superBuiltUpAreaSqft: u.superBuiltUpAreaSqft,
     offerModes: u.offerModes,
@@ -169,6 +170,7 @@ export function toSummary(
     areaMaxSqft: configs.length
       ? Math.max(...configs.map((u) => u.carpetAreaMaxSqft ?? u.carpetAreaSqft))
       : null,
+    areaIsCarpet: configs.every((u) => u.areaBasis !== 'not_stated'),
     ratePerSqftMinInr: priced.some((u) => u.ratePerSqftInr)
       ? Math.min(...priced.filter((u) => u.ratePerSqftInr).map((u) => u.ratePerSqftInr!))
       : null,
@@ -225,6 +227,7 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     highlights: p.highlights,
     specifications: p.specifications,
     landAreaAcres: p.landAreaAcres,
+    facts: p.facts ?? {},
     reraRegistrations: c.rera.filter((r) => r.projectId === p.id),
     towers: c.towers.filter((t) => t.projectId === p.id).sort((a, b) => a.sort - b.sort),
     configurations: configsOf(c, p.id).map(toConfiguration),

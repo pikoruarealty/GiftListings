@@ -8,7 +8,8 @@ Mobile first, then desktop. Not an "authority verified" or "trusted" site: no ta
 
 If your instructions don't already include the working rules (heading "Working rules"), read `docs/WORKING-RULES.md` first.
 
-Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`.
+Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
+`docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources).
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
 
@@ -52,9 +53,12 @@ data/                the ONLY place that knows where data comes from
 uploads/             pictures added in the admin, served by app/media (not in git)
 private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
-scripts/             seed-db, test-db, route-metro (`bun run metro:route` after adding a project)
+scripts/             seed-db, test-db, route-metro (`bun run metro:route` after adding a project),
+                     gift:import (city list), rera:refresh, drafts:describe
+brochures/           brochures as developers send them (not in git, never served)
 lib/                 pure helpers: format (Indian numbers, area), rules (SEZ/DTA, gating), config
-  rera/ sms/ units/ ops/ security/   copied from PropCompare (not wired up yet)
+  rera/ sms/ units/ ops/ security/   copied from PropCompare
+  ai/ gift-city/     brochure reader (by property type); GIFT City's building list
 lib/config/          site.ts (brand, PIKORUA contact, advisor), consent.ts, legal.ts
 docs/                db-schema.md, ui-data-needs.md
 public/placeholders/ clearly marked placeholder images
@@ -68,6 +72,8 @@ public/placeholders/ clearly marked placeholder images
 - Imports and AI reading only make drafts or suggestions. A person publishes.
 - Publishing needs a RERA registration, or a stated reason why none is needed (completed building, or lease only) that the unit types and stage agree with. The rule lives once, in `lib/rules/publish` (user, 2026-12-23: most commercial property is not on RERA).
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
+  GIFT City's list carries occupant names and developer contacts: same rule (`lib/gift-city`).
+- Building facts by property type live once, in `lib/config/project-facts.ts`.
 - A downloadable brochure carries no developer phone or email, and no tax, return or "upcoming" claims.
 - `bun run db:seed` refuses to wipe projects added in the admin. `test:db` uses its own `_test` database.
 

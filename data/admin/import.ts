@@ -3,7 +3,15 @@ import 'server-only';
 import { eq, sql } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
 import { createGujreraAdapter, boundaryCentre } from '@/lib/rera/gujrera';
-import { acresOf, blockNoOf, floorRunsOf, projectTypeOf, unitTypesOf } from '@/lib/rera/draft';
+import {
+  acresOf,
+  amenitiesOf,
+  blockNoOf,
+  factsOf,
+  floorRunsOf,
+  projectTypeOf,
+  unitTypesOf,
+} from '@/lib/rera/draft';
 import { findNumberByCode, readUnitList, type ListedUnit } from '@/lib/rera/unit-list';
 import { readDistrictList, readPlotCentre } from '@/lib/rera/district';
 import { codeOf, hasGiftNumber, inGiftCity, isCode, worthChecking } from '@/lib/rera/gift';
@@ -11,7 +19,16 @@ import type { ProjectType } from '../types';
 import type { RegulatorRecord } from '@/lib/rera/types';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
-import { createProject, saveDeveloper, setMetro } from './projects';
+import { describeDraft } from './describe';
+import {
+  createProject,
+  getProject,
+  listAmenities,
+  saveDeveloper,
+  setAmenities,
+  setMetro,
+  updateProject,
+} from './projects';
 
 const db = () => getDb().db;
 
@@ -103,18 +120,69 @@ export async function importFromRera(
     possessionDate: record.completionDate,
     totalUnits: record.totalUnits,
     landAreaAcres: acresOf(record.landAreaSqm),
+    facts: factsOf(record, projectType),
   });
 
   try {
     await fill(id, record, units, details, code, projectType);
+    await declare(id, amenitiesOf(record));
   } catch (cause) {
     // All or nothing: a half-made draft would look complete.
     await db().delete(t.projects).where(eq(t.projects.id, id));
     throw cause;
   }
   if (centre) await setMetro(id, centre.lat, centre.lng);
+  await describeDraft(id);
 
   return { id, units: units.length };
+}
+
+/** Adds these facilities to a project's amenities, keeping what it has. */
+async function declare(projectId: string, names: string[]) {
+  if (!names.length) return;
+  const catalogue = await listAmenities();
+  const found = (await getProject(projectId))!;
+  const ids = new Set(found.amenities.flatMap((a) => (a.amenityId ? [a.amenityId] : [])));
+  for (const name of names) {
+    const match = catalogue.find((a) => a.name === name);
+    if (match) ids.add(match.id);
+  }
+  await setAmenities(
+    projectId,
+    [...ids],
+    found.amenities.flatMap((a) => (a.customLabel ? [a.customLabel] : [])),
+  );
+}
+
+/**
+ * Reads a project's registrations again: fills the building facts, dates and declared
+ * facilities that are empty. Units, text and anything typed by hand are left alone.
+ */
+export async function refreshFromRera(projectId: string) {
+  const found = await getProject(projectId);
+  if (!found?.rera.length) throw new InputError('This project has no RERA registration.');
+  const { project } = found;
+  let facts = {};
+  const amenities: string[] = [];
+  let possessionDate = project.possessionDate;
+  let totalUnits = 0;
+  for (const held of found.rera) {
+    const record = await lookUp(held.registrationNo);
+    facts = { ...factsOf(record, project.projectType), ...facts };
+    amenities.push(...amenitiesOf(record));
+    possessionDate ??= record.completionDate;
+    totalUnits += record.totalUnits ?? 0;
+    await db()
+      .update(t.reraRegistrations)
+      .set({ lastSyncedAt: new Date() })
+      .where(eq(t.reraRegistrations.id, held.id));
+  }
+  await updateProject(projectId, {
+    facts: { ...facts, ...project.facts },
+    possessionDate,
+    totalUnits: project.totalUnits ?? (totalUnits || null),
+  });
+  await declare(projectId, amenities);
 }
 
 export interface GiftCandidate {

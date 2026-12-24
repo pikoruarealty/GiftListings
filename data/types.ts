@@ -13,6 +13,8 @@
  * `*Unlocked` types and comes only from methods that take a VerificationToken.
  */
 
+import type { ProjectFacts } from '@/lib/config/project-facts';
+
 export type Id = string;
 export type IsoDate = string;
 export type IsoDateTime = string;
@@ -192,6 +194,8 @@ export interface Configuration {
   carpetAreaSqft: number;
   /** The largest; null when the unit type is one size. */
   carpetAreaMaxSqft: number | null;
+  /** False when the source gives an area without saying it is carpet area. */
+  areaIsCarpet: boolean;
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];
@@ -341,6 +345,8 @@ export interface ProjectSummary {
   /** Smallest and largest carpet area across all units. */
   areaMinSqft: number | null;
   areaMaxSqft: number | null;
+  /** False when any of those areas is not stated to be carpet area. */
+  areaIsCarpet: boolean;
   /** Lowest sale rate per sq ft across configurations (derived; null when on request). */
   ratePerSqftMinInr: number | null;
   /** Primary RERA registration number, shown on cards and the legal block. */
@@ -362,6 +368,7 @@ export interface ProjectDetail extends ProjectSummary {
   /** jsonb in the DB: titled groups of specification lines. */
   specifications: SpecificationGroup[];
   landAreaAcres: number | null;
+  facts: ProjectFacts;
   reraRegistrations: ReraRegistrationOpen[];
   towers: Tower[];
   configurations: Configuration[];

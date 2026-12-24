@@ -25,3 +25,6 @@ screens/
 private-files/*
 !private-files/brochure.svg
 uploads/
+
+# Brochures as received from developers: read, never committed or served
+brochures/

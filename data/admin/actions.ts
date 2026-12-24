@@ -16,12 +16,14 @@ import {
   ticked,
 } from '@/lib/admin-input';
 import { readingAvailable } from '@/lib/ai/brochure-reading';
+import { cleanFacts, factsFor } from '@/lib/config/project-facts';
 import { codeOf } from '@/lib/rera/gift';
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
+import type { ProjectType } from '../types';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
-import { bringIn, findGiftCandidates, importFromRera } from './import';
+import { bringIn, findGiftCandidates, importFromRera, refreshFromRera } from './import';
 import type { BringInResult, GiftCandidate } from './import';
 import * as store from './projects';
 import { applyReading, readIntoSuggestion } from './reading';
@@ -84,6 +86,27 @@ export async function saveBasicsAction(id: string, _: ActionState, form: FormDat
       totalUnits: int(form, 'totalUnits', 'Total units'),
       landAreaAcres: num(form, 'landAreaAcres', 'Land area'),
     });
+  });
+}
+
+export async function saveFactsAction(
+  id: string,
+  type: ProjectType,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    const typed = Object.fromEntries(
+      factsFor(type).map((f) => [f.key, text(form, `fact-${f.key}`, 80)]),
+    );
+    await store.updateProject(id, { facts: cleanFacts(typed, type) });
+  });
+}
+
+export async function refreshReraAction(id: string) {
+  return act(async () => {
+    await refreshFromRera(id);
+    return 'Read again from GujRERA.';
   });
 }
 
@@ -150,6 +173,7 @@ export async function saveUnitAction(
       bedrooms: int(form, 'bedrooms', 'Bedrooms'),
       carpetAreaSqft: carpet,
       carpetAreaMaxSqft: num(form, 'carpetMax', 'Largest carpet area'),
+      areaBasis: oneOf(form, 'areaBasis', ['carpet', 'not_stated'] as const, 'size kind'),
       superBuiltUpAreaSqft: num(form, 'superBuiltUp', 'Super built-up area'),
       offerModes: offers,
       priceMinInr: priceMin,
@@ -317,6 +341,7 @@ export async function applyReadingAction(projectId: string, _: ActionState, form
       highlights: form.get('highlights') === 'on',
       specifications: form.get('specifications') === 'on',
       amenities: form.get('amenities') === 'on',
+      facts: form.get('facts') === 'on',
       units: ticked(form, 'unit-').map(Number),
     });
     return 'Copied. Check the project before publishing.';

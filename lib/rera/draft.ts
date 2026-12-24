@@ -1,6 +1,9 @@
 /** Turns a GujRERA record and its unit list into what a draft project needs. */
 import type { ProjectType, UnitKind } from '@/data/types';
+import { cleanFacts, type ProjectFacts } from '@/lib/config/project-facts';
+import { formatInteger } from '@/lib/format';
 import { groupFloors, type FloorRun } from '@/lib/floors';
+import type { RegulatorRecord } from './types';
 import type { ListedUnit } from './unit-list';
 
 const SQFT_PER_SQM = 10.7639;
@@ -107,3 +110,50 @@ export function floorRunsOf(units: ListedUnit[], projectType: ProjectType): Floo
 
 export const acresOf = (sqm: number | null) =>
   sqm ? Math.round((sqm / SQM_PER_ACRE) * 100) / 100 : null;
+
+const AMENITY_NAMES: Record<string, string> = {
+  swimming_pool: 'Swimming pool',
+  landscaped_garden: 'Landscaped garden',
+};
+
+/** The facilities the registration itself declares, by their name on this site. */
+export const amenitiesOf = (record: Pick<RegulatorRecord, 'declaredAmenityKeys'>) =>
+  record.declaredAmenityKeys.flatMap((key) => AMENITY_NAMES[key] ?? []);
+
+/**
+ * The building facts GujRERA states, for the property's type. The quarterly filing's floor count is
+ * used, never one worked out from flat numbers, which many registrations number some other way.
+ */
+export function factsOf(record: RegulatorRecord, type: ProjectType): ProjectFacts {
+  const details = record.details;
+  const blocks = details?.filing.blocks ?? [];
+  const floors = Math.max(0, ...blocks.map((b) => b.floors ?? 0));
+  const lifts = blocks.map((b) => b.lifts);
+  // One block often stands for a whole project of several towers, so a count of one says nothing.
+  const towers = details?.towerCount ?? 0;
+  // Flats per floor only where the numbering plainly reads: about as many floors as were filed,
+  // and every tower agreeing.
+  const counted = details?.towers ?? [];
+  const reads =
+    floors > 0 &&
+    counted.length > 0 &&
+    counted.every(
+      (t) => t.floors >= floors * 0.75 && t.unitsPerFloor === counted[0]!.unitsPerFloor,
+    );
+  return cleanFacts(
+    {
+      towers: towers > 1 ? towers : null,
+      floors: floors || null,
+      lifts:
+        lifts.length && lifts.every((n) => n != null && n > 0)
+          ? lifts.reduce<number>((sum, n) => sum + n!, 0)
+          : null,
+      parking: record.coveredParkingSlots
+        ? `${formatInteger(record.coveredParkingSlots)} covered spaces`
+        : null,
+      // Only for a building of homes: shops and offices would skew the count.
+      homes_per_floor: type === 'residential' && reads ? counted[0]!.unitsPerFloor : null,
+    },
+    type,
+  );
+}

@@ -6,7 +6,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { deleteUnitAction, saveUnitAction } from '@/data/admin/actions';
 import type { AdminProject } from '@/data/admin/projects';
 import { ActionForm, Field, Pick, Tick } from './form';
-import { KIND_OPTIONS } from './options';
+import { AREA_BASIS_OPTIONS, KIND_OPTIONS } from './options';
 import { Fields } from './page';
 
 /** Add a unit type, or change one. Prices left empty show as "On request". */
@@ -35,6 +35,12 @@ export function UnitForm({
           {number('sort', 'Order', unit?.sort)}
           {number('carpet', 'Carpet, sq ft (smallest)', unit?.carpetAreaSqft)}
           {number('carpetMax', 'Carpet, largest (if a range)', unit?.carpetAreaMaxSqft)}
+          <Pick
+            label="That size is"
+            name="areaBasis"
+            options={AREA_BASIS_OPTIONS}
+            defaultValue={unit?.areaBasis ?? 'carpet'}
+          />
           {number('superBuiltUp', 'Super built-up, sq ft', unit?.superBuiltUpAreaSqft)}
           {number('rate', 'Rate per sq ft, ₹', unit?.ratePerSqftInr)}
           {number('priceMin', 'Price from, ₹', unit?.priceMinInr)}

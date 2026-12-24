@@ -2,9 +2,8 @@
 
 ## Resume here
 
-**Start here next session:** 28 of GIFT City's 30 GujRERA projects are in the local database: Regalia and
-Dream Heights already on the site, 26 more as drafts. SOBHA ELYSIA and SHILP TWIN TOWERS EAST still need a
-block number (Import, "Bring in all"). Next is filling the drafts in and publishing.
+**Start here next session:** the local database holds 39 real listings (37 drafts, 2 on the site). Next:
+the user reviews and publishes, and sends brochures into `brochures/` to be read.
 Left in Phase 3: 3A-3 (CRM, waiting for the developer), then go live.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
@@ -26,6 +25,49 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Get the 39 listings in (asked 2026-12-24; plan waiting for "go")
+
+"all the data which we can find about them, lets get all that verified data in and make it listable"
+
+- [x] 1. The 30 from GujRERA: all in (ELYSIA block 46, TWIN TOWERS EAST block 15).
+- [x] 2. GIFT City import (`bun run gift:import`): 9 office drafts, the official zone mark for them and
+      for Pragya, XChange and Rajyash. Their sizes are "Area" (the city does not say carpet). Those three
+      keep GujRERA's carpet sizes and booked counts, not the city's.
+- [ ] 3. Facts from developers' own websites (bedrooms, amenities), each with its source. Not started.
+- [x] 4. Descriptions for all, put together from each record (`bun run drafts:describe`, new imports too).
+- [ ] 5. From the user: sale or lease per building, permission for photos.
+- [ ] 6. Map position for LIC, Prestige Fintech Tower, FlexOne, Savvy Pragya-2 and the IFSCA building
+      (not on OpenStreetMap by name), so they have no metro distance.
+
+### Details by property type, brochure reading, enquiries screen (asked 2026-12-24; approved)
+
+- [ ] 1. "It has no screen for enquiries and visit bookings add this in the tasklist": an admin screen for
+      enquiries and visit bookings.
+- [x] 2. "make a structure of details for resedential and commercial projects that we need and show".
+- [x] 3. "update that brochure reading module", porting what helps from PropCompare: "we might not need all
+      that indepth details".
+- [x] 4. Update "rera fetching module according to the property type" (residential / commercial / mixed).
+- [x] 5. "start fetching data using it".
+- [x] 6. "give me the list of properties so i can try to find the brochures": folder `brochures/` (not in git).
+- [ ] 8. Brochures still to come. XChange Plaza and FlexOne are on the city's site: download needs a yes.
+- [ ] 9. Check the new admin screens (Details tab, "Read again", review page) in a browser.
+- [ ] 7. Later, "can we keep track of inventory of the units from rera or that gift city website?": a weekly
+      check that saves counts with each source's date and flags changes. Booked (GujRERA, per filing) and
+      vacant (city site, undated) are different things.
+
+### GIFT City official data (asked 2026-12-24)
+
+- [x] 1. "verify by their coordinates ... check if they fall in gift city boundary": checked against the
+      OpenStreetMap outline (not an official boundary). All 45 naming GIFT City checked; 30 projects inside
+      in all. The wider scan was stopped (user: only the "gift city" search results were needed).
+- [x] 2. Official site: 71 buildings (17 residential, 54 commercial). All 15 private residential ones are on
+      GujRERA; 42 commercial ones are not. SOBHA ELYSIA is at 46H and I; SHILP TWIN TOWERS is in Block 15.
+- [x] 3. "make our knowledge base about gift city stronger": `docs/gift-city.md`.
+- [ ] 4. To decide: add the official buildings GujRERA lacks as admin drafts; use the official SEZ/DTA/DUAL
+      mark in place of the block-number estimate.
+- [ ] 5. Later: "add commercial property support on propcompare ... then just pipe those details here".
+      Parked (user, 2026-12-24: "keep propcompare commercial side off for now").
 
 ### Real properties (asked 2026-12-23; "okay, build it, go ahead")
 
@@ -146,6 +188,14 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-24
+
+- 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.
+- Projects show building facts that suit their type; the brochure reader asks by type and reads
+  Regalia and Dream Heights correctly (about $0.10 a brochure).
+- The official GIFT City building list, zones and documents are written up in `docs/gift-city.md`.
+- GIFT City's GujRERA projects were re-checked by coordinates; the count is still 30.
 
 ### 2026-12-23
 

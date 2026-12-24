@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blockNoOf, floorOf, floorRunsOf, projectTypeOf, unitTypesOf } from './draft';
+import { blockNoOf, floorOf, floorRunsOf, projectTypeOf, unitTypesOf, factsOf } from './draft';
+import type { RegulatorRecord } from './types';
 import type { ListedUnit } from './unit-list';
 
 const unit = (number: string, carpetSqm: number, usage: string, booked = true): ListedUnit => ({
@@ -59,5 +60,46 @@ describe('GujRERA draft', () => {
       ['4', '5', 'office'],
     ]);
     expect(floorRunsOf([unit('101', 58, 'Residential')], 'residential')).toEqual([]);
+  });
+});
+
+describe('building facts from GujRERA', () => {
+  const record = (floors: number | null, counted: [number, number][], towerCount = 1) =>
+    ({
+      coveredParkingSlots: 1426,
+      declaredAmenityKeys: [],
+      details: {
+        towerCount,
+        filing: { blocks: [{ floors, lifts: 12 }] },
+        towers: counted.map(([levels, unitsPerFloor]) => ({ floors: levels, unitsPerFloor })),
+      },
+    }) as unknown as RegulatorRecord;
+
+  it('takes filed floors, and counts flats only where the numbering reads', () => {
+    expect(
+      factsOf(
+        record(
+          34,
+          [
+            [31, 3],
+            [31, 3],
+          ],
+          2,
+        ),
+        'residential',
+      ),
+    ).toEqual({
+      towers: '2',
+      floors: '34',
+      lifts: '12',
+      parking: '1,426 covered spaces',
+      homes_per_floor: '3',
+    });
+    expect(factsOf(record(35, [[8, 9]]), 'residential')).toEqual({
+      floors: '35',
+      lifts: '12',
+      parking: '1,426 covered spaces',
+    });
+    expect(factsOf(record(null, [[8, 9]]), 'commercial').floors).toBeUndefined();
   });
 });

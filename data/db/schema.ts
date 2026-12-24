@@ -195,6 +195,8 @@ export const projects = pgTable('project', {
   specifications: jsonb().$type<SpecificationGroup[]>().notNull().default([]),
   landAreaAcres: area(),
   totalUnits: integer(),
+  /** Building facts by type, keyed as in lib/config/project-facts. */
+  facts: jsonb().$type<Record<string, string>>().notNull().default({}),
   seoTitle: text(),
   seoDescription: text(),
   reraExemption: reraExemption(),
@@ -252,6 +254,8 @@ export const configurations = pgTable('configuration', {
   /** The smallest, when the unit type covers a range of sizes. */
   carpetAreaSqft: area().notNull(),
   carpetAreaMaxSqft: area(),
+  /** 'not_stated' when the source gives an area without saying it is carpet area. */
+  areaBasis: text().$type<'carpet' | 'not_stated'>().notNull().default('carpet'),
   builtUpAreaSqft: area(),
   superBuiltUpAreaSqft: area(),
   offerModes: offerMode().array().notNull(),

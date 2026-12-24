@@ -27,6 +27,7 @@ import {
   pluralise,
 } from '@/lib/format';
 import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/rules';
+import { factRows } from '@/lib/config/project-facts';
 import type { ProjectDetail } from '@/data/types';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectZoneBadge } from './project-actions';
@@ -39,8 +40,11 @@ export function OverviewSection({ project }: { project: ProjectDetail }) {
   const tiles: [string, React.ReactNode][] = [
     ['Project area', project.landAreaAcres ? formatAcres(project.landAreaAcres) : null],
     ['Total units', project.totalUnits ? formatInteger(project.totalUnits) : null],
-    ['Towers', project.towers.length || null],
-    ['Floors', floors.length ? Math.max(...floors) : null],
+    ['Towers', project.towers.length || project.facts.towers || null],
+    ['Floors', floors.length ? Math.max(...floors) : (project.facts.floors ?? null)],
+    ...factRows(project.facts, project.projectType)
+      .filter((f) => f.key !== 'towers' && f.key !== 'floors')
+      .map((f): [string, React.ReactNode] => [f.label, f.value]),
     ['Launch date', formatMonthYear(project.launchDate)],
     ['Possession', formatMonthYear(project.possessionDate)],
     ['Property type', PROJECT_TYPE_LABEL[project.projectType]],

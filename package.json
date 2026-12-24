@@ -17,6 +17,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "bun scripts/seed-db.ts",
+    "gift:import": "bun --conditions=react-server --env-file=.env.local scripts/import-official.ts",
+    "drafts:describe": "bun --conditions=react-server --env-file=.env.local scripts/describe-drafts.ts",
+    "rera:refresh": "bun --conditions=react-server --env-file=.env.local scripts/refresh-rera.ts",
     "metro:route": "bun scripts/route-metro.ts",
     "admin:create": "bun scripts/first-admin.ts",
     "test:db": "bun --env-file=.env.local scripts/test-db.ts"

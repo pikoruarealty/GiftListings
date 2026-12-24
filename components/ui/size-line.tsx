@@ -12,7 +12,7 @@ export function SizeLine({
   project,
   className,
 }: {
-  project: Pick<ProjectSummary, 'areaMinSqft' | 'areaMaxSqft' | 'unitTypes'>;
+  project: Pick<ProjectSummary, 'areaMinSqft' | 'areaMaxSqft' | 'unitTypes' | 'areaIsCarpet'>;
   className?: string;
 }) {
   if (project.areaMinSqft == null) return null;
@@ -23,7 +23,7 @@ export function SizeLine({
         className,
       )}
     >
-      <dt className="text-on-surface-variant">Carpet area</dt>
+      <dt className="text-on-surface-variant">{project.areaIsCarpet ? 'Carpet area' : 'Area'}</dt>
       <dd className="truncate text-on-surface tabular-nums">
         <AreaRange min={project.areaMinSqft} max={project.areaMaxSqft} />
       </dd>

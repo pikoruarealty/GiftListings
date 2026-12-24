@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { Trash2 } from 'lucide-react';
+import { RefreshCw, Trash2 } from 'lucide-react';
 import {
   ActionForm,
   Area,
@@ -37,9 +37,11 @@ import {
   deleteProjectAction,
   deleteReraAction,
   publishAction,
+  refreshReraAction,
   saveAmenitiesAction,
   saveBasicsAction,
   saveExemptionAction,
+  saveFactsAction,
   saveLocationAction,
   saveTextAction,
   setFloorPlanAction,
@@ -48,6 +50,7 @@ import {
 import { getProject, listAmenities, listDevelopers } from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { specificationsText } from '@/lib/admin-input';
+import { factsFor } from '@/lib/config/project-facts';
 import { floorRangeLabel } from '@/lib/floors';
 import { pluralise } from '@/lib/format';
 import { RERA_EXEMPTION_LABEL } from '@/lib/rules/publish';
@@ -74,6 +77,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const tabs = [
     { value: 'basics', label: 'Basics' },
     { value: 'description', label: 'Description' },
+    { value: 'details', label: 'Details' },
     { value: 'location', label: 'Location' },
     { value: 'units', label: `Units ${configurations.length}` },
     { value: 'rera', label: 'RERA' },
@@ -191,6 +195,26 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         </Block>
       ) : null}
 
+      {tab === 'details' ? (
+        <Block>
+          <ActionForm
+            action={saveFactsAction.bind(null, p.id, p.projectType)}
+            submit="Save details"
+          >
+            <Fields>
+              {factsFor(p.projectType).map((f) => (
+                <Field
+                  key={f.key}
+                  label={f.label}
+                  name={`fact-${f.key}`}
+                  defaultValue={p.facts[f.key]}
+                />
+              ))}
+            </Fields>
+          </ActionForm>
+        </Block>
+      ) : null}
+
       {tab === 'location' ? (
         <Block>
           <ActionForm action={saveLocationAction.bind(null, p.id)} submit="Save location">
@@ -254,6 +278,17 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
                   />
                 </Line>
               ))}
+            </Block>
+          ) : null}
+          {rera.length ? (
+            <Block title="From GujRERA">
+              <Note>Fills empty details and dates. Nothing typed by hand is changed.</Note>
+              <ActionForm
+                action={refreshReraAction.bind(null, p.id)}
+                submit="Read again"
+                variant="secondary"
+                icon={<RefreshCw aria-hidden="true" />}
+              />
             </Block>
           ) : null}
           {rera.length ? null : (

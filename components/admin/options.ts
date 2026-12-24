@@ -7,6 +7,7 @@ const from = (labels: Record<string, string>) =>
 export const TYPE_OPTIONS = from(PROJECT_TYPE_LABEL);
 export const STAGE_OPTIONS = from(STAGE_LABEL);
 export const KIND_OPTIONS = from(UNIT_KIND_LABEL);
+export const AREA_BASIS_OPTIONS = from({ carpet: 'Carpet area', not_stated: 'Not stated' });
 export const ZONE_OPTIONS = from({ dta: 'DTA', sez: 'SEZ', unknown: 'Not known' });
 export const SUBTYPE_OPTIONS = from({
   processing: 'Processing',

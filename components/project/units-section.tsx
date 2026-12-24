@@ -110,7 +110,9 @@ export function UnitsSection({
 
               <dl className="grid grid-cols-2 divide-x divide-outline-variant">
                 <div className={unit.superBuiltUpAreaSqft ? 'pr-sm' : 'col-span-2'}>
-                  <dt className="text-label-md text-on-surface-variant">Carpet</dt>
+                  <dt className="text-label-md text-on-surface-variant">
+                    {unit.areaIsCarpet ? 'Carpet' : 'Area'}
+                  </dt>
                   <dd className="text-title-sm text-on-surface tabular-nums">
                     <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
                   </dd>
