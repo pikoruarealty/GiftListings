@@ -2,10 +2,9 @@
 
 ## Resume here
 
-**Start here next session:** 39 real listings are in the local database (37 drafts, 2 on the site), the
-sample data is gone, and 7 brochure readings wait for review in the admin. "What is left" below is the
-plan for what comes next.
-Left in Phase 3: 3A-3 (CRM, waiting for the developer), then go live.
+**Start here next session:** the maps and commute search are built and committed, for the user to review.
+Next: the admin screen for enquiries and visit bookings ("What is left", B). 39 real listings are in the
+local database (37 drafts, 2 on the site) and 7 brochure readings wait for review in the admin.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
