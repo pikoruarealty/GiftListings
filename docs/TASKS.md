@@ -76,6 +76,9 @@ Needed from the user (before launch):
       visiting hours.
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
 - [ ] A downloadable brochure per project with no developer phone or email.
+- [ ] Found missing on 2026-12-24: security headers (none are set), deploy and backup scripts, and a
+      pre-launch security, speed and search-engine review.
+- [ ] Suggested, not agreed: visitor analytics and error alerts (the site has neither).
 
 **C. Maps on OpenStreetMap** (user, 2026-12-24: "use the openstreetmap until we buy a domain for it")
 
