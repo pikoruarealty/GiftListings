@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatIndiaDateTime,
   formatArea,
   formatAreaRange,
   formatDate,
@@ -65,6 +66,11 @@ describe('area toggle', () => {
 });
 
 describe('dates and misc', () => {
+  it('writes a moment in India time, over midnight too', () => {
+    expect(formatIndiaDateTime('2026-12-24T11:00:00.000Z')).toBe('24 Dec 2026, 4:30 pm');
+    expect(formatIndiaDateTime('2026-12-24T20:00:00.000Z')).toBe('25 Dec 2026, 1:30 am');
+  });
+
   it('formats month-year and full dates', () => {
     expect(formatMonthYear('2027-12-31')).toBe('Dec 2027');
     expect(formatDate('2026-12-18')).toBe('18 Dec 2026');

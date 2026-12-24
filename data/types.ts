@@ -61,6 +61,8 @@ export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 export type ConsentPurpose = 'enquiry' | 'site_visit' | 'whatsapp_updates';
+/** Where the staff are with a lead. */
+export type FollowUp = 'new' | 'contacted' | 'closed';
 export type OtpPurpose = ConsentPurpose | 'my_enquiries';
 
 export type AreaUnit = 'sqft' | 'sqm';
@@ -613,6 +615,33 @@ export interface EnquiryRecord {
   configurationLabels: string[];
   scheduledAt: IsoDateTime | null;
   createdAt: IsoDateTime;
+}
+
+/** A lead as the admin sees it. Personal data: only ever sent to a signed-in admin. */
+export interface AdminLead {
+  id: Id;
+  /** "GL-1001" for a download, "SV-1001" for a visit. */
+  reference: string;
+  type: EnquiryRecord['type'];
+  /** Null for a visit. */
+  kind: EnquiryKind | null;
+  /** Null for a download, where only the number is asked. */
+  name: string | null;
+  phone: string;
+  email: string | null;
+  /** A real one-time code reached this number. Never true while codes are in test mode. */
+  phoneVerified: boolean;
+  projectSlug: string;
+  projectName: string;
+  configurationLabel: string | null;
+  /** A visitor's message, or notes on a visit. */
+  note: string | null;
+  scheduledAt: IsoDateTime | null;
+  createdAt: IsoDateTime;
+  followUp: FollowUp;
+  crm: 'pending' | 'synced' | 'failed';
+  attribution: Attribution;
+  consents: { purpose: ConsentPurpose; version: string; acceptedAt: IsoDateTime }[];
 }
 
 export interface OtpChallenge {

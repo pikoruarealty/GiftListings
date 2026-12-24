@@ -32,6 +32,8 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   or a removed project never deletes one. Both lead tables have `number` (the visitor's reference,
   GL-1001 or SV-1001), `configuration_id`, `configuration_label`, the `utm_*` and `crm_*`
   columns. `customer.name` and `phone_verified_at` can be empty. `consent_log` has no `ip_hash` yet.
+- Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
+  is apart from `status`, which the CRM will set.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

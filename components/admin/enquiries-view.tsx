@@ -1,0 +1,391 @@
+'use client';
+
+import { useOptimistic, useState, useTransition } from 'react';
+import { Phone, Search } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { Divider } from '@astryxdesign/core/Divider';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Heading } from '@astryxdesign/core/Heading';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Layout, LayoutContent } from '@astryxdesign/core/Layout';
+import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { StackItem } from '@astryxdesign/core/Stack';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
+import { setFollowUpAction } from '@/data/admin/enquiry-actions';
+import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
+import { formatIndiaDateTime, formatIndianMobile } from '@/lib/format';
+
+const KIND: Record<EnquiryKind, string> = {
+  price_details: 'Price sheet',
+  brochure: 'Brochure',
+  callback: 'Call back',
+  whatsapp: 'WhatsApp',
+  general: 'Question',
+};
+const FOLLOW = {
+  new: { label: 'New', variant: 'accent' },
+  contacted: { label: 'Contacted', variant: 'warning' },
+  closed: { label: 'Closed', variant: 'neutral' },
+} as const;
+const CRM = {
+  pending: { label: 'Not sent', variant: 'neutral' },
+  synced: { label: 'In CRM', variant: 'success' },
+  failed: { label: 'Send failed', variant: 'error' },
+} as const;
+const CONSENT: Record<ConsentPurpose, string> = {
+  enquiry: 'Being contacted',
+  site_visit: 'A site visit',
+  whatsapp_updates: 'WhatsApp updates',
+};
+
+type Row = AdminLead & Record<string, unknown>;
+
+const asked = (lead: AdminLead) => (lead.kind ? KIND[lead.kind] : 'Site visit');
+
+const who = (lead: AdminLead) => lead.name ?? formatIndianMobile(lead.phone);
+
+/** The campaign that brought the visitor, else the site they came from. */
+function source(lead: AdminLead): string {
+  const { utmSource, utmMedium, utmCampaign, referrer } = lead.attribution;
+  const tags = [utmSource, utmMedium, utmCampaign].filter(Boolean).join(' / ');
+  if (tags) return tags;
+  try {
+    return referrer ? new URL(referrer).hostname : 'Direct';
+  } catch {
+    return 'Direct';
+  }
+}
+
+function Status({
+  of,
+}: {
+  of: { label: string; variant: 'accent' | 'warning' | 'neutral' | 'success' | 'error' };
+}) {
+  return (
+    <HStack gap={2} vAlign="center">
+      <StatusDot variant={of.variant} label={of.label} />
+      <Text>{of.label}</Text>
+    </HStack>
+  );
+}
+
+/** One lead in full, with the ways to reach the person and where the staff are with them. */
+function Detail({ lead }: { lead: AdminLead }) {
+  const [followUp, setShown] = useOptimistic(lead.followUp);
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const save = (value: string) =>
+    start(async () => {
+      setShown(value as FollowUp);
+      setError((await setFollowUpAction(lead.type, lead.id, value as FollowUp)).error);
+    });
+  const { utmContent, landingUrl, referrer } = lead.attribution;
+
+  return (
+    <VStack gap={5}>
+      <VStack gap={1}>
+        <Heading level={2}>{lead.name ?? 'No name given'}</Heading>
+        <Text>{formatIndianMobile(lead.phone)}</Text>
+        <HStack gap={2} vAlign="center">
+          <StatusDot
+            variant={lead.phoneVerified ? 'success' : 'warning'}
+            label={lead.phoneVerified ? 'Number verified' : 'Number not verified'}
+          />
+          <Text color="secondary">
+            {lead.phoneVerified ? 'Number verified' : 'Number not verified'}
+          </Text>
+        </HStack>
+      </VStack>
+
+      <HStack gap={2} wrap="wrap">
+        <Button
+          label="Call"
+          href={`tel:${lead.phone}`}
+          variant="primary"
+          icon={<Phone aria-hidden="true" />}
+        />
+        <Button
+          label="Chat"
+          href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          icon={<WhatsAppIcon className="size-4" />}
+        />
+      </HStack>
+
+      <VStack gap={2}>
+        <Text weight="semibold">Follow-up</Text>
+        <SegmentedControl label="Follow-up" value={followUp} onChange={save}>
+          {Object.entries(FOLLOW).map(([value, f]) => (
+            <SegmentedControlItem key={value} value={value} label={f.label} />
+          ))}
+        </SegmentedControl>
+        {error ? <Banner status="error" title={error} /> : null}
+      </VStack>
+
+      <MetadataList>
+        <MetadataListItem label="Asked for">{asked(lead)}</MetadataListItem>
+        <MetadataListItem label="Project">
+          <Link href={`/projects/${lead.projectSlug}`} target="_blank" rel="noopener noreferrer">
+            {lead.projectName}
+          </Link>
+        </MetadataListItem>
+        {lead.configurationLabel ? (
+          <MetadataListItem label="Unit">{lead.configurationLabel}</MetadataListItem>
+        ) : null}
+        {lead.scheduledAt ? (
+          <MetadataListItem label="Visit on">
+            {formatIndiaDateTime(lead.scheduledAt)}
+          </MetadataListItem>
+        ) : null}
+        {lead.note ? <MetadataListItem label="Note">{lead.note}</MetadataListItem> : null}
+        <MetadataListItem label="Received">{formatIndiaDateTime(lead.createdAt)}</MetadataListItem>
+        <MetadataListItem label="Reference">{lead.reference}</MetadataListItem>
+        <MetadataListItem label="CRM">
+          <Status of={CRM[lead.crm]} />
+        </MetadataListItem>
+        {lead.email ? <MetadataListItem label="Email">{lead.email}</MetadataListItem> : null}
+        <MetadataListItem label="Source">{source(lead)}</MetadataListItem>
+        {utmContent ? <MetadataListItem label="Ad">{utmContent}</MetadataListItem> : null}
+        {referrer ? <MetadataListItem label="Came from">{referrer}</MetadataListItem> : null}
+        {landingUrl ? <MetadataListItem label="First page">{landingUrl}</MetadataListItem> : null}
+        {lead.consents.length ? (
+          <MetadataListItem label="Agreed to">
+            <VStack gap={1}>
+              {lead.consents.map((c) => (
+                <Text key={c.purpose}>
+                  {CONSENT[c.purpose]}, {formatIndiaDateTime(c.acceptedAt)} (wording {c.version})
+                </Text>
+              ))}
+            </VStack>
+          </MetadataListItem>
+        ) : null}
+      </MetadataList>
+    </VStack>
+  );
+}
+
+export function EnquiriesView({
+  leads,
+  total,
+  initial,
+  testCodes,
+}: {
+  leads: AdminLead[];
+  total: number;
+  /** The reference in the address, so a lead can be linked to. */
+  initial: string | null;
+  testCodes: boolean;
+}) {
+  const [follow, setFollow] = useState('all');
+  const [type, setType] = useState('all');
+  const [text, setText] = useState('');
+  const [selected, setSelected] = useState(initial);
+  // Room for the details beside the list; narrower screens open them over it.
+  const beside = useMediaQuery('(min-width: 1280px)');
+  const picked = leads.find((l) => l.reference === selected) ?? null;
+  const open = (reference: string | null) => {
+    setSelected(reference);
+    window.history.replaceState(
+      null,
+      '',
+      reference ? `?lead=${reference}` : window.location.pathname,
+    );
+  };
+
+  const q = text.trim().toLowerCase();
+  // A number typed with or without spaces and +91.
+  const digits = /^[+\d\s]+$/.test(q) ? q.replace(/\D/g, '') : '';
+  const rows = leads.filter(
+    (l) =>
+      (follow === 'all' || l.followUp === follow) &&
+      (type === 'all' || l.type === type) &&
+      (!q ||
+        `${l.name ?? ''} ${l.projectName} ${l.reference}`.toLowerCase().includes(q) ||
+        (!!digits && l.phone.includes(digits))),
+  ) as Row[];
+  const count = (value: FollowUp) => leads.filter((l) => l.followUp === value).length;
+
+  if (!leads.length) {
+    return (
+      <EmptyState
+        title="No enquiries yet"
+        description="Brochure downloads and site visits from the site appear here."
+      />
+    );
+  }
+  const none = <EmptyState title="No enquiries match" />;
+
+  const list = (
+    <>
+      {/* A table needs width: on a phone the same leads are a list. */}
+      <div className="lg:hidden">
+        {rows.length ? (
+          <List hasDividers>
+            {rows.map((l) => (
+              <ListItem
+                key={l.reference}
+                label={who(l)}
+                description={`${asked(l)} · ${l.projectName} · ${formatIndiaDateTime(l.createdAt)}`}
+                onClick={() => open(l.reference)}
+                endContent={<Status of={FOLLOW[l.followUp]} />}
+              />
+            ))}
+          </List>
+        ) : (
+          none
+        )}
+      </div>
+      <div className="max-lg:hidden">
+        <Table
+          data={rows}
+          idKey="reference"
+          hasHover
+          verticalAlign="top"
+          emptyState={none}
+          columns={[
+            {
+              key: 'name',
+              header: 'Person',
+              renderCell: (l: Row) => (
+                <VStack gap={0}>
+                  <Link
+                    href={`/admin/enquiries?lead=${l.reference}`}
+                    onClick={(e: React.MouseEvent) => {
+                      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                      e.preventDefault();
+                      open(l.reference);
+                    }}
+                  >
+                    {who(l)}
+                  </Link>
+                  {l.name ? <Text type="supporting">{formatIndianMobile(l.phone)}</Text> : null}
+                </VStack>
+              ),
+            },
+            {
+              key: 'kind',
+              header: 'Asked for',
+              renderCell: (l: Row) => (
+                <VStack gap={0}>
+                  <Text>
+                    {asked(l)}
+                    {l.scheduledAt ? `, ${formatIndiaDateTime(l.scheduledAt)}` : ''}
+                  </Text>
+                  <Text type="supporting">
+                    {[l.projectName, l.configurationLabel].filter(Boolean).join(' · ')}
+                  </Text>
+                </VStack>
+              ),
+            },
+            {
+              key: 'createdAt',
+              header: 'Received',
+              renderCell: (l: Row) => (
+                <VStack gap={0}>
+                  <Text>{formatIndiaDateTime(l.createdAt)}</Text>
+                  <Text type="supporting">{source(l)}</Text>
+                </VStack>
+              ),
+            },
+            {
+              key: 'followUp',
+              header: 'Follow-up',
+              renderCell: (l: Row) => <Status of={FOLLOW[l.followUp]} />,
+            },
+            {
+              key: 'crm',
+              header: 'CRM',
+              renderCell: (l: Row) => <Status of={CRM[l.crm]} />,
+            },
+          ]}
+        />
+      </div>
+    </>
+  );
+
+  return (
+    <VStack gap={4}>
+      {testCodes ? (
+        <Banner
+          status="info"
+          title="One-time codes are in test mode"
+          description="No number has been checked yet, so treat each one as unconfirmed."
+        />
+      ) : null}
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <SegmentedControl label="Follow-up" value={follow} onChange={setFollow}>
+          <SegmentedControlItem value="all" label="All" />
+          {(Object.keys(FOLLOW) as FollowUp[]).map((value) => (
+            <SegmentedControlItem
+              key={value}
+              value={value}
+              label={`${FOLLOW[value].label} ${count(value)}`}
+            />
+          ))}
+        </SegmentedControl>
+        <SegmentedControl label="Kind" value={type} onChange={setType}>
+          <SegmentedControlItem value="all" label="Everything" />
+          <SegmentedControlItem value="site_visit" label="Visits" />
+          <SegmentedControlItem value="enquiry" label="Downloads" />
+        </SegmentedControl>
+        <StackItem size="fill">
+          <Text color="secondary">
+            {rows.length} of {total}
+            {total > leads.length ? `, newest ${leads.length} loaded` : ''}
+          </Text>
+        </StackItem>
+        <TextInput
+          label="Search enquiries"
+          isLabelHidden
+          placeholder="Name, number or project"
+          type="search"
+          startIcon={Search}
+          value={text}
+          onChange={(v) => setText(v)}
+          width={260}
+        />
+      </HStack>
+
+      <HStack gap={5} vAlign="stretch">
+        <StackItem size="fill">{list}</StackItem>
+        {beside ? (
+          <>
+            <Divider orientation="vertical" />
+            <VStack as="aside" width={360} aria-label="Enquiry details">
+              {picked ? (
+                <Detail key={picked.reference} lead={picked} />
+              ) : (
+                <EmptyState title="Pick a person to see the details" />
+              )}
+            </VStack>
+          </>
+        ) : null}
+      </HStack>
+
+      <Dialog isOpen={!!picked && !beside} onOpenChange={(o) => !o && open(null)} width={480}>
+        {picked && !beside ? (
+          <Layout
+            header={<DialogHeader title="Enquiry" onOpenChange={() => open(null)} />}
+            content={
+              <LayoutContent>
+                <Detail key={picked.reference} lead={picked} />
+              </LayoutContent>
+            }
+          />
+        ) : null}
+      </Dialog>
+    </VStack>
+  );
+}

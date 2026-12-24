@@ -13,6 +13,7 @@ import { isValidMockToken, issueMockToken } from '../mock/token';
 import type { Mode, ProjectQuery } from '../types';
 import { getDb } from './client';
 import { createDbLeadStore } from './leads';
+import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
@@ -227,6 +228,24 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
         .from(t.enquiries)
         .where(eq(t.enquiries.customerId, byCustomer));
       expect(stored).toMatchObject({ status: 'new', crmSyncStatus: 'pending', utmSource: 'test' });
+
+      // What the admin sees, and the staff's own tick, which leaves the CRM's status alone.
+      const mineInAdmin = async () => (await listLeads()).leads.filter((l) => l.phone === phone);
+      const [newest, older] = await mineInAdmin();
+      expect(newest).toMatchObject({
+        reference: download.reference,
+        kind: 'brochure',
+        name: 'Test',
+        phoneVerified: false,
+        followUp: 'new',
+        crm: 'pending',
+        consents: [{ purpose: 'enquiry', version: 'test' }],
+      });
+      expect(older!.scheduledAt).toBe(new Date('2026-12-30T11:00:00+05:30').toISOString());
+      expect(await setFollowUp('enquiry', newest!.id, 'contacted')).toBe(true);
+      // A visit's id is not an enquiry's.
+      expect(await setFollowUp('enquiry', older!.id, 'closed')).toBe(false);
+      expect((await mineInAdmin()).map((l) => l.followUp)).toEqual(['contacted', 'new']);
     } finally {
       await db.delete(t.customers).where(mine);
     }

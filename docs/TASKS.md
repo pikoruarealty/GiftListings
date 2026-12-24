@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Start here next session:** the maps and commute search are built and committed, for the user to review.
-Next: the admin screen for enquiries and visit bookings ("What is left", B). 39 real listings are in the
-local database (37 drafts, 2 on the site) and 7 brochure readings wait for review in the admin.
+**Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
+left" (brochure downloads without developer contacts, real one-time codes, going live). 39 real
+listings are in the local database (37 drafts, 2 on the site) and 7 brochure readings wait for review.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -67,10 +67,9 @@ Needed from the user (before launch):
 
 **B. Before launch**
 
-- [ ] Admin screen for enquiries and visit bookings (today they are only in the database). "the
-      enquiries screen should be in sync with the crm" (user, 2026-12-24): status and visit changes come
-      back from the CRM and leads go to it (3A-3), so build the screen around the CRM's statuses and
-      each lead's sync state.
+- [x] Admin screen for enquiries and visit bookings (`/admin/enquiries`, 2026-12-24).
+- [ ] "the enquiries screen should be in sync with the crm" (user, 2026-12-24): with 3A-3, leads go to
+      the CRM and its statuses come back. Then show those and drop the interim New / Contacted / Closed.
 - [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
 - [ ] Legal and consent wording reviewed (say that maps load from OpenStreetMap, and place search goes
       to Photon); RERA agent number; support email and social links; real
@@ -107,7 +106,7 @@ site's address.
 
 ### Details by property type, brochure reading, enquiries screen (asked 2026-12-24; approved)
 
-- [ ] 1. "It has no screen for enquiries and visit bookings add this in the tasklist": an admin screen for
+- [x] 1. "It has no screen for enquiries and visit bookings add this in the tasklist": an admin screen for
       enquiries and visit bookings.
 - [x] 2. "make a structure of details for resedential and commercial projects that we need and show".
 - [x] 3. "update that brochure reading module", porting what helps from PropCompare: "we might not need all
@@ -264,6 +263,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
 - Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
 - Visitors can search any place to commute to, and see time and distance by road.
+- The admin lists brochure downloads and site visits, with call, WhatsApp and a follow-up tick.
 - Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
 - 9 buildings have brochures and 9 are read (about $1.22 in all).
 - 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.

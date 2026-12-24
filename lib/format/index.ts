@@ -120,6 +120,13 @@ function parts(iso: string): { y: number; m: number; d: number } | null {
   return { y: Number(match[1]), m: Number(match[2]), d: Number(match[3] ?? 1) };
 }
 
+/** "24 Dec 2026, 4:30 pm" for a moment in time, in India time whatever the machine's zone. */
+export function formatIndiaDateTime(iso: string): string {
+  const india = new Date(new Date(iso).getTime() + 5.5 * 3_600_000).toISOString();
+  const minutes = Number(india.slice(11, 13)) * 60 + Number(india.slice(14, 16));
+  return `${formatDate(india.slice(0, 10))}, ${formatClock(minutes)}`;
+}
+
 /** "Dec 2027" */
 export function formatMonthYear(iso: string | null | undefined): string | null {
   if (!iso) return null;

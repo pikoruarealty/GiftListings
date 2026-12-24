@@ -460,6 +460,8 @@ export const siteVisitStatus = pgEnum('site_visit_status', [
   'no_show',
 ]);
 export const crmSyncStatus = pgEnum('crm_sync_status', ['pending', 'synced', 'failed']);
+/** The staff's own tick in the admin, apart from `status`, which the CRM will set. */
+export const followUp = pgEnum('follow_up', ['new', 'contacted', 'closed']);
 
 export const customers = pgTable('customer', {
   id: id(),
@@ -508,6 +510,7 @@ const leadColumns = () => ({
   crmLeadId: text(),
   crmSyncStatus: crmSyncStatus().notNull().default('pending'),
   crmSyncedAt: time(),
+  followUp: followUp().notNull().default('new'),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
 });
