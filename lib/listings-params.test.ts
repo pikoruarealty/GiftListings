@@ -54,17 +54,21 @@ describe('extended filters', () => {
       possession: '2028',
       amenity: 'a,b',
       rera: '1',
-      commuteTo: 'gift-metro',
+      commuteTo: '23.15335,72.68558',
+      commuteName: 'GIFT City Metro Station',
       commuteBy: 'teleport',
       commuteMax: '30',
     });
     expect(p.blockSlugs).toHaveLength(2);
     expect(p.commute).toEqual({
-      destinationId: 'gift-metro',
+      to: { name: 'GIFT City Metro Station', lat: 23.15335, lng: 72.68558 },
       travelMode: 'drive',
-      timeOfDay: 'now',
       maxMinutes: 30,
     });
+    // Outside the area routes are asked for, or not a point at all.
+    for (const commuteTo of ['51.5,-0.12', '23.1', 'gift-metro', '23.1,72.6,1']) {
+      expect(parseListingsParams({ commuteTo }).commute).toBeUndefined();
+    }
     expect(
       parseListingsParams(Object.fromEntries(new URL(listingsHref(p), 'http://x').searchParams)),
     ).toEqual(p);

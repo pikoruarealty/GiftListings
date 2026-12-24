@@ -20,7 +20,7 @@ The catalogue tables were built on 2026-12-23 with rents, picture sizes and the 
 | Unit type on a site visit                                                    | "Book visit" on a unit             | `site_visit` has no `configuration_id`                                                     |
 | Residential `rent` offer mode                                                | Search, Listings, project page     | `offer_modes` has only `buy` and `lease`                                                   |
 | Monthly rent and lease range per unit type (`rentMinInr`, `rentMaxInr`)      | Search, Listings, project page     | Schema has none, and its rule 6 says not to store rents until verified. Needs real figures |
-| Commute destinations (name, lat, lng)                                        | Listings filters                   | To be replaced by Google Maps place search (decided 2026-12-22). Needs an API key, paid    |
+| Commute destinations (name, lat, lng)                                        | Listings filters                   | Offered before typing; any other place is searched (Photon). Google Places later.   |
 | Search activity                                                              | "Popular searches" on Search       | Listed as derived, but nothing records searches. Made up today                             |
 | Advisor per project                                                          | Side card, footer                  | No link. One advisor comes from `lib/config/site.ts`                                       |
 | Furnishing, bathrooms, balconies, parking, facing, floor, new or resale, age | Wanted in filters and unit cards   | Not in the schema, so not shown                                                            |
@@ -53,7 +53,7 @@ The catalogue tables were built on 2026-12-23 with rents, picture sizes and the 
 `id`, `slug`, `name`, `projectType`, `stage`, `developer {id, slug, name}`,
 `block {id, slug, name, zoneNo, blockNo}`, `footprint`, `addressText`, `metroKm` (nearest listed metro), `lat`, `lng`,
 `regZone {regZone, sezSubtype, confidence}`, `launchDate`, `possessionDate`, `totalUnits`,
-`updatedAt`, `lastVerifiedAt`, `commuteMinutes` (only for a commute search).
+`updatedAt`, `lastVerifiedAt`, `journey` (only for a commute search).
 
 Worked out from other tables, not stored on the project:
 
@@ -149,7 +149,7 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 | `data/otp/service.ts`, `lib/session.ts`                 | Test mode: nothing sent, code 123456, a fixed signing key, sessions that prove no number                                          | `SMS_PROVIDER` and `SESSION_SECRET` on the server. Needed before launch |
 | `private-files/`                                        | A placeholder brochure and price sheet                                                                                            | The real files                                                          |
 | `data/index.ts`, `data/client.ts`                       | Sample files without `DATABASE_URL`; mock codes and leads either way                                                              | Database everywhere; real OTP and lead services                         |
-| `data/mock/`                                            | The sample files as a catalogue; commute estimates are straight-line                                                              | Real data in the database and a routing provider                        |
+| `data/mock/`                                            | The sample files as a catalogue                                                              | Real data in the database                                               |
 | `data/mock/`                                            | The visitor's list of enquiries (kept in the browser); unsigned token used by tests                                               | Lead delivery to the CRM. Needed before launch                          |
 | `data/seed/`                                            | Test fixtures only since 2026-12-24: every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data (started in `data/real/`), then delete the folder             |
 | `public/placeholders/`                                  | All pictures, floor plans, brochure and price sheet                                                                           | Real media                                                              |

@@ -1,12 +1,14 @@
 /** Listing, search and project reads over the catalogue (sample data or database). */
 import { isProjectInMode, projectPageMode } from '@/lib/rules/mode';
 import { offerModesForMode } from '@/lib/rules/offer-modes';
+import { journeyTimes } from '@/lib/geo/travel-times';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
   FeaturedSlot,
   FilterOptions,
   Id,
+  Journey,
   Mode,
   Page,
   ProjectQuery,
@@ -26,7 +28,6 @@ import {
   toSummary,
 } from './assemble';
 import type { Catalog, LoadCatalog } from './catalog';
-import { estimateMinutes } from './commute-service';
 import type { ProjectRow } from './rows';
 
 const DEFAULT_PAGE_SIZE = 12;
@@ -124,10 +125,6 @@ function filterProjects(c: Catalog, query: ProjectQuery): ProjectRow[] {
       )
     )
       return false;
-    if (query.commute?.maxMinutes != null) {
-      const minutes = estimateMinutes(c.destinations, p, query.commute);
-      if (minutes == null || minutes > query.commute.maxMinutes) return false;
-    }
     if (query.priceMinInr != null || query.priceMaxInr != null) {
       const range = priceRange(toSummary(c, p, query.mode), query.offerMode);
       if (!range) return false;
@@ -138,6 +135,23 @@ function filterProjects(c: Catalog, query: ProjectQuery): ProjectRow[] {
   });
 }
 
+/** Travel to the commute place for every project on the map; null when it cannot be had. */
+async function journeysTo(
+  rows: ProjectRow[],
+  commute: NonNullable<ProjectQuery['commute']>,
+  travel: typeof journeyTimes,
+): Promise<Map<Id, Journey> | null> {
+  const placed = rows.filter((p) => p.lat != null && p.lng != null);
+  const answers = await travel(
+    placed.map((p) => ({ lat: p.lat!, lng: p.lng! })),
+    commute.to,
+    commute.travelMode,
+  );
+  return (
+    answers && new Map(placed.flatMap((p, i) => (answers[i] ? [[p.id, answers[i]!] as const] : [])))
+  );
+}
+
 function isLive(slot: { startsOn: string | null; endsOn: string | null }, today: string): boolean {
   return (!slot.startsOn || slot.startsOn <= today) && (!slot.endsOn || slot.endsOn >= today);
 }
@@ -145,24 +159,27 @@ function isLive(slot: { startsOn: string | null; endsOn: string | null }, today:
 export function createProjectRepository(
   load: LoadCatalog,
   isValidToken: (token: VerificationToken) => boolean,
+  travel: typeof journeyTimes = journeyTimes,
 ): ProjectRepository {
   return {
     async list(query) {
       const c = await load();
-      const rows = sortProjects(c, filterProjects(c, query), query);
+      let rows = filterProjects(c, query);
+      const { commute } = query;
+      const journeys = commute ? await journeysTo(rows, commute, travel) : null;
+      const max = commute?.maxMinutes;
+      if (journeys && max != null) {
+        rows = rows.filter((p) => (journeys.get(p.id)?.minutes ?? Infinity) <= max);
+      }
+      rows = sortProjects(c, rows, query);
       const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
       const page = Math.max(1, query.page ?? 1);
-      const commute = query.commute;
-      const items = rows.slice((page - 1) * pageSize, page * pageSize).map((row) =>
-        commute
-          ? {
-              ...toSummary(c, row, query.mode),
-              commuteMinutes: estimateMinutes(c.destinations, row, commute),
-            }
-          : toSummary(c, row, query.mode),
-      );
+      const items = rows.slice((page - 1) * pageSize, page * pageSize).map((row) => {
+        const summary = toSummary(c, row, query.mode);
+        return journeys ? { ...summary, journey: journeys.get(row.id) ?? null } : summary;
+      });
       const result: Page<ProjectSummary> = { items, total: rows.length, page, pageSize };
-      return result;
+      return commute && !journeys ? { ...result, journeysUnavailable: true } : result;
     },
 
     async getBySlug(slug) {

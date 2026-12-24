@@ -3,21 +3,21 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, RotateCcw } from 'lucide-react';
-import { countListingsAction } from '@/app/actions';
+import { countListingsAction, searchPlacesAction } from '@/app/actions';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { CheckboxField } from '@/components/ui/fields';
+import { PlaceField } from '@/components/ui/place-field';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SelectField } from '@/components/ui/select-field';
 import { Sheet } from '@/components/ui/sheet';
-import type { CommuteDestination, FilterOptions, TimeOfDay, TravelMode } from '@/data/types';
+import type { CommuteDestination, FilterOptions, Place, TravelMode } from '@/data/types';
 import { clearedParams } from '@/lib/active-filters';
-import { TIME_OF_DAY_LABEL, TRAVEL_MODE_LABEL } from '@/lib/commute-labels';
+import { TRAVEL_MODE_LABEL } from '@/lib/commute-labels';
 import { formatArea, formatInr, pluralise } from '@/lib/format';
 import {
   COMMUTE_LIMITS,
-  TIMES_OF_DAY,
   TRAVEL_MODES,
   listingsHref,
   type ListingsParams,
@@ -126,16 +126,11 @@ export default function FilterPanel({
   }, [href]);
 
   const commute = d.commute;
-  const setCommute = (patch: Partial<NonNullable<ListingsParams['commute']>>) =>
-    set({
-      commute: {
-        destinationId: '',
-        travelMode: 'drive',
-        timeOfDay: 'now',
-        ...commute,
-        ...patch,
-      },
-    });
+  const setCommute = (patch: Partial<NonNullable<ListingsParams['commute']>>) => {
+    if (commute) set({ commute: { ...commute, ...patch } });
+  };
+  const setPlace = (to: Place | null) =>
+    set({ commute: to ? { travelMode: 'drive', ...commute, to } : undefined });
 
   const renting = d.offer === 'rent' || d.offer === 'lease';
   const presets = renting ? MONTHLY_PRESETS[d.mode] : SALE_PRESETS;
@@ -405,29 +400,25 @@ export default function FilterPanel({
     {
       id: 'commute',
       label: 'Commute time',
-      picked: commute?.destinationId ? 1 : 0,
+      picked: commute ? 1 : 0,
       body: (
         <Group title="Commute time">
-          <SelectField
+          <PlaceField
             label="Commute to"
-            value={commute?.destinationId ?? ''}
-            onChange={(v) => (v ? setCommute({ destinationId: v }) : set({ commute: undefined }))}
-            options={destinations.map((x) => ({ value: x.id, label: x.name }))}
-            anyLabel="Choose a place"
+            places={destinations}
+            value={commute?.to ?? null}
+            search={searchPlacesAction}
+            onChange={setPlace}
           />
-          {commute?.destinationId ? (
+          {commute ? (
             <>
-              <SelectField
-                label="Travel mode"
+              <p className="text-label-md text-on-surface-variant">Travel by</p>
+              <SegmentedControl<TravelMode>
+                label="Travel by"
+                className="flex w-full"
                 value={commute.travelMode}
-                onChange={(v) => setCommute({ travelMode: v as TravelMode })}
+                onChange={(v) => setCommute({ travelMode: v })}
                 options={TRAVEL_MODES.map((m) => ({ value: m, label: TRAVEL_MODE_LABEL[m] }))}
-              />
-              <SelectField
-                label="Time of day"
-                value={commute.timeOfDay}
-                onChange={(v) => setCommute({ timeOfDay: v as TimeOfDay })}
-                options={TIMES_OF_DAY.map((t) => ({ value: t, label: TIME_OF_DAY_LABEL[t] }))}
               />
               <p className="text-label-md text-on-surface-variant">Maximum minutes</p>
               <SegmentedControl<string>
@@ -443,7 +434,16 @@ export default function FilterPanel({
             </>
           ) : null}
           <p className="text-body-sm text-on-surface-variant">
-            Times are rough estimates from approximate distances, not live traffic.
+            Times are by road, without traffic. Places and roads from{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              ©&nbsp;OpenStreetMap contributors
+            </a>
+            .
           </p>
         </Group>
       ),

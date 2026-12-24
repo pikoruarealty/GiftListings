@@ -6,7 +6,6 @@ const names = {
   blocks: [{ slug: 'block-41-zone-4', name: 'Block 41, Zone 4' }],
   developers: [],
   amenities: [],
-  destinations: [],
 };
 
 describe('active filters', () => {

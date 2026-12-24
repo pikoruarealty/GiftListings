@@ -89,8 +89,9 @@ site's address.
       none there).
 - [x] C2. Block map on real streets, GIFT SEZ shaded, plots and a pin per block; pins too close to show
       apart are grouped and open on tap. Residential says "GIFT SEZ" only.
-- [ ] C3. Commute filter: place search box, travel distance and time by road. No live traffic, so no
-      time-of-day or transit choices.
+- [x] C3. Commute filter: any place (suggested as typed) or one of seven, by car or on foot, with time
+      and distance by road. No live traffic, so the time-of-day, public transport and two-wheeler choices
+      are gone.
 
 **D. Admin, not built**
 
@@ -259,6 +260,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 - Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
 - Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
+- Visitors can search any place to commute to, and see time and distance by road.
 - Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
 - 9 buildings have brochures and 9 are read (about $1.22 in all).
 - 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.

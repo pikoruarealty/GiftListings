@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { estimateMinutes } from '../catalog/commute-service';
+import { createProjectRepository } from '../catalog/project-repository';
 import { mockCatalog as db } from './catalog';
 import { mockBlockRepository, mockProjectRepository as projects } from './repositories';
+import { loadMockCatalog } from './catalog';
+import { isValidMockToken } from './token';
 import { mockLeadService } from './lead-service';
 import { issueMockToken, UnverifiedError } from './token';
 import type { VerificationToken } from '../types';
@@ -269,27 +271,26 @@ describe('extended filters and commute', () => {
     expect((await projects.list({ ...base, amenityIds: ['no-such-amenity'] })).total).toBe(0);
   });
 
-  it('adds commute estimates and filters by the limit', async () => {
-    const commute = {
-      destinationId: 'gift-metro',
-      travelMode: 'drive' as const,
-      timeOfDay: 'off_peak' as const,
-    };
-    const listed = await projects.list({ ...base, commute });
-    expect(listed.items.every((p) => typeof p.commuteMinutes === 'number')).toBe(true);
-    const near = await projects.list({ ...base, commute: { ...commute, maxMinutes: 1 } });
-    expect(near.total).toBe(0);
+  const metro = { name: 'GIFT City Metro Station', lat: 23.15335, lng: 72.68558 };
+  const commute = { to: metro, travelMode: 'drive' as const };
+  /** A router that answers without the network: the nth project on the map is n minutes away. */
+  const routed = createProjectRepository(loadMockCatalog, isValidMockToken, async (from) =>
+    from.map((_, i) => ({ minutes: i + 1, distanceKm: i + 1 })),
+  );
+  const silent = createProjectRepository(loadMockCatalog, isValidMockToken, async () => null);
+
+  it('adds travel times and filters by the limit', async () => {
+    const listed = await routed.list({ ...base, commute });
+    expect(listed.items.every((p) => typeof p.journey?.minutes === 'number')).toBe(true);
+    const near = await routed.list({ ...base, commute: { ...commute, maxMinutes: 1 } });
+    expect(near.total).toBe(1);
+    expect(near.journeysUnavailable).toBeUndefined();
   });
 
-  it('is slower at peak, never at walking pace', () => {
-    const from = { lat: 23.1604, lng: 72.6841 };
-    const at = (travelMode: 'drive' | 'walk', timeOfDay: 'off_peak' | 'evening_peak') =>
-      estimateMinutes(db.destinations, from, {
-        destinationId: 'ahmedabad-airport',
-        travelMode,
-        timeOfDay,
-      })!;
-    expect(at('drive', 'evening_peak')).toBeGreaterThan(at('drive', 'off_peak'));
-    expect(at('walk', 'evening_peak')).toBe(at('walk', 'off_peak'));
+  it('keeps every project, and says so, when travel times cannot be had', async () => {
+    const all = await silent.list(base);
+    const asked = await silent.list({ ...base, commute: { ...commute, maxMinutes: 1 } });
+    expect(asked.total).toBe(all.total);
+    expect(asked.journeysUnavailable).toBe(true);
   });
 });

@@ -25,9 +25,7 @@ export function FiltersButton({
 }) {
   const [open, setOpen] = useState(false);
   // The search text is shown as its own token, not counted as a filter.
-  const count = activeFilters(params, { ...options, destinations }).filter(
-    (f) => f.key !== 'q',
-  ).length;
+  const count = activeFilters(params, options).filter((f) => f.key !== 'q').length;
 
   return (
     <>

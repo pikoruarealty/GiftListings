@@ -351,8 +351,8 @@ export interface ProjectSummary {
   hasBrochure: boolean;
   lastVerifiedAt: IsoDateTime | null;
   updatedAt: IsoDateTime;
-  /** Only set when the list was queried with a commute destination. An estimate. */
-  commuteMinutes?: number | null;
+  /** Only set when the list was queried with a commute destination. */
+  journey?: Journey | null;
 }
 
 /** The open project page. Gated fields are not here. */
@@ -444,23 +444,35 @@ export interface FeaturedSlot {
 
 // ---------------------------------------------------------------- commute
 
-export type TravelMode = 'drive' | 'two_wheeler' | 'transit' | 'walk';
-export type TimeOfDay = 'now' | 'morning_peak' | 'evening_peak' | 'off_peak';
+export type TravelMode = 'drive' | 'walk';
 
-/** A place visitors commute to. (Not in the DB schema yet: logged as a mismatch.) */
-export interface CommuteDestination {
-  id: Id;
+export interface Place extends LatLng {
   name: string;
-  lat: number;
-  lng: number;
+}
+
+/** A place visitors commute to, offered before they type. (Not in the DB schema: a mismatch.) */
+export interface CommuteDestination extends Place {
+  id: Id;
+}
+
+/** A place found by searching. */
+export interface PlaceSuggestion extends Place {
+  id: string;
+  /** Street or area, to tell places of one name apart. */
+  detail: string | null;
 }
 
 export interface CommuteQuery {
-  destinationId: Id;
+  to: Place;
   travelMode: TravelMode;
-  timeOfDay: TimeOfDay;
-  /** Leave out to show estimates without filtering. */
+  /** Leave out to show travel times without filtering. */
   maxMinutes?: number;
+}
+
+/** By road, without live traffic. */
+export interface Journey {
+  minutes: number;
+  distanceKm: number;
 }
 
 /** Choices for the filter sheet, derived from published projects in the mode. */
@@ -521,6 +533,8 @@ export interface Page<T> {
   total: number;
   page: number;
   pageSize: number;
+  /** A commute was asked for but travel times could not be had, so no time limit was applied. */
+  journeysUnavailable?: boolean;
 }
 
 /** A popular search: a label plus the /listings URL params it applies. */

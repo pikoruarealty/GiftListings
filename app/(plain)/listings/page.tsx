@@ -54,10 +54,9 @@ export default async function ListingsPage({ searchParams }: Props) {
     p.developerSlug ? getDeveloperRepository().getBySlug(p.developerSlug) : null,
   ]);
   const picked = blocks.filter((b) => b !== null);
-  const { items, total, page, pageSize } = await projects.list(
+  const { items, total, page, pageSize, journeysUnavailable } = await projects.list(
     toProjectQuery(p, { blockIds: picked.map((b) => b.id), developerId: developer?.id }),
   );
-  const destination = destinations.find((d) => d.id === p.commute?.destinationId);
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
   const title = [
@@ -109,8 +108,25 @@ export default async function ListingsPage({ searchParams }: Props) {
           </div>
         </div>
         <div className="mt-sm empty:hidden">
-          <ActiveFilters params={p} names={{ ...options, destinations }} />
+          <ActiveFilters params={p} names={options} />
         </div>
+        {p.commute ? (
+          <p className="mt-sm text-label-md text-on-surface-variant">
+            {journeysUnavailable
+              ? 'Travel times are not available right now, so no time limit is applied.'
+              : 'Travel times are by road, without traffic.'}{' '}
+            Map data{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              ©&nbsp;OpenStreetMap contributors
+            </a>
+            .
+          </p>
+        ) : null}
 
         {items.length === 0 ? (
           <EmptyState
@@ -135,8 +151,8 @@ export default async function ListingsPage({ searchParams }: Props) {
                 offer={p.offer}
                 priority={i === 0}
                 commuteNote={
-                  p.commute && destination && project.commuteMinutes != null
-                    ? commuteText(project.commuteMinutes, p.commute.travelMode, destination.name)
+                  p.commute && project.journey
+                    ? commuteText(project.journey, p.commute.travelMode, p.commute.to.name)
                     : null
                 }
               />

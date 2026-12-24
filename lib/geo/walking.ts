@@ -3,8 +3,9 @@
  * fair-use router: fine for one project at a time. Show "© OpenStreetMap contributors" with it.
  */
 import { GIFT_METRO, LANDMARKS } from '@/lib/config/gift-city';
+import { MAP_USER_AGENT, ROUTERS } from '@/lib/config/maps';
 
-const ROUTER = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot';
+const ROUTER = `${ROUTERS.walk}/route/v1/foot`;
 
 type Point = { lat: number; lng: number };
 
@@ -13,7 +14,7 @@ export async function walkMetres(from: Point, to: Point): Promise<number | null>
   const url = `${ROUTER}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`;
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'listing-research/1.0' },
+      headers: { 'User-Agent': MAP_USER_AGENT },
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return null;

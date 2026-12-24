@@ -33,11 +33,12 @@ means it comes from general knowledge of the portal. Check the live filter panel
 | Block (one or many)                            | Built                                  |
 | SEZ / DTA (Commercial only)                    | Built                                  |
 | Metro station within 500 m / 1 km              | Built                                  |
-| Commute time (place, mode, time of day, limit) | Built on estimates                     |
+| Commute time (any place, car or foot, limit)   | Built on real roads                    |
 | SEZ processing / non-processing area           | Possible from `sez_subtype`, not built |
 | Approving authority                            | Possible from RERA data, not built     |
 
-## Commute time is an estimate
+## Commute time
 
-`data/mock/commute-service.ts` uses straight-line distance and typical speeds. A real version needs
-a routing provider, and geocoding if visitors should type any address.
+Time and distance by road from the OpenStreetMap routers (`lib/geo/travel-times`), without live
+traffic, so there is no time of day and no public transport. Places are found through Photon
+(`lib/geo/places`). Both are shared free services: see `lib/config/maps.ts`.

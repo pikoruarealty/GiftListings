@@ -11,9 +11,7 @@ export interface ActiveFilter {
   href: string;
 }
 
-export type FilterNames = Pick<FilterOptions, 'blocks' | 'developers' | 'amenities'> & {
-  destinations: { id: string; name: string }[];
-};
+export type FilterNames = Pick<FilterOptions, 'blocks' | 'developers' | 'amenities'> & {};
 
 function range(
   min: number | undefined,
@@ -84,15 +82,14 @@ export function activeFilters(
     add('developer', name ?? p.developerSlug, { developer: undefined });
   }
   if (p.commute) {
-    const place =
-      names.destinations.find((d) => d.id === p.commute!.destinationId)?.name ?? 'destination';
+    const place = p.commute.to.name;
     const label = p.commute.maxMinutes
       ? `Under ${p.commute.maxMinutes} min to ${place}`
       : `Commute to ${place}`;
     add('commute', label, {
       commuteTo: undefined,
+      commuteName: undefined,
       commuteBy: undefined,
-      commuteAt: undefined,
       commuteMax: undefined,
     });
   }

@@ -18,7 +18,10 @@ import * as t from './schema';
 import { seedUuid } from './seed-id';
 
 const repos = (load: typeof loadDbCatalog) => ({
-  projects: createProjectRepository(load, isValidMockToken),
+  // Travel times made up from the position alone, so both sources are asked the same thing.
+  projects: createProjectRepository(load, isValidMockToken, async (from) =>
+    from.map((p) => ({ minutes: Math.round((p.lat - 23) * 100), distanceKm: 1 })),
+  ),
   blocks: createBlockRepository(load),
   developers: createDeveloperRepository(load),
   commute: createCommuteService(load),
@@ -75,10 +78,9 @@ describe.skipIf(!process.env.DATABASE_URL)('database catalogue', () => {
         { reraOnly: true, withPhotos: true },
         {
           commute: {
-            destinationId: 'ahmedabad-airport',
+            to: { name: 'Airport', lat: 23.0747, lng: 72.6242 },
             travelMode: 'drive',
-            timeOfDay: 'off_peak',
-            maxMinutes: 60,
+            maxMinutes: 16,
           },
         },
       ];

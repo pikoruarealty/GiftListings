@@ -1,16 +1,8 @@
-import type { CommuteDestination, TimeOfDay, TravelMode } from '../types';
+import type { CommuteDestination, PlaceSuggestion } from '../types';
 
-/**
- * Commute estimates. Server-side only. Real implementation: a maps / routing provider
- * (and geocoding, so visitors can type any address instead of picking from this list).
- */
+/** Places to commute to. Server-side only. Travel times are asked for with the project list. */
 export interface CommuteService {
   listDestinations(): Promise<CommuteDestination[]>;
-  /** Estimated minutes from a point; null when the destination is unknown. */
-  estimate(
-    from: { lat: number; lng: number },
-    destinationId: string,
-    travelMode: TravelMode,
-    timeOfDay: TimeOfDay,
-  ): Promise<number | null>;
+  /** Places matching the text; null when the search does not answer. */
+  search(text: string): Promise<PlaceSuggestion[] | null>;
 }

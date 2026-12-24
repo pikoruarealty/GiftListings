@@ -1,10 +1,23 @@
 'use server';
 
-import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { headers } from 'next/headers';
+import {
+  getBlockRepository,
+  getCommuteService,
+  getDeveloperRepository,
+  getProjectRepository,
+} from '@/data';
 import { fileLink } from '@/lib/files';
 import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
+import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sessionSecret } from '@/lib/session';
-import type { Id, ProjectSummary, SearchSuggestion, VerificationToken } from '@/data/types';
+import type {
+  Id,
+  PlaceSuggestion,
+  ProjectSummary,
+  SearchSuggestion,
+  VerificationToken,
+} from '@/data/types';
 
 /**
  * Thin server actions so client components can read through the repositories without
@@ -80,4 +93,15 @@ export async function unlockedFilesAction(
     }
   }
   return files;
+}
+
+/** A generous limit for one person typing; the place search itself is a shared server. */
+const placeSearches = createRateLimiter(40, 60_000);
+
+export async function searchPlacesAction(text: string): Promise<PlaceSuggestion[] | null> {
+  const query = String(text).trim().slice(0, 80);
+  if (query.length < 3) return [];
+  const caller = callerKey(await headers());
+  if (caller && !placeSearches.allow(caller)) return null;
+  return getCommuteService().search(query);
 }

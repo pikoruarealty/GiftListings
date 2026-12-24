@@ -1,13 +1,15 @@
 import type {
+  CommuteQuery,
   Mode,
   OfferMode,
+  Place,
   ProjectQuery,
   SortKey,
   Stage,
-  TimeOfDay,
   TravelMode,
   UnitKind,
 } from '@/data/types';
+import { SEARCH_AREA } from '@/lib/config/maps';
 import { parseMode, parseOfferMode } from '@/lib/rules';
 
 /** Raw Next searchParams, as strings. */
@@ -24,8 +26,7 @@ const KINDS: UnitKind[] = [
   'hospitality_unit',
 ];
 const SORTS: SortKey[] = ['relevance', 'newest', 'price_asc', 'price_desc', 'possession'];
-export const TRAVEL_MODES: TravelMode[] = ['drive', 'two_wheeler', 'transit', 'walk'];
-export const TIMES_OF_DAY: TimeOfDay[] = ['now', 'morning_peak', 'evening_peak', 'off_peak'];
+export const TRAVEL_MODES: TravelMode[] = ['drive', 'walk'];
 export const COMMUTE_LIMITS = [15, 30, 45, 60] as const;
 
 const first = (v: string | string[] | undefined): string | undefined =>
@@ -39,6 +40,16 @@ const num = (v: string | string[] | undefined): number | undefined => {
   const n = Number(first(v));
   return Number.isFinite(n) && n > 0 ? n : undefined;
 };
+
+/** A commute place from the URL: "lat,lng" inside the area routes are asked for. */
+function placeFrom(at: string | undefined, name: string | undefined): Place | undefined {
+  const [lat, lng, extra] = (at ?? '').split(',').map(Number);
+  const { west, south, east, north } = SEARCH_AREA;
+  if (extra !== undefined || !(lat! >= south && lat! <= north && lng! >= west && lng! <= east)) {
+    return undefined;
+  }
+  return { lat: lat!, lng: lng!, name: name?.trim().slice(0, 80) || 'the chosen place' };
+}
 
 /** The URL is the single source of truth for listing filters. */
 export interface ListingsParams {
@@ -60,12 +71,7 @@ export interface ListingsParams {
   reraOnly: boolean;
   withPhotos: boolean;
   maxMetroKm?: number;
-  commute?: {
-    destinationId: string;
-    travelMode: TravelMode;
-    timeOfDay: TimeOfDay;
-    maxMinutes?: number;
-  };
+  commute?: CommuteQuery;
   sort: SortKey;
   page: number;
 }
@@ -75,9 +81,8 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
   const zone = first(raw.zone);
   const sort = first(raw.sort) as SortKey;
   const year = num(raw.possession);
-  const destinationId = first(raw.commuteTo);
+  const to = placeFrom(first(raw.commuteTo), first(raw.commuteName));
   const travelMode = first(raw.commuteBy) as TravelMode;
-  const timeOfDay = first(raw.commuteAt) as TimeOfDay;
   const maxMinutes = num(raw.commuteMax);
   return {
     mode,
@@ -101,11 +106,10 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
     reraOnly: first(raw.rera) === '1',
     withPhotos: first(raw.photos) === '1',
     maxMetroKm: num(raw.metro),
-    commute: destinationId
+    commute: to
       ? {
-          destinationId,
+          to,
           travelMode: TRAVEL_MODES.includes(travelMode) ? travelMode : 'drive',
-          timeOfDay: TIMES_OF_DAY.includes(timeOfDay) ? timeOfDay : 'now',
           maxMinutes,
         }
       : undefined,
@@ -170,9 +174,9 @@ export function listingsHref(
     rera: p.reraOnly ? '1' : undefined,
     photos: p.withPhotos ? '1' : undefined,
     metro: p.maxMetroKm ? String(p.maxMetroKm) : undefined,
-    commuteTo: p.commute?.destinationId,
+    commuteTo: p.commute && `${p.commute.to.lat.toFixed(5)},${p.commute.to.lng.toFixed(5)}`,
+    commuteName: p.commute?.to.name,
     commuteBy: p.commute && p.commute.travelMode !== 'drive' ? p.commute.travelMode : undefined,
-    commuteAt: p.commute && p.commute.timeOfDay !== 'now' ? p.commute.timeOfDay : undefined,
     commuteMax: p.commute?.maxMinutes ? String(p.commute.maxMinutes) : undefined,
     sort: p.sort === 'relevance' ? undefined : p.sort,
   };

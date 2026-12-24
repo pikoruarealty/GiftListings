@@ -1,27 +1,47 @@
 {
-  "_note": "MOCK-DATA: replace with real data. SAMPLE DATA. Coordinates are approximate and only used for rough, clearly labelled estimates.",
+  "_note": "MOCK-DATA: which places are listed is our own pick. Their positions are from OpenStreetMap, checked 2026-12-24.",
   "destinations": [
-    { "id": "gift-metro", "name": "GIFT City metro station", "lat": 23.1592, "lng": 72.684 },
+    {
+      "id": "gift-metro",
+      "name": "GIFT City metro station",
+      "lat": 23.15335,
+      "lng": 72.68558
+    },
     {
       "id": "ahmedabad-airport",
       "name": "Ahmedabad airport (AMD)",
-      "lat": 23.0734,
-      "lng": 72.6266
+      "lat": 23.0747,
+      "lng": 72.6242
     },
     {
       "id": "gandhinagar-station",
       "name": "Gandhinagar Capital railway station",
-      "lat": 23.2324,
-      "lng": 72.6375
+      "lat": 23.2348,
+      "lng": 72.6303
     },
     {
       "id": "ahmedabad-junction",
       "name": "Ahmedabad Junction railway station",
-      "lat": 23.0272,
-      "lng": 72.6009
+      "lat": 23.0263,
+      "lng": 72.601
     },
-    { "id": "infocity", "name": "Infocity, Gandhinagar", "lat": 23.1913, "lng": 72.6371 },
-    { "id": "pdeu", "name": "Pandit Deendayal Energy University", "lat": 23.1546, "lng": 72.6649 },
-    { "id": "sg-highway", "name": "SG Highway, Thaltej, Ahmedabad", "lat": 23.0504, "lng": 72.5176 }
+    {
+      "id": "infocity",
+      "name": "Infocity, Gandhinagar",
+      "lat": 23.1933,
+      "lng": 72.6349
+    },
+    {
+      "id": "pdeu",
+      "name": "Pandit Deendayal Energy University",
+      "lat": 23.1564,
+      "lng": 72.6653
+    },
+    {
+      "id": "sg-highway",
+      "name": "SG Highway, Thaltej, Ahmedabad",
+      "lat": 23.0504,
+      "lng": 72.5176
+    }
   ]
 }
