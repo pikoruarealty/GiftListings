@@ -14,6 +14,7 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import { cn } from '@/lib/utils';
 
 export function Page({
   title,
@@ -111,15 +112,23 @@ export function Notice({
   );
 }
 
-/** A state as a small dot and its word: colour never carries it alone. */
-export function Status({
-  of,
-}: {
-  of: { label: string; variant: 'accent' | 'warning' | 'neutral' | 'success' | 'error' };
-}) {
+/** Far apart on the colour wheel, so states are told apart at a glance. */
+const DOT = {
+  success: 'bg-[var(--color-data-categorical-green)]',
+  accent: 'bg-[var(--color-data-categorical-blue)]',
+  warning: 'bg-[var(--color-data-categorical-orange)]',
+  error: 'bg-[var(--color-data-categorical-red)]',
+  neutral: 'bg-[var(--color-data-neutral)]',
+} as const;
+
+/** A state as a dot and its word: colour never carries it alone. */
+export function Status({ of }: { of: { label: string; variant: keyof typeof DOT } }) {
   return (
     <HStack gap={2} vAlign="center">
-      <StatusDot variant={of.variant} label={of.label} />
+      <span
+        className={cn('size-[10px] shrink-0 rounded-full', DOT[of.variant])}
+        aria-hidden="true"
+      />
       <Text>{of.label}</Text>
     </HStack>
   );

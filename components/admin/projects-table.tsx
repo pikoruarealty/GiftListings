@@ -38,12 +38,12 @@ type Row = ProjectLine & { no: number };
 const BROCHURE = {
   attached: { label: 'Attached', variant: 'success' },
   review: { label: 'To review', variant: 'accent' },
-  none: { label: 'Needed', variant: 'neutral' },
+  none: { label: 'Needed', variant: 'error' },
 } as const;
 
 const LIVE = {
   true: { label: 'On the site', variant: 'success' },
-  false: { label: 'Draft', variant: 'neutral' },
+  false: { label: 'Draft', variant: 'warning' },
 } as const;
 
 /** The lists a person works through, each a tab with its count. */
