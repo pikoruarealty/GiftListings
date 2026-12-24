@@ -3,8 +3,8 @@
 ## Resume here
 
 **Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
-left" (brochure downloads without developer contacts, real one-time codes, going live). 43 real
-listings are in the local database (41 drafts, 2 on the site) and 7 brochure readings wait for review.
+left" (brochure downloads without developer contacts, real one-time codes, going live). 42 real
+listings are in the local database (40 drafts, 2 on the site) and 7 brochure readings wait for review.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -263,6 +263,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-24
 
+- Jan-Mangla and Janaadhar Mangala are one estate (GIFTCL filed wings 45Q to 45V), now one draft. Its
+  20,820 sq ft "home" row is a GujRERA oddity to check before publishing.
 - Six unfinished office buildings from GIFT City's list added as drafts (43 listings). GujRERA has no
   GIFT City project we lack.
 - Smart Life I and II are one project, "Smart Life" (two phases, 4 towers, 357 units). Pragya (15A) and
