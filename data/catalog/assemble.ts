@@ -37,7 +37,6 @@ export function toBlock(c: Catalog, row: BlockRow): Block {
     name: row.name,
     landUse: row.landUse,
     defaultRegZone: row.defaultRegZone,
-    mapGeometry: row.mapGeometry,
   };
 }
 
@@ -250,6 +249,7 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
     regZoneEvidence: p.regZoneEvidence,
+    boundary: p.boundary ?? null,
   };
 }
 
@@ -269,8 +269,15 @@ export function toBlockSummary(c: Catalog, row: BlockRow, mode: Mode): BlockSumm
       .filter((u) => u.offerModes.includes('buy') && !u.priceOnRequest && u.ratePerSqftInr)
       .map((u) => u.ratePerSqftInr!),
   );
+  // Every project in the block, whatever the side, so a block does not move between the two.
+  const placed = c.projects.filter((p) => p.blockId === row.id && p.lat != null && p.lng != null);
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
   return {
     ...toBlock(c, row),
+    centre: placed.length
+      ? { lat: mean(placed.map((p) => p.lat!)), lng: mean(placed.map((p) => p.lng!)) }
+      : null,
+    plots: inBlock.flatMap((p) => (p.boundary ? [p.boundary] : [])),
     projectCount: inBlock.length,
     avgRatePerSqftInr: rates.length
       ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length / 50) * 50

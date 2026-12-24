@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ProjectRow } from '@/components/ui/project-row';
 import type { RegZoneTag } from '@/lib/rules/reg-zone';
@@ -31,17 +31,18 @@ export function BlockExplorer({
   const open = blocks.filter((b) => b.block.projectCount > 0);
   const picked = open.find((b) => b.block.slug === slug) ?? open[0];
   const address = (block: BlockSummary) => `/blocks?mode=${mode}&block=${block.slug}`;
+  // Kept the same between picks, so the map is not redrawn.
+  const mapped = useMemo(
+    () => blocks.map(({ block }) => ({ block, href: `/blocks?mode=${mode}&block=${block.slug}` })),
+    [blocks, mode],
+  );
 
   return (
     <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <BlockMap
-        blocks={blocks.map((b) => ({
-          block: b.block,
-          // "Zone status · Unverified" does not fit a cell; the panel says it in full.
-          zone: b.tag && b.tag.label !== 'Zone status' ? b.tag.text : null,
-        }))}
+        blocks={mapped}
+        mode={mode}
         selectedSlug={picked?.block.slug}
-        hrefFor={address}
         onPick={(block) => {
           setSlug(block.slug);
           window.history.replaceState(null, '', address(block));

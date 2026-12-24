@@ -165,12 +165,15 @@ export async function refreshFromRera(projectId: string) {
   let facts = {};
   const amenities: string[] = [];
   let possessionDate = project.possessionDate;
+  let boundary = project.boundary;
   let totalUnits = 0;
   for (const held of found.rera) {
     const record = await lookUp(held.registrationNo);
     facts = { ...factsOf(record, project.projectType), ...facts };
     amenities.push(...amenitiesOf(record));
     possessionDate ??= record.completionDate;
+    const drawn = (record.details as Details | undefined)?.boundary;
+    if (drawn?.length) boundary ??= drawn;
     totalUnits += record.totalUnits ?? 0;
     await db()
       .update(t.reraRegistrations)
@@ -180,6 +183,7 @@ export async function refreshFromRera(projectId: string) {
   await updateProject(projectId, {
     facts: { ...facts, ...project.facts },
     possessionDate,
+    boundary,
     totalUnits: project.totalUnits ?? (totalUnits || null),
   });
   await declare(projectId, amenities);

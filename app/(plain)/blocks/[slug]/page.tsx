@@ -88,9 +88,10 @@ export default async function BlockPage({ params, searchParams }: Props) {
               On the block map
             </h2>
             <BlockMap
-              blocks={others.map((b) => ({ block: b, zone: null }))}
+              blocks={others.map((b) => ({ block: b, href: `/blocks/${b.slug}?mode=${mode}` }))}
+              mode={mode}
               selectedSlug={block.slug}
-              hrefFor={(b) => `/blocks/${b.slug}?mode=${mode}`}
+              className="lg:aspect-[4/5]"
             />
           </section>
         </div>

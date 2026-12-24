@@ -1,95 +1,121 @@
-import Link from 'next/link';
+'use client';
+
+import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChipLink, ChipRow } from '@/components/ui/chip';
+import { SiteMap } from '@/components/ui/map/site-map';
+import type { MapPin, MapShape } from '@/components/ui/map/types';
 import { pluralise } from '@/lib/format';
+import { SEZ_OUTLINE } from '@/lib/geo/sez';
 import { cn } from '@/lib/utils';
-import type { BlockSummary } from '@/data/types';
+import type { BlockSummary, Mode } from '@/data/types';
 
 export interface MapBlock {
   block: BlockSummary;
-  /** "SEZ", "DTA · Likely". Commercial mode only. */
-  zone: string | null;
+  /** Where picking the block leads. */
+  href: string;
 }
 
 /**
- * The schematic block map. Each block sits where its geometry says, on a 0-100 grid. A block
- * with no projects in the mode is drawn for context but is not a link. Used both by the
- * server-rendered block page and inside the Blocks screen's client component.
+ * GIFT City on a real map: the SEZ shaded, this side's plots and a pin per block. The same
+ * blocks are listed under it as links, which work without the map.
  */
 export function BlockMap({
   blocks,
+  mode,
   selectedSlug,
-  hrefFor,
   onPick,
+  className,
 }: {
   blocks: MapBlock[];
+  mode: Mode;
   selectedSlug?: string;
-  hrefFor: (block: BlockSummary) => string;
   /** Pick a block without leaving the page. A new-tab click still follows the link. */
   onPick?: (block: BlockSummary) => void;
+  /** Shape of the map's box. */
+  className?: string;
 }) {
+  const router = useRouter();
+  const open = useMemo(() => blocks.filter((b) => b.block.projectCount > 0), [blocks]);
+
+  const { pins, shapes, fit } = useMemo(() => {
+    const pins: MapPin[] = open.flatMap(({ block }) =>
+      block.centre
+        ? [
+            {
+              ...block.centre,
+              id: block.slug,
+              text: String(block.blockNo),
+              title: `${block.name}, ${pluralise(block.projectCount, 'project')}`,
+              kind: 'block' as const,
+            },
+          ]
+        : [],
+    );
+    const shapes: MapShape[] = [
+      { id: 'sez', ring: SEZ_OUTLINE, tone: 'area' },
+      ...open.flatMap(({ block }) =>
+        block.plots.map((ring, i) => ({
+          id: `${block.slug}-${i}`,
+          ring,
+          tone: 'plot' as const,
+          group: block.slug,
+        })),
+      ),
+    ];
+    return { pins, shapes, fit: [...SEZ_OUTLINE, ...pins] };
+  }, [open]);
+
+  const choose = (slug: string) => {
+    const found = open.find((b) => b.block.slug === slug);
+    if (!found) return;
+    if (onPick) onPick(found.block);
+    else router.push(found.href);
+  };
+
   return (
-    <figure className="flex flex-col gap-xs">
-      <ul className="relative aspect-[4/5] w-full rounded-lg bg-primary-tint sm:aspect-[4/3]">
-        {blocks.map(({ block, zone }) => {
-          const geo = block.mapGeometry;
-          if (!geo) return null;
-          const selected = block.slug === selectedSlug;
-          const empty = block.projectCount === 0;
-          const cell =
-            'flex size-full flex-col items-center justify-center rounded-md border p-[2px] text-center';
-          const content = (
-            <>
-              <span className="text-title-sm text-on-surface">Block {block.blockNo}</span>
-              <span className="text-label-md text-on-surface-variant">
-                {empty ? 'No projects' : pluralise(block.projectCount, 'project')}
-              </span>
-              {zone ? <span className="text-label-sm text-primary">{zone}</span> : null}
-            </>
-          );
-          return (
-            <li
-              key={block.id}
-              className="absolute"
-              style={{
-                left: `${geo.x}%`,
-                top: `${geo.y}%`,
-                width: `${geo.w}%`,
-                height: `${geo.h}%`,
-              }}
-            >
-              {empty ? (
-                <div className={cn(cell, 'border-dashed border-outline-variant')}>{content}</div>
-              ) : (
-                <Link
-                  href={hrefFor(block)}
-                  // No handler at all on the server-rendered page: it cannot pass functions on.
-                  {...(onPick
-                    ? {
-                        onClick: (e: React.MouseEvent) => {
-                          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-                          e.preventDefault();
-                          onPick(block);
-                        },
-                      }
-                    : {})}
-                  aria-current={selected ? 'true' : undefined}
-                  aria-label={`${block.name}, ${pluralise(block.projectCount, 'project')}${zone ? `, ${zone}` : ''}`}
-                  className={cn(
-                    cell,
-                    selected
-                      ? 'border-2 border-primary bg-primary-container'
-                      : 'border-outline-variant bg-surface-container-lowest hover:border-primary',
-                  )}
-                >
-                  {content}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <figcaption className="px-lg text-label-md text-on-surface-variant lg:px-0">
-        Schematic map, not to scale.
+    <figure className="flex flex-col gap-sm px-lg lg:px-0">
+      <SiteMap
+        label="Map of GIFT City blocks"
+        pins={pins}
+        shapes={shapes}
+        fit={fit}
+        selectedId={selectedSlug}
+        onPick={choose}
+        className={cn('aspect-[4/5] sm:aspect-[4/3]', className)}
+      />
+      <figcaption className="flex items-start gap-sm text-label-md text-on-surface-variant">
+        <span
+          aria-hidden="true"
+          className="mt-[2px] size-3 shrink-0 rounded-sm border border-primary bg-primary-container"
+        />
+        <span>
+          {mode === 'commercial' ? 'SEZ. The rest of GIFT City is DTA.' : 'GIFT SEZ.'} The line is
+          traced from the city’s master plan and is approximate. Numbers are blocks.
+        </span>
       </figcaption>
+      <ChipRow>
+        {open.map(({ block, href }) => (
+          <ChipLink
+            key={block.id}
+            href={href}
+            selected={block.slug === selectedSlug}
+            // No handler at all on the server-rendered page: the link just navigates.
+            {...(onPick
+              ? {
+                  onClick: (e: React.MouseEvent) => {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                    e.preventDefault();
+                    onPick(block);
+                  },
+                }
+              : {})}
+          >
+            {block.name.replace(/,.*$/, '')} · {block.projectCount}
+            <span className="sr-only"> {block.projectCount === 1 ? 'project' : 'projects'}</span>
+          </ChipLink>
+        ))}
+      </ChipRow>
     </figure>
   );
 }

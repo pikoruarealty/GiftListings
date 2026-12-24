@@ -17,7 +17,6 @@ import {
   Trophy,
   Waves,
   type LucideIcon,
-  MapPin,
 } from 'lucide-react';
 import {
   formatAcres,
@@ -29,8 +28,8 @@ import {
 import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/rules';
 import { factRows } from '@/lib/config/project-facts';
 import type { ProjectDetail } from '@/data/types';
-import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectZoneBadge } from './project-actions';
+import { ProjectMap } from './project-map';
 import { ProjectSection } from './project-section';
 
 /** Read-only sections that describe the project from the outside in. */
@@ -96,27 +95,7 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
         {project.addressText ?? `${project.block.name}, GIFT City, Gandhinagar`}
         {project.footprint ? ` · ${project.footprint}` : ''}
       </p>
-      {/* MOCK-DATA: a drawn placeholder. Replace with a real map placed by lat / lng. */}
-      <div className="relative">
-        <ProjectImage
-          media={{
-            url: '/placeholders/map.svg',
-            altText: `Map of ${project.name} (placeholder image)`,
-            isArtistImpression: false,
-          }}
-          alt="Location map"
-          ratio="2 / 1"
-          sizes="(min-width: 1024px) 800px, 100vw"
-          className="rounded-md border border-outline-variant"
-        />
-        {/* Sits in the middle of the placeholder; a real map will place it by lat / lng. */}
-        <p className="absolute top-1/2 left-1/2 flex max-w-[90%] -translate-x-1/2 -translate-y-full flex-col items-center gap-xs">
-          <span className="truncate rounded-full bg-primary px-md py-xs text-label-md text-on-primary shadow-sm">
-            {project.name}
-          </span>
-          <MapPin className="size-6 fill-primary-container text-primary" aria-hidden="true" />
-        </p>
-      </div>
+      <ProjectMap project={project} />
       {project.nearbyPlaces.length ? (
         <ul className="divide-y divide-outline-variant rounded-md border border-outline-variant">
           {project.nearbyPlaces.map((place) => (

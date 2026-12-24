@@ -73,7 +73,8 @@ Needed from the user (before launch):
       back from the CRM and leads go to it (3A-3), so build the screen around the CRM's statuses and
       each lead's sync state.
 - [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
-- [ ] Legal and consent wording reviewed; RERA agent number; support email and social links; real
+- [ ] Legal and consent wording reviewed (say that maps load from OpenStreetMap, and place search goes
+      to Photon); RERA agent number; support email and social links; real
       visiting hours.
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
 - [ ] A downloadable brochure per project with no developer phone or email.
@@ -84,12 +85,10 @@ Decided 2026-12-24: Leaflet with OpenStreetMap tiles; place suggestions as the v
 Google Maps later, with a domain: Maps JavaScript, Places (New) and Routes APIs, one key restricted to the
 site's address.
 
-- [ ] C1. A real map on the project page in place of the placeholder, with the plot outline where GujRERA
-      has one.
-- [ ] C2. Block map on real streets (the drawn one left out 10 of 18 blocks): highlight **GIFT SEZ** against
-      DTA (user: "highlight the thing which is official and more intuitive ... totallly accurate with
-      confidence"). Line in `lib/geo/sez`, within about 20 m. A project's zone still comes from its own
-      record. Homes never say DTA.
+- [x] C1. A real map on the project page, with the plot outline where GujRERA has one (Dream Heights has
+      none there).
+- [x] C2. Block map on real streets, GIFT SEZ shaded, plots and a pin per block; pins too close to show
+      apart are grouped and open on tap. Residential says "GIFT SEZ" only.
 - [ ] C3. Commute filter: place search box, travel distance and time by road. No live traffic, so no
       time-of-day or transit choices.
 
@@ -259,7 +258,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 ### 2026-12-24
 
 - Upgraded to Next.js 16 (the Active LTS; 15 stops getting security fixes on 31 Jan 2027).
-
+- Real maps on the project and block pages, on OpenStreetMap, with GIFT SEZ shaded.
 - Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
 - 9 buildings have brochures and 9 are read (about $1.22 in all).
 - 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.

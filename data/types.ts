@@ -85,20 +85,12 @@ export interface Block {
   landUse: LandUse;
   /** Hint only; the project's own tag wins. */
   defaultRegZone: RegZone;
-  /** Schematic geometry for the block map (jsonb in the DB). Opaque to everything but the map. */
-  mapGeometry: BlockMapGeometry | null;
 }
 
-/** Normalised schematic cell on a 0-100 grid. Real GIFT City geometry may replace it later. */
-export interface BlockMapGeometry {
-  kind: 'schematic' | 'geojson';
-  /** Schematic: x/y/w/h in a 100x100 box. */
-  x?: number;
-  y?: number;
-  w?: number;
-  h?: number;
-  /** GeoJSON polygon coordinates when real geometry exists. */
-  coordinates?: number[][][];
+/** A point on the map, in degrees. */
+export interface LatLng {
+  lat: number;
+  lng: number;
 }
 
 // ---------------------------------------------------------------- companies
@@ -387,6 +379,8 @@ export interface ProjectDetail extends ProjectSummary {
   seoTitle: string | null;
   seoDescription: string | null;
   regZoneEvidence: string | null;
+  /** The plot outline GujRERA draws, when it has one. */
+  boundary: LatLng[] | null;
 }
 
 export interface SpecificationGroup {
@@ -433,6 +427,10 @@ export interface BlockSummary extends Block {
   projectCount: number;
   /** Derived and optional: shown only when there is enough data. */
   avgRatePerSqftInr: number | null;
+  /** The middle of the block's published projects; null when none is on the map. */
+  centre: LatLng | null;
+  /** Plot outlines of this mode's projects in the block. */
+  plots: LatLng[][];
 }
 
 export interface FeaturedSlot {

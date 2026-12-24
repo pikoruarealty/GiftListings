@@ -83,13 +83,13 @@ export async function loadDbCatalog(): Promise<Catalog> {
 
   return buildCatalog({
     zones: zones.map((r) => omit(r, 'seq')),
-    blocks: blocks.map((r) => ({ ...omit(r, 'seq'), mapGeometry: r.mapGeometry ?? null })),
+    blocks: blocks.map((r) => omit(r, 'seq', 'mapGeometry')),
     // A developer whose projects are all drafts is not on the site, so their name is not either.
     developers: developers
       .filter((d) => projects.some((p) => p.developerId === d.id))
       .map((r) => omit(r, 'seq')),
     projects: projects.map((r) => ({
-      ...omit(r, 'seq', 'boundary'),
+      ...omit(r, 'seq'),
       lastVerifiedAt: iso(r.lastVerifiedAt),
       createdAt: r.createdAt.toISOString(),
       updatedAt: r.updatedAt.toISOString(),

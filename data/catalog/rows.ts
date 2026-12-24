@@ -34,13 +34,6 @@ export interface BlockRow {
   name: string;
   landUse: LandUse;
   defaultRegZone: RegZone;
-  mapGeometry: {
-    kind: 'schematic' | 'geojson';
-    x?: number;
-    y?: number;
-    w?: number;
-    h?: number;
-  } | null;
 }
 export interface DeveloperRow {
   id: Id;
@@ -76,6 +69,8 @@ export interface ProjectRow {
   totalUnits: number | null;
   /** Absent in the sample files. */
   facts?: Record<string, string>;
+  /** Absent in the sample files. */
+  boundary?: { lat: number; lng: number }[] | null;
   seoTitle: string | null;
   seoDescription: string | null;
   publishStatus: 'draft' | 'in_review' | 'published' | 'archived';
