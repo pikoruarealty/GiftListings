@@ -148,3 +148,5 @@ public/placeholders/ clearly marked placeholder images
 - Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
   metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.
 - Developer brochures are read, never attached for download as received.
+- No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
+  (4 of 29 within 10%). Pins only.

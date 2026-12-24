@@ -379,8 +379,6 @@ export interface ProjectDetail extends ProjectSummary {
   seoTitle: string | null;
   seoDescription: string | null;
   regZoneEvidence: string | null;
-  /** The plot outline GujRERA draws, when it has one. */
-  boundary: LatLng[] | null;
 }
 
 export interface SpecificationGroup {
@@ -429,8 +427,6 @@ export interface BlockSummary extends Block {
   avgRatePerSqftInr: number | null;
   /** The middle of the block's published projects; null when none is on the map. */
   centre: LatLng | null;
-  /** Plot outlines of this mode's projects in the block. */
-  plots: LatLng[][];
 }
 
 export interface FeaturedSlot {

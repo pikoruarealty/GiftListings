@@ -89,7 +89,7 @@ export async function loadDbCatalog(): Promise<Catalog> {
       .filter((d) => projects.some((p) => p.developerId === d.id))
       .map((r) => omit(r, 'seq')),
     projects: projects.map((r) => ({
-      ...omit(r, 'seq'),
+      ...omit(r, 'seq', 'boundary'),
       lastVerifiedAt: iso(r.lastVerifiedAt),
       createdAt: r.createdAt.toISOString(),
       updatedAt: r.updatedAt.toISOString(),

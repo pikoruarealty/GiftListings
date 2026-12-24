@@ -84,10 +84,9 @@ Decided 2026-12-24: Leaflet with OpenStreetMap tiles; place suggestions as the v
 Google Maps later, with a domain: Maps JavaScript, Places (New) and Routes APIs, one key restricted to the
 site's address.
 
-- [x] C1. A real map on the project page, with the plot outline where GujRERA has one (Dream Heights has
-      none there).
-- [x] C2. Block map on real streets, GIFT SEZ shaded, plots and a pin per block; pins too close to show
-      apart are grouped and open on tap. Residential says "GIFT SEZ" only.
+- [x] C1. A real map on the project page, with a location pin.
+- [x] C2. Block map on real streets, GIFT SEZ shaded, a pin per block; pins too close to show apart are
+      grouped and open on tap. Residential says "GIFT SEZ" only.
 - [x] C3. Commute filter: any place (suggested as typed) or one of seven, by car or on foot, with time
       and distance by road. No live traffic, so the time-of-day, public transport and two-wheeler choices
       are gone.
@@ -219,8 +218,10 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 **Data findings and decisions (2026-12-23)**
 
 - GujRERA outlines are not plot boundaries (checked 2026-12-24): only 4 of 29 are within 10% of the
-  registered land area (Regalia 5,410 vs 2,553 sq m; Stella 223 vs 6,515). Our copy is exact. Cause: drawings nobody checks (phases repeat one site, different developers overlap). Waiting for the
-  user: stop drawing them, or draw only the ones that agree.
+  registered land area (Regalia 5,410 vs 2,553 sq m; Stella 223 vs 6,515). Our copy is exact. Cause: drawings nobody checks (phases repeat one site, different developers overlap). Not drawn on
+  any map (user, 2026-12-24: "remove it").
+- The GIFT SEZ line was placed using those drawings, so it was checked again against OpenStreetMap: on
+  its two road sides (north, east) it sits a median 4 to 5 m from the road. West and south not checked.
 - Sources, in order: GujRERA (29+ projects in GIFT City, with outlines; filter by coordinates, store named
   fields only, credit it), then brochure, then PIKORUA (price, rent, payment plan, gated files), then a person
   approves. Trial drafts for Sobha Dream Heights and Regalia: `screens/research/*.draft.json` (local only).

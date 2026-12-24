@@ -1,10 +1,13 @@
 import { SiteMap } from '@/components/ui/map/site-map';
-import type { MapPin, MapShape } from '@/components/ui/map/types';
+import type { MapPin } from '@/components/ui/map/types';
 import type { ProjectDetail } from '@/data/types';
 
-/** The project, its plot, and the places its distances are measured to. */
+/**
+ * The project and the places its distances are measured to. No plot outline: GujRERA's drawings
+ * do not match the registered land.
+ */
 export function ProjectMap({ project }: { project: ProjectDetail }) {
-  const { lat, lng, boundary } = project;
+  const { lat, lng } = project;
   // Not on the map yet: the address above says where it is.
   if (lat == null || lng == null) return null;
 
@@ -27,14 +30,12 @@ export function ProjectMap({ project }: { project: ProjectDetail }) {
       kind: 'place',
     });
   }
-  const shapes: MapShape[] = boundary ? [{ id: 'plot', ring: boundary, tone: 'plot' }] : [];
 
   return (
     <SiteMap
       label={`Map showing ${project.name}`}
       pins={pins}
-      shapes={shapes}
-      fit={[...pins, ...(boundary ?? [])]}
+      fit={pins}
       className="aspect-square sm:aspect-[16/9]"
     />
   );

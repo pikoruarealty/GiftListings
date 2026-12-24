@@ -16,9 +16,12 @@ export interface MapBlock {
   href: string;
 }
 
+/** The shaded area never changes, so it is made once. */
+const SHAPES: MapShape[] = [{ id: 'sez', ring: SEZ_OUTLINE }];
+
 /**
- * GIFT City on a real map: the SEZ shaded, this side's plots and a pin per block. The same
- * blocks are listed under it as links, which work without the map.
+ * GIFT City on a real map: the SEZ shaded and a pin per block. The same blocks are listed under
+ * it as links, which work without the map.
  */
 export function BlockMap({
   blocks,
@@ -38,7 +41,7 @@ export function BlockMap({
   const router = useRouter();
   const open = useMemo(() => blocks.filter((b) => b.block.projectCount > 0), [blocks]);
 
-  const { pins, shapes, fit } = useMemo(() => {
+  const { pins, fit } = useMemo(() => {
     const pins: MapPin[] = open.flatMap(({ block }) =>
       block.centre
         ? [
@@ -52,18 +55,7 @@ export function BlockMap({
           ]
         : [],
     );
-    const shapes: MapShape[] = [
-      { id: 'sez', ring: SEZ_OUTLINE, tone: 'area' },
-      ...open.flatMap(({ block }) =>
-        block.plots.map((ring, i) => ({
-          id: `${block.slug}-${i}`,
-          ring,
-          tone: 'plot' as const,
-          group: block.slug,
-        })),
-      ),
-    ];
-    return { pins, shapes, fit: [...SEZ_OUTLINE, ...pins] };
+    return { pins, fit: [...SEZ_OUTLINE, ...pins] };
   }, [open]);
 
   const choose = (slug: string) => {
@@ -78,7 +70,7 @@ export function BlockMap({
       <SiteMap
         label="Map of GIFT City blocks"
         pins={pins}
-        shapes={shapes}
+        shapes={SHAPES}
         fit={fit}
         selectedId={selectedSlug}
         onPick={choose}

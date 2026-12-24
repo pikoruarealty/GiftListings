@@ -249,7 +249,6 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
     regZoneEvidence: p.regZoneEvidence,
-    boundary: p.boundary ?? null,
   };
 }
 
@@ -277,7 +276,6 @@ export function toBlockSummary(c: Catalog, row: BlockRow, mode: Mode): BlockSumm
     centre: placed.length
       ? { lat: mean(placed.map((p) => p.lat!)), lng: mean(placed.map((p) => p.lng!)) }
       : null,
-    plots: inBlock.flatMap((p) => (p.boundary ? [p.boundary] : [])),
     projectCount: inBlock.length,
     avgRatePerSqftInr: rates.length
       ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length / 50) * 50

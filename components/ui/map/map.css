@@ -39,11 +39,9 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
 
-/* Above its spot, so the plot under it shows. */
 .map-pin-block {
   width: 44px;
   height: 44px;
-  transform: translate(-50%, calc(-100% - 6px));
 }
 
 /* Several blocks too close to show apart: tapping zooms in. */
@@ -130,16 +128,4 @@ path.map-area {
   stroke-width: 2;
   fill: var(--color-primary);
   fill-opacity: 0.14;
-}
-
-path.map-plot {
-  stroke: var(--color-primary);
-  stroke-width: 1.5;
-  fill: var(--color-primary);
-  fill-opacity: 0.3;
-}
-
-path.map-plot.is-selected {
-  stroke-width: 3;
-  fill-opacity: 0.6;
 }

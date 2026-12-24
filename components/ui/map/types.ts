@@ -10,13 +10,10 @@ export interface MapPin extends LatLng {
   kind: 'block' | 'project' | 'place';
 }
 
+/** A shaded area, such as the SEZ. */
 export interface MapShape {
   id: string;
   ring: LatLng[];
-  /** A zone such as the SEZ, or one project's plot. */
-  tone: 'area' | 'plot';
-  /** Shapes of the selected group are drawn stronger. */
-  group?: string;
 }
 
 export interface MapViewProps {

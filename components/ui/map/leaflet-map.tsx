@@ -123,13 +123,12 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
     const m = map.current;
     if (!m) return;
     const layer = L.layerGroup().addTo(m);
-    const shapeLayer = (shapes ?? []).map((shape) => {
-      const polygon = L.polygon(
+    for (const shape of shapes ?? []) {
+      L.polygon(
         shape.ring.map((p) => [p.lat, p.lng]),
-        { className: `map-${shape.tone}`, interactive: false },
+        { className: 'map-area', interactive: false },
       ).addTo(layer);
-      return { ids: shape.group ? [shape.group] : [], element: () => polygon.getElement() };
-    });
+    }
     const pinLayer = L.layerGroup().addTo(layer);
     let grouped = '';
     /** The pin to focus once its group has been zoomed into. */
@@ -189,7 +188,7 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
         }
         return { ids: members.map((p) => p.id), element: () => marker.getElement() };
       });
-      drawn.current = [...shapeLayer, ...items];
+      drawn.current = items;
       mark();
       const next = items.find((item) => item.ids.includes(focusNext ?? ''));
       if (next) (next.element() as HTMLElement | undefined)?.focus({ preventScroll: true });
