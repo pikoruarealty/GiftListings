@@ -3,8 +3,8 @@
 ## Resume here
 
 **Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
-left" (brochure downloads without developer contacts, real one-time codes, going live). 37 real
-listings are in the local database (35 drafts, 2 on the site) and 7 brochure readings wait for review.
+left" (brochure downloads without developer contacts, real one-time codes, going live). 43 real
+listings are in the local database (41 drafts, 2 on the site) and 7 brochure readings wait for review.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
@@ -128,8 +128,11 @@ site's address.
 - [x] 2. Official site: 71 buildings (17 residential, 54 commercial). All 15 private residential ones are on
       GujRERA; 42 commercial ones are not. SOBHA ELYSIA is at 46H and I; SHILP TWIN TOWERS is in Block 15.
 - [x] 3. "make our knowledge base about gift city stronger": `docs/gift-city.md`.
-- [ ] 4. To decide: add the official buildings GujRERA lacks as admin drafts; use the official SEZ/DTA/DUAL
-      mark in place of the block-number estimate.
+- [x] 4. Official buildings GujRERA lacks, as drafts: finished offices with space, and unfinished ones
+      named by plot (user, 2026-12-24: "we can also include under construction properties, even properties
+      whose construction is about to start"). Added 13A, 13C, 14B, 14D & 14E, 15E, 15F (hidden on the
+      city's site, so unconfirmed). Unclear use, not added: 14C, 14G, 24B, 38B, 47B. They publish only
+      with a RERA number, or as lease only.
 - [ ] 5. Later: "add commercial property support on propcompare ... then just pipe those details here".
       Parked (user, 2026-12-24: "keep propcompare commercial side off for now").
 
@@ -260,6 +263,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-24
 
+- Six unfinished office buildings from GIFT City's list added as drafts (43 listings). GujRERA has no
+  GIFT City project we lack.
 - Smart Life I and II are one project, "Smart Life" (two phases, 4 towers, 357 units). Pragya (15A) and
   Savvy Pragya-2 (15C1) stay apart: different plots and companies.
 - The two WTC entries are one, "WTC Towers" (4 towers, 1,500 units, both registrations), as the user asked.

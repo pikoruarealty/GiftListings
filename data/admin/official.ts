@@ -60,7 +60,15 @@ export interface OfficialResult {
   unplaced: string[];
 }
 
-export async function importOfficial(buildings: OfficialBuilding[]): Promise<OfficialResult> {
+/**
+ * Drafts for buildings GujRERA does not have, and the city's zone mark on the ones we hold.
+ * Finished offices with space come in by themselves. An unfinished one comes in only when its
+ * plot is named: the city's list mixes offices to let with data centres, a hospital and the like.
+ */
+export async function importOfficial(
+  buildings: OfficialBuilding[],
+  unfinished: string[] = [],
+): Promise<OfficialResult> {
   const result: OfficialResult = { added: [], marked: [], skipped: [], unplaced: [] };
   const held = await db()
     .select({
@@ -84,9 +92,11 @@ export async function importOfficial(buildings: OfficialBuilding[]): Promise<Off
       result.marked.push(existing.name);
       continue;
     }
-    // Only offices that are built and have space to offer; a bank's own building has none.
+    // Offices that are built and have space to offer (a bank's own building has none), and
+    // the unfinished ones asked for by plot.
     const vacant = b.units.filter((u) => u.vacant).length;
-    if (b.use !== 'commercial' || !b.operating || !b.blockNo || !vacant) {
+    const asked = !b.operating && unfinished.includes(b.plot);
+    if (b.use !== 'commercial' || !b.blockNo || !(asked || (b.operating && vacant))) {
       result.skipped.push(b.name);
       continue;
     }
@@ -94,28 +104,32 @@ export async function importOfficial(buildings: OfficialBuilding[]): Promise<Off
       name: b.name,
       developerId: await developerNamed(b.developer || 'Not stated'),
       projectType: 'commercial',
-      stage: 'ready_to_move',
+      stage: b.operating ? 'ready_to_move' : 'under_construction',
       blockNo: b.blockNo,
       footprint: b.plot,
       addressText: `Block ${b.blockNo}, GIFT City, Gandhinagar`,
-      totalUnits: b.units.length,
-      reraExemption: 'completed_building',
+      totalUnits: b.units.length || null,
+      // Unfinished ones have no reason to skip RERA: they wait for a number, or lease only.
+      reraExemption: b.operating ? 'completed_building' : null,
       ...zoneOf(b.zone),
     });
-    const sizes = b.units.map((u) => u.areaSqft);
-    const [min, max] = [Math.min(...sizes), Math.max(...sizes)];
-    await saveConfiguration(id, null, {
-      label: 'Office',
-      unitKind: 'office',
-      carpetAreaSqft: min,
-      carpetAreaMaxSqft: max > min ? max : null,
-      // The city says "area", not carpet area.
-      areaBasis: 'not_stated',
-      offerModes: ['lease'],
-      unitsTotal: b.units.length,
-      unitsAvailable: vacant,
-      sort: 1,
-    });
+    // The city lists no units for a building still going up.
+    if (b.units.length) {
+      const sizes = b.units.map((u) => u.areaSqft);
+      const [min, max] = [Math.min(...sizes), Math.max(...sizes)];
+      await saveConfiguration(id, null, {
+        label: 'Office',
+        unitKind: 'office',
+        carpetAreaSqft: min,
+        carpetAreaMaxSqft: max > min ? max : null,
+        // The city says "area", not carpet area.
+        areaBasis: 'not_stated',
+        offerModes: ['lease'],
+        unitsTotal: b.units.length,
+        unitsAvailable: vacant,
+        sort: 1,
+      });
+    }
     const point = await findOnMap(b.name);
     if (point) {
       await db().update(t.projects).set(point).where(eq(t.projects.id, id));

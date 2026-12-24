@@ -37,7 +37,7 @@ const clean = (v: unknown) =>
     .trim();
 
 /** Words that stay as written when a name in capitals is put in ordinary case. */
-const KEEP = new Set(['LIC', 'GIFT', 'WTC', 'SBI', 'IT', 'II', 'III', 'LLP', 'IFSC']);
+const KEEP = new Set(['LIC', 'GIFT', 'WTC', 'SBI', 'IT', 'II', 'III', 'LLP', 'IFSC', 'SEZ', 'SYB']);
 
 /** "HIRANANDANI SIGNATURE" to "Hiranandani Signature"; mixed case is left as it is. */
 export function properName(text: string): string {
@@ -92,11 +92,16 @@ async function get(path: string): Promise<unknown> {
   return res.json();
 }
 
-/** The buildings the website shows, each with its units. One polite request at a time. */
-export async function readOfficialBuildings(): Promise<OfficialBuilding[]> {
+/**
+ * The buildings the website shows, each with its units, and any hidden ones asked for by plot.
+ * One polite request at a time.
+ */
+export async function readOfficialBuildings(hidden: string[] = []): Promise<OfficialBuilding[]> {
   const list = rows(object(await get('occupancy-allbuilding')).data);
   const out: OfficialBuilding[] = [];
-  for (const row of list.filter((r) => r.isActive === true)) {
+  const wanted = (r: Json) =>
+    r.isActive === true || hidden.includes(clean(r.buildingfootprint).toUpperCase());
+  for (const row of list.filter(wanted)) {
     const id = clean(row._id);
     if (!/^[0-9a-f]{24}$/i.test(id)) continue;
     await new Promise((done) => setTimeout(done, 700));
