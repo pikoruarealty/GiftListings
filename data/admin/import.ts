@@ -26,7 +26,7 @@ import {
   listAmenities,
   saveDeveloper,
   setAmenities,
-  setMetro,
+  setDistances,
   updateProject,
 } from './projects';
 
@@ -131,7 +131,7 @@ export async function importFromRera(
     await db().delete(t.projects).where(eq(t.projects.id, id));
     throw cause;
   }
-  if (centre) await setMetro(id, centre.lat, centre.lng);
+  if (centre) await setDistances(id, centre.lat, centre.lng);
   await describeDraft(id);
 
   return { id, units: units.length };

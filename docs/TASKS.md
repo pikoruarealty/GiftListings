@@ -2,8 +2,9 @@
 
 ## Resume here
 
-**Start here next session:** the local database holds 39 real listings (37 drafts, 2 on the site). Next:
-the user reviews and publishes, and sends brochures into `brochures/` to be read.
+**Start here next session:** 39 real listings are in the local database (37 drafts, 2 on the site), the
+sample data is gone, and 7 brochure readings wait for review in the admin. "What is left" below is the
+plan for what comes next.
 Left in Phase 3: 3A-3 (CRM, waiting for the developer), then go live.
 The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
 
@@ -39,6 +40,62 @@ Needed from the user (before launch):
 - [ ] 5. From the user: sale or lease per building, permission for photos.
 - [ ] 6. Map position for LIC, Prestige Fintech Tower, FlexOne, Savvy Pragya-2 and the IFSCA building
       (not on OpenStreetMap by name), so they have no metro distance.
+
+### Real data, landmarks and a friendlier admin (asked 2026-12-24)
+
+- [x] 1. Brochures: 9 buildings on file in `brochures/` (developers' own sites and the city's site, no
+      portals). List and marks in `brochures/property-list.md`; the admin shows each one's state. They are
+      read, not attached for download: developers' files carry phones and emails.
+- [x] 2. Cards and the price panel name the nearest well-known place, by road on OpenStreetMap: GIFT One
+      Tower, World Trade Center or the metro station (`lib/config/gift-city`).
+- [x] 3. Sample projects, developers, prices and popular searches are out of the database. The sample
+      files now serve the tests only; a live site without a database refuses to start.
+- [x] 4. Admin: counts that filter, progress and missing items per project, a checklist on each project,
+      a banner for a brochure waiting to be reviewed. Checked in a browser on a copy of the database.
+- [x] 5. Regalia: all its plans are marked SBA only; the carpet figures on the site are GujRERA's.
+- [x] 6. "What is left": the list below.
+
+### What is left (asked 2026-12-24: "list all these remaining things in the tasklists")
+
+**A. The user's work on the listings**
+
+- [ ] Review the 7 brochure readings, then review and publish drafts.
+- [ ] Say sale, rent or lease per project (the 9 city offices are marked lease, unconfirmed).
+- [ ] Prices and rents; photos the site may use; brochures for the other 30.
+- [ ] Map pins: GIFT City Club and Grand Mercure (landmarks); LIC, Prestige Fintech Tower, FlexOne,
+      Savvy Pragya-2 and the IFSCA building (projects).
+
+**B. Before launch**
+
+- [ ] Admin screen for enquiries and visit bookings (today they are only in the database).
+- [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
+- [ ] Legal and consent wording reviewed; RERA agent number; support email and social links; real
+      visiting hours.
+- [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
+- [ ] A downloadable brochure per project with no developer phone or email.
+
+**C. Maps (needs a Google Maps API key, paid; asked 2026-12-22)**
+
+- [ ] Commute filter: Google place search box, travel distance and time (shown live, never stored).
+- [ ] A real map on the project page in place of the placeholder.
+- [ ] Block map with real outlines. Google has no GIFT block data, but can draw outlines we supply:
+      trace them from the master plan (GIFT City brochure page 10); GujRERA gives exact plot outlines for
+      its 30. To decide: highlight the official zones 1 to 5 and the SEZ line, or the four areas we made up
+      (West 10-29, Central 30-39, East Gate 40-48, GIFT One 49-58; unofficial).
+
+**D. Admin, not built**
+
+- [ ] Editing FAQs, payment plans, towers, nearby places and which projects are featured.
+- [ ] A way to make a clean copy of a developer's brochure for download.
+
+**E. Later**
+
+- [ ] Weekly inventory check with dates and changes.
+- [ ] CRM sending (waiting for the developer).
+- [ ] Popular searches from real searches; a page explaining GIFT City terms and zones.
+- [ ] Facts from developers' websites (bedrooms, amenities) where there is no brochure.
+- [ ] Short videos (ShortyEdit added to this machine's Claude Code, needs sign-in; needs real photos).
+- [ ] PropCompare commercial side: parked.
 
 ### Details by property type, brochure reading, enquiries screen (asked 2026-12-24; approved)
 
@@ -191,6 +248,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-24
 
+- Sample data removed; cards name the nearest landmark; the admin shows what each project lacks.
+- 9 buildings have brochures and 9 are read (about $1.22 in all).
 - 39 real listings are loaded from GujRERA and the GIFT City site, all with sizes and a description.
 - Projects show building facts that suit their type; the brochure reader asks by type and reads
   Regalia and Dream Heights correctly (about $0.10 a brochure).

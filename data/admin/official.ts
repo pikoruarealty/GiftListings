@@ -9,7 +9,7 @@ import { plotOf, type OfficialBuilding } from '@/lib/gift-city/occupancy';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
 import { describeDraft } from './describe';
-import { createProject, saveConfiguration, saveDeveloper, setMetro } from './projects';
+import { createProject, saveConfiguration, saveDeveloper, setDistances } from './projects';
 
 const db = () => getDb().db;
 const SOURCE = "GIFT City's building list (giftgujarat.in).";
@@ -119,7 +119,7 @@ export async function importOfficial(buildings: OfficialBuilding[]): Promise<Off
     const point = await findOnMap(b.name);
     if (point) {
       await db().update(t.projects).set(point).where(eq(t.projects.id, id));
-      await setMetro(id, point.lat, point.lng);
+      await setDistances(id, point.lat, point.lng);
     } else result.unplaced.push(b.name);
     await describeDraft(id);
     result.added.push(b.name);

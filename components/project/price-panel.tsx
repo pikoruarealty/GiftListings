@@ -50,7 +50,9 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
   const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
   const offers = offerModesOf(units);
   const notForSale = offers.filter((m): m is MonthlyOffer => m !== 'buy');
-  const metro = project.nearbyPlaces.find((n) => n.category === 'metro');
+  const near =
+    project.nearbyPlaces.find((n) => n.category === 'landmark') ??
+    project.nearbyPlaces.find((n) => n.category === 'metro');
   const groups = [...new Set(units.map(unitGroup))];
   const hasHomes = units.some((u) => MODE_UNIT_KINDS.residential.includes(u.unitKind));
 
@@ -132,10 +134,10 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
         ) : null}
       </dl>
 
-      {metro ? (
+      {near ? (
         <p className="flex items-center gap-sm border-t border-outline-variant pt-md text-body-md text-on-surface">
           <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          {formatDistanceKm(metro.distanceKm)} from {metro.name}
+          {formatDistanceKm(near.distanceKm)} from {near.name}
         </p>
       ) : null}
 

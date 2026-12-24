@@ -44,7 +44,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
           ) : null}
           {factRows(reading.facts, found.project.projectType).length ? (
             <Block>
-              <Tick name="facts" label="Use these building facts" />
+              <Tick name="facts" label="Use these building facts" defaultChecked />
               <Words>
                 {factRows(reading.facts, found.project.projectType)
                   .map((f) => `${f.label}: ${f.value}`)
@@ -54,25 +54,29 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
           ) : null}
           {reading.overview ? (
             <Block>
-              <Tick name="overview" label="Use this overview" />
+              <Tick
+                name="overview"
+                label="Replace the description with this one"
+                defaultChecked={!found.project.overview}
+              />
               <Words>{reading.overview}</Words>
             </Block>
           ) : null}
           {reading.highlights.length ? (
             <Block>
-              <Tick name="highlights" label="Use this list of highlights" />
+              <Tick name="highlights" label="Use this list of highlights" defaultChecked />
               <Words>{reading.highlights.join(' · ')}</Words>
             </Block>
           ) : null}
           {reading.amenities.length ? (
             <Block>
-              <Tick name="amenities" label="Use this list of amenities" />
+              <Tick name="amenities" label="Use this list of amenities" defaultChecked />
               <Words>{reading.amenities.join(' · ')}</Words>
             </Block>
           ) : null}
           {reading.specifications.length ? (
             <Block>
-              <Tick name="specifications" label="Use this specification" />
+              <Tick name="specifications" label="Use this specification" defaultChecked />
               {reading.specifications.map((g) => (
                 <Words key={g.title}>
                   {g.title}: {g.lines.join('; ')}
@@ -85,6 +89,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
               {reading.units.map((u, i) => (
                 <Tick
                   key={`${u.label}-${i}`}
+                  defaultChecked
                   name={`unit-${i}`}
                   label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.areaSqft}${u.areaMaxSqft ? ` to ${u.areaMaxSqft}` : ''} sq ft${u.areaBasis === 'carpet' ? ' carpet' : ' (not stated as carpet)'}${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}${u.page ? `, page ${u.page}` : ''}`}
                 />

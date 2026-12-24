@@ -597,6 +597,17 @@
       "distanceSource": "openstreetmap"
     },
     {
+      "id": "np-sobha-dream-heights-landmark",
+      "projectId": "prj-sobha-dream-heights",
+      "name": "World Trade Center",
+      "category": "landmark",
+      "distanceKm": 1,
+      "travelTimeMin": null,
+      "lat": 23.16302,
+      "lng": 72.6873,
+      "distanceSource": "openstreetmap"
+    },
+    {
       "id": "np-regalia-metro",
       "projectId": "prj-regalia",
       "name": "GIFT City Metro Station",
@@ -605,6 +616,17 @@
       "travelTimeMin": null,
       "lat": 23.15335,
       "lng": 72.68558,
+      "distanceSource": "openstreetmap"
+    },
+    {
+      "id": "np-regalia-landmark",
+      "projectId": "prj-regalia",
+      "name": "GIFT One Tower",
+      "category": "landmark",
+      "distanceKm": 0.2,
+      "travelTimeMin": null,
+      "lat": 23.16472,
+      "lng": 72.68016,
       "distanceSource": "openstreetmap"
     }
   ],

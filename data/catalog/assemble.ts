@@ -117,6 +117,11 @@ export function openMediaOf(c: Catalog, projectId: string): MediaItem[] {
     .map((m) => toMedia(m, false));
 }
 
+const landmarkOf = (c: Catalog, projectId: string) => {
+  const found = c.nearby.find((n) => n.projectId === projectId && n.category === 'landmark');
+  return found ? { name: found.name, distanceKm: found.distanceKm } : null;
+};
+
 /**
  * A project's card figures, worked out from the units of one side. Callers without a side (saved
  * lists, developer pages) get the side the project's own page opens in; 'all' is the whole project.
@@ -155,6 +160,7 @@ export function toSummary(
     footprint: p.footprint,
     addressText: p.addressText,
     metroKm: metroKm.length ? Math.min(...metroKm) : null,
+    landmark: landmarkOf(c, p.id),
     lat: p.lat,
     lng: p.lng,
     regZone: { regZone: p.regZone, sezSubtype: p.sezSubtype, confidence: p.regZoneConfidence },

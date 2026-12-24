@@ -8,7 +8,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { GIFT_METRO } from '../lib/config/gift-city';
-import { toKm, walkToMetroMetres } from '../lib/geo/walking';
+import { nearestLandmark, toKm, walkToMetroMetres } from '../lib/geo/walking';
 
 const FILE = new URL('../data/real/projects.json', import.meta.url);
 
@@ -43,7 +43,25 @@ for (const project of data.projects) {
     distanceSource: 'openstreetmap',
   } as Data['nearbyPlaces'][number]);
   await new Promise((done) => setTimeout(done, 1100));
+
+  const near = await nearestLandmark({ lat: project.lat, lng: project.lng });
+  if (!near) throw new Error(`No landmark route for ${project.name}.`);
+  console.log(`${project.name}: ${Math.round(near.metres)} m from ${near.name}`);
+  metro.push({
+    id: `np-${project.slug}-landmark`,
+    projectId: project.id,
+    name: near.name,
+    category: 'landmark',
+    distanceKm: toKm(near.metres),
+    travelTimeMin: null,
+    lat: near.lat,
+    lng: near.lng,
+    distanceSource: 'openstreetmap',
+  } as Data['nearbyPlaces'][number]);
 }
 
-data.nearbyPlaces = [...data.nearbyPlaces.filter((p) => p.category !== 'metro'), ...metro];
+data.nearbyPlaces = [
+  ...data.nearbyPlaces.filter((p) => p.category !== 'metro' && p.category !== 'landmark'),
+  ...metro,
+];
 writeFileSync(FILE, `${JSON.stringify(data, null, 2)}\n`);

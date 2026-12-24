@@ -142,7 +142,7 @@ export async function saveLocationAction(id: string, _: ActionState, form: FormD
       regZoneConfidence: oneOf(form, 'confidence', t.confidence.enumValues, 'confidence'),
       regZoneEvidence: text(form, 'evidence', 300),
     });
-    if (lat != null && lng != null) await store.setMetro(id, lat, lng);
+    if (lat != null && lng != null) await store.setDistances(id, lat, lng);
   });
 }
 

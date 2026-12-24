@@ -1,0 +1,1 @@
+ALTER TYPE "public"."nearby_category" ADD VALUE 'landmark' BEFORE 'airport';

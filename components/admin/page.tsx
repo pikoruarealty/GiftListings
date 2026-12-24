@@ -2,6 +2,7 @@
 
 /** The pieces every admin page is laid out with. */
 import { ArrowLeft } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
@@ -62,6 +63,47 @@ export function Page({
       </VStack>
       {children}
     </VStack>
+  );
+}
+
+/** The page's work, with a panel beside it on a wide screen and above it on a narrow one. */
+export function WithAside({
+  aside,
+  children,
+}: {
+  aside: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    // Reversed when stacked, so on a phone the checklist comes before the form.
+    <div className="flex flex-col-reverse gap-xl lg:flex-row lg:items-start">
+      <div className="min-w-0 flex-1">
+        <VStack gap={6}>{children}</VStack>
+      </div>
+      <div className="lg:sticky lg:top-lg lg:w-[300px] lg:shrink-0">{aside}</div>
+    </div>
+  );
+}
+
+/** Something waiting on the person, with the way to it. */
+export function Notice({
+  title,
+  text,
+  href,
+  label,
+}: {
+  title: string;
+  text: string;
+  href: string;
+  label: string;
+}) {
+  return (
+    <Banner
+      status="info"
+      title={title}
+      description={text}
+      endContent={<Button href={href} label={label} variant="primary" />}
+    />
   );
 }
 

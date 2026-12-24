@@ -39,6 +39,7 @@ export const UNIT_KIND_LABEL: Record<UnitKind, string> = {
 
 export const NEARBY_LABEL: Record<NearbyCategory, string> = {
   metro: 'Metro',
+  landmark: 'Landmark',
   airport: 'Airport',
   school: 'School',
   hospital: 'Hospital',

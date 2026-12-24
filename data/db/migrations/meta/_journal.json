@@ -64,6 +64,13 @@
       "when": 1798096887114,
       "tag": "0008_groovy_lizard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798099110749,
+      "tag": "0009_zippy_lucky_pierre",
+      "breakpoints": true
     }
   ]
 }

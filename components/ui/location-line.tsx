@@ -5,14 +5,14 @@ import type { RegZoneTag } from '@/lib/rules/reg-zone';
 import type { ProjectSummary } from '@/data/types';
 
 /**
- * A card's location: block, zone and zone tag, then how far the metro is (block numbers alone
- * mean little to most visitors). Always two rows of the same height, so cards stay one size.
+ * A card's location: block, zone and zone tag, then how far the nearest well-known place is
+ * (block numbers alone mean little to most visitors). Always two rows of the same height, so cards stay one size.
  */
 export function LocationLine({
   project,
   tag,
 }: {
-  project: Pick<ProjectSummary, 'block' | 'metroKm'>;
+  project: Pick<ProjectSummary, 'block' | 'metroKm' | 'landmark'>;
   tag: RegZoneTag | null;
 }) {
   return (
@@ -26,7 +26,11 @@ export function LocationLine({
       </div>
       {/* Indented to sit under the block name, past the pin. */}
       <p className="min-h-[1lh] truncate pl-[18px]">
-        {project.metroKm != null ? `${formatDistanceKm(project.metroKm)} from GIFT City Metro` : ''}
+        {project.landmark
+          ? `${formatDistanceKm(project.landmark.distanceKm)} from ${project.landmark.name}`
+          : project.metroKm != null
+            ? `${formatDistanceKm(project.metroKm)} from GIFT City Metro`
+            : ''}
       </p>
     </div>
   );

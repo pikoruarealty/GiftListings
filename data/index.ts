@@ -24,6 +24,11 @@ import { readSession, sendsRealCodes, sessionSecret } from '@/lib/session';
  * Pages and server actions call these; components never import data/mock, data/seed or data/db.
  */
 
+// A live site must never fall back to the sample projects.
+if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is not set: the live site does not serve sample data.');
+}
+
 /** Read once per request, however many repository calls the page makes. */
 const load = cache(process.env.DATABASE_URL ? loadDbCatalog : loadMockCatalog);
 

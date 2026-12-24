@@ -4,9 +4,10 @@
  */
 import 'server-only';
 import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
+import { checklistOf } from '@/lib/admin-checklist';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
-import { toKm, walkToMetroMetres } from '@/lib/geo/walking';
+import { nearestLandmark, toKm, walkToMetroMetres } from '@/lib/geo/walking';
 import { publishProblems, reraProblem, type ReraFacts } from '@/lib/rules/publish';
 import { removeUpload } from '@/lib/uploads';
 import { getDb } from '../db/client';
@@ -32,6 +33,61 @@ export async function listProjects() {
     .from(t.projects)
     .innerJoin(t.developers, eq(t.projects.developerId, t.developers.id))
     .orderBy(desc(t.projects.updatedAt));
+}
+
+/** Every project with what it still lacks, for the admin's list and checklist. */
+export async function listForReview() {
+  const [projects, units, media, readings, amenities, rera] = await Promise.all([
+    db()
+      .select({ project: t.projects, developer: t.developers.name, blockNo: t.blocks.blockNo })
+      .from(t.projects)
+      .innerJoin(t.developers, eq(t.projects.developerId, t.developers.id))
+      .innerJoin(t.blocks, eq(t.projects.blockId, t.blocks.id))
+      .orderBy(asc(t.projects.name)),
+    db().select().from(t.configurations),
+    db().select({ projectId: t.media.projectId, kind: t.media.kind }).from(t.media),
+    db().select({ projectId: t.sourceRecords.projectId }).from(t.sourceRecords),
+    db().select({ projectId: t.projectAmenities.projectId }).from(t.projectAmenities),
+    db().select({ projectId: t.reraRegistrations.projectId }).from(t.reraRegistrations),
+  ]);
+  const of = <T extends { projectId: string | null }>(rows: T[], id: string) =>
+    rows.filter((r) => r.projectId === id);
+
+  return projects.map(({ project: p, developer, blockNo }) => {
+    const held = of(units, p.id);
+    const files = of(media, p.id);
+    const attached = files.some((m) => m.kind === 'brochure');
+    const read = of(readings, p.id).length > 0;
+    const items = checklistOf({
+      overview: p.overview,
+      registrations: of(rera, p.id).length,
+      exemption: p.reraExemption,
+      stage: p.stage,
+      offers: held.map((c) => c.offerModes),
+      units: held.map((c) => ({
+        unitKind: c.unitKind,
+        bedrooms: c.bedrooms,
+        priced: c.priceMinInr != null || c.rentMinInr != null,
+      })),
+      photos: files.filter((m) => m.kind === 'photo').length,
+      brochure: attached || read,
+      amenities: of(amenities, p.id).length,
+      onMap: p.lat != null && p.lng != null,
+      details: Object.keys(p.facts).length,
+    });
+    return {
+      id: p.id,
+      name: p.name,
+      developer,
+      blockNo,
+      type: p.projectType,
+      status: p.publishStatus,
+      updatedAt: p.updatedAt,
+      /** 'review' when a reading is waiting to be copied in. */
+      brochure: attached ? ('attached' as const) : read ? ('review' as const) : ('none' as const),
+      items,
+    };
+  });
 }
 
 export async function getProject(id: string) {
@@ -285,24 +341,34 @@ export async function setFloorPlan(projectId: string, groupId: string, mediaId: 
 }
 
 /** The walking distance to the metro, measured again for these coordinates. */
-export async function setMetro(projectId: string, lat: number, lng: number) {
+/** Walking distances for a project on the map: to the metro, and to the nearest landmark. */
+export async function setDistances(projectId: string, lat: number, lng: number) {
   const metres = await walkToMetroMetres(lat, lng);
-  // Keep the old figure if the router cannot answer.
-  if (metres == null) return;
-  await db()
-    .delete(t.nearbyPlaces)
-    .where(and(eq(t.nearbyPlaces.projectId, projectId), eq(t.nearbyPlaces.category, 'metro')));
-  await db()
-    .insert(t.nearbyPlaces)
-    .values({
-      projectId,
-      name: GIFT_METRO.name,
-      category: 'metro',
-      distanceKm: toKm(metres),
-      lat: GIFT_METRO.lat,
-      lng: GIFT_METRO.lng,
-      distanceSource: 'openstreetmap',
-    });
+  const landmark = await nearestLandmark({ lat, lng });
+  const rows = [
+    metres == null ? null : { ...GIFT_METRO, category: 'metro' as const, metres },
+    landmark ? { ...landmark, category: 'landmark' as const } : null,
+  ];
+  for (const row of rows) {
+    // Keep the old figure if the router cannot answer.
+    if (!row) continue;
+    await db()
+      .delete(t.nearbyPlaces)
+      .where(
+        and(eq(t.nearbyPlaces.projectId, projectId), eq(t.nearbyPlaces.category, row.category)),
+      );
+    await db()
+      .insert(t.nearbyPlaces)
+      .values({
+        projectId,
+        name: row.name,
+        category: row.category,
+        distanceKm: toKm(row.metres),
+        lat: row.lat,
+        lng: row.lng,
+        distanceSource: 'openstreetmap',
+      });
+  }
 }
 
 export async function setPublished(id: string, published: boolean) {

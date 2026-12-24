@@ -50,7 +50,7 @@ export type OfferMode = 'buy' | 'rent' | 'lease';
 export type AmenityCategory =
   'wellness' | 'sports' | 'social' | 'mobility' | 'security' | 'work' | 'other';
 export type NearbyCategory =
-  'metro' | 'airport' | 'school' | 'hospital' | 'mall' | 'office_hub' | 'other';
+  'metro' | 'landmark' | 'airport' | 'school' | 'hospital' | 'mall' | 'office_hub' | 'other';
 export type MediaKind =
   'photo' | 'floor_plan' | 'master_plan' | 'brochure' | 'price_sheet' | 'construction_update';
 export type AccessTier = 'open' | 'otp';
@@ -327,6 +327,8 @@ export interface ProjectSummary {
   addressText: string | null;
   /** Distance to the nearest metro station listed for the project. */
   metroKm: number | null;
+  /** The nearest well-known place, by road; null until the project is on the map. */
+  landmark: { name: string; distanceKm: number } | null;
   lat: number | null;
   lng: number | null;
   regZone: RegZoneInfo;

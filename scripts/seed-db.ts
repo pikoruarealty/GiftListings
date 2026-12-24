@@ -7,7 +7,18 @@ import { getTableName, sql as raw } from 'drizzle-orm';
 import { getDb } from '../data/db/client';
 import * as t from '../data/db/schema';
 import { seedUuid } from '../data/db/seed-id';
-import { mockCatalog as seed } from '../data/mock/catalog';
+import { mockCatalog } from '../data/mock/catalog';
+import real from '../data/real/projects.json';
+import { withoutSamples } from '../data/mock/real-only';
+
+// Sample projects, prices and lists are only for the database tests.
+const seed =
+  process.env.SEED_SAMPLES === '1'
+    ? mockCatalog
+    : withoutSamples(
+        mockCatalog,
+        real.projects.map((p) => p.id),
+      );
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set (see .env.example).');

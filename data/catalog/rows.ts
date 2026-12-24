@@ -1,4 +1,5 @@
 import type {
+  NearbyCategory,
   Advisor,
   ConstructionStatus,
   FeaturedSlot,
@@ -145,7 +146,7 @@ export interface NearbyRow {
   id: Id;
   projectId: Id;
   name: string;
-  category: 'metro' | 'airport' | 'school' | 'hospital' | 'mall' | 'office_hub' | 'other';
+  category: NearbyCategory;
   distanceKm: number;
   travelTimeMin: number | null;
   lat: number | null;

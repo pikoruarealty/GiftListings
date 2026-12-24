@@ -82,6 +82,7 @@ export const amenityCategory = pgEnum('amenity_category', [
 ]);
 export const nearbyCategory = pgEnum('nearby_category', [
   'metro',
+  'landmark',
   'airport',
   'school',
   'hospital',

@@ -48,7 +48,12 @@ export default async function HomePage({
       projects.list({ mode, maxMetroKm: NEAR_METRO_KM, pageSize: 1 }),
     ]);
 
-  const slides: HeroSlide[] = featured.map(({ project: p }) => ({
+  // Until someone picks featured projects, the banner shows what is published.
+  const banner = featured.length
+    ? featured.map((f) => f.project)
+    : (await projects.list({ mode, pageSize: 4 })).items;
+
+  const slides: HeroSlide[] = banner.map((p) => ({
     slug: p.slug,
     name: p.name,
     priceText:

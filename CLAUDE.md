@@ -27,7 +27,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 - Tailwind 4 with design tokens in one place (`app/globals.css` `@theme`). Our own components live in `components/ui`.
 - **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our teal (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The admin is built wholly on Astryx (user, 2026-12-23: side panel, `AppShell` + `SideNav`): `components/admin` imports it directly, `app/admin` does not. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
 - Fonts: Open Sans, self-hosted via `@fontsource-variable/open-sans` (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.
-- Database: Postgres 17 with Drizzle, run locally by `docker-compose.yml` on port **5434** (5432 and 5433 belong to other things). Without `DATABASE_URL` the site serves the sample files. `bun run db:up`, `db:generate`, `db:migrate`, `db:seed` (wipes and refills, local only).
+- Database: Postgres 17 with Drizzle, run locally by `docker-compose.yml` on port **5434** (5432 and 5433 belong to other things). Without `DATABASE_URL` development serves the sample files (the live site refuses to start). Samples exist for the tests only: `db:seed` loads real data unless `SEED_SAMPLES=1`. `bun run db:up`, `db:generate`, `db:migrate`, `db:seed` (wipes and refills, local only).
 - Tests: vitest. Lint: ESLint flat config (`eslint.config.mjs`) + Prettier. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:db` (needs the database), `format`.
 
 ## Structure
@@ -142,5 +142,8 @@ public/placeholders/ clearly marked placeholder images
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
 - No pause/play button on the Home banner (user, 2026-12-22). It still pauses on hover, touch and focus, and stays still for reduced motion.
-- Cards stay one size (user, 2026-12-23): units are two fixed label and value rows (`components/ui/size-line`), one monthly line (rent in Residential, lease in Commercial; the project page shows both), two location rows (`components/ui/location-line`: block, zone and tag, then metro distance). Tables go on the project page, never on a card.
+- Cards stay one size (user, 2026-12-23): units are two fixed label and value rows (`components/ui/size-line`), one monthly line (rent in Residential, lease in Commercial; the project page shows both), two location rows (`components/ui/location-line`: block, zone and tag, then distance to the nearest landmark). Tables go on the project page, never on a card.
 - Brochures offered for download carry no developer phone or email (user, 2026-12-23, "for now").
+- Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
+  metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.
+- Developer brochures are read, never attached for download as received.

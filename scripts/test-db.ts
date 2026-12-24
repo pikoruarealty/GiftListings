@@ -20,7 +20,8 @@ if (!found.length) await admin.unsafe(`create database ${name}`);
 await admin.end();
 
 url.pathname = `/${name}`;
-const env = { ...process.env, DATABASE_URL: url.toString() };
+// The tests check the site against the sample projects.
+const env = { ...process.env, DATABASE_URL: url.toString(), SEED_SAMPLES: '1' };
 for (const args of [
   ['x', 'drizzle-kit', 'migrate'],
   ['scripts/seed-db.ts'],
