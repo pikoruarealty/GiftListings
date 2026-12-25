@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The overlapping search card: Residential / Commercial tabs (links, so the mode lives in
- * the URL), Buy / Rent (or Lease) pills, and the search bar. Mount it with `key={mode}` so
+ * the URL) and the search bar with the Buy / Rent (or Lease) pills in it. Mount it with `key={mode}` so
  * the pills reset when the mode changes.
  */
 export function SearchCard({
@@ -54,31 +54,32 @@ export function SearchCard({
           {tab('commercial', 'Commercial')}
         </nav>
 
-        <div className="flex items-center gap-sm" role="group" aria-label="Offer type">
-          {offers.map((o) => (
-            <button
-              key={o}
-              type="button"
-              aria-pressed={offer === o}
-              onClick={() => setOffer(o)}
-              className={cn(
-                'relative min-h-[36px] rounded-full border px-md text-label-md after:absolute after:inset-x-0 after:-inset-y-1 after:content-[""]',
-                offer === o
-                  ? 'border-primary bg-primary-tint text-primary'
-                  : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant',
-              )}
-            >
-              {OFFER_MODE_LABEL[o]}
-            </button>
-          ))}
-        </div>
-
         <PropertySearchBar
           mode={mode}
           offer={offer}
           blocks={blocks}
           zones={zones}
           popular={popular}
+          lead={
+            <div className="flex items-center gap-sm" role="group" aria-label="Offer type">
+              {offers.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  aria-pressed={offer === o}
+                  onClick={() => setOffer(o)}
+                  className={cn(
+                    'relative min-h-[36px] rounded-full border px-md text-label-md after:absolute after:inset-x-0 after:-inset-y-1 after:content-[""]',
+                    offer === o
+                      ? 'border-primary bg-primary-tint text-primary'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant',
+                  )}
+                >
+                  {OFFER_MODE_LABEL[o]}
+                </button>
+              ))}
+            </div>
+          }
         />
       </div>
     </section>

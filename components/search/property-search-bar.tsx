@@ -38,6 +38,7 @@ import {
   configSummary,
   orderedRange,
 } from '@/lib/search-options';
+import { cn } from '@/lib/utils';
 
 const toggle = <T,>(list: T[], v: T): T[] =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -59,6 +60,7 @@ export function PropertySearchBar({
   blocks,
   zones,
   popular,
+  lead,
 }: {
   mode: Mode;
   offer: OfferMode;
@@ -66,6 +68,8 @@ export function PropertySearchBar({
   /** SEZ / DTA values present. Empty in Residential mode. */
   zones: FilterOptions['zones'];
   popular: PopularSearch[];
+  /** Sits first in the bar on wide screens, on its own row on phones (the Buy / Rent pills). */
+  lead?: React.ReactNode;
 }) {
   const router = useRouter();
   const { store } = useDevice();
@@ -128,6 +132,8 @@ export function PropertySearchBar({
     router.push(`/listings?${params.toString()}`);
   };
 
+  // Commercial has a fourth field: below 1280px the pills would squeeze it, so they keep a row.
+  const crowded = zones.length > 0;
   const budgetOptions = budgetSteps(mode, offer).map((v) => ({
     value: String(v),
     label: money(v),
@@ -141,13 +147,27 @@ export function PropertySearchBar({
     <form
       role="search"
       onSubmit={submit}
-      className="flex flex-col gap-sm lg:flex-row lg:items-stretch lg:gap-0 lg:rounded-2xl lg:border lg:border-outline-variant lg:p-1"
+      className={cn(
+        'flex flex-col gap-sm lg:flex-row lg:items-stretch lg:gap-0 lg:rounded-2xl lg:border lg:border-outline-variant lg:p-1',
+        crowded && 'lg:flex-wrap xl:flex-nowrap',
+      )}
     >
+      {lead ? (
+        <div
+          className={cn(
+            'flex items-center lg:border-outline-variant lg:px-sm',
+            crowded ? 'lg:basis-full lg:py-xs xl:basis-auto xl:border-r xl:py-0' : 'lg:border-r',
+          )}
+        >
+          {lead}
+        </div>
+      ) : null}
+
       <Dropdown
         label={mode === 'residential' ? 'BHK and home type' : 'Space type'}
         summary={configSummary(mode, kinds, bedrooms)}
         icon={<Home className="size-5 shrink-0 text-primary" aria-hidden="true" />}
-        className="lg:flex-1"
+        className={cn('lg:flex-1', crowded && 'lg:min-w-[9rem]')}
       >
         {(close) => (
           <div className="flex flex-col gap-md">
