@@ -3,14 +3,13 @@
 import { useState } from 'react';
 import { Check, FileDown } from 'lucide-react';
 import type { UnlockedFile } from '@/app/actions';
-import { useContact } from '@/components/providers/device-provider';
+import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { CheckboxField } from '@/components/ui/fields';
 import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { Sheet } from '@/components/ui/sheet';
 import type { VerificationToken } from '@/data/types';
-import { CONSENT } from '@/lib/config/consent';
 import { formatPhone } from '@/lib/phone';
+import { AgreedLine, ConsentFields, useConsent } from './consent-fields';
 import { downloadFile, type FileWant } from './download';
 import { newContact, type LeadProject } from './lead-record';
 import { CodeStep, LeadError } from './lead-steps';
@@ -35,21 +34,31 @@ export default function DownloadSheet({
   want: FileWant;
   onClose: () => void;
 }) {
+  const [verification] = useVerification();
   const [contact, setContact] = useContact();
   const lead = useVerifiedLead('enquiry');
   const phone = usePhone();
-  const [agreed, setAgreed] = useState(false);
+  const consent = useConsent(contact);
+  const [editing, setEditing] = useState(false);
   const [tried, setTried] = useState(false);
   const [file, setFile] = useState<UnlockedFile | null>(null);
+  // Not asked again for the same number; a new number is asked.
+  const known = !editing && contact && verification?.phoneE164 === phone.e164 ? contact : null;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (!phone.valid || !(contact || agreed)) return;
-    const given = contact ?? newContact(null);
+    if (!phone.valid || !(known || consent.agreed)) return;
+    const given =
+      known ??
+      newContact(contact?.name ?? null, {
+        language: consent.language,
+        offers: consent.offers,
+      });
+    const marketing = known ? undefined : consent.marketing();
     lead.send(phone.e164, async (token: VerificationToken) => {
       setContact(given);
-      setFile(await downloadFile(project, want, token, given));
+      setFile(await downloadFile(project, want, token, given, marketing));
       return null;
     });
   }
@@ -64,16 +73,16 @@ export default function DownloadSheet({
       {lead.step === 'details' ? (
         <form onSubmit={submit} noValidate className="flex flex-col gap-md">
           <PhoneField phone={phone} tried={tried} />
-          {contact ? null : (
-            <>
-              <CheckboxField
-                label={CONSENT.checkbox}
-                checked={agreed}
-                onChange={setAgreed}
-                error={tried && !agreed ? 'Please tick this box to continue' : null}
-              />
-              <p className="text-label-md text-on-surface-variant">{CONSENT.dataUseNote}</p>
-            </>
+          {known ? (
+            <AgreedLine
+              contact={known}
+              onChange={() => {
+                consent.revisit();
+                setEditing(true);
+              }}
+            />
+          ) : (
+            <ConsentFields consent={consent} tried={tried} />
           )}
           <LeadError message={lead.error} />
           <Button type="submit" size="lg" fullWidth disabled={lead.busy}>

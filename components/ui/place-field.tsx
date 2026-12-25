@@ -60,6 +60,7 @@ export function PlaceField({
     <Typeahead<Item>
       label={label}
       placeholder="Type a place, or pick one"
+      description="What you type is sent to OpenStreetMap services to find the place."
       searchSource={source}
       value={value ? toItem({ ...value, id: 'chosen' }) : null}
       onChange={(item) => {

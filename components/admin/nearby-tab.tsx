@@ -19,7 +19,7 @@ import { ActionForm, Pick } from './form';
 import { PLACE_OPTIONS } from './options';
 import { Block, Line, Note, OpenLink, Words } from './page';
 
-type Found = { id: string; label: string; auxData: PlaceSuggestion };
+type Found = { id: string; label: string; auxiliaryData: PlaceSuggestion };
 
 function PlacePicker() {
   const [picked, setPicked] = useState<Found | null>(null);
@@ -30,7 +30,7 @@ function PlacePicker() {
         ((await searchPlacesAdminAction(query)) ?? []).map((p) => ({
           id: p.id,
           label: p.detail ? `${p.name} · ${p.detail}` : p.name,
-          auxData: p,
+          auxiliaryData: p,
         })),
     }),
     [],
@@ -49,9 +49,9 @@ function PlacePicker() {
         emptySearchText="Nothing found by that name"
         width="100%"
       />
-      <input type="hidden" name="placeName" value={picked?.auxData.name ?? ''} />
-      <input type="hidden" name="placeLat" value={picked?.auxData.lat ?? ''} />
-      <input type="hidden" name="placeLng" value={picked?.auxData.lng ?? ''} />
+      <input type="hidden" name="placeName" value={picked?.auxiliaryData.name ?? ''} />
+      <input type="hidden" name="placeLat" value={picked?.auxiliaryData.lat ?? ''} />
+      <input type="hidden" name="placeLng" value={picked?.auxiliaryData.lng ?? ''} />
     </>
   );
 }

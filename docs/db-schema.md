@@ -32,6 +32,14 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   or a removed project never deletes one. Both lead tables have `number` (the visitor's reference,
   GL-1001 or SV-1001), `configuration_id`, `configuration_label`, the `utm_*` and `crm_*`
   columns. `customer.name` and `phone_verified_at` can be empty. `consent_log` has no `ip_hash` yet.
+- Privacy (2026-12-25): `consent_log` has `granted` (false records a withdrawal; the latest row per
+  purpose holds) and `language`; its purpose also takes `marketing`; `accepted_at` is the server's time.
+  `customer` has `do_not_contact_at` and `erased_at`: erasing keeps the row for the consent proof, with
+  name and email empty, the number replaced by a one-way mark, and the leads deleted.
+- `privacy_request` (number "PR-1001", customer_id, kind: access, correction, erasure, withdraw,
+  nominee, grievance; details, phone_verified, status: open, done, refused; response, due_at,
+  resolved_at, created_at).
+- `access_log` (actor, action, subject, created_at): which admin saw or changed personal data.
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
@@ -377,6 +385,7 @@ popular searches.
    until verified.
 7. Phone, name and email are personal
    data. Keep a consent_log row for every
-   consent. Decide retention and erasure
-   with your lawyer.
+   consent. Erase 24 months after the last
+   contact, never under 12
+   (lib/config/privacy).
 ```

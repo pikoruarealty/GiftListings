@@ -1,3 +1,4 @@
+import type { Language } from '@/lib/config/consent';
 import type { Currency } from '@/lib/money';
 import type { AreaUnit, IsoDateTime, VerificationToken } from '../types';
 
@@ -8,6 +9,9 @@ export interface Contact {
   consentVersion: string;
   consentAt: IsoDateTime;
   consentPageUrl: string;
+  language: Language;
+  /** The optional tick for other projects and offers. */
+  offers: boolean;
 }
 
 /**

@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import './astryx-styles';
 
@@ -75,6 +76,34 @@ export function CheckboxField({
       value={checked}
       onChange={(v) => onChange(v)}
       htmlName={name}
+      status={error ? { type: 'error', message: error } : undefined}
+    />
+  );
+}
+
+export function TextAreaField({
+  label,
+  value,
+  onChange,
+  description,
+  error,
+  rows = 4,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  description?: string;
+  error?: string | null;
+  rows?: number;
+}) {
+  return (
+    <TextArea
+      label={label}
+      description={description}
+      rows={rows}
+      value={value}
+      onChange={(v) => onChange(v)}
+      width="100%"
       status={error ? { type: 'error', message: error } : undefined}
     />
   );

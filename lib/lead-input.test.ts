@@ -1,3 +1,4 @@
+import { CONSENT_VERSION } from './config/consent';
 import { describe, expect, it } from 'vitest';
 import type { SiteVisitInput } from '@/data/types';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from './lead-input';
@@ -23,7 +24,8 @@ const visit: SiteVisitInput = {
   notes: 'x'.repeat(5000),
   consent: {
     purpose: 'site_visit',
-    consentTextVersion: 'v1',
+    consentTextVersion: CONSENT_VERSION,
+    language: 'en',
     acceptedAt: now.toISOString(),
     pageUrl: '/projects/tower',
   },

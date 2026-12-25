@@ -33,7 +33,9 @@ export function CodeStep({
       noValidate
       className="flex flex-col gap-md"
     >
-      <p className="text-body-md text-on-surface">Enter the 6-digit code for {phone}.</p>
+      <p className="text-body-md text-on-surface">
+        Enter the 6-digit code for {phone}. PIKORUA Realty sends it by WhatsApp or SMS.
+      </p>
       <TextField
         label="Code"
         value={lead.code}

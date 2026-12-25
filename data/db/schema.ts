@@ -435,7 +435,18 @@ export const consentPurpose = pgEnum('consent_purpose', [
   'enquiry',
   'site_visit',
   'whatsapp_updates',
+  /** Other projects and offers: the optional tick. */
+  'marketing',
 ]);
+export const privacyRequestKind = pgEnum('privacy_request_kind', [
+  'access',
+  'correction',
+  'erasure',
+  'withdraw',
+  'nominee',
+  'grievance',
+]);
+export const privacyRequestStatus = pgEnum('privacy_request_status', ['open', 'done', 'refused']);
 export const enquiryKind = pgEnum('enquiry_kind', [
   'price_details',
   'brochure',
@@ -472,6 +483,10 @@ export const customers = pgTable('customer', {
   /** Stays empty while the one-time code is a test code that proves nothing. */
   phoneVerifiedAt: time(),
   email: text(),
+  /** Set when the person opts out or asks to be deleted: no call, message or CRM feed after it. */
+  doNotContactAt: time(),
+  /** When name, number and leads were removed; the consent log stays as proof. */
+  erasedAt: time(),
   createdAt: time().notNull().defaultNow(),
   lastSeenAt: time().notNull().defaultNow(),
 });
@@ -486,6 +501,11 @@ export const consentLog = pgTable('consent_log', {
   customerId: customerId(),
   purpose: consentPurpose().notNull(),
   consentTextVersion: text().notNull(),
+  /** False records a withdrawal; the latest row for a purpose is what holds. */
+  granted: boolean().notNull().default(true),
+  /** The language the wording was shown in. */
+  language: text().notNull().default('en'),
+  /** Stamped by the server. */
   acceptedAt: time().notNull(),
   pageUrl: text().notNull(),
   userAgent: text(),
@@ -542,6 +562,34 @@ export const otpChallenges = pgTable('otp_challenge', {
   expiresAt: time().notNull(),
   attempts: integer().notNull().default(0),
   usedAt: time(),
+  createdAt: time().notNull().defaultNow(),
+});
+
+/** A person's request about their own data, with the day an answer is due. */
+export const privacyRequests = pgTable('privacy_request', {
+  id: id(),
+  /** "PR-1001". */
+  number: integer().generatedAlwaysAsIdentity({ startWith: 1001 }).unique(),
+  customerId: customerId(),
+  kind: privacyRequestKind().notNull(),
+  /** What the person wrote: a correction, a nominee, a grievance. */
+  details: text(),
+  /** Asked with a real code. Test-mode requests are unproven. */
+  phoneVerified: boolean().notNull().default(false),
+  status: privacyRequestStatus().notNull().default('open'),
+  response: text(),
+  dueAt: time().notNull(),
+  resolvedAt: time(),
+  createdAt: time().notNull().defaultNow(),
+});
+
+/** Which admin saw, exported, changed or erased personal data. Kept at least a year. */
+export const accessLog = pgTable('access_log', {
+  id: id(),
+  actor: text().notNull(),
+  action: text().notNull(),
+  /** A request or lead reference, or "all enquiries". */
+  subject: text().notNull(),
   createdAt: time().notNull().defaultNow(),
 });
 

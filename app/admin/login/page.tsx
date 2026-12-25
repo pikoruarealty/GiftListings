@@ -29,6 +29,11 @@ export default async function LoginPage() {
           required
         />
       </ActionForm>
+      <Words>
+        Staff only. You will see people’s names and numbers: use them only to answer what they asked
+        or agreed to, do not copy them elsewhere, and report a loss or leak at once. Your access is
+        recorded.
+      </Words>
     </AuthCard>
   );
 }

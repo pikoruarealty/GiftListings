@@ -1,6 +1,16 @@
 import type { Metadata } from 'next';
-import { Building2, Briefcase, FileText, LayoutGrid, Phone, User, Users } from 'lucide-react';
+import {
+  Building2,
+  Briefcase,
+  FileText,
+  LayoutGrid,
+  Phone,
+  ShieldCheck,
+  User,
+  Users,
+} from 'lucide-react';
 import { TabHeader } from '@/components/layout/tab-header';
+import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { LinkRow, LinkRows } from '@/components/ui/link-rows';
 import { RateNote } from '@/components/ui/money';
@@ -74,6 +84,17 @@ export default function MenuPage() {
             title="Chat with us"
             detail="On WhatsApp"
           />
+        </Group>
+        <Group title="Privacy">
+          <LinkRow
+            href="/your-data"
+            icon={<ShieldCheck className={ICON} aria-hidden="true" />}
+            title="Your data"
+            detail="See, correct, delete or withdraw, and complaints"
+          />
+          <li>
+            <CookieSettingsButton className="min-h-[60px] w-full px-lg text-title-sm text-on-surface hover:bg-surface-container-low" />
+          </li>
         </Group>
         <Group title="Legal">
           {LEGAL_PAGES.map((l) => (

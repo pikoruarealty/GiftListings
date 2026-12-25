@@ -2,21 +2,19 @@
 
 ## Resume here
 
-**Start here next session:** "Privacy: DPDP and GDPR" below: plan written, waiting for "go" and four
-choices. The admin screens are on hold. The enquiries screen is built, for the user to review. After that:
-"What is left" (brochure downloads without developer contacts, real one-time codes, going live). 42 real
-listings are in the local database (40 drafts, 2 on the site) and 7 brochure readings wait for review.
-The user parked the step 1 questions (2026-12-23): don't raise them again for now.
+**Start here next session:** waiting for the user's review of the admin screens, country codes and
+currency, and the privacy work (all built and pushed 2026-12-25). After that: "What is left" (brochure
+downloads without developer contacts, real one-time codes, going live). 42 real listings are in the local
+database (40 drafts, 2 on the site) and 7 brochure readings wait for review. The user parked the step 1
+questions (2026-12-23): don't raise them again for now.
 
-2026-12-25: the code goes to GitHub (pikoruarealty/GiftListings) for a colleague to deploy from
-`docs/deployment.md`. The data handover (`handover/`, not in git) has to reach them privately. The admin
-screens are built and pushed, for the user to review. Next: "Privacy: DPDP and GDPR", after its four
-choices.
+The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
+The data handover (`handover/`, not in git) goes to them privately.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
 `BETTER_AUTH_SECRET` in `.env.local`).
 
-Everything is committed with no AI credit; push after each phase once the repo has a remote.
+Commit with no AI credit and push after each phase.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
 
 To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
@@ -79,54 +77,26 @@ cookie policy, consent policy, banners, everything also consents at each step wh
   sheet is not asked to tick; consent time and version are taken from the browser; no way to withdraw, see
   or delete; no retention, access log, backups, security headers or breach steps.
 
-**P1. Notice and consent at every step** (copy stays in `lib/config/consent.ts`)
+Built 2026-12-25, to review:
 
-- [ ] A short notice on each form: what is taken, why, PIKORUA Realty as the one responsible, how long, and
-      links to the privacy policy and "Your data" (withdraw, rights, complain to the Board).
-- [ ] Download and site visit: required tick "contact me about this request", 18 or over; separate optional
-      tick, never pre-ticked, for other projects and offers. Downloading never depends on the optional one.
-- [ ] Returning visitor: not asked again; one line "You agreed on <date>" with Change. A new number is.
-- [ ] Code step says who sends the code and how. "My enquiries" gets its own notice. Place search says it
-      goes to OpenStreetMap services.
-- [ ] Server stamps the time, refuses an old wording version, records each purpose; every wording version is
-      kept (needs a migration).
-
-**P2. Cookie and storage banner**
-
-- [ ] Banner with Accept, Reject and Choose, equal weight, nothing optional stored before a choice. Needed
-      today only for campaign tracking; analytics and Google Maps go behind it later.
-- [ ] "Cookie settings" link in the footer and menu to change the choice; "Clear data on this device".
-
-**P3. Policies and pages** (drafts by us, reviewed by a lawyer)
-
-- [ ] Privacy policy: the list above, purposes, who receives it, where it is stored, retention, rights,
-      children, how to complain, contact person, date and version.
-- [ ] Cookie and storage policy (each item: name, purpose, how long); consent policy; terms.
-- [ ] Contact person for privacy and grievances published (Rule 9), with the response time (90 days at most
-      under DPDP, one month under GDPR).
-- [ ] Notice and consent wording in English, Hindi and Gujarati.
-
-**P4. Rights**
-
-- [ ] "Your data" page: confirm the number by code, then see, correct, download, delete, withdraw, name a
-      nominee, or raise a grievance. Withdrawing is as easy as agreeing.
-- [ ] Admin "Privacy requests" with due dates; export and erase a person; a do-not-contact list that enquiry
-      screens and the CRM feed respect (opt-out and erasure are already in the CRM brief).
-
-**P5. Behind the site**
-
-- [ ] Retention job: erase leads after the agreed period, never under a year; keep the consent proof.
-- [ ] Access log of who viewed or exported leads, one-year logs, encrypted backups, security headers,
-      HTTPS-only, encrypted database disk (Rule 6).
-- [ ] Breach steps written: Board without delay and in detail within 72 hours, each person without delay,
-      CERT-In in 6 hours.
-- [ ] Contracts with every processor (hosting, WhatsApp or SMS, CRM); a record of what is processed and why.
-- [ ] Staff notice for admin users; wording for calls, WhatsApp chats and in-person visits.
+- [x] P1. Short notice and two ticks (contact required, offers optional) on download and visit, in
+      English, Hindi and Gujarati; returning visitors see "You agreed on" with Change; server-stamped,
+      old wording refused, each purpose and language recorded.
+- [x] P2. Banner with Accept, Reject, Choose; "Cookie settings" in footer and menu; "Clear data on this
+      device". Campaign tags stored and sent only after Accept.
+- [x] P3. Privacy, cookie, consent and terms pages (drafts).
+- [x] P4. "Your data" page (see, correct, download, delete, withdraw, nominee, complaint); admin
+      "Privacy" with due dates, export, stop contacting, erase after a year; do not contact on enquiries.
+- [x] P5. `bun run privacy:retention`, access record, security headers with a content policy,
+      `docs/privacy-operations.md` (processors, breach steps, call and message wording, staff notice).
+- [ ] Waiting on others: contacts and legal name (`lib/config/privacy.ts`), lawyer's review, a native
+      reader for Hindi and Gujarati, processor contracts, the retention cron and encrypted backups on the
+      server.
 
 **Decided** (user, 2026-12-25): two ticks; campaign tracking stays behind a banner; enquiries erased 2 years
 after last contact; built to the stricter of DPDP and GDPR, EU or UK representatives only if marketed there.
 
-**From you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
+**Still from you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
 whether NRIs in the EU or UK will be targeted, and a lawyer to review.
 
 **For the lawyer:** DPDP wording and languages (are all 22 needed?); Rule 8(3) against a GDPR delete request;
@@ -387,6 +357,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-25
 
+- Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.
+- Two-tick consent, cookie banner, policy pages, "Your data" page, admin privacy requests, retention job
+  and security headers are in place.
 - A colleague can deploy from the repo: `docs/deployment.md`, `README.md`, and a data handover bundle.
   Rehearsed on an empty database: restore, build, all 31 sitemap pages answer.
 - The code is on GitHub. The admin edits FAQs, towers, payment plans and nearby places, and chooses the

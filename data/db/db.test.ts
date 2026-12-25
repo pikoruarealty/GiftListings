@@ -2,7 +2,7 @@
  * Needs a running, seeded database: `bun run db:up && bun run db:migrate && bun run db:seed`,
  * then `bun run test:db`. Skipped by the plain `bun run test`.
  */
-import { eq } from 'drizzle-orm';
+import { eq, like } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { createBlockRepository } from '../catalog/block-repository';
 import { createCommuteService } from '../catalog/commute-service';
@@ -15,6 +15,14 @@ import { getDb } from './client';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import {
+  applyRetention,
+  erasePerson,
+  fileRequest,
+  listRequests,
+  monthsAfter,
+  personDataByPhone,
+} from './privacy';
 import {
   addPlace,
   deleteFaq,
@@ -196,6 +204,7 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
     consent: {
       purpose: 'enquiry' as const,
       consentTextVersion: 'test',
+      language: 'en' as const,
       acceptedAt: new Date().toISOString(),
       pageUrl: '/',
     },
@@ -376,5 +385,119 @@ describe.skipIf(!process.env.DATABASE_URL)('what the admin adds to a project', (
     await setFeatured('residential', []);
     expect(await ids('residential')).toEqual([]);
     await setFeatured('residential', home);
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('privacy', () => {
+  // Kept for these tests; their rows are removed.
+  const phone = '+919000000001';
+  const lead = (marketing?: 'granted' | 'withdrawn') => ({
+    token: issueMockToken(phone, 60_000),
+    projectId: seedUuid('prj-skyline'),
+    projectSlug: 'aurelia-skyline-residences',
+    projectName: 'Aurelia Skyline Residences',
+    configurationIds: [],
+    configurationLabels: [],
+    email: null,
+    kind: 'brochure' as const,
+    name: 'Privacy Test',
+    message: null,
+    consent: {
+      purpose: 'enquiry' as const,
+      consentTextVersion: 'test',
+      language: 'gu' as const,
+      acceptedAt: '1999-01-01T00:00:00Z',
+      pageUrl: '/',
+      marketing,
+    },
+    attribution: {},
+  });
+  const remove = async () => {
+    const { db } = getDb();
+    await db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+    await db.delete(t.customers).where(like(t.customers.phoneE164, 'erased:%'));
+  };
+  const person = async (id: string) =>
+    (await getDb().db.select().from(t.customers).where(eq(t.customers.id, id)))[0]!;
+  const context = { userAgent: 'test', verified: true };
+
+  it('stamps consent on the server and keeps the optional tick apart', async () => {
+    await remove();
+    const store = createDbLeadStore();
+    await store.saveEnquiry(lead('granted'), context);
+    await store.saveEnquiry(lead('withdrawn'), context);
+    const data = (await personDataByPhone(phone))!;
+    expect(data.agreements.every((a) => a.at > '2000' && a.language === 'gu')).toBe(true);
+    const marketing = data.agreements.filter((a) => a.purpose === 'marketing');
+    expect(marketing.map((a) => a.agreed)).toEqual([true, false]);
+    // Asked again nothing: the second lead keeps the time of the first tick.
+    const contact = data.agreements.filter((a) => a.purpose === 'enquiry');
+    expect(contact[1]!.at).toBe(contact[0]!.at);
+    await remove();
+  });
+
+  it('files an unproven request without acting on it', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead(), context);
+    const request = await fileRequest({
+      phoneE164: phone,
+      kind: 'erasure',
+      details: null,
+      verified: false,
+    });
+    expect(request).toMatchObject({ status: 'open', phoneVerified: false });
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(false);
+    await remove();
+  });
+
+  it('stops contact at once, erases only after a year, and keeps the consent proof', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead('granted'), context);
+    await fileRequest({ phoneE164: phone, kind: 'erasure', details: 'please', verified: true });
+    const [listed] = (await listRequests()).filter((r) => r.phone === phone);
+    expect(listed).toMatchObject({ status: 'open', doNotContact: true });
+    const id = listed!.customerId;
+
+    expect(await erasePerson(id)).toBe('early');
+    expect((await applyRetention({ dryRun: true })).erased).toBe(0);
+    const inAYear = monthsAfter(new Date(), 13);
+    expect((await applyRetention({ now: inAYear })).erased).toBe(1);
+
+    expect(await person(id)).toMatchObject({ name: null, email: null, erasedAt: expect.any(Date) });
+    expect((await person(id)).phoneE164).toMatch(/^erased:[0-9a-f]{32}$/);
+    const { db } = getDb();
+    expect(await db.select().from(t.enquiries).where(eq(t.enquiries.customerId, id))).toEqual([]);
+    const proof = await db.select().from(t.consentLog).where(eq(t.consentLog.customerId, id));
+    expect(proof.length).toBeGreaterThan(0);
+    expect(proof.every((c) => c.userAgent === null)).toBe(true);
+    expect(await erasePerson(id, inAYear)).toBe('none');
+    await remove();
+  });
+
+  it('erases at two years without being asked, not before', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead(), context);
+    const at = (months: number) =>
+      applyRetention({ now: monthsAfter(new Date(), months), dryRun: true });
+    expect((await at(23)).erased).toBe(0);
+    expect((await at(25)).erased).toBeGreaterThanOrEqual(1);
+    await remove();
+  });
+
+  it('lets a proven person withdraw and be heard from again', async () => {
+    await remove();
+    const store = createDbLeadStore();
+    await store.saveEnquiry(lead('granted'), context);
+    const request = await fileRequest({
+      phoneE164: phone,
+      kind: 'withdraw',
+      details: null,
+      verified: true,
+    });
+    expect(request.status).toBe('done');
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(true);
+    await store.saveEnquiry(lead(), context);
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(false);
+    await remove();
   });
 });

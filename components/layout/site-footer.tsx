@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUp, ChevronDown, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { RateNote } from '@/components/ui/money';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -24,6 +25,9 @@ const BUTTON =
 const COMPANY: FooterLink[] = [
   { label: 'Terms', href: '/legal/terms' },
   { label: 'Privacy', href: '/legal/privacy' },
+  { label: 'Cookies', href: '/legal/cookies' },
+  { label: 'Consent', href: '/legal/consent' },
+  { label: 'Your data', href: '/your-data' },
   { label: 'Disclaimer', href: '/legal/disclaimer' },
   { label: 'RERA information', href: '/legal/rera-information' },
 ];
@@ -279,6 +283,9 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton className={LINK} />
+              </li>
             </ul>
           </nav>
           <nav aria-label="Explore">

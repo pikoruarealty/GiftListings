@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
@@ -8,14 +9,22 @@ import { Button } from '@/components/ui/button';
 import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { formatPhone } from '@/lib/phone';
 
-/** Confirm a number to see what was asked for with it. Nothing is sent to anyone. */
-export default function VerifyNumber() {
+/** Confirm a number to see what belongs to it. Nothing is sent to anyone. */
+export default function VerifyNumber({
+  submit = 'Show my enquiries',
+  verify = 'Verify and show',
+  note = 'We use your number only to send the code and to show what was asked with it.',
+}: {
+  submit?: string;
+  verify?: string;
+  note?: string;
+} = {}) {
   const lead = useVerifiedLead('my_enquiries');
   const phone = usePhone();
   const [tried, setTried] = useState(false);
 
   if (lead.step === 'code') {
-    return <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and show" />;
+    return <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={verify} />;
   }
   return (
     <form
@@ -28,10 +37,16 @@ export default function VerifyNumber() {
       }}
     >
       <PhoneField phone={phone} tried={tried} />
+      <p className="text-label-md text-on-surface-variant">
+        {note}{' '}
+        <Link href="/legal/privacy" className="text-primary underline">
+          Privacy policy
+        </Link>
+      </p>
       <LeadError message={lead.error} />
       <Button type="submit" fullWidth disabled={lead.busy}>
         <Search className="size-4" aria-hidden="true" />
-        Show my enquiries
+        {submit}
       </Button>
     </form>
   );

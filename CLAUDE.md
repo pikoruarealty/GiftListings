@@ -10,7 +10,7 @@ If your instructions don't already include the working rules (heading "Working r
 
 Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
 `docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources), `docs/deployment.md`
-(server set-up, updates, backups, launch blockers).
+(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`.
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
 
@@ -104,7 +104,11 @@ public/placeholders/ clearly marked placeholder images
 - Locations are block and zone numbers plus the distance to GIFT City Metro, measured along the roads, never in a straight line (user, 2026-12-23). Don't store Google Maps distances (its terms restrict it): route on OpenStreetMap. No invented area names (none are official).
 - Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
-- Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there).
+- Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there). Never edit an old wording version: add a new one.
+- Privacy (user, 2026-12-25; stricter of DPDP and GDPR): two ticks (contact for this request, required;
+  other offers, optional and nothing depends on it); campaign tracking only after "Accept"; enquiries erased
+  2 years after last contact, never under 1; nothing optional is stored before a choice. A change to what is
+  collected also changes `lib/config/legal.ts`.
 - No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
 - Footer follows the user's design: advisor strip, link columns (accordions on phones), Company / Explore / Follow. Social links and support email come from `lib/config/site.ts`; never invent them.
 - Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.

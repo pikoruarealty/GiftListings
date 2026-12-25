@@ -1,4 +1,5 @@
 import type { Attribution } from '@/data/types';
+import { readChoice } from './privacy-choice';
 
 /**
  * Where a visitor came from, kept on the device so it survives moving between pages and new tabs.
@@ -38,16 +39,28 @@ export function nextAttribution(
   return { attribution: seen, at: now };
 }
 
-/** Browser only. Notes this page load and returns what a lead sent now should carry. */
+/** This visit's, held in memory until the visitor says whether it may be kept. */
+let pending: HeldAttribution | null = null;
+
+/**
+ * Browser only. Notes this page load and returns what a lead sent now should carry: nothing,
+ * unless the visitor has accepted campaign tracking (the cookie banner). Until then nothing is
+ * stored on the device.
+ */
 export function captureAttribution(): Attribution {
   const seen = readAttribution(window.location.href, document.referrer);
+  const allowed = readChoice()?.campaign === true;
   try {
-    const held = JSON.parse(window.localStorage.getItem(KEY) ?? 'null') as HeldAttribution | null;
-    const next = nextAttribution(held, seen, Date.now());
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-    return next.attribution;
+    const stored = allowed
+      ? (JSON.parse(window.localStorage.getItem(KEY) ?? 'null') as HeldAttribution | null)
+      : null;
+    // What was seen before the answer counts, so accepting later does not lose the campaign.
+    pending = nextAttribution(stored ?? pending, seen, Date.now());
+    if (allowed) window.localStorage.setItem(KEY, JSON.stringify(pending));
+    else window.localStorage.removeItem(KEY);
   } catch {
-    // Storage blocked: this page is all that is known.
-    return seen;
+    // Storage blocked: this visit is all that is known.
+    pending = nextAttribution(pending, seen, Date.now());
   }
+  return allowed ? pending.attribution : {};
 }

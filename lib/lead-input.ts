@@ -1,4 +1,5 @@
 import type { Attribution, ConsentRecord, EnquiryInput, SiteVisitInput } from '@/data/types';
+import { CONSENT_VERSION, isLanguage } from '@/lib/config/consent';
 import { isValidMobileE164 } from '@/lib/phone';
 import { visitDays } from '@/lib/visit-slots';
 
@@ -15,7 +16,7 @@ export interface KnownProject {
 }
 
 const KINDS = ['price_details', 'brochure', 'callback', 'whatsapp', 'general'];
-const PURPOSES = ['enquiry', 'site_visit', 'whatsapp_updates'];
+const PURPOSES = ['enquiry', 'site_visit'];
 
 export class LeadInputError extends Error {}
 
@@ -31,14 +32,21 @@ function clip(value: unknown, max: number): string | null {
 
 function consentOf(consent: ConsentRecord | undefined): ConsentRecord {
   if (!consent || !PURPOSES.includes(consent.purpose)) refuse('consent');
-  const version = clip(consent.consentTextVersion, 60);
-  const acceptedAt = clip(consent.acceptedAt, 40);
-  if (!version || !acceptedAt || Number.isNaN(Date.parse(acceptedAt))) refuse('consent');
+  // Agreement to old wording is not agreement to this one: the form asks again.
+  if (consent.consentTextVersion !== CONSENT_VERSION) refuse('consent');
+  if (!isLanguage(consent.language)) refuse('consent');
+  const marketing = consent.marketing;
+  if (marketing !== undefined && marketing !== 'granted' && marketing !== 'withdrawn') {
+    refuse('consent');
+  }
   return {
     purpose: consent.purpose,
-    consentTextVersion: version,
-    acceptedAt,
+    consentTextVersion: CONSENT_VERSION,
+    // The server stamps the time when it stores it: the browser's clock is not evidence.
+    acceptedAt: new Date().toISOString(),
     pageUrl: clip(consent.pageUrl, 500) ?? '',
+    language: consent.language,
+    marketing,
   };
 }
 

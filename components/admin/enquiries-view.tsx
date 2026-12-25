@@ -51,6 +51,7 @@ const CONSENT: Record<ConsentPurpose, string> = {
   enquiry: 'Being contacted',
   site_visit: 'A site visit',
   whatsapp_updates: 'WhatsApp updates',
+  marketing: 'Other projects and offers',
 };
 
 type Row = AdminLead & Record<string, unknown>;
@@ -99,21 +100,28 @@ function Detail({ lead }: { lead: AdminLead }) {
         </HStack>
       </VStack>
 
-      <HStack gap={2} wrap="wrap">
-        <Button
-          label="Call"
-          href={`tel:${lead.phone}`}
-          variant="primary"
-          icon={<Phone aria-hidden="true" />}
+      {lead.doNotContact ? (
+        <Banner
+          status="error"
+          title="Do not contact: this person opted out or asked to be deleted."
         />
-        <Button
-          label="Chat"
-          href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          icon={<WhatsAppIcon className="size-4" />}
-        />
-      </HStack>
+      ) : (
+        <HStack gap={2} wrap="wrap">
+          <Button
+            label="Call"
+            href={`tel:${lead.phone}`}
+            variant="primary"
+            icon={<Phone aria-hidden="true" />}
+          />
+          <Button
+            label="Chat"
+            href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<WhatsAppIcon className="size-4" />}
+          />
+        </HStack>
+      )}
 
       <VStack gap={2}>
         <Text weight="semibold">Follow-up</Text>
@@ -156,7 +164,9 @@ function Detail({ lead }: { lead: AdminLead }) {
             <VStack gap={1}>
               {lead.consents.map((c) => (
                 <Text key={c.purpose}>
-                  {CONSENT[c.purpose]}, {formatIndiaDateTime(c.acceptedAt)} (wording {c.version})
+                  {CONSENT[c.purpose]}
+                  {c.granted ? '' : ' withdrawn'}, {formatIndiaDateTime(c.acceptedAt)} (wording{' '}
+                  {c.version})
                 </Text>
               ))}
             </VStack>

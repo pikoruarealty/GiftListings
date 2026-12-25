@@ -138,15 +138,28 @@ Migrations only go forward. To go back after one has run, restore the backup tak
 
 ## Backups
 
-Nothing is set up. At the least, run this nightly and copy the result **off the server**:
+Nothing is set up. The dump holds visitors' names and phone numbers, so encrypt it before it is stored
+(rule 6 of the DPDP Rules). With [age](https://age-encryption.org), keeping the private key off the server,
+nightly:
 
 ```bash
-docker compose exec -T db pg_dump -U gift -d gift -Fc > backup-$(date +%F).dump
-tar -czf backup-files-$(date +%F).tar.gz uploads private-files
+docker compose exec -T db pg_dump -U gift -d gift -Fc | age -r <public key> > backup-$(date +%F).dump.age
+tar -cz uploads private-files | age -r <public key> > backup-files-$(date +%F).tar.gz.age
 ```
 
-The dump holds visitors' names and phone numbers: encrypt it. Restore into an empty database with the
-`pg_restore` line above, unpack the files, then rebuild.
+Copy both **off the server**, keep them at least a year, and try a restore now and then: decrypt with
+`age -d -i key.txt`, restore into an empty database with the `pg_restore` line above, unpack the files and
+rebuild. Encrypt the server's disk as well if the host offers it.
+
+## Daily privacy clean-up
+
+Removes data whose time is up (`docs/privacy-operations.md`). One cron line for the app's user:
+
+```
+30 2 * * * cd /srv/giftlistings && /usr/local/bin/bun run privacy:retention >> retention.log 2>&1
+```
+
+`bun run privacy:retention --dry-run` only counts.
 
 ## Never on the server
 
@@ -169,9 +182,11 @@ These are open today. Keep the site private (proxy password or IP allow list) un
 - **Codes go to any country.** Visitors pick a country code, so check the SMS provider delivers abroad
   (WhatsApp does; 2Factor's support for foreign numbers is not confirmed) and set a spending limit with it:
   codes to foreign numbers cost more and can be abused.
-- **Privacy and legal pages are placeholders**, and the DPDP notice and consent work is not built
-  (`docs/TASKS.md`, "Privacy: DPDP and GDPR").
-- **No security headers**, no retention job, no error alerts.
+- **Privacy and legal pages are drafts** waiting for a lawyer, and PIKORUA's legal name, address and
+  privacy contact are not filled in (`lib/config/privacy.ts`). See `docs/privacy-operations.md`.
+- **Redirect HTTP to HTTPS** at the proxy. The app sends its own security headers, a content policy
+  included; do not add a second one at the proxy.
+- No error alerts.
 - Placeholder content is listed in `docs/ui-data-needs.md` under "Replace before real data".
 - Most projects are drafts and are not shown until someone publishes them.
 - RERA agent number, support email, social links and visiting hours are missing.

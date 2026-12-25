@@ -22,6 +22,7 @@
     "rera:refresh": "bun --conditions=react-server --env-file=.env.local scripts/refresh-rera.ts",
     "metro:route": "bun scripts/route-metro.ts",
     "admin:create": "bun scripts/first-admin.ts",
+    "privacy:retention": "bun scripts/privacy-retention.ts",
     "test:db": "bun --env-file=.env.local scripts/test-db.ts"
   },
   "dependencies": {
