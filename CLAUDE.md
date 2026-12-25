@@ -174,3 +174,5 @@ public/placeholders/ clearly marked placeholder images
 - Photos and documents are separate tabs in the admin (user, 2026-12-25). Pictures are grouped by
   `lib/gallery`, the same as the public gallery: a stored category must be one it knows, so after any bulk
   load look at the public gallery. New admin screens start from an Astryx template (`astryx build`).
+- While background agents run, commit named files, never `git add -A`: one saved a page into the repo
+  root and it was pushed (2026-12-25).
