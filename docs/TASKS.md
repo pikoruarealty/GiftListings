@@ -36,7 +36,7 @@ Needed from the user (before launch):
       elements are also misaligned": unit types, towers, questions and files are tables with a dialog to add or
       change and a confirmation to remove.
 - [x] 2. "keep a catalog of generic icons which may apply to possible amenities ... with tags": `lib/amenity-icons.ts`;
-      of 286 names, 4 fall on the general icon.
+      none of the 354 names now on projects falls on the general icon.
 - [x] 3. "add some faqs for all the properties using websearch which are common for them, add 3 for each":
       126 in the database, the 2 published projects included.
 - [x] 4. "extract images of the properties or crop them from pdf pages of the available brochures and put them

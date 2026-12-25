@@ -23,6 +23,10 @@ describe('amenity pictures', () => {
     ['CCTV surveillance', 'camera'],
     ['16 high speed lifts', 'lift'],
     ['Rock crevice garden', 'garden'],
+    ['Open air space', 'garden'],
+    ['Open air theatre', 'cinema'],
+    ['Smart home features', 'tech'],
+    ['Community centre', 'event'],
     ['Something never heard of', 'general'],
   ])('%s is %s', (label, key) => {
     expect(amenityIconKey(label)).toBe(key);
