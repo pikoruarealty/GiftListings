@@ -11,19 +11,27 @@ interface Listed {
 
 /**
  * The listed unit type that a brochure's unit is, or -1. Homes match on size; shops and
- * offices are listed as one range each, so a size inside the range is that row.
+ * offices are listed as one range each, so a size inside the range is that row. Of several
+ * close enough, the closest: a 743 sq ft plan belongs to the 746 unit, not the 732 one
+ * that happens to be listed first.
  */
 export function sameUnit(
   listed: readonly Listed[],
   read: { unitKind: UnitKind; areaSqft: number; areaBasis: 'carpet' | 'not_stated' },
 ): number {
   if (read.areaBasis !== 'carpet') return -1;
-  return listed.findIndex(
-    (u) =>
-      u.unitKind === read.unitKind &&
-      read.areaSqft >= u.carpetAreaSqft * (1 - CLOSE) &&
-      read.areaSqft <= (u.carpetAreaMaxSqft ?? u.carpetAreaSqft) * (1 + CLOSE),
-  );
+  let best = -1;
+  let bestGap = Infinity;
+  for (const [i, u] of listed.entries()) {
+    const low = u.carpetAreaSqft;
+    const high = u.carpetAreaMaxSqft ?? low;
+    if (u.unitKind !== read.unitKind) continue;
+    if (read.areaSqft < low * (1 - CLOSE) || read.areaSqft > high * (1 + CLOSE)) continue;
+    // Inside a range is no gap at all.
+    const gap = Math.max(0, low - read.areaSqft, read.areaSqft - high) / low;
+    if (gap < bestGap) [best, bestGap] = [i, gap];
+  }
+  return best;
 }
 
 const side = (kind: UnitKind) => (kind === 'full_floor_plate' ? 'office' : kind);

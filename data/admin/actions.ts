@@ -288,6 +288,21 @@ async function withBrochure(projectId: string, file: File | null): Promise<strin
   }
 }
 
+export async function saveMediaAction(
+  projectId: string,
+  mediaId: string,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    await store.updateMedia(projectId, mediaId, {
+      title: need(form, 'title', 'Title', 80),
+      sort: int(form, 'sort', 'Order') ?? 0,
+      isArtistImpression: form.get('artist') === 'on',
+    });
+  });
+}
+
 export async function deleteMediaAction(projectId: string, mediaId: string) {
   return act(() => store.deleteMedia(projectId, mediaId));
 }

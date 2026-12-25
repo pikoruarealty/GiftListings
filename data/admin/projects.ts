@@ -321,6 +321,18 @@ export async function addMedia(values: MediaInsert) {
   return row!.id;
 }
 
+export async function updateMedia(
+  projectId: string,
+  mediaId: string,
+  values: { title: string; sort: number; isArtistImpression: boolean },
+) {
+  await db()
+    .update(t.media)
+    .set({ ...values, altText: values.title })
+    .where(and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId)));
+  await touch(projectId);
+}
+
 export async function deleteMedia(projectId: string, mediaId: string) {
   const mine = and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId));
   const [row] = await db().select().from(t.media).where(mine);

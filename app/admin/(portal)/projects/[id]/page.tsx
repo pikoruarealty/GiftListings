@@ -1,20 +1,11 @@
 import { notFound } from 'next/navigation';
 import { RefreshCw, Trash2 } from 'lucide-react';
-import {
-  ActionForm,
-  Area,
-  DateField,
-  Field,
-  Pick,
-  Tick,
-  UploadForm,
-} from '@/components/admin/form';
+import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
 import { FaqTab } from '@/components/admin/faq-tab';
 import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
   CONFIDENCE_OPTIONS,
-  FILE_OPTIONS,
   STAGE_OPTIONS,
   SUBTYPE_OPTIONS,
   TYPE_OPTIONS,
@@ -23,13 +14,11 @@ import {
 import {
   Block,
   Fields,
-  Fold,
   Line,
   Note,
   Notice,
   OpenLink,
   Page,
-  Rule,
   Stack,
   WithAside,
   Words,
@@ -37,10 +26,10 @@ import {
 import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
 import { TowerTab } from '@/components/admin/tower-tab';
-import { UnitForm } from '@/components/admin/unit-form';
+import { FilesTab } from '@/components/admin/files-tab';
+import { UnitTab } from '@/components/admin/unit-tab';
 import {
   addReraAction,
-  deleteMediaAction,
   deleteProjectAction,
   deleteReraAction,
   publishAction,
@@ -52,7 +41,6 @@ import {
   saveLocationAction,
   saveTextAction,
   setFloorPlanAction,
-  uploadAction,
 } from '@/data/admin/actions';
 import {
   getParts,
@@ -303,22 +291,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
 
         {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
 
-        {tab === 'units' ? (
-          <>
-            {configurations.length ? (
-              <Block>
-                {configurations.map((unit) => (
-                  <Fold key={unit.id} title={unit.label}>
-                    <UnitForm projectId={p.id} unit={unit} />
-                  </Fold>
-                ))}
-              </Block>
-            ) : null}
-            <Block title="Add a unit type">
-              <UnitForm projectId={p.id} />
-            </Block>
-          </>
-        ) : null}
+        {tab === 'units' ? <UnitTab projectId={p.id} units={configurations} /> : null}
 
         {tab === 'rera' ? (
           <>
@@ -407,54 +380,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         ) : null}
 
         {tab === 'files' ? (
-          <>
-            {media.length ? (
-              <Block title={pluralise(media.length, 'file')}>
-                {media.map((m, i) => (
-                  <Stack key={m.id} gap={3}>
-                    {i ? <Rule /> : null}
-                    <Line
-                      title={m.title}
-                      note={FILE_OPTIONS.find((o) => o.value === m.kind)?.label ?? m.kind}
-                    >
-                      {m.url?.endsWith('.pdf') ? (
-                        <OpenLink href={`/admin/projects/${p.id}/brochure/${m.id}`} label="Pages" />
-                      ) : null}
-                      {m.url && m.accessTier === 'open' ? (
-                        <OpenLink href={m.url} label="View" newTab />
-                      ) : null}
-                      <ActionForm
-                        action={deleteMediaAction.bind(null, p.id, m.id)}
-                        submit="Remove"
-                        variant="ghost"
-                        icon={<Trash2 aria-hidden="true" />}
-                      />
-                    </Line>
-                  </Stack>
-                ))}
-              </Block>
-            ) : null}
-            <Block title="Add a file">
-              <UploadForm action={uploadAction.bind(null, p.id)}>
-                <Fields>
-                  <Pick label="What it is" name="kind" options={FILE_OPTIONS} />
-                  <Pick
-                    label="Floor plan of"
-                    name="configurationId"
-                    blank="Not a unit plan"
-                    options={configurations.map((c) => ({ value: c.id, label: c.label }))}
-                  />
-                  <Field label="Title (optional)" name="title" />
-                  <Field label="Order" name="sort" inputMode="numeric" />
-                </Fields>
-                <Tick name="artist" label="Artist's impression" />
-                <Note>
-                  A brochure must not carry the developer&apos;s phone or email: remove those pages
-                  first.
-                </Note>
-              </UploadForm>
-            </Block>
-          </>
+          <FilesTab projectId={p.id} files={media} units={configurations} />
         ) : null}
 
         {tab === 'floors' ? (

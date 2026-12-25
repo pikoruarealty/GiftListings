@@ -164,3 +164,6 @@ public/placeholders/ clearly marked placeholder images
   dark teal and corners are squarer (`app/admin/admin.css`).
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.
+- Brochure pictures (user, 2026-12-25: "right photos in right place, right property"): only from that
+  building's own brochure, never stock-looking interiors; a floor plan goes on a unit type only when the
+  carpet areas agree closely. After any bulk load, check the stored records, not the input lists.

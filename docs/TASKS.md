@@ -2,11 +2,11 @@
 
 ## Resume here
 
-**Start here next session:** waiting for the user's review of the admin screens, country codes and
-currency, and the privacy work (all built and pushed 2026-12-25). After that: "What is left" (brochure
-downloads without developer contacts, real one-time codes, going live). 42 real listings are in the local
-database (40 drafts, 2 on the site) and 7 brochure readings wait for review. The user parked the step 1
-questions (2026-12-23): don't raise them again for now.
+**Start here next session:** waiting for the user's review of the admin tables, the filled drafts, country
+codes, currency and privacy (all built 2026-12-25). After that: "What is left" (brochure downloads without
+developer contacts, real one-time codes, going live). 42 real listings are in the local database (40 drafts,
+2 on the site); 18 now have pictures and floor plans, and all 42 have 3 questions each. The user parked the
+step 1 questions (2026-12-23): don't raise them again for now.
 
 The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
 The data handover (`handover/`, not in git) goes to them privately.
@@ -29,6 +29,28 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Better admin tables, amenity icons and fuller drafts (asked 2026-12-25; built, to review)
+
+- [x] 1. "what a pathetic ui for these unit types, improve it /astryx:astryx , same for towers, and file uploads
+      elements are also misaligned": unit types, towers, questions and files are tables with a dialog to add or
+      change and a confirmation to remove.
+- [x] 2. "keep a catalog of generic icons which may apply to possible amenities ... with tags": `lib/amenity-icons.ts`;
+      of 286 names, 4 fall on the general icon.
+- [x] 3. "add some faqs for all the properties using websearch which are common for them, add 3 for each":
+      126 in the database, the 2 published projects included.
+- [x] 4. "extract images of the properties or crop them from pdf pages of the available brochures and put them
+      with proper tags in the property drafts": 109 photos, 95 floor plans, 11 site plans in 18 drafts.
+      "make sure you put the right photos in right place, right property": checked from the stored records.
+- [x] 5. "what other sections can you fill like nearby places": airport, railway station, hospital, university
+      and Infocity (by car) on the 31 mapped projects; developer "about" for 30 of 36; facts from developer and
+      city websites on 18 drafts without a brochure; towers only where the names could be trusted.
+- [ ] From the user: may bedrooms be filled where the brochure's sizes only roughly match GujRERA's (Vida by
+      order, Reva by ratio, Prana, Presente penthouses)? Left empty until then.
+- [ ] Get each developer's permission before publishing their brochure pictures. FlexOne's brochure says
+      "Private and confidential. Not for distribution".
+- [ ] Do not publish WTC without checking: GIFT City cancelled WTC Noida's development agreement in June 2025
+      (https://deshgujarat.com/2025/06/20/gift-city-scraps-wtc-development-agreement-investors-left-in-limbo/).
 
 ### Country codes and currency (asked 2026-12-25)
 
@@ -125,7 +147,8 @@ page." Astryx UI, no schema change.
 - [x] 2. GIFT City import (`bun run gift:import`): 9 office drafts, the official zone mark for them and
       for Pragya, XChange and Rajyash. Their sizes are "Area" (the city does not say carpet). Those three
       keep GujRERA's carpet sizes and booked counts, not the city's.
-- [ ] 3. Facts from developers' own websites (bedrooms, amenities), each with its source. Not started.
+- [x] 3. Facts from developers' own websites, each with its source (2026-12-25; not found for Venus, Oryx,
+      Prestige and Scintilla).
 - [x] 4. Descriptions for all, put together from each record (`bun run drafts:describe`, new imports too).
 - [ ] 5. From the user: sale or lease per building, permission for photos.
 - [ ] 6. Map position for LIC, Prestige Fintech Tower, FlexOne, Savvy Pragya-2 and the IFSCA building
@@ -204,7 +227,6 @@ site's address.
 - [ ] Weekly inventory check with dates and changes.
 - [ ] CRM sending (waiting for the developer).
 - [ ] Popular searches from real searches; a page explaining GIFT City terms and zones.
-- [ ] Facts from developers' websites (bedrooms, amenities) where there is no brochure.
 - [ ] Short videos (ShortyEdit added to this machine's Claude Code, needs sign-in; needs real photos).
 - [ ] PropCompare commercial side: parked.
 
@@ -367,6 +389,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-25
 
+- In the admin, unit types, towers, questions and files are tables you can scan and edit.
+- Every amenity has a fitting icon.
+- 18 drafts have pictures and floor plans from their own brochures; every project has 3 questions; mapped
+  projects list the airport, station, hospital, university and Infocity.
+- Fixed: the far places zoomed the project map out until its labels overlapped.
 - Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
 - Fixed: copying a brochure reading into a project failed when a unit type was already listed.
 - Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.

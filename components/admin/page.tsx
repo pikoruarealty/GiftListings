@@ -124,13 +124,15 @@ const DOT = {
 /** A state as a dot and its word: colour never carries it alone. */
 export function Status({ of }: { of: { label: string; variant: keyof typeof DOT } }) {
   return (
-    <HStack gap={2} vAlign="center">
-      <span
-        className={cn('size-[10px] shrink-0 rounded-full', DOT[of.variant])}
-        aria-hidden="true"
-      />
-      <Text>{of.label}</Text>
-    </HStack>
+    <span className="whitespace-nowrap">
+      <HStack gap={2} vAlign="center">
+        <span
+          className={cn('size-[10px] shrink-0 rounded-full', DOT[of.variant])}
+          aria-hidden="true"
+        />
+        <Text>{of.label}</Text>
+      </HStack>
+    </span>
   );
 }
 
