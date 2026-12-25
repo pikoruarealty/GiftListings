@@ -1,180 +1,124 @@
 # Deployment
 
-How to put GiftCityDekho on a server. No deployment has happened yet.
+GiftCityDekho runs on a VPS behind a Cloudflare tunnel. **Every merge to `main` deploys it.** No
+deployment to the server has happened yet and the workflows have not run on GitHub. The deploy script was
+rehearsed on Ubuntu 26.04 with Compose 5.5.1, as a user other than the app's: first deploy, update with an
+encrypted backup, a failing migration, a version that crashes and one that never answers.
 
-The build, database set-up, data restore and page checks below were rehearsed on 2026-12-25 on a Windows
-machine with Node 24.18 and Bun 1.3.14, against a throwaway database. The Linux-specific parts (systemd,
-nginx, backups) are written from the code and have **not** been run.
+## How a deploy works
+
+`.github/workflows/deploy.yml`:
+
+1. The checks in `ci.yml` (typecheck, lint, tests, database tests). Pull requests also get a trial image
+   build (`pr-image.yml`).
+2. GitHub builds the image and pushes it to `ghcr.io/pikoruarealty/giftcitydekho:sha-<commit>`. The build
+   reads no database.
+3. Over SSH it copies `compose.prod.yml` and `deploy/deploy.sh` to `~/giftcitydekho` and runs the script:
+   pull, back up the database, migrate, start, health check. If the new version does not start, the
+   previous one is started again.
+
+A normal deploy dropped requests for about a second in the rehearsal. A version that crashes is replaced by
+the previous one in about 20 seconds; one that runs but never answers takes about two and a half minutes. Migrations only go forward: to undo one,
+restore the backup taken before it.
 
 ## What runs
 
-- One Next.js 16 server (`next start`).
-- One Postgres 17 database. `docker-compose.yml` runs it, listening on `127.0.0.1:5434` only.
-- Two folders inside the app folder that hold uploaded files: `uploads/` (pictures) and `private-files/`
-  (brochures and price sheets, served only by signed, expiring links).
+`compose.prod.yml`: the app on `127.0.0.1:3100` and its own Postgres 17, which publishes no port. Uploaded
+files stay on the server in `~/giftcitydekho/uploads` and `private-files`. Run **one copy** of the app.
 
-Run **one copy** of the app. Uploaded files are on the local disk and the page cache belongs to the process.
-`uploads/` and `private-files/` must survive every redeploy.
+## Set up once
 
-## What you need that is not in git
-
-| Item                           | From                | Notes                                                                                     |
-| ------------------------------ | ------------------- | ----------------------------------------------------------------------------------------- |
-| `handover/gift-catalogue.dump` | Bhavarth, privately | Zones, blocks, developers, projects (most are drafts). No admin accounts or visitor data. |
-| `handover/gift-files.tar.gz`   | Bhavarth, privately | `uploads/` and `private-files/`.                                                          |
-| Domain name                    | Owner               | HTTPS is required: admin cookies are secure-only.                                         |
-| SMS provider keys              | Owner               | Without them the site is in test mode (see "Before the public sees it").                  |
-| `OPENROUTER_API_KEY`           | Owner, optional     | Paid. Only for reading brochures with AI in the admin.                                    |
-
-`bun run handover`, on the machine with the data, makes both files. Restore them once: after that the
-server holds the real data and is edited through its own `/admin`. Restoring an older copy over it would
-undo that work and drop its enquiries.
-
-**Do not build a production database from migrations alone.** It has no zones, blocks or amenities, so no
-project can be added. Restore the dump.
-
-## Server requirements
-
-Linux, Node 24, Bun 1.3.14, Docker with Compose, git, and a reverse proxy that does HTTPS. Outbound HTTPS is
-needed (OpenStreetMap place search and routing, GujRERA imports, the SMS provider, and the day's exchange
-rates from `open.er-api.com`; without that last one prices simply show in rupees). Memory and disk needs
-have not been measured; the repository and its dependencies are the bulk of the disk use.
-
-## Environment
-
-Two files in the app folder, neither in git:
-
-- `.env` is read by Docker Compose. It needs one line, `GIFT_DB_PASSWORD=...`. Set it **before** the first
-  `docker compose up`: Postgres takes the password only when it creates its volume.
-- `.env.local` is read by the app and its scripts. Start from `.env.example`.
-
-| Variable               | Production value                                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL` | `https://your-domain`. Baked in at build time: rebuild after changing it.                             |
-| `DATABASE_URL`         | `postgres://gift:<password>@127.0.0.1:5434/gift`. Needed to run; the build reads no data.             |
-| `BETTER_AUTH_SECRET`   | 32+ random characters (`openssl rand -hex 32`). Changing it later breaks every admin's authenticator. |
-| `BETTER_AUTH_URL`      | The same as the site URL, exactly.                                                                    |
-| `SESSION_SECRET`       | 32+ random characters. Required once a real SMS provider is set.                                      |
-| `SMS_PROVIDER`         | `whatsapp` or `2factor`, with that provider's variables from `.env.example`.                          |
-| `OPENROUTER_API_KEY`   | Optional.                                                                                             |
-
-Use hex passwords, so nothing in `DATABASE_URL` needs URL encoding.
-
-## First deploy
+### 1. A deploy user (on the server, as root)
 
 ```bash
-git clone https://github.com/pikoruarealty/GiftListings.git /srv/giftcitydekho
-cd /srv/giftcitydekho
-# copy the two handover files into ./handover/, and create .env and .env.local (above)
-
-bun install --frozen-lockfile          # not --production: the build and migrations use dev tools
-docker compose up -d --wait db
-docker update --restart unless-stopped giftcitydekho-db-1   # start again after a reboot
-
-docker compose exec -T db pg_restore -U gift -d gift --no-owner --exit-on-error < handover/gift-catalogue.dump
-tar -xzf handover/gift-files.tar.gz
-bun run db:migrate                     # applies anything newer; keeps a copy of what is published
-ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at least 12 characters' bun run admin:create
-bun run build                          # reads no data: pages are rendered when visited
-bun run start -H 127.0.0.1 -p 3100     # any free port
+adduser --disabled-password --gecos '' deploy
+usermod -aG docker deploy        # note: the docker group is as powerful as root
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
 ```
 
-`admin:create` puts the password in your shell history; clear it, or prefix the command with a space if your
-shell is set to skip those lines. Then open `/admin`, sign in, and set up the authenticator app. Keep the
-backup codes.
-
-## Keep it running
-
-`/etc/systemd/system/giftcitydekho.service` (adjust the user and the path to `bun`):
-
-```ini
-[Unit]
-Description=GiftCityDekho
-After=network-online.target docker.service
-Wants=network-online.target
-
-[Service]
-User=giftcitydekho
-WorkingDirectory=/srv/giftcitydekho
-ExecStart=/usr/local/bin/bun run start -H 127.0.0.1 -p 3100
-Environment=NODE_ENV=production
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-The working directory matters: uploaded files and the PDF library are found relative to it.
-
-## Reverse proxy
-
-nginx, inside the HTTPS `server` block:
-
-```nginx
-client_max_body_size 30m;                       # admin uploads are up to 25 MB
-location / {
-    proxy_pass http://127.0.0.1:3100;
-    proxy_set_header Host $host;                # server actions reject a mismatched host
-    proxy_set_header X-Forwarded-Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-For $remote_addr;   # replace, never append: rate limits trust this
-}
-```
-
-Behind Cloudflare, set `X-Forwarded-For` from `CF-Connecting-IP`, and make sure the origin cannot be reached
-around Cloudflare. On a server that already hosts other sites, add a site for this one and pick a free port.
-
-## Updating
-
-There is a short outage while it builds: building into `.next` under a running server breaks it.
+On your own machine make a key used for nothing else, without a passphrase:
 
 ```bash
-# back up first (below)
-sudo systemctl stop giftcitydekho
-git pull
-bun install --frozen-lockfile
-bun run db:migrate
-bun run build
-sudo systemctl start giftcitydekho
+ssh-keygen -t ed25519 -f ~/.ssh/giftcitydekho_deploy -N '' -C github-deploy
 ```
 
-Migrations only go forward. To go back after one has run, restore the backup taken before it.
+Put the `.pub` line in `/home/deploy/.ssh/authorized_keys` (owner `deploy`, mode 600).
 
-**A server set up before 2026-12-25** ran under the project's earlier name, `gift-listings`, and its data
-sits in that volume. Copy it once, before `docker compose up` on the newer code, or the site comes up
-empty:
+### 2. GitHub (Settings, Secrets and variables, Actions)
+
+| Name              | Kind     | Value                                             |
+| ----------------- | -------- | ------------------------------------------------- |
+| `VPS_HOST`        | secret   | The server's IP                                   |
+| `VPS_PORT`        | secret   | SSH port, usually 22                              |
+| `VPS_USER`        | secret   | `deploy`                                          |
+| `VPS_SSH_KEY`     | secret   | The whole private key file                        |
+| `VPS_KNOWN_HOSTS` | secret   | `ssh-keyscan -p 22 <ip>`; check it is your server |
+| `SITE_URL`        | variable | `https://giftcitydekho.com`, built into the image |
+
+### 3. Files on the server, in `/home/deploy/giftcitydekho`
+
+Create these as the deploy user (`su - deploy`), so that it can read them.
+
+- `.env` from `deploy/env.example`, and `.env.app` from `deploy/env.app.example`. `chmod 600` both.
+- `handover/gift-catalogue.dump` and `handover/gift-files.tar.gz`, made with `bun run handover`.
+
+The first deploy restores those into the empty database. Later deploys never touch them: the server holds
+the real data from then on. Then make the first admin, sign in at `/admin` and set up the authenticator:
 
 ```bash
-docker compose -p gift-listings down
-docker volume create giftcitydekho_db-data
-docker run --rm -v gift-listings_db-data:/from:ro -v giftcitydekho_db-data:/to postgres:17-alpine cp -a /from/. /to/
+cd ~/giftcitydekho
+read -rsp 'Admin password (12+ characters): ' ADMIN_PASSWORD; export ADMIN_PASSWORD
+docker compose -f compose.prod.yml run --rm -e ADMIN_EMAIL=you@example.com -e ADMIN_PASSWORD app bun run admin:create
+unset ADMIN_PASSWORD
 ```
 
-Its folder and service can keep their old names.
+### 4. Cloudflare
+
+- On the tunnel, add the public hostname `giftcitydekho.com` pointing to `http://localhost:3100`.
+- Redirect `giftcitydekho.in` to `giftcitydekho.com` with a redirect rule (one site address, one sign-in).
+- Until the site may be public, put Cloudflare Access in front of it.
+
+`TRUST_CLOUDFLARE_IP=1` in `.env.app` makes the app's attempt limits use Cloudflare's visitor address.
+Keep port 3100 on `127.0.0.1`: anyone who could reach it directly could fake that address.
+
+## Running things on the server
+
+```bash
+cd ~/giftcitydekho
+docker compose -f compose.prod.yml ps
+docker compose -f compose.prod.yml logs --tail 100 app
+docker compose -f compose.prod.yml run --rm app bun run rera:refresh   # the maintenance scripts
+docker compose -f compose.prod.yml up -d                               # after editing .env.app
+```
+
+To go back to an older version: `bash deploy.sh ghcr.io/pikoruarealty/giftcitydekho:sha-<commit>`. For a
+private image, the server must be logged in to `ghcr.io` to pull one it no longer has.
 
 ## Backups
 
-Nothing is set up. The dump holds visitors' names and phone numbers, so encrypt it before it is stored
-(rule 6 of the DPDP Rules). With [age](https://age-encryption.org), keeping the private key off the server,
-nightly:
+Each deploy saves the database in `~/giftcitydekho/backups` (the last 10), encrypted only if
+`BACKUP_PUBLIC_KEY` is set in `.env`. That is **not** a backup plan: nothing runs nightly and nothing leaves
+the server. The dump holds visitors' names and phone numbers, so encrypt it (rule 6 of the DPDP Rules).
+With [age](https://age-encryption.org), keeping the private key off the server, nightly:
 
 ```bash
-docker compose exec -T db pg_dump -U gift -d gift -Fc | age -r <public key> > backup-$(date +%F).dump.age
-tar -cz uploads private-files | age -r <public key> > backup-files-$(date +%F).tar.gz.age
+docker compose -f compose.prod.yml exec -T db pg_dump -U gift -d gift -Fc | age -r <public key> > backup-$(date +%F).dump.age
+docker compose -f compose.prod.yml exec -T app tar -cz uploads private-files | age -r <public key> > backup-files-$(date +%F).tar.gz.age
 ```
 
 Copy both **off the server**, keep them at least a year, and try a restore now and then: decrypt with
-`age -d -i key.txt`, restore into an empty database with the `pg_restore` line above and unpack the files. Encrypt the server's disk as well if the host offers it.
+`age -d -i key.txt`, restore into an empty database with `pg_restore -U gift -d gift --no-owner`, and unpack
+the files. Encrypt the server's disk as well if the host offers it.
 
 ## Daily privacy clean-up
 
-Removes data whose time is up (`docs/privacy-operations.md`). One cron line for the app's user:
+Removes data whose time is up (`docs/privacy-operations.md`). Add to the deploy user's crontab:
 
 ```
-30 2 * * * cd /srv/giftcitydekho && /usr/local/bin/bun run privacy:retention >> retention.log 2>&1
+30 2 * * * cd ~/giftcitydekho && docker compose -f compose.prod.yml run --rm -T app bun run privacy:retention >> retention.log 2>&1
 ```
 
-`bun run privacy:retention --dry-run` only counts.
+With `--dry-run` it only counts.
 
 ## Never on the server
 
@@ -200,8 +144,8 @@ These are open today. Keep the site private (proxy password or IP allow list) un
   in Meta. If `TWO_FACTOR_API_KEY` is also set, a refused WhatsApp send falls back to SMS.
 - **Privacy and legal pages are drafts** waiting for a lawyer, and PIKORUA's legal name, address and
   privacy contact are not filled in (`lib/config/privacy.ts`). See `docs/privacy-operations.md`.
-- **Redirect HTTP to HTTPS** at the proxy. The app sends its own security headers, a content policy
-  included; do not add a second one at the proxy.
+- **Turn on "Always Use HTTPS"** in Cloudflare. The app sends its own security headers, a content policy
+  included; do not add a second one in Cloudflare.
 - No error alerts.
 - Placeholder content is listed in `docs/ui-data-needs.md` under "Replace before real data".
 - Most projects are drafts and are not shown until someone publishes them.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { callerKey, createRateLimiter } from './rate-limit';
 
 describe('createRateLimiter', () => {
@@ -38,6 +38,14 @@ describe('callerKey', () => {
 
   it('takes the first address a proxy forwarded', () => {
     expect(of({ 'x-forwarded-for': '203.0.113.5, 10.0.0.1' })).toBe('203.0.113.5');
+  });
+
+  it('believes CF-Connecting-IP only when the server says Cloudflare is in front', () => {
+    const faked = { 'x-forwarded-for': '1.2.3.4, 203.0.113.5', 'cf-connecting-ip': '203.0.113.5' };
+    expect(of(faked)).toBe('1.2.3.4');
+    vi.stubEnv('TRUST_CLOUDFLARE_IP', '1');
+    expect(of(faked)).toBe('203.0.113.5');
+    vi.unstubAllEnvs();
   });
 
   it('falls back to x-real-ip', () => {
