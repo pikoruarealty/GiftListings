@@ -51,6 +51,11 @@ export const createRateLimiter = (
  * limited.
  */
 export const callerKey = (headers: Headers): string | null => {
+  // Behind a Cloudflare tunnel with no proxy of our own, the visitor writes the first
+  // X-Forwarded-For entry themselves; only Cloudflare writes CF-Connecting-IP.
+  const cloudflare =
+    process.env.TRUST_CLOUDFLARE_IP === '1' ? headers.get('cf-connecting-ip')?.trim() : null;
+  if (cloudflare) return cloudflare.slice(0, 64);
   const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   const key = forwarded || headers.get('x-real-ip')?.trim();
   return key ? key.slice(0, 64) : null;

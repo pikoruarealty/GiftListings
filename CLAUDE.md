@@ -133,7 +133,8 @@ public/placeholders/ clearly marked placeholder images
 
 - Never commit secrets. `.env*` is git-ignored except `.env.example`. No API keys are needed by this repo.
 - **Never credit Claude or any AI in git history** (user, 2026-12-23): no `Co-Authored-By` trailer, no "Generated with" line, no other AI trailer in commits, tags or pull requests. It must never appear as a contributor. `.claude/settings.json` turns the default attribution off.
-- Commit and push after each finished phase (user, 2026-12-23: "commit and keep pushing phase wise"). Run the checks first. Deploying still needs asking.
+- Commit and push after each finished phase (user, 2026-12-23: "commit and keep pushing phase wise"). Run the checks first. Deploying still needs asking: a merge or push to `main` deploys to the live
+  server (`docs/deployment.md`, user 2026-12-25), so work on a branch.
 - Do not touch files outside this project folder.
 
 ## Learned rules (do not regress)
@@ -166,6 +167,8 @@ public/placeholders/ clearly marked placeholder images
   cards or pill badges. States are a small dot and a word (`Status`), counts on tabs are round marks
   (`TabMarks`), something missing is an amber icon, lists are numbered ("Sr. no."), the side menu is
   dark teal and corners are squarer (`app/admin/admin.css`).
+- The build must not read the database (user, 2026-12-25: the image is built on GitHub, not on the VPS).
+  `app/layout.tsx` and `app/sitemap.ts` are `force-dynamic`; add no `generateStaticParams` that reads data.
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.
 - Brochure pictures (user, 2026-12-25: "right photos in right place, right property"): only from that

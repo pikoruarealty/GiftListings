@@ -20,7 +20,14 @@ function build(secret: string) {
     secret,
     baseURL: process.env.BETTER_AUTH_URL,
     advanced: {
-      ipAddress: { ipAddressHeaders: ['x-forwarded-for', 'x-real-ip'] },
+      ipAddress: {
+        ipAddressHeaders: [
+          // See lib/security/rate-limit.
+          ...(process.env.TRUST_CLOUDFLARE_IP === '1' ? ['cf-connecting-ip'] : []),
+          'x-forwarded-for',
+          'x-real-ip',
+        ],
+      },
       useSecureCookies: process.env.NODE_ENV === 'production',
     },
     emailAndPassword: {

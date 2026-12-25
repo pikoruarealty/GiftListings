@@ -1,0 +1,14 @@
+.git
+node_modules
+.next
+.next-*
+.env*
+uploads
+private-files
+brochures
+handover
+screens
+*.log
+*.tsbuildinfo
+next-env.d.ts
+backups

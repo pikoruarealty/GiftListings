@@ -10,10 +10,6 @@ import { pageMetadata } from '@/lib/seo/metadata';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return (await getProjectRepository().listAllSlugs()).map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProjectRepository().getBySlug((await params).slug);
   return project

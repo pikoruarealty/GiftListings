@@ -7,6 +7,10 @@ import { AppProviders } from '@/components/providers/app-providers';
 import { SITE } from '@/lib/config/site';
 import { getRates } from '@/lib/rates';
 
+// Nothing is pre-built: the footer on every public page reads the database, and the image is built
+// where there is none (docs/deployment.md).
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} | GIFT City property listings`, template: `%s | ${SITE.name}` },

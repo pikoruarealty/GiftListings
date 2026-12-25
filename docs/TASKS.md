@@ -30,6 +30,18 @@ Needed from the user (before launch):
 
 ## Open
 
+### CI/CD to the VPS (asked 2026-12-25)
+
+"the image has to be built on github" (the VPS cannot afford the build). Branch `deploy/dynamic-rendering`.
+
+- [x] 1. App changes: render pages per request, so the build needs no database.
+- [x] 2. Test locally, with and without Docker Compose (2026-12-25; admin publish checked by the user).
+      The image keeps all dependencies (about 2.3 GB) so `bun run` scripts work on the server (user).
+- [x] 3. Workflow files: checks, image to GitHub's registry, deploy over SSH (backup, pull, migrate,
+      restart, health check, back to the old image). Written and rehearsed locally; not yet run on GitHub.
+- [ ] 4. Deploy on the VPS (`docs/deployment.md`, "Set up once"): deploy user, secrets, server files,
+      tunnel hostname, merge to `main`.
+
 ### Published projects keep their live version while edited (asked 2026-12-25)
 
 "whenever some changes are made to the published project, its current version should stay live until its

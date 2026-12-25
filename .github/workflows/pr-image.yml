@@ -1,0 +1,21 @@
+# A trial build on each pull request, so a page that reads the database while building is caught
+# before merging. Kept apart from ci.yml, which the deploy workflow reuses.
+name: Trial image build
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
