@@ -14,10 +14,8 @@ import { pageMetadata } from '@/lib/seo/metadata';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ mode?: string }> };
 
-export async function generateStaticParams() {
-  return (await getBlockRepository().listAllSlugs()).map((slug) => ({ slug }));
-}
-
+// No generateStaticParams: the page reads ?mode, so it renders per request. Listing params made a
+// build with no blocks yet treat it as static, and every block page then failed with a 500.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const block = await getBlockRepository().getBySlug(slug, 'residential');

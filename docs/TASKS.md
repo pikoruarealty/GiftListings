@@ -2,10 +2,15 @@
 
 ## Resume here
 
-**Start here next session:** the enquiries screen is built, for the user to review. Next: "What is
-left" (brochure downloads without developer contacts, real one-time codes, going live). 42 real
+**Start here next session:** "Privacy: DPDP and GDPR" below: plan written, waiting for "go" and four
+choices. The admin screens are on hold. The enquiries screen is built, for the user to review. After that:
+"What is left" (brochure downloads without developer contacts, real one-time codes, going live). 42 real
 listings are in the local database (40 drafts, 2 on the site) and 7 brochure readings wait for review.
-The user parked the step 1 questions and the GitHub push (2026-12-23): don't raise them again for now.
+The user parked the step 1 questions (2026-12-23): don't raise them again for now.
+
+2026-12-25: the code goes to GitHub (pikoruarealty/GiftListings) for a colleague to deploy from
+`docs/deployment.md`. The data handover (`handover/`, not in git) has to reach them privately. Next: the
+admin screens (on hold lifted), then "Privacy: DPDP and GDPR".
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
 `BETTER_AUTH_SECRET` in `.env.local`).
@@ -25,6 +30,123 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Privacy: DPDP and GDPR (asked 2026-12-24; plan waiting for "go")
+
+"see what things we need to make our gift listing platform gdpr and dpdp compliant, include everything like
+cookie policy, consent policy, banners, everything also consents at each step where we take data from user"
+
+**The law** (checked 2026-12-24)
+
+- DPDP Act 2023 (MeitY copy) and Rules 2025 (G.S.R. 846(E), read from dpdpa.com's copy of the Gazette):
+  notice, consent, security, retention and rights apply 18 months after publication, about 13 May 2027.
+  News reports say a cut to 12 months was proposed and not notified. Build it before launch anyway.
+- No small-business exemption seen. Penalties up to ₹250 crore (security), ₹200 crore (breach notice,
+  children), ₹50 crore (anything else).
+- Rule 8(3): keep personal data and processing logs at least one year, even after a delete request. So
+  "delete" means stop using and contacting at once, erase when the year is up.
+- Act s.7(a) lets a broker use what a person volunteers to answer them; marketing beyond that needs consent.
+- GDPR (not re-checked against the text): likely does not apply today, since only +91 numbers are accepted
+  and nothing targets the EU or UK. It would if we market to NRIs there, and then an EU representative and a
+  UK one are needed.
+- Also (not re-checked): TRAI rules for sales calls and messages (DLT, 140 numbers, DND), CERT-In breach
+  report within 6 hours, Meta's WhatsApp opt-in rules.
+
+**What we hold today** (from the code)
+
+- Database: name, phone, email field (not asked), visit time and unit, campaign tags, landing page,
+  referrer, consent record with browser string, one-time code log (2 days), admin sign-ins with IP.
+- Visitor's device (no visitor cookies): saved, recent projects and searches, area unit, verified number
+  (1 year), name and consent; campaign tags and referrer (30 days).
+- Sent outside: OpenStreetMap tiles (IP, from the browser), Photon and the routers (typed place, from our
+  server), WhatsApp or 2Factor (number, code), later the CRM. Hosting and backups.
+- Gaps: privacy page is a placeholder; no form links to it; one tick bundles contact with all projects and
+  is required to download; "My enquiries" takes a number with no notice; a different number on the download
+  sheet is not asked to tick; consent time and version are taken from the browser; no way to withdraw, see
+  or delete; no retention, access log, backups, security headers or breach steps.
+
+**P1. Notice and consent at every step** (copy stays in `lib/config/consent.ts`)
+
+- [ ] A short notice on each form: what is taken, why, PIKORUA Realty as the one responsible, how long, and
+      links to the privacy policy and "Your data" (withdraw, rights, complain to the Board).
+- [ ] Download and site visit: required tick "contact me about this request", 18 or over; separate optional
+      tick, never pre-ticked, for other projects and offers. Downloading never depends on the optional one.
+- [ ] Returning visitor: not asked again; one line "You agreed on <date>" with Change. A new number is.
+- [ ] Code step says who sends the code and how. "My enquiries" gets its own notice. Place search says it
+      goes to OpenStreetMap services.
+- [ ] Server stamps the time, refuses an old wording version, records each purpose; every wording version is
+      kept (needs a migration).
+
+**P2. Cookie and storage banner**
+
+- [ ] Banner with Accept, Reject and Choose, equal weight, nothing optional stored before a choice. Needed
+      today only for campaign tracking; analytics and Google Maps go behind it later.
+- [ ] "Cookie settings" link in the footer and menu to change the choice; "Clear data on this device".
+
+**P3. Policies and pages** (drafts by us, reviewed by a lawyer)
+
+- [ ] Privacy policy: the list above, purposes, who receives it, where it is stored, retention, rights,
+      children, how to complain, contact person, date and version.
+- [ ] Cookie and storage policy (each item: name, purpose, how long); consent policy; terms.
+- [ ] Contact person for privacy and grievances published (Rule 9), with the response time (90 days at most
+      under DPDP, one month under GDPR).
+- [ ] Notice and consent wording in English, Hindi and Gujarati.
+
+**P4. Rights**
+
+- [ ] "Your data" page: confirm the number by code, then see, correct, download, delete, withdraw, name a
+      nominee, or raise a grievance. Withdrawing is as easy as agreeing.
+- [ ] Admin "Privacy requests" with due dates; export and erase a person; a do-not-contact list that enquiry
+      screens and the CRM feed respect (opt-out and erasure are already in the CRM brief).
+
+**P5. Behind the site**
+
+- [ ] Retention job: erase leads after the agreed period, never under a year; keep the consent proof.
+- [ ] Access log of who viewed or exported leads, one-year logs, encrypted backups, security headers,
+      HTTPS-only, encrypted database disk (Rule 6).
+- [ ] Breach steps written: Board without delay and in detail within 72 hours, each person without delay,
+      CERT-In in 6 hours.
+- [ ] Contracts with every processor (hosting, WhatsApp or SMS, CRM); a record of what is processed and why.
+- [ ] Staff notice for admin users; wording for calls, WhatsApp chats and in-person visits.
+
+**To decide** (recommendation first)
+
+- Two ticks as in P1 (changes "one tick covers everything"); or keep one.
+- Keep campaign tracking with a banner; or drop it, so no banner is needed yet.
+- Erase leads 2 years after last contact; or another period (1 year at least).
+- Build to the stricter of DPDP and GDPR now, representatives only if we market to the EU or UK; or DPDP only.
+
+**From you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
+whether NRIs in the EU or UK will be targeted, and a lawyer to review.
+
+**For the lawyer:** DPDP wording and languages (are all 22 needed?); Rule 8(3) against a GDPR delete request;
+the MeitY corrigendum of 16 Dec 2025; age check; OpenStreetMap tiles without consent; TRAI rules for calling
+leads; whether forwarding enquiries needs a RERA agent number.
+
+### Admin screens not built (asked 2026-12-25: "start with the remaining work of admin panel")
+
+"Editing FAQs, payment plans, towers and nearby places. Choosing which projects are featured on the Home
+page." Use Astryx for the UI. No schema change needed.
+
+Phase A, three new tabs on a project:
+
+- [ ] A1. FAQs: add, edit, remove, order.
+- [ ] A2. Towers: name, floors, units, available (behind the code), status, progress, expected date, order.
+- [ ] A3. Payment plan: name, type, "as of" date, source, notes; steps as rows (percent, milestone, note)
+      with a running total that must reach 100 to save. One plan belongs to one project.
+
+Phase B:
+
+- [ ] B1. Nearby places tab: search a place by name; distance and time by road on OpenStreetMap, never
+      typed. Metro and landmark stay automatic and are shown read-only.
+- [ ] B2. "Home page" screen in the side menu: Residential and Commercial lists of featured projects, drag
+      to reorder, add from published ones. Empty list: the banner keeps showing published projects.
+
+To decide (recommendation first):
+
+- Added places: by car, and the site says "by car"; or walking like the metro.
+- Featured: no start and end dates; or with dates.
+- FAQ answers and plan notes: refuse "freehold", stamp duty, GST, yield and appreciation; or no check.
 
 ### Get the 39 listings in (asked 2026-12-24; plan waiting for "go")
 
@@ -71,9 +193,9 @@ Needed from the user (before launch):
 - [ ] "the enquiries screen should be in sync with the crm" (user, 2026-12-24): with 3A-3, leads go to
       the CRM and its statuses come back. Then show those and drop the interim New / Contacted / Closed.
 - [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
-- [ ] Legal and consent wording reviewed (say that maps load from OpenStreetMap, and place search goes
-      to Photon); RERA agent number; support email and social links; real
-      visiting hours.
+- [ ] Legal and consent wording reviewed (see "Privacy: DPDP and GDPR"); RERA agent number; support
+      email and social links; real visiting hours.
+- [x] Deployment guide and data handover for a colleague (`docs/deployment.md`, 2026-12-25).
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
 - [ ] A downloadable brochure per project with no developer phone or email.
 - [ ] Found missing on 2026-12-24: security headers (none are set), deploy and backup scripts, and a
@@ -95,7 +217,7 @@ site's address.
 
 **D. Admin, not built**
 
-- [ ] Editing FAQs, payment plans, towers, nearby places and which projects are featured.
+- [ ] Editing FAQs, payment plans, towers, nearby places and which projects are featured: planned above.
 - [ ] A way to make a clean copy of a developer's brochure for download.
 
 **E. Later**
@@ -263,6 +385,12 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-25
+
+- A colleague can deploy from the repo: `docs/deployment.md`, `README.md`, and a data handover bundle.
+  Rehearsed on an empty database: restore, build, all 31 sitemap pages answer.
+- Fixed: block pages failed on a site built before it had any blocks.
 
 ### 2026-12-24
 
