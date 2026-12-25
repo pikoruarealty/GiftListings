@@ -27,6 +27,7 @@ import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
 import { TowerTab } from '@/components/admin/tower-tab';
 import { FilesTab } from '@/components/admin/files-tab';
+import { PhotosTab } from '@/components/admin/photos-tab';
 import { UnitTab } from '@/components/admin/unit-tab';
 import {
   addReraAction,
@@ -80,11 +81,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const published = p.publishStatus === 'published';
   const chosen = new Set(found.amenities.flatMap((a) => (a.amenityId ? [a.amenityId] : [])));
   const plans = media.filter((m) => m.kind === 'floor_plan');
+  const documents = media.filter((m) => m.kind === 'brochure' || m.kind === 'price_sheet');
+  const pictures = media.filter((m) => !documents.includes(m));
+  const brochure = documents.find((m) => m.kind === 'brochure' && m.url?.endsWith('.pdf'));
   const metro = found.nearby.find((n) => n.category === 'metro');
 
   const tabs = [
     { value: 'basics', label: 'Basics' },
     { value: 'description', label: 'Description' },
+    { value: 'photos', label: 'Photos', count: pictures.length },
     { value: 'details', label: 'Details' },
     { value: 'location', label: 'Location' },
     { value: 'nearby', label: 'Nearby', count: found.nearby.length },
@@ -94,7 +99,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'amenities', label: 'Amenities' },
     { value: 'payment', label: 'Payment', count: parts.plans.length },
     { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
-    { value: 'files', label: 'Files', count: media.length },
+    { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
@@ -379,14 +384,21 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
           </Block>
         ) : null}
 
-        {tab === 'files' ? (
-          <FilesTab projectId={p.id} files={media} units={configurations} />
+        {tab === 'photos' ? (
+          <PhotosTab
+            projectId={p.id}
+            pictures={pictures}
+            units={configurations}
+            brochureId={brochure?.id}
+          />
         ) : null}
+
+        {tab === 'files' ? <FilesTab projectId={p.id} files={documents} /> : null}
 
         {tab === 'floors' ? (
           <Block title="Plan of each floor group">
             {plans.length ? null : (
-              <Words>Add floor plans under Files first, then choose them here.</Words>
+              <Words>Add floor plans under Photos first, then choose them here.</Words>
             )}
             {floorGroups.map((g) => (
               <ActionForm

@@ -324,7 +324,7 @@ export async function addMedia(values: MediaInsert) {
 export async function updateMedia(
   projectId: string,
   mediaId: string,
-  values: { title: string; sort: number; isArtistImpression: boolean },
+  values: { title: string; sort: number; isArtistImpression: boolean; category?: string | null },
 ) {
   await db()
     .update(t.media)

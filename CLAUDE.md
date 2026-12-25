@@ -167,3 +167,6 @@ public/placeholders/ clearly marked placeholder images
 - Brochure pictures (user, 2026-12-25: "right photos in right place, right property"): only from that
   building's own brochure, never stock-looking interiors; a floor plan goes on a unit type only when the
   carpet areas agree closely. After any bulk load, check the stored records, not the input lists.
+- Photos and documents are separate tabs in the admin (user, 2026-12-25). Pictures are grouped by
+  `lib/gallery`, the same as the public gallery: a stored category must be one it knows, so after any bulk
+  load look at the public gallery. New admin screens start from an Astryx template (`astryx build`).

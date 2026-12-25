@@ -221,7 +221,7 @@ media   (photos, plans, brochure)
                    construction_update
   category         text: elevation, aerial,
                    entrance, interiors,
-                   amenities, site_plan
+                   amenities, lobby, site_plan
   url, title, alt_text, sort
   access_tier      enum: open, otp
   is_artist_impression  bool

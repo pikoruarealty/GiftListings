@@ -166,39 +166,71 @@ export function Records<T extends { id: string }>({
         )}
       </VStack>
 
-      <Dialog
-        isOpen={editing !== null}
-        onOpenChange={(o) => !o && close()}
+      <RecordDialogs
         width={width}
-        maxHeight="88dvh"
-        purpose="form"
-      >
-        {editing !== null ? (
-          <Layout
-            header={
-              <DialogHeader
-                title={open ? `Edit ${nameOf(open)}` : addLabel}
-                onOpenChange={close}
-                hasDivider
-              />
-            }
-            content={<LayoutContent>{form(open, close)}</LayoutContent>}
-          />
-        ) : null}
-      </Dialog>
-
-      <AlertDialog
-        isOpen={!!leaving}
-        onOpenChange={(o) => !o && setLeaving(null)}
-        title={leaving ? `Remove ${nameOf(leaving)}?` : 'Remove'}
-        description="It is taken off the project at once. This cannot be undone."
-        actionLabel="Remove"
-        onAction={() => {
+        editing={editing}
+        title={open ? `Edit ${nameOf(open)}` : addLabel}
+        onClose={close}
+        form={() => form(open, close)}
+        leaving={leaving ? nameOf(leaving) : null}
+        onKeep={() => setLeaving(null)}
+        onRemove={() => {
           const id = leaving!.id;
           setLeaving(null);
           act(() => remove(id));
         }}
       />
     </Card>
+  );
+}
+
+/** The dialog that adds or changes a record, and the question asked before removing one. */
+export function RecordDialogs({
+  editing,
+  title,
+  form,
+  onClose,
+  leaving,
+  onKeep,
+  onRemove,
+  width = 720,
+}: {
+  /** null: closed. */
+  editing: string | null;
+  title: string;
+  form: () => React.ReactNode;
+  onClose: () => void;
+  /** The name of what is about to be removed, or null. */
+  leaving: string | null;
+  onKeep: () => void;
+  onRemove: () => void;
+  width?: number;
+}) {
+  return (
+    <>
+      <Dialog
+        isOpen={editing !== null}
+        onOpenChange={(o) => !o && onClose()}
+        width={width}
+        maxHeight="88dvh"
+        purpose="form"
+      >
+        {editing !== null ? (
+          <Layout
+            header={<DialogHeader title={title} onOpenChange={onClose} hasDivider />}
+            content={<LayoutContent>{form()}</LayoutContent>}
+          />
+        ) : null}
+      </Dialog>
+
+      <AlertDialog
+        isOpen={leaving !== null}
+        onOpenChange={(o) => !o && onKeep()}
+        title={leaving === null ? 'Remove' : `Remove ${leaving}?`}
+        description="It is taken off the project at once. This cannot be undone."
+        actionLabel="Remove"
+        onAction={onRemove}
+      />
+    </>
   );
 }

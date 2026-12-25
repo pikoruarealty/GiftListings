@@ -246,7 +246,10 @@ async function addFile(
     altText: `${title}: ${found.project.name}`,
     accessTier: gated ? 'otp' : 'open',
     isArtistImpression: form.get('artist') === 'on',
-    sort: int(form, 'sort', 'Order') ?? 0,
+    // With no order given it goes last, so a new picture never takes over as the cover.
+    sort:
+      int(form, 'sort', 'Order') ??
+      1 + Math.max(0, ...found.media.filter((m) => m.kind === kind).map((m) => m.sort)),
     ...saved,
   });
 }
@@ -299,6 +302,8 @@ export async function saveMediaAction(
       title: need(form, 'title', 'Title', 80),
       sort: int(form, 'sort', 'Order') ?? 0,
       isArtistImpression: form.get('artist') === 'on',
+      // Only a photo's form asks for its section; a plan keeps what it has.
+      ...(form.has('category') ? { category: text(form, 'category', 40) } : {}),
     });
   });
 }

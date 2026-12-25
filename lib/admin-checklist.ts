@@ -54,7 +54,7 @@ export function checklistOf(p: ChecklistInput): ChecklistItem[] {
       'rera',
       true,
     ),
-    item('photos', 'Photos', 'Photos', p.photos > 0, 'files'),
+    item('photos', 'Photos', 'Photos', p.photos > 0, 'photos'),
     item('brochure', 'Brochure', 'A brochure, read or attached', p.brochure, 'files'),
     ...(homes.length
       ? [

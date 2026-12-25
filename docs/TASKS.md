@@ -45,6 +45,11 @@ Needed from the user (before launch):
 - [x] 5. "what other sections can you fill like nearby places": airport, railway station, hospital, university
       and Infocity (by car) on the 31 mapped projects; developer "about" for 30 of 36; facts from developer and
       city websites on 18 drafts without a brochure; towers only where the names could be trusted.
+- [x] 6. "shouldnt the files section and photo gallery be different? ... photos should be sectioned right? plans,
+      interior, exterior", "use /astryx:astryx for the designs": a Photos tab with the public gallery's sections,
+      filters and a large view; Files keeps documents. Fixed: the pictures loaded earlier carried labels the
+      public gallery did not know, so all sat under "More photos".
+- [ ] From the user: add brochure pictures to the two projects on the site too (Dream Heights, Regalia)?
 - [ ] From the user: may bedrooms be filled where the brochure's sizes only roughly match GujRERA's (Vida by
       order, Reva by ratio, Prana, Presente penthouses)? Left empty until then.
 - [ ] Get each developer's permission before publishing their brochure pictures. FlexOne's brochure says
@@ -394,6 +399,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - 18 drafts have pictures and floor plans from their own brochures; every project has 3 questions; mapped
   projects list the airport, station, hospital, university and Infocity.
 - Fixed: the far places zoomed the project map out until its labels overlapped.
+- Photos have their own admin tab, in sections; the public gallery now sorts them the same way.
 - Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
 - Fixed: copying a brochure reading into a project failed when a unit type was already listed.
 - Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.

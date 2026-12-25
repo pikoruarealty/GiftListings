@@ -1,28 +1,44 @@
 import type { MediaItem } from '@/data/types';
 import { formatDate } from '@/lib/format';
 
-/** How the gallery page groups a project's pictures. Plans are kept apart from photos. */
+/**
+ * How a project's pictures are grouped, on the gallery page and in the admin alike. Plans are
+ * kept apart from photos.
+ */
 
-export interface GalleryGroup {
+export interface GalleryGroup<T = MediaItem> {
   id: string;
   label: string;
   isPlan: boolean;
-  items: MediaItem[];
+  items: T[];
 }
 
 const PHOTO_GROUPS = [
   { id: 'exterior', label: 'Exterior', categories: ['elevation', 'aerial', 'entrance'] },
   { id: 'interiors', label: 'Interiors', categories: ['interiors'] },
+  { id: 'lobby', label: 'Lobby', categories: ['lobby'] },
   { id: 'amenities', label: 'Amenities', categories: ['amenities'] },
 ];
 
 const KNOWN = new Set(PHOTO_GROUPS.flatMap((g) => g.categories));
 
+/** The sections a photo can be put in: the category stored, and what it is called. */
+export const PHOTO_SECTIONS = PHOTO_GROUPS.map((g) => ({
+  value: g.categories[0]!,
+  label: g.label,
+}));
+
+/** The section a stored category falls in, as `PHOTO_SECTIONS` names it. */
+export const sectionOf = (category: string | null) =>
+  PHOTO_GROUPS.find((g) => g.categories.includes(category ?? ''))?.categories[0] ?? null;
+
 /** Only groups that have something to show, in page order. Gated items have no URL. */
-export function galleryGroups(media: MediaItem[]): GalleryGroup[] {
+export function galleryGroups<T extends Pick<MediaItem, 'kind' | 'category' | 'url' | 'sort'>>(
+  media: T[],
+): GalleryGroup<T>[] {
   const open = media.filter((m) => m.url).sort((a, b) => a.sort - b.sort);
   const photos = open.filter((m) => m.kind === 'photo');
-  const groups: GalleryGroup[] = [
+  const groups: GalleryGroup<T>[] = [
     ...PHOTO_GROUPS.map(({ id, label, categories }) => ({
       id,
       label,
