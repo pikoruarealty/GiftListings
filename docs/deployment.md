@@ -26,6 +26,10 @@ Run **one copy** of the app. Uploaded files are on the local disk and the page c
 | SMS provider keys              | Owner               | Without them the site is in test mode (see "Before the public sees it").                  |
 | `OPENROUTER_API_KEY`           | Owner, optional     | Paid. Only for reading brochures with AI in the admin.                                    |
 
+`bun run handover`, on the machine with the data, makes both files. Restore them once: after that the
+server holds the real data and is edited through its own `/admin`. Restoring an older copy over it would
+undo that work and drop its enquiries.
+
 **Do not build a production database from migrations alone.** It has no zones, blocks or amenities, so no
 project can be added. Restore the dump.
 

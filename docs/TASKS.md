@@ -8,7 +8,8 @@ Bakeri Scintilla); 36 pass the publishing rules. After that: "What is left". The
 questions (2026-12-23): don't raise them again for now.
 
 The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
-The data handover (`handover/`, not in git) goes to them privately.
+The data handover (`handover/`, not in git; `bun run handover`) goes to them privately. Once the server
+is filled, it is the master copy.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
 `BETTER_AUTH_SECRET` in `.env.local`).

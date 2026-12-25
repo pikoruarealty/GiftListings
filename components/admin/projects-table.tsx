@@ -25,8 +25,8 @@ export interface ProjectLine extends Record<string, unknown> {
   type: 'residential' | 'commercial' | 'mixed' | 'retail' | 'hospitality';
   typeLabel: string;
   live: boolean;
-  /** Edited since it was last published. */
-  waiting: boolean;
+  /** Parts edited since it was last published: on the site, with a draft waiting. */
+  changed: string[];
   brochure: 'attached' | 'review' | 'none';
   done: number;
   total: number;
@@ -43,8 +43,10 @@ const BROCHURE = {
   none: { label: 'Needed', variant: 'error' },
 } as const;
 
+const waiting = (p: ProjectLine) => p.changed.length > 0;
+
 const stateOf = (p: ProjectLine) =>
-  p.waiting
+  waiting(p)
     ? ({ label: 'Changes waiting', variant: 'accent' } as const)
     : p.live
       ? ({ label: 'On the site', variant: 'success' } as const)
@@ -53,9 +55,9 @@ const stateOf = (p: ProjectLine) =>
 /** The lists a person works through, each a tab with its count. */
 const VIEWS = [
   { value: 'all', label: 'All', is: () => true },
-  { value: 'drafts', label: 'Drafts', is: (p: ProjectLine) => !p.live },
+  // A published project with unpublished edits has a draft too.
+  { value: 'drafts', label: 'Drafts', is: (p: ProjectLine) => !p.live || waiting(p) },
   { value: 'live', label: 'On the site', is: (p: ProjectLine) => p.live },
-  { value: 'waiting', label: 'Changes waiting', is: (p: ProjectLine) => p.waiting },
   { value: 'review', label: 'Brochure to review', is: (p: ProjectLine) => p.brochure === 'review' },
   { value: 'brochure', label: 'No brochure', is: (p: ProjectLine) => p.brochure === 'none' },
   { value: 'photos', label: 'No photos', is: (p: ProjectLine) => p.missing.includes('Photos') },
@@ -98,8 +100,13 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
         (type === 'all' || p.type === type) &&
         (!q || `${p.name} ${p.developer} block ${p.blockNo}`.toLowerCase().includes(q)),
     )
-    // Nearest to finished first: the quickest ones to publish.
-    .sort((a, b) => b.done / b.total - a.done / a.total || a.name.localeCompare(b.name))
+    // Unpublished changes first, then nearest to finished: the quickest ones to publish.
+    .sort(
+      (a, b) =>
+        Number(waiting(b)) - Number(waiting(a)) ||
+        b.done / b.total - a.done / a.total ||
+        a.name.localeCompare(b.name),
+    )
     .map((p, i) => ({ ...p, no: i + 1 }));
   const empty = <EmptyState title="No projects match" />;
 
@@ -149,7 +156,11 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
               <ListItem
                 key={p.id}
                 label={p.name}
-                description={`${p.typeLabel} · Block ${p.blockNo} · ${p.done} of ${p.total} filled in`}
+                description={
+                  waiting(p)
+                    ? `Not published yet: ${p.changed.join(', ')}`
+                    : `${p.typeLabel} · Block ${p.blockNo} · ${p.done} of ${p.total} filled in`
+                }
                 href={`/admin/projects/${p.id}`}
                 startContent={<Text color="secondary">{p.no}</Text>}
                 endContent={<Status of={stateOf(p)} />}
@@ -187,6 +198,17 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
               ),
             },
             {
+              key: 'live',
+              header: 'Status',
+              width: proportional(1.5, { minWidth: 170 }),
+              renderCell: (p: Row) => (
+                <VStack gap={0}>
+                  <Status of={stateOf(p)} />
+                  {waiting(p) ? <Text type="supporting">{p.changed.join(', ')}</Text> : null}
+                </VStack>
+              ),
+            },
+            {
               key: 'type',
               header: 'Type',
               width: proportional(1, { minWidth: 110 }),
@@ -201,7 +223,7 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
             {
               key: 'missing',
               header: 'Still missing',
-              width: proportional(2, { minWidth: 160 }),
+              width: proportional(1.5, { minWidth: 150 }),
               renderCell: (p: Row) => (
                 <Text color="secondary">{p.missing.length ? p.missing.join(', ') : 'Nothing'}</Text>
               ),
@@ -211,12 +233,6 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
               header: 'Brochure',
               width: proportional(1, { minWidth: 120 }),
               renderCell: (p: Row) => <Status of={BROCHURE[p.brochure]} />,
-            },
-            {
-              key: 'live',
-              header: 'Status',
-              width: proportional(1, { minWidth: 160 }),
-              renderCell: (p: Row) => <Status of={stateOf(p)} />,
             },
           ]}
         />
