@@ -2,7 +2,10 @@
  * Needs a running, seeded database: `bun run db:up && bun run db:migrate && bun run db:seed`,
  * then `bun run test:db`. Skipped by the plain `bun run test`.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { eq, like } from 'drizzle-orm';
+import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { createBlockRepository } from '../catalog/block-repository';
 import { createCommuteService } from '../catalog/commute-service';
@@ -15,6 +18,7 @@ import { getDb } from './client';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import { keepLive } from './live';
 import {
   applyRetention,
   erasePerson,
@@ -39,6 +43,7 @@ import {
 } from './project-parts';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
+import { MEDIA_DIR, removeUpload, savePicture } from '../../lib/uploads';
 
 // The admin's data functions refuse to load outside a server without this.
 vi.mock('server-only', () => ({}));
@@ -281,8 +286,11 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
 describe.skipIf(!process.env.DATABASE_URL)('what the admin adds to a project', () => {
   const projectId = seedUuid('prj-skyline');
   const slug = 'aurelia-skyline-residences';
-  const page = async () =>
-    (await createProjectRepository(loadDbCatalog, isValidMockToken).getBySlug(slug))!;
+  // As the site shows it once the changes are published.
+  const page = async () => {
+    await keepLive(projectId);
+    return (await createProjectRepository(loadDbCatalog, isValidMockToken).getBySlug(slug))!;
+  };
 
   it('orders FAQs as set and removes them', async () => {
     const before = (await listParts(projectId)).faqs.map((f) => f.question);
@@ -388,6 +396,81 @@ describe.skipIf(!process.env.DATABASE_URL)('what the admin adds to a project', (
     await setFeatured('residential', []);
     expect(await ids('residential')).toEqual([]);
     await setFeatured('residential', home);
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('a published project being edited', () => {
+  const projectId = seedUuid('prj-skyline');
+  const site = async () => {
+    const catalog = await loadDbCatalog();
+    return {
+      overview: catalog.projects.find((p) => p.id === projectId)?.overview,
+      questions: catalog.faqs.filter((f) => f.projectId === projectId).map((f) => f.question),
+      pictures: catalog.media.filter((m) => m.projectId === projectId).map((m) => m.url),
+    };
+  };
+  const setOverview = (overview: string) =>
+    getDb().db.update(t.projects).set({ overview }).where(eq(t.projects.id, projectId));
+
+  it('keeps the published version on the site until it is published again', async () => {
+    const { pendingChanges, setPublished } = await import('../admin/projects');
+    const changed = async () => (await pendingChanges([projectId])).get(projectId);
+    await keepLive(projectId);
+    const before = await site();
+    expect(await changed()).toEqual([]);
+    try {
+      await setOverview('Edited, not yet published.');
+      await saveFaq(projectId, null, { question: 'Draft only?', answer: 'Yes.' });
+      expect(await site()).toEqual(before);
+      expect(await changed()).toEqual(['Description', 'FAQs']);
+
+      await setPublished(projectId, true);
+      expect((await site()).overview).toBe('Edited, not yet published.');
+      expect((await site()).questions).toContain('Draft only?');
+      expect(await changed()).toEqual([]);
+
+      await setPublished(projectId, false);
+      expect((await site()).overview).toBeUndefined();
+      expect(await changed()).toBeUndefined();
+    } finally {
+      await setOverview(before.overview!);
+      const added = (await listParts(projectId)).faqs.find((f) => f.question === 'Draft only?');
+      if (added) await deleteFaq(projectId, added.id);
+      await setPublished(projectId, true);
+    }
+  });
+
+  it('keeps a removed picture’s file while the site still shows it', async () => {
+    const { addMedia, deleteMedia, setPublished } = await import('../admin/projects');
+    const saved = await savePicture(
+      await sharp({ create: { width: 8, height: 8, channels: 3, background: '#000' } })
+        .png()
+        .toBuffer(),
+      'test-picture',
+    );
+    const file = join(MEDIA_DIR, saved.url.split('/').pop()!);
+    const id = await addMedia({
+      projectId,
+      kind: 'photo',
+      title: 'Test picture',
+      altText: 'Test picture',
+      accessTier: 'open',
+      isArtistImpression: false,
+      sort: 99,
+      ...saved,
+    });
+    try {
+      await setPublished(projectId, true);
+      await deleteMedia(projectId, id);
+      expect((await site()).pictures).toContain(saved.url);
+      expect(existsSync(file)).toBe(true);
+
+      await setPublished(projectId, true);
+      expect((await site()).pictures).not.toContain(saved.url);
+      expect(existsSync(file)).toBe(false);
+    } finally {
+      await removeUpload(saved.url);
+    }
   });
 });
 

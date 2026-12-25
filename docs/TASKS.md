@@ -30,6 +30,26 @@ Needed from the user (before launch):
 
 ## Open
 
+### Published projects keep their live version while edited (asked 2026-12-25)
+
+"whenever some changes are made to the published project, its current version should stay live until its
+current draft is published, just like propcompare, so do that, and add photos to dream heights and regalia"
+
+- [x] 1. Publishing keeps a copy (`project_live`); the site shows the copy, the admin edits the draft.
+- [x] 2. The admin says when changes are waiting and which parts changed, with "Publish changes".
+- [x] 3. A removed file stays until the change that removes it is published.
+- [x] 4. Pictures from their brochures for Dream Heights and Regalia, added as changes: the user publishes
+      them. Regalia's floors 16, 19 and 25-29 have no plan (the drawing shows fewer offices than GujRERA).
+
+### Details, brochures and pictures for the drafts without them (asked 2026-12-25)
+
+"for the properties which we dont have brochures for, try finding current and accurate details from its
+website ... if available, then download it and then use them, otherwise try to find its website for details and
+photos and make sure you are scraping correct info ... spawn agents to do this in background"
+
+- [ ] 1. Four agents, one per group of developers, on the 23 drafts without a brochure, and Prana.
+- [ ] 2. Check what they found (right building, right picture), then add it to the drafts.
+
 ### Better admin tables, amenity icons and fuller drafts (asked 2026-12-25; built, to review)
 
 - [x] 1. "what a pathetic ui for these unit types, improve it /astryx:astryx , same for towers, and file uploads
@@ -49,7 +69,6 @@ Needed from the user (before launch):
       interior, exterior", "use /astryx:astryx for the designs": a Photos tab with the public gallery's sections,
       filters and a large view; Files keeps documents. Fixed: the pictures loaded earlier carried labels the
       public gallery did not know, so all sat under "More photos".
-- [ ] From the user: add brochure pictures to the two projects on the site too (Dream Heights, Regalia)?
 - [ ] From the user: may bedrooms be filled where the brochure's sizes only roughly match GujRERA's (Vida by
       order, Reva by ratio, Prana, Presente penthouses)? Left empty until then.
 - [ ] Get each developer's permission before publishing their brochure pictures. FlexOne's brochure says

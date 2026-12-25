@@ -25,6 +25,8 @@ export interface ProjectLine extends Record<string, unknown> {
   type: 'residential' | 'commercial' | 'mixed' | 'retail' | 'hospitality';
   typeLabel: string;
   live: boolean;
+  /** Edited since it was last published. */
+  waiting: boolean;
   brochure: 'attached' | 'review' | 'none';
   done: number;
   total: number;
@@ -41,16 +43,19 @@ const BROCHURE = {
   none: { label: 'Needed', variant: 'error' },
 } as const;
 
-const LIVE = {
-  true: { label: 'On the site', variant: 'success' },
-  false: { label: 'Draft', variant: 'warning' },
-} as const;
+const stateOf = (p: ProjectLine) =>
+  p.waiting
+    ? ({ label: 'Changes waiting', variant: 'accent' } as const)
+    : p.live
+      ? ({ label: 'On the site', variant: 'success' } as const)
+      : ({ label: 'Draft', variant: 'warning' } as const);
 
 /** The lists a person works through, each a tab with its count. */
 const VIEWS = [
   { value: 'all', label: 'All', is: () => true },
   { value: 'drafts', label: 'Drafts', is: (p: ProjectLine) => !p.live },
   { value: 'live', label: 'On the site', is: (p: ProjectLine) => p.live },
+  { value: 'waiting', label: 'Changes waiting', is: (p: ProjectLine) => p.waiting },
   { value: 'review', label: 'Brochure to review', is: (p: ProjectLine) => p.brochure === 'review' },
   { value: 'brochure', label: 'No brochure', is: (p: ProjectLine) => p.brochure === 'none' },
   { value: 'photos', label: 'No photos', is: (p: ProjectLine) => p.missing.includes('Photos') },
@@ -147,7 +152,7 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
                 description={`${p.typeLabel} · Block ${p.blockNo} · ${p.done} of ${p.total} filled in`}
                 href={`/admin/projects/${p.id}`}
                 startContent={<Text color="secondary">{p.no}</Text>}
-                endContent={<Status of={LIVE[`${p.live}`]} />}
+                endContent={<Status of={stateOf(p)} />}
               />
             ))}
           </List>
@@ -210,8 +215,8 @@ export function ProjectsTable({ projects }: { projects: ProjectLine[] }) {
             {
               key: 'live',
               header: 'Status',
-              width: proportional(1, { minWidth: 120 }),
-              renderCell: (p: Row) => <Status of={LIVE[`${p.live}`]} />,
+              width: proportional(1, { minWidth: 160 }),
+              renderCell: (p: Row) => <Status of={stateOf(p)} />,
             },
           ]}
         />

@@ -69,7 +69,7 @@ docker update --restart unless-stopped gift-listings-db-1   # start again after 
 
 docker compose exec -T db pg_restore -U gift -d gift --no-owner --exit-on-error < handover/gift-catalogue.dump
 tar -xzf handover/gift-files.tar.gz
-bun run db:migrate                     # applies anything newer than the dump
+bun run db:migrate                     # applies anything newer; keeps a copy of what is published
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at least 12 characters' bun run admin:create
 bun run build                          # after the restore, not before: pages are pre-built from the database
 bun run start -H 127.0.0.1 -p 3100     # any free port

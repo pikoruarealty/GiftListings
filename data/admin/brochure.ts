@@ -6,10 +6,10 @@ import { and, eq } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
 import { PRIVATE_DIR } from '@/lib/files';
 import { dropPages, renderPage } from '@/lib/pdf';
-import { removeUpload, savePicture, savePrivatePdf } from '@/lib/uploads';
+import { savePicture, savePrivatePdf } from '@/lib/uploads';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
-import { addMedia, getProject } from './projects';
+import { addMedia, getProject, removeUnused } from './projects';
 
 export async function getBrochure(mediaId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(mediaId)) return null;
@@ -38,7 +38,8 @@ export async function removeBrochurePages(projectId: string, mediaId: string, pa
     .db.update(t.media)
     .set({ url: saved.url })
     .where(and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId)));
-  await removeUpload(media.url);
+  // The version on the site may still offer the old file.
+  await removeUnused(projectId, [media.url]);
 }
 
 export async function picturesFromPages(

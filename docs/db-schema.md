@@ -227,6 +227,15 @@ media   (photos, plans, brochure)
   is_artist_impression  bool
   captured_on      date, nullable
 
+project_live       (what the site shows)
+  project_id       pk, fk
+  data             json: the project and its
+                   rows (units, towers,
+                   files, FAQs, nearby,
+                   payment plans...) as
+                   they were at publish
+  published_at     timestamptz
+
 project_document   (legal docs)
   id
   project_id       fk
@@ -368,6 +377,11 @@ popular searches.
 === RULES ===
 1. Projects from GujRERA start as
    draft. Only published ones show.
+   A published one is read from its
+   project_live copy, so edits wait
+   until they are published. A new
+   column needs a default where the
+   copy is read: old copies lack it.
 2. access_tier = otp is enforced on the
    server. Gated URLs and exact
    units_available are never sent to

@@ -1,5 +1,5 @@
 /**
- * What a project needs before it may go on the site, and what it must keep while there.
+ * What a project needs before it may go on the site, checked each time it is published.
  * Under the RERA Act a project that needs registration may not be advertised for sale without
  * it, so publishing without one takes a stated reason that the rest of the project agrees with.
  */

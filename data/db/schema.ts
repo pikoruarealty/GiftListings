@@ -11,6 +11,7 @@ import {
   date,
   doublePrecision,
   integer,
+  json,
   jsonb,
   numeric,
   pgEnum,
@@ -23,6 +24,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { OtpPurpose, SpecificationGroup } from '../types';
+import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
 export const regZone = pgEnum('reg_zone', ['sez', 'dta', 'unknown']);
@@ -211,6 +213,14 @@ const projectId = () =>
   uuid()
     .notNull()
     .references(() => projects.id, { onDelete: 'cascade' });
+
+/** A published project as the site shows it: taken at publish, replaced at the next one. */
+export const projectLive = pgTable('project_live', {
+  projectId: projectId().primaryKey(),
+  /** `json`, not `jsonb`: the order of keys is kept as it was read. */
+  data: json().$type<LiveCopy>().notNull(),
+  publishedAt: time().notNull().defaultNow(),
+});
 
 export const reraRegistrations = pgTable('rera_registration', {
   id: id(),

@@ -369,7 +369,7 @@ export async function setFloorPlanAction(
 export async function publishAction(id: string, published: boolean) {
   return act(async () => {
     await store.setPublished(id, published);
-    return published ? 'Published: it is on the site now.' : 'Taken off the site.';
+    return published ? 'Published: this version is on the site now.' : 'Taken off the site.';
   });
 }
 

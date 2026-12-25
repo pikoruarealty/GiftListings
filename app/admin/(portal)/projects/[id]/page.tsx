@@ -20,6 +20,7 @@ import {
   OpenLink,
   Page,
   Stack,
+  Waiting,
   WithAside,
   Words,
 } from '@/components/admin/page';
@@ -79,6 +80,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const missing = new Set(review.items.filter((i) => !i.done).map((i) => i.tab));
   const { project: p, block, configurations, rera, media, floorGroups } = found;
   const published = p.publishStatus === 'published';
+  const { pending } = review;
   const chosen = new Set(found.amenities.flatMap((a) => (a.amenityId ? [a.amenityId] : [])));
   const plans = media.filter((m) => m.kind === 'floor_plan');
   const documents = media.filter((m) => m.kind === 'brochure' || m.kind === 'price_sheet');
@@ -113,12 +115,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
       back={{ href: '/admin', label: 'Projects' }}
       status={{
         live: published,
-        label: `${published ? 'On the site' : 'Draft'} · ${block.name}${metro ? ` · ${metro.distanceKm} km to the metro` : ''}`,
+        label: `${!published ? 'Draft' : pending.length ? 'On the site, with changes waiting' : 'On the site'} · ${block.name}${metro ? ` · ${metro.distanceKm} km to the metro` : ''}`,
       }}
       actions={
         <Stack gap={2}>
           {published ? (
             <OpenLink href={`/projects/${p.slug}`} label="See it on the site" newTab />
+          ) : null}
+          {pending.length ? (
+            <ActionForm action={publishAction.bind(null, p.id, true)} submit="Publish changes" />
           ) : null}
           <ActionForm
             action={publishAction.bind(null, p.id, !published)}
@@ -128,6 +133,8 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         </Stack>
       }
     >
+      {pending.length ? <Waiting parts={pending} /> : null}
+
       {review.brochure === 'review' ? (
         <Notice
           title="A brochure has been read for this project"

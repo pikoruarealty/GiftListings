@@ -92,6 +92,13 @@
       "when": 1798178017204,
       "tag": "0012_silky_the_order",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798186951343,
+      "tag": "0013_steep_reavers",
+      "breakpoints": true
     }
   ]
 }
