@@ -2,11 +2,10 @@
 
 ## Resume here
 
-**Start here next session:** waiting for the user's review of the admin tables, the filled drafts, country
-codes, currency and privacy (all built 2026-12-25). After that: "What is left" (brochure downloads without
-developer contacts, real one-time codes, going live). 42 real listings are in the local database (40 drafts,
-2 on the site); 18 now have pictures and floor plans, and all 42 have 3 questions each. The user parked the
-step 1 questions (2026-12-23): don't raise them again for now.
+**Start here next session:** waiting for the user to review the drafts and publish (all built 2026-12-25).
+Dream Heights and Regalia have pictures waiting to be published. 41 of the 42 listings have photos (not
+Bakeri Scintilla); 36 pass the publishing rules. After that: "What is left". The user parked the step 1
+questions (2026-12-23): don't raise them again for now.
 
 The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
 The data handover (`handover/`, not in git) goes to them privately.
@@ -47,8 +46,17 @@ current draft is published, just like propcompare, so do that, and add photos to
 website ... if available, then download it and then use them, otherwise try to find its website for details and
 photos and make sure you are scraping correct info ... spawn agents to do this in background"
 
-- [ ] 1. Four agents, one per group of developers, on the 23 drafts without a brochure, and Prana.
-- [ ] 2. Check what they found (right building, right picture), then add it to the drafts.
+- [x] 1. Four agents, one per group of developers, on the 23 drafts without a brochure, and Prana (Vida too,
+      whose brochure pictures were badly blurred).
+- [x] 2. Checked and added to the drafts; each project's review screen lists the sources and doubts.
+- [ ] Ask for the brochures behind a form: Shilp (Centrica, North Sky, Twin Towers), Savvy (Marina,
+      Pragya-2), Sangath (Accolade), Nila (Prana), Venus.
+- [ ] From the user: may Hiranandani's 676 px lobby photos and GIFT Two's 765 px one be used (below the
+      800 px rule)?
+- [ ] Check before publishing: Curv's zone (developer says SEZ, GIFT City DTA); Marina's promoter (RERA
+      certificate names Savvy ATS Realty LLP); Janaadhar's RERA number; Prana's areas (three sets); Pragya-1
+      marked under construction but the tower is built; Oryx's developer is not confirmed; Prestige is now
+      sold as "Fintech One".
 
 ### Better admin tables, amenity icons and fuller drafts (asked 2026-12-25; built, to review)
 
@@ -419,6 +427,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   projects list the airport, station, hospital, university and Infocity.
 - Fixed: the far places zoomed the project map out until its labels overlapped.
 - Photos have their own admin tab, in sections; the public gallery now sorts them the same way.
+- A published project keeps its live version until its changes are published.
+- Pictures and facts from developers' and GIFT City's websites are on the drafts that had no brochure.
 - Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
 - Fixed: copying a brochure reading into a project failed when a unit type was already listed.
 - Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.
