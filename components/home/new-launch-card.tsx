@@ -1,4 +1,4 @@
-import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear } from '@/lib/format';
+import { formatMonthYear } from '@/lib/format';
 import { CallLink } from '@/components/project/contact-links';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { ProjectImage } from '@/components/ui/project-image';
@@ -6,6 +6,7 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { SaveButton } from '@/components/ui/save-button';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { unitTypesText } from '@/lib/project';
+import { MoneyRange } from '@/components/ui/money';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
 
@@ -40,9 +41,7 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
         </ProjectLink>
         <div className="on-dark pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-xs p-md text-on-primary">
           <p className="text-title-md tabular-nums">
-            {project.priceMinInr == null
-              ? PRICE_ON_REQUEST
-              : formatInrRange(project.priceMinInr, project.priceMaxInr)}
+            <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
           </p>
           <div className="flex items-center gap-xs">
             <h3 className="truncate text-title-lg">{project.name}</h3>

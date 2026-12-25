@@ -8,9 +8,12 @@ import { checklistOf } from '@/lib/admin-checklist';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
 import { nearestLandmark, toKm, walkToMetroMetres } from '@/lib/geo/walking';
-import { publishProblems, reraProblem, type ReraFacts } from '@/lib/rules/publish';
+import { isProjectInMode } from '@/lib/rules/mode';
+import { publishProblems, type ReraFacts } from '@/lib/rules/publish';
+import { changedParts, dropLive, keepLive, liveCopies, readWorking } from '../db/live';
 import { removeUpload } from '@/lib/uploads';
 import { getDb } from '../db/client';
+import { deletePlan, listFeaturedSlots, listParts } from '../db/project-parts';
 import * as t from '../db/schema';
 
 const db = () => getDb().db;
@@ -52,6 +55,9 @@ export async function listForReview() {
   ]);
   const of = <T extends { projectId: string | null }>(rows: T[], id: string) =>
     rows.filter((r) => r.projectId === id);
+  const pending = await pendingChanges(
+    projects.filter((r) => r.project.publishStatus === 'published').map((r) => r.project.id),
+  );
 
   return projects.map(({ project: p, developer, blockNo }) => {
     const held = of(units, p.id);
@@ -82,6 +88,8 @@ export async function listForReview() {
       blockNo,
       type: p.projectType,
       status: p.publishStatus,
+      /** Parts changed since it was last published. */
+      pending: pending.get(p.id) ?? [],
       updatedAt: p.updatedAt,
       /** 'review' when a reading is waiting to be copied in. */
       brochure: attached ? ('attached' as const) : read ? ('review' as const) : ('none' as const),
@@ -135,6 +143,10 @@ export async function getProject(id: string) {
 }
 
 export type AdminProject = NonNullable<Awaited<ReturnType<typeof getProject>>>;
+
+/** FAQs, towers and payment plans, for their own tabs. */
+export const getParts = (projectId: string) => listParts(projectId);
+export type { ProjectParts } from '../db/project-parts';
 
 export const listDevelopers = () =>
   db().select().from(t.developers).orderBy(asc(t.developers.name));
@@ -209,24 +221,30 @@ const reraFacts = (found: AdminProject): ReraFacts => ({
   offers: found.configurations.map((c) => c.offerModes),
 });
 
-/** Refuses a change that would leave a project on the site breaking the RERA rule. */
-async function keepPublishable(id: string, change: (now: ReraFacts) => Partial<ReraFacts>) {
-  const found = await getProject(id);
-  if (!found || found.project.publishStatus !== 'published') return;
-  const now = reraFacts(found);
-  const problem = reraProblem({ ...now, ...change(now) });
-  if (problem) {
-    throw new InputError(`This project is on the site: ${problem}. Or take it off the site first.`);
-  }
+/**
+ * For each published project among these: the parts that differ from the version on the site.
+ * An empty list means the site is up to date.
+ */
+export async function pendingChanges(ids: string[]): Promise<Map<string, string[]>> {
+  const live = await liveCopies(ids);
+  const working = await readWorking([...live.keys()]);
+  return new Map(
+    [...live].map(([id, copy]) => [id, changedParts(copy, working.get(id)!)] as const),
+  );
+}
+
+/** Removes those of these files that neither the draft nor the version on the site still uses. */
+export async function removeUnused(projectId: string, urls: (string | null)[]) {
+  const kept = await db()
+    .select({ url: t.media.url })
+    .from(t.media)
+    .where(eq(t.media.projectId, projectId));
+  const live = (await liveCopies([projectId])).get(projectId);
+  const used = new Set([...kept, ...(live?.media ?? [])].map((m) => m.url));
+  for (const url of urls) if (!used.has(url)) await removeUpload(url);
 }
 
 export async function updateProject(id: string, patch: Partial<ProjectInsert>) {
-  if (patch.stage !== undefined || patch.reraExemption !== undefined) {
-    await keepPublishable(id, (now) => ({
-      stage: patch.stage ?? now.stage,
-      exemption: patch.reraExemption === undefined ? now.exemption : patch.reraExemption,
-    }));
-  }
   await db()
     .update(t.projects)
     .set({ ...patch, updatedAt: new Date() })
@@ -238,7 +256,6 @@ export async function saveConfiguration(
   configurationId: string | null,
   values: Omit<ConfigurationInsert, 'id' | 'projectId'>,
 ) {
-  await keepPublishable(projectId, (now) => ({ offers: [...now.offers, values.offerModes ?? []] }));
   if (configurationId) {
     await db()
       .update(t.configurations)
@@ -296,7 +313,6 @@ export async function addRera(values: typeof t.reraRegistrations.$inferInsert) {
 }
 
 export async function deleteRera(projectId: string, reraId: string) {
-  await keepPublishable(projectId, (now) => ({ registrations: now.registrations - 1 }));
   await db()
     .delete(t.reraRegistrations)
     .where(and(eq(t.reraRegistrations.id, reraId), eq(t.reraRegistrations.projectId, projectId)));
@@ -315,6 +331,18 @@ export async function addMedia(values: MediaInsert) {
   return row!.id;
 }
 
+export async function updateMedia(
+  projectId: string,
+  mediaId: string,
+  values: { title: string; sort: number; isArtistImpression: boolean; category?: string | null },
+) {
+  await db()
+    .update(t.media)
+    .set({ ...values, altText: values.title })
+    .where(and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId)));
+  await touch(projectId);
+}
+
 export async function deleteMedia(projectId: string, mediaId: string) {
   const mine = and(eq(t.media.id, mediaId), eq(t.media.projectId, projectId));
   const [row] = await db().select().from(t.media).where(mine);
@@ -328,7 +356,8 @@ export async function deleteMedia(projectId: string, mediaId: string) {
     .set({ floorPlanMediaId: null })
     .where(eq(t.floorGroups.floorPlanMediaId, mediaId));
   await db().delete(t.media).where(mine);
-  await removeUpload(row.url);
+  // The version on the site may still show it: the file goes when that is replaced.
+  await removeUnused(projectId, [row.url]);
   await touch(projectId);
 }
 
@@ -381,7 +410,11 @@ export async function setPublished(id: string, published: boolean) {
     });
     if (problems.length) throw new InputError(`Before publishing: ${problems.join('; ')}.`);
   }
+  const before = (await liveCopies([id])).get(id)?.media.map((m) => m.url) ?? [];
   await updateProject(id, { publishStatus: published ? 'published' : 'draft' });
+  if (published) await keepLive(id);
+  else await dropLive(id);
+  await removeUnused(id, before);
 }
 
 export async function deleteDraft(id: string) {
@@ -390,6 +423,8 @@ export async function deleteDraft(id: string) {
   if (found.project.publishStatus === 'published') {
     throw new InputError('Unpublish the project before deleting it.');
   }
+  // Plans are linked, not owned, so they do not go with the project by themselves.
+  for (const plan of (await listParts(id)).plans) await deletePlan(id, plan.id);
   await db().delete(t.projects).where(eq(t.projects.id, id));
   for (const m of found.media) await removeUpload(m.url);
 }
@@ -407,4 +442,33 @@ export async function saveDeveloper(
     .values({ ...values, slug: await freeSlug(t.developers, values.name) })
     .returning({ id: t.developers.id });
   return row!.id;
+}
+
+/**
+ * For the "Home page" screen: per side, the featured projects in order and the published ones
+ * that could be added.
+ */
+export async function getFeaturedLists() {
+  const [projects, slots] = await Promise.all([listProjects(), listFeaturedSlots()]);
+  const side = (mode: 'residential' | 'commercial') => {
+    const eligible = projects.filter(
+      (p) => p.status === 'published' && isProjectInMode(p.type, mode),
+    );
+    const featured = slots
+      .filter((s) => s.segment === mode || s.segment === 'both')
+      .flatMap((s) => eligible.find((p) => p.id === s.projectId) ?? []);
+    const named = (p: (typeof projects)[number]) => ({
+      id: p.id,
+      name: p.name,
+      developer: p.developer,
+    });
+    return {
+      featured: featured.map(named),
+      others: eligible
+        .filter((p) => !featured.includes(p))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(named),
+    };
+  };
+  return { residential: side('residential'), commercial: side('commercial') };
 }

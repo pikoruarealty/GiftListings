@@ -41,6 +41,7 @@ export default async function AdminHomePage() {
           type: p.type,
           typeLabel: PROJECT_TYPE_LABEL[p.type],
           live: p.status === 'published',
+          changed: p.pending,
           brochure: p.brochure,
           ...progressOf(p.items),
           missing: p.items.filter((i) => !i.done).map((i) => i.short),

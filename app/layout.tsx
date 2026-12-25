@@ -5,6 +5,7 @@ import '@fontsource-variable/open-sans';
 import type { Metadata, Viewport } from 'next';
 import { AppProviders } from '@/components/providers/app-providers';
 import { SITE } from '@/lib/config/site';
+import { getRates } from '@/lib/rates';
 
 // Nothing is pre-built: the footer on every public page reads the database, and the image is built
 // where there is none (docs/deployment.md).
@@ -43,7 +44,8 @@ const PICKER_SCROLLBAR = `
   }
 }`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const rates = await getRates();
   return (
     <html lang="en-IN">
       <body>
@@ -54,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders rates={rates}>{children}</AppProviders>
       </body>
     </html>
   );

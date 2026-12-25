@@ -161,21 +161,6 @@ export function formatUpdatedAgo(
 
 // ------------------------------------------------------------------ misc
 
-/** "+916354359222" -> "+91 63543 59222". Other shapes are returned unchanged. */
-export function formatPhoneDisplay(e164: string): string {
-  const m = /^\+91(\d{5})(\d{5})$/.exec(e164);
-  return m ? `+91 ${m[1]} ${m[2]}` : e164;
-}
-
-/** Ten-digit Indian mobile, no spaces, starting 6-9. */
-export function isValidIndianMobile(digits: string): boolean {
-  return /^[6-9]\d{9}$/.test(digits);
-}
-
-export function toE164India(digits: string): string {
-  return `+91${digits}`;
-}
-
 /** "600 m" under a kilometre, otherwise "2.4 km". */
 export function formatDistanceKm(km: number): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;
@@ -201,12 +186,6 @@ export function formatClock(minutes: number): string {
   const hour = Math.floor(minutes / 60) % 24;
   const min = String(minutes % 60).padStart(2, '0');
   return `${hour % 12 || 12}:${min} ${hour < 12 ? 'am' : 'pm'}`;
-}
-
-/** "+919876543210" as "+91 98765 43210". */
-export function formatIndianMobile(phoneE164: string): string {
-  const digits = phoneE164.slice(-10);
-  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
 
 /** "₹28,000 – ₹48,000 / month" */

@@ -31,3 +31,6 @@ brochures/
 
 # Data handover bundle (database export and uploaded files): sent privately, never committed
 handover/
+
+# Local database copies taken before bulk changes
+backups/

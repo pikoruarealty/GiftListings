@@ -2,8 +2,11 @@
  * Needs a running, seeded database: `bun run db:up && bun run db:migrate && bun run db:seed`,
  * then `bun run test:db`. Skipped by the plain `bun run test`.
  */
-import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { eq, like } from 'drizzle-orm';
+import sharp from 'sharp';
+import { describe, expect, it, vi } from 'vitest';
 import { createBlockRepository } from '../catalog/block-repository';
 import { createCommuteService } from '../catalog/commute-service';
 import { createDeveloperRepository } from '../catalog/developer-repository';
@@ -15,8 +18,35 @@ import { getDb } from './client';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import { keepLive } from './live';
+import {
+  applyRetention,
+  erasePerson,
+  fileRequest,
+  listRequests,
+  monthsAfter,
+  personDataByPhone,
+} from './privacy';
+import {
+  addPlace,
+  deleteFaq,
+  deletePlan,
+  deleteTower,
+  listAddedPlaces,
+  listParts,
+  moveFaq,
+  removePlace,
+  saveFaq,
+  savePlan,
+  saveTower,
+  setFeatured,
+} from './project-parts';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
+import { MEDIA_DIR, removeUpload, savePicture } from '../../lib/uploads';
+
+// The admin's data functions refuse to load outside a server without this.
+vi.mock('server-only', () => ({}));
 
 const repos = (load: typeof loadDbCatalog) => ({
   // Travel times made up from the position alone, so both sources are asked the same thing.
@@ -182,6 +212,7 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
     consent: {
       purpose: 'enquiry' as const,
       consentTextVersion: 'test',
+      language: 'en' as const,
       acceptedAt: new Date().toISOString(),
       pageUrl: '/',
     },
@@ -248,6 +279,362 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
       expect((await mineInAdmin()).map((l) => l.followUp)).toEqual(['contacted', 'new']);
     } finally {
       await db.delete(t.customers).where(mine);
+    }
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('what the admin adds to a project', () => {
+  const projectId = seedUuid('prj-skyline');
+  const slug = 'aurelia-skyline-residences';
+  // As the site shows it once the changes are published.
+  const page = async () => {
+    await keepLive(projectId);
+    return (await createProjectRepository(loadDbCatalog, isValidMockToken).getBySlug(slug))!;
+  };
+
+  it('orders FAQs as set and removes them', async () => {
+    const before = (await listParts(projectId)).faqs.map((f) => f.question);
+    await saveFaq(projectId, null, { question: 'First added?', answer: 'Yes.' });
+    await saveFaq(projectId, null, { question: 'Second added?', answer: 'Yes.' });
+    const added = (await listParts(projectId)).faqs.slice(before.length);
+    await moveFaq(projectId, added[1]!.id, -1);
+    expect((await page()).faqs.map((f) => f.question)).toEqual([
+      ...before,
+      'Second added?',
+      'First added?',
+    ]);
+    for (const faq of added) await deleteFaq(projectId, faq.id);
+    expect((await page()).faqs.map((f) => f.question)).toEqual(before);
+  });
+
+  it('keeps a tower’s available count off the open page, and unit types when it goes', async () => {
+    await saveTower(projectId, null, {
+      name: 'Test tower',
+      floors: 20,
+      unitsTotal: 80,
+      unitsAvailable: 7,
+      constructionStatus: 'under_construction',
+      progressPct: 40,
+      expectedCompletion: '2028-03-01',
+    });
+    const tower = (await listParts(projectId)).towers.find((w) => w.name === 'Test tower')!;
+    const open = (await page()).towers.find((w) => w.id === tower.id)!;
+    expect(open).toMatchObject({ name: 'Test tower', progressPct: 40 });
+    expect(open).not.toHaveProperty('unitsAvailable');
+
+    const { db } = getDb();
+    const [unit] = await db
+      .select()
+      .from(t.configurations)
+      .where(eq(t.configurations.projectId, projectId))
+      .limit(1);
+    await db
+      .update(t.configurations)
+      .set({ towerId: tower.id })
+      .where(eq(t.configurations.id, unit!.id));
+    await deleteTower(projectId, tower.id);
+    const kept = (await page()).configurations.find((c) => c.id === unit!.id)!;
+    expect(kept.towerId).toBeNull();
+    await db
+      .update(t.configurations)
+      .set({ towerId: unit!.towerId })
+      .where(eq(t.configurations.id, unit!.id));
+  });
+
+  it('replaces a plan’s steps together, only on its own project', async () => {
+    const values = { name: 'Test plan', planType: 'other' as const };
+    const steps = [
+      { percent: 10, milestone: 'Booking', dueNote: null },
+      { percent: 90, milestone: 'Possession', dueNote: null },
+    ];
+    expect(await savePlan(projectId, null, values, steps)).toBe(true);
+    const plan = (await listParts(projectId)).plans.find((p) => p.name === 'Test plan')!;
+    await savePlan(projectId, plan.id, values, [
+      { percent: 100, milestone: 'Booking', dueNote: null },
+    ]);
+    const shown = (await page()).paymentPlans.find((p) => p.id === plan.id)!;
+    expect(shown.installments.map((i) => i.percent)).toEqual([100]);
+
+    expect(await savePlan(seedUuid('test-nowhere'), plan.id, values, steps)).toBe(false);
+    await deletePlan(projectId, plan.id);
+    const { db } = getDb();
+    expect(await db.select().from(t.paymentPlans).where(eq(t.paymentPlans.id, plan.id))).toEqual(
+      [],
+    );
+  });
+
+  it('adds a place measured by car and leaves the automatic ones alone', async () => {
+    await addPlace(projectId, {
+      name: 'Test airport',
+      category: 'airport',
+      lat: 23.07,
+      lng: 72.62,
+      distanceKm: 19.4,
+      travelTimeMin: 31,
+    });
+    const place = (await listAddedPlaces(projectId)).find((p) => p.name === 'Test airport')!;
+    expect((await page()).nearbyPlaces.find((p) => p.id === place.id)).toMatchObject({
+      travelTimeMin: 31,
+      distanceSource: 'openstreetmap',
+    });
+    const metro = (await page()).nearbyPlaces.find((p) => p.category === 'metro')!;
+    await removePlace(projectId, metro.id);
+    await removePlace(projectId, place.id);
+    const after = (await page()).nearbyPlaces.map((p) => p.id);
+    expect(after).toContain(metro.id);
+    expect(after).not.toContain(place.id);
+  });
+
+  it('shows the featured projects in the order set, one side at a time', async () => {
+    const repo = createProjectRepository(loadDbCatalog, isValidMockToken);
+    const ids = async (mode: Mode) => (await repo.listFeatured(mode)).map((s) => s.project.id);
+    const [home, office] = [await ids('residential'), await ids('commercial')];
+    const reversed = [...home].reverse();
+    await setFeatured('residential', reversed);
+    expect(await ids('residential')).toEqual(reversed);
+    expect(await ids('commercial')).toEqual(office);
+    await setFeatured('residential', []);
+    expect(await ids('residential')).toEqual([]);
+    await setFeatured('residential', home);
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('a published project being edited', () => {
+  const projectId = seedUuid('prj-skyline');
+  const site = async () => {
+    const catalog = await loadDbCatalog();
+    return {
+      overview: catalog.projects.find((p) => p.id === projectId)?.overview,
+      questions: catalog.faqs.filter((f) => f.projectId === projectId).map((f) => f.question),
+      pictures: catalog.media.filter((m) => m.projectId === projectId).map((m) => m.url),
+    };
+  };
+  const setOverview = (overview: string) =>
+    getDb().db.update(t.projects).set({ overview }).where(eq(t.projects.id, projectId));
+
+  it('keeps the published version on the site until it is published again', async () => {
+    const { pendingChanges, setPublished } = await import('../admin/projects');
+    const changed = async () => (await pendingChanges([projectId])).get(projectId);
+    await keepLive(projectId);
+    const before = await site();
+    expect(await changed()).toEqual([]);
+    try {
+      await setOverview('Edited, not yet published.');
+      await saveFaq(projectId, null, { question: 'Draft only?', answer: 'Yes.' });
+      expect(await site()).toEqual(before);
+      expect(await changed()).toEqual(['Description', 'FAQs']);
+
+      await setPublished(projectId, true);
+      expect((await site()).overview).toBe('Edited, not yet published.');
+      expect((await site()).questions).toContain('Draft only?');
+      expect(await changed()).toEqual([]);
+
+      await setPublished(projectId, false);
+      expect((await site()).overview).toBeUndefined();
+      expect(await changed()).toBeUndefined();
+    } finally {
+      await setOverview(before.overview!);
+      const added = (await listParts(projectId)).faqs.find((f) => f.question === 'Draft only?');
+      if (added) await deleteFaq(projectId, added.id);
+      await setPublished(projectId, true);
+    }
+  });
+
+  it('keeps a removed picture’s file while the site still shows it', async () => {
+    const { addMedia, deleteMedia, setPublished } = await import('../admin/projects');
+    const saved = await savePicture(
+      await sharp({ create: { width: 8, height: 8, channels: 3, background: '#000' } })
+        .png()
+        .toBuffer(),
+      'test-picture',
+    );
+    const file = join(MEDIA_DIR, saved.url.split('/').pop()!);
+    const id = await addMedia({
+      projectId,
+      kind: 'photo',
+      title: 'Test picture',
+      altText: 'Test picture',
+      accessTier: 'open',
+      isArtistImpression: false,
+      sort: 99,
+      ...saved,
+    });
+    try {
+      await setPublished(projectId, true);
+      await deleteMedia(projectId, id);
+      expect((await site()).pictures).toContain(saved.url);
+      expect(existsSync(file)).toBe(true);
+
+      await setPublished(projectId, true);
+      expect((await site()).pictures).not.toContain(saved.url);
+      expect(existsSync(file)).toBe(false);
+    } finally {
+      await removeUpload(saved.url);
+    }
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('privacy', () => {
+  // Kept for these tests; their rows are removed.
+  const phone = '+919000000001';
+  const lead = (marketing?: 'granted' | 'withdrawn') => ({
+    token: issueMockToken(phone, 60_000),
+    projectId: seedUuid('prj-skyline'),
+    projectSlug: 'aurelia-skyline-residences',
+    projectName: 'Aurelia Skyline Residences',
+    configurationIds: [],
+    configurationLabels: [],
+    email: null,
+    kind: 'brochure' as const,
+    name: 'Privacy Test',
+    message: null,
+    consent: {
+      purpose: 'enquiry' as const,
+      consentTextVersion: 'test',
+      language: 'gu' as const,
+      acceptedAt: '1999-01-01T00:00:00Z',
+      pageUrl: '/',
+      marketing,
+    },
+    attribution: {},
+  });
+  const remove = async () => {
+    const { db } = getDb();
+    await db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+    await db.delete(t.customers).where(like(t.customers.phoneE164, 'erased:%'));
+  };
+  const person = async (id: string) =>
+    (await getDb().db.select().from(t.customers).where(eq(t.customers.id, id)))[0]!;
+  const context = { userAgent: 'test', verified: true };
+
+  it('stamps consent on the server and keeps the optional tick apart', async () => {
+    await remove();
+    const store = createDbLeadStore();
+    await store.saveEnquiry(lead('granted'), context);
+    await store.saveEnquiry(lead('withdrawn'), context);
+    const data = (await personDataByPhone(phone))!;
+    expect(data.agreements.every((a) => a.at > '2000' && a.language === 'gu')).toBe(true);
+    const marketing = data.agreements.filter((a) => a.purpose === 'marketing');
+    expect(marketing.map((a) => a.agreed)).toEqual([true, false]);
+    // Asked again nothing: the second lead keeps the time of the first tick.
+    const contact = data.agreements.filter((a) => a.purpose === 'enquiry');
+    expect(contact[1]!.at).toBe(contact[0]!.at);
+    await remove();
+  });
+
+  it('files an unproven request without acting on it', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead(), context);
+    const request = await fileRequest({
+      phoneE164: phone,
+      kind: 'erasure',
+      details: null,
+      verified: false,
+    });
+    expect(request).toMatchObject({ status: 'open', phoneVerified: false });
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(false);
+    await remove();
+  });
+
+  it('stops contact at once, erases only after a year, and keeps the consent proof', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead('granted'), context);
+    await fileRequest({ phoneE164: phone, kind: 'erasure', details: 'please', verified: true });
+    const [listed] = (await listRequests()).filter((r) => r.phone === phone);
+    expect(listed).toMatchObject({ status: 'open', doNotContact: true });
+    const id = listed!.customerId;
+
+    expect(await erasePerson(id)).toBe('early');
+    expect((await applyRetention({ dryRun: true })).erased).toBe(0);
+    const inAYear = monthsAfter(new Date(), 13);
+    expect((await applyRetention({ now: inAYear })).erased).toBe(1);
+
+    expect(await person(id)).toMatchObject({ name: null, email: null, erasedAt: expect.any(Date) });
+    expect((await person(id)).phoneE164).toMatch(/^erased:[0-9a-f]{32}$/);
+    const { db } = getDb();
+    expect(await db.select().from(t.enquiries).where(eq(t.enquiries.customerId, id))).toEqual([]);
+    const proof = await db.select().from(t.consentLog).where(eq(t.consentLog.customerId, id));
+    expect(proof.length).toBeGreaterThan(0);
+    expect(proof.every((c) => c.userAgent === null)).toBe(true);
+    expect(await erasePerson(id, inAYear)).toBe('none');
+    await remove();
+  });
+
+  it('erases at two years without being asked, not before', async () => {
+    await remove();
+    await createDbLeadStore().saveEnquiry(lead(), context);
+    const at = (months: number) =>
+      applyRetention({ now: monthsAfter(new Date(), months), dryRun: true });
+    expect((await at(23)).erased).toBe(0);
+    expect((await at(25)).erased).toBeGreaterThanOrEqual(1);
+    await remove();
+  });
+
+  it('lets a proven person withdraw and be heard from again', async () => {
+    await remove();
+    const store = createDbLeadStore();
+    await store.saveEnquiry(lead('granted'), context);
+    const request = await fileRequest({
+      phoneE164: phone,
+      kind: 'withdraw',
+      details: null,
+      verified: true,
+    });
+    expect(request.status).toBe('done');
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(true);
+    await store.saveEnquiry(lead(), context);
+    expect((await personDataByPhone(phone))!.doNotContact).toBe(false);
+    await remove();
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('copying a brochure reading into a project', () => {
+  it('fills a unit type that is already listed instead of failing or repeating it', async () => {
+    const { applyReading } = await import('../admin/reading');
+    const { db } = getDb();
+    const projectId = seedUuid('prj-skyline');
+    const units = () =>
+      db.select().from(t.configurations).where(eq(t.configurations.projectId, projectId));
+    const before = await units();
+    const home = before.find((c) => c.unitKind === 'apartment')!;
+    const [record] = await db
+      .insert(t.sourceRecords)
+      .values({
+        projectId,
+        source: 'brochure',
+        data: {
+          overview: '',
+          highlights: [],
+          specifications: [],
+          amenities: [],
+          facts: {},
+          units: [
+            {
+              label: 'Type A',
+              unitKind: 'apartment',
+              bedrooms: home.bedrooms,
+              areaSqft: home.carpetAreaSqft,
+              areaMaxSqft: null,
+              superBuiltUpSqft: null,
+              areaBasis: 'carpet',
+              page: 1,
+            },
+          ],
+        },
+      })
+      .returning({ id: t.sourceRecords.id });
+    try {
+      await applyReading(projectId, {
+        overview: false,
+        highlights: false,
+        specifications: false,
+        amenities: false,
+        facts: false,
+        units: [0],
+      });
+      expect(await units()).toHaveLength(before.length);
+    } finally {
+      await db.delete(t.sourceRecords).where(eq(t.sourceRecords.id, record!.id));
     }
   });
 });

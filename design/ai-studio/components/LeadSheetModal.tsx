@@ -124,7 +124,7 @@ export function LeadFormContent({
     downloadTextSummary(
       `${project.slug}-price-sheet.txt`,
       [
-        `GIFT Listings — Indicative Price Sheet`,
+        `GiftCityDekho — Indicative Price Sheet`,
         `Project: ${project.name}`,
         `Location: ${project.block}, ${project.zoneLabel}, GIFT City`,
         `RERA ID: ${project.reraId}`,
@@ -142,7 +142,7 @@ export function LeadFormContent({
     downloadTextSummary(
       `${project.slug}-brochure-summary.txt`,
       [
-        `GIFT Listings — Project Brochure Summary`,
+        `GiftCityDekho — Project Brochure Summary`,
         `Project: ${project.name} by ${project.developerName}`,
         `Possession: ${project.possessionDate}`,
         `Area: ${project.projectArea} · ${project.towersCount} · ${project.floorsCount}`,

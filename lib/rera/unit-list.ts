@@ -30,7 +30,7 @@ export async function gujreraCall(
     method: body === undefined ? 'GET' : 'POST',
     headers: {
       Accept: 'application/json',
-      'User-Agent': 'GiftListings-RERA-Check/1.0',
+      'User-Agent': 'GiftCityDekho-RERA-Check/1.0',
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),

@@ -174,7 +174,7 @@ export function MenuClient() {
         </section>
 
         <p className="text-label-sm text-on-surface-variant text-center pt-xs">
-          GIFT Listings · Data updated 20 Dec 2026
+          GiftCityDekho · Data updated 20 Dec 2026
         </p>
       </div>
 

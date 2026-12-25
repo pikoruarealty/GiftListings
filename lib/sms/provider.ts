@@ -23,6 +23,6 @@ export class SmsProviderError extends Error {
 }
 
 export interface SmsProvider {
-  /** Sends the sign-in code to an E.164 number (`+91XXXXXXXXXX`). */
+  /** Sends the sign-in code to an E.164 number (`+<country code><number>`). */
   sendOtp(input: { to: string; code: string }): Promise<void>;
 }

@@ -1,10 +1,10 @@
 # The server: the app and its database. docker-compose.yml is for development only.
 # Reads .env (GIFT_DB_PASSWORD, optionally APP_IMAGE and APP_PORT) and .env.app (the site's settings).
-name: giftlistings
+name: giftcitydekho-prod
 
 services:
   app:
-    image: ${APP_IMAGE:-giftlistings:local}
+    image: ${APP_IMAGE:-giftcitydekho:local}
     build:
       context: .
       args:

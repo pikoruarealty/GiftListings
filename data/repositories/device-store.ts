@@ -1,3 +1,5 @@
+import type { Language } from '@/lib/config/consent';
+import type { Currency } from '@/lib/money';
 import type { AreaUnit, IsoDateTime, VerificationToken } from '../types';
 
 /** What a visitor has already told us, so no form asks for it twice. */
@@ -7,6 +9,9 @@ export interface Contact {
   consentVersion: string;
   consentAt: IsoDateTime;
   consentPageUrl: string;
+  language: Language;
+  /** The optional tick for other projects and offers. */
+  offers: boolean;
 }
 
 /**
@@ -18,6 +23,8 @@ export interface DeviceSnapshot {
   recentIds: string[];
   recentSearches: string[];
   areaUnit: AreaUnit;
+  /** null until chosen: then the device's time zone suggests one. */
+  currency: Currency | null;
   /** Last verified session, so a visitor is not asked for an OTP on every action. */
   verification: VerificationToken | null;
   contact: Contact | null;
@@ -34,6 +41,7 @@ export interface DeviceStore {
   addRecentSearch(query: string): void;
   clearRecentSearches(): void;
   setAreaUnit(unit: AreaUnit): void;
+  setCurrency(currency: Currency): void;
   setVerification(token: VerificationToken | null): void;
   setContact(contact: Contact | null): void;
 }

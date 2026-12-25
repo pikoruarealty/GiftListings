@@ -35,7 +35,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
         .select()
         .from(t.consentLog)
         .where(inArray(t.consentLog.customerId, people))
-        .orderBy(desc(t.consentLog.acceptedAt))
+        .orderBy(desc(t.consentLog.acceptedAt), desc(t.consentLog.createdAt))
     : [];
 
   /** The latest of each thing this person agreed to. */
@@ -47,6 +47,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
         purpose: c.purpose,
         version: c.consentTextVersion,
         acceptedAt: c.acceptedAt.toISOString(),
+        granted: c.granted,
       });
     }
     return [...latest.values()];
@@ -76,6 +77,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
       referrer: r.referrer ?? undefined,
     },
     consents: agreed(person.id),
+    doNotContact: !!person.doNotContactAt,
   });
 
   const leads: AdminLead[] = [

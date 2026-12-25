@@ -189,7 +189,7 @@ function HomeClientInner({ initialCat }: { initialCat: PropertyCategory }) {
         }`}
       >
         <Link href="/" className="text-headline-md tracking-tight whitespace-nowrap">
-          GIFT Listings
+          GiftCityDekho
         </Link>
         <Link
           href="/my-space"

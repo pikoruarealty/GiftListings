@@ -1,6 +1,6 @@
 # Deployment
 
-How to put GIFT Listings on a server. No deployment has happened yet.
+How to put GiftCityDekho on a server. No deployment has happened yet.
 
 The build, database set-up, data restore and page checks below were rehearsed on 2026-12-25 on a Windows
 machine with Node 24.18 and Bun 1.3.14, against a throwaway database. The Linux-specific parts (systemd,
@@ -26,13 +26,18 @@ Run **one copy** of the app. Uploaded files are on the local disk and the page c
 | SMS provider keys              | Owner               | Without them the site is in test mode (see "Before the public sees it").                  |
 | `OPENROUTER_API_KEY`           | Owner, optional     | Paid. Only for reading brochures with AI in the admin.                                    |
 
+`bun run handover`, on the machine with the data, makes both files. Restore them once: after that the
+server holds the real data and is edited through its own `/admin`. Restoring an older copy over it would
+undo that work and drop its enquiries.
+
 **Do not build a production database from migrations alone.** It has no zones, blocks or amenities, so no
 project can be added. Restore the dump.
 
 ## Server requirements
 
 Linux, Node 24, Bun 1.3.14, Docker with Compose, git, and a reverse proxy that does HTTPS. Outbound HTTPS is
-needed (OpenStreetMap place search and routing, GujRERA imports, the SMS provider). Memory and disk needs
+needed (OpenStreetMap place search and routing, GujRERA imports, the SMS provider, and the day's exchange
+rates from `open.er-api.com`; without that last one prices simply show in rupees). Memory and disk needs
 have not been measured; the repository and its dependencies are the bulk of the disk use.
 
 ## Environment
@@ -46,7 +51,7 @@ Two files in the app folder, neither in git:
 | Variable               | Production value                                                                                      |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL` | `https://your-domain`. Baked in at build time: rebuild after changing it.                             |
-| `DATABASE_URL`         | `postgres://gift:<password>@127.0.0.1:5434/gift`. Needed to build and to run.                         |
+| `DATABASE_URL`         | `postgres://gift:<password>@127.0.0.1:5434/gift`. Needed to run; the build reads no data.             |
 | `BETTER_AUTH_SECRET`   | 32+ random characters (`openssl rand -hex 32`). Changing it later breaks every admin's authenticator. |
 | `BETTER_AUTH_URL`      | The same as the site URL, exactly.                                                                    |
 | `SESSION_SECRET`       | 32+ random characters. Required once a real SMS provider is set.                                      |
@@ -58,17 +63,17 @@ Use hex passwords, so nothing in `DATABASE_URL` needs URL encoding.
 ## First deploy
 
 ```bash
-git clone https://github.com/pikoruarealty/GiftListings.git /srv/giftlistings
-cd /srv/giftlistings
+git clone https://github.com/pikoruarealty/GiftListings.git /srv/giftcitydekho
+cd /srv/giftcitydekho
 # copy the two handover files into ./handover/, and create .env and .env.local (above)
 
 bun install --frozen-lockfile          # not --production: the build and migrations use dev tools
 docker compose up -d --wait db
-docker update --restart unless-stopped gift-listings-db-1   # start again after a reboot
+docker update --restart unless-stopped giftcitydekho-db-1   # start again after a reboot
 
 docker compose exec -T db pg_restore -U gift -d gift --no-owner --exit-on-error < handover/gift-catalogue.dump
 tar -xzf handover/gift-files.tar.gz
-bun run db:migrate                     # applies anything newer than the dump
+bun run db:migrate                     # applies anything newer; keeps a copy of what is published
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at least 12 characters' bun run admin:create
 bun run build                          # reads no data: pages are rendered when visited
 bun run start -H 127.0.0.1 -p 3100     # any free port
@@ -80,17 +85,17 @@ backup codes.
 
 ## Keep it running
 
-`/etc/systemd/system/giftlistings.service` (adjust the user and the path to `bun`):
+`/etc/systemd/system/giftcitydekho.service` (adjust the user and the path to `bun`):
 
 ```ini
 [Unit]
-Description=GIFT Listings
+Description=GiftCityDekho
 After=network-online.target docker.service
 Wants=network-online.target
 
 [Service]
-User=giftlistings
-WorkingDirectory=/srv/giftlistings
+User=giftcitydekho
+WorkingDirectory=/srv/giftcitydekho
 ExecStart=/usr/local/bin/bun run start -H 127.0.0.1 -p 3100
 Environment=NODE_ENV=production
 Restart=always
@@ -125,27 +130,51 @@ There is a short outage while it builds: building into `.next` under a running s
 
 ```bash
 # back up first (below)
-sudo systemctl stop giftlistings
+sudo systemctl stop giftcitydekho
 git pull
 bun install --frozen-lockfile
 bun run db:migrate
 bun run build
-sudo systemctl start giftlistings
+sudo systemctl start giftcitydekho
 ```
 
 Migrations only go forward. To go back after one has run, restore the backup taken before it.
 
-## Backups
-
-Nothing is set up. At the least, run this nightly and copy the result **off the server**:
+**A server set up before 2026-12-25** ran under the project's earlier name, `gift-listings`, and its data
+sits in that volume. Copy it once, before `docker compose up` on the newer code, or the site comes up
+empty:
 
 ```bash
-docker compose exec -T db pg_dump -U gift -d gift -Fc > backup-$(date +%F).dump
-tar -czf backup-files-$(date +%F).tar.gz uploads private-files
+docker compose -p gift-listings down
+docker volume create giftcitydekho_db-data
+docker run --rm -v gift-listings_db-data:/from:ro -v giftcitydekho_db-data:/to postgres:17-alpine cp -a /from/. /to/
 ```
 
-The dump holds visitors' names and phone numbers: encrypt it. Restore into an empty database with the
-`pg_restore` line above and unpack the files.
+Its folder and service can keep their old names.
+
+## Backups
+
+Nothing is set up. The dump holds visitors' names and phone numbers, so encrypt it before it is stored
+(rule 6 of the DPDP Rules). With [age](https://age-encryption.org), keeping the private key off the server,
+nightly:
+
+```bash
+docker compose exec -T db pg_dump -U gift -d gift -Fc | age -r <public key> > backup-$(date +%F).dump.age
+tar -cz uploads private-files | age -r <public key> > backup-files-$(date +%F).tar.gz.age
+```
+
+Copy both **off the server**, keep them at least a year, and try a restore now and then: decrypt with
+`age -d -i key.txt`, restore into an empty database with the `pg_restore` line above and unpack the files. Encrypt the server's disk as well if the host offers it.
+
+## Daily privacy clean-up
+
+Removes data whose time is up (`docs/privacy-operations.md`). One cron line for the app's user:
+
+```
+30 2 * * * cd /srv/giftcitydekho && /usr/local/bin/bun run privacy:retention >> retention.log 2>&1
+```
+
+`bun run privacy:retention --dry-run` only counts.
 
 ## Never on the server
 
@@ -165,9 +194,15 @@ These are open today. Keep the site private (proxy password or IP allow list) un
 
 - **Test mode.** With no `SMS_PROVIDER`, the code is `123456` for everyone, so anyone can download the
   gated files, and enquiry numbers are unproven.
-- **Privacy and legal pages are placeholders**, and the DPDP notice and consent work is not built
-  (`docs/TASKS.md`, "Privacy: DPDP and GDPR").
-- **No security headers**, no retention job, no error alerts.
+- **Codes go out by WhatsApp** (the plan). Set `SMS_PROVIDER=whatsapp` with `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME` (an approved authentication template) and
+  `SESSION_SECRET`. Visitors can be in any country and each message costs money, so set a spending limit
+  in Meta. If `TWO_FACTOR_API_KEY` is also set, a refused WhatsApp send falls back to SMS.
+- **Privacy and legal pages are drafts** waiting for a lawyer, and PIKORUA's legal name, address and
+  privacy contact are not filled in (`lib/config/privacy.ts`). See `docs/privacy-operations.md`.
+- **Redirect HTTP to HTTPS** at the proxy. The app sends its own security headers, a content policy
+  included; do not add a second one at the proxy.
+- No error alerts.
 - Placeholder content is listed in `docs/ui-data-needs.md` under "Replace before real data".
 - Most projects are drafts and are not shown until someone publishes them.
 - RERA agent number, support email, social links and visiting hours are missing.

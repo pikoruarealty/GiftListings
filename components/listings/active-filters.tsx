@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { X } from 'lucide-react';
+import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { activeFilters, clearedParams, type FilterNames } from '@/lib/active-filters';
 import { listingsHref, type ListingsParams } from '@/lib/listings-params';
@@ -9,7 +10,8 @@ import { listingsHref, type ListingsParams } from '@/lib/listings-params';
 /** What is filtering the list right now, each removable without opening the panel. */
 export function ActiveFilters({ params, names }: { params: ListingsParams; names: FilterNames }) {
   const [unit] = useAreaUnit();
-  const list = activeFilters(params, names, unit);
+  const { money } = useCurrency();
+  const list = activeFilters(params, names, unit, money);
   if (!list.length) return null;
 
   return (

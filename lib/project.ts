@@ -6,7 +6,7 @@ import type {
   UnitKind,
   UnitType,
 } from '@/data/types';
-import { PRICE_ON_REQUEST, formatMonthly } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 
@@ -122,9 +122,13 @@ export function minMax(values: (number | null)[]): { min: number | null; max: nu
 export function monthlyLine(
   project: Pick<ProjectSummary, 'offerModes' | 'monthly'>,
   mode: Mode,
+  amounts: (minInr: number, maxInr: number) => string = formatInrRange,
 ): string | null {
   const offer = mode === 'residential' ? 'rent' : 'lease';
   if (!project.offerModes.includes(offer)) return null;
   const range = project.monthly[offer];
-  return `${OFFER_MODE_LABEL[offer]} ${range ? formatMonthly(range) : PRICE_ON_REQUEST.toLowerCase()}`;
+  const text = range
+    ? `${amounts(range.minInr, range.maxInr)} / month`
+    : PRICE_ON_REQUEST.toLowerCase();
+  return `${OFFER_MODE_LABEL[offer]} ${text}`;
 }

@@ -2,6 +2,7 @@
 
 /** The pieces every admin page is laid out with. */
 import { ArrowLeft } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
@@ -112,6 +113,17 @@ export function Notice({
   );
 }
 
+/** Edits to a published project that visitors do not see yet. */
+export function Waiting({ parts }: { parts: string[] }) {
+  return (
+    <Banner
+      status="warning"
+      title="Changes not published yet"
+      description={`Visitors still see the version last published. Changed: ${parts.join(', ')}.`}
+    />
+  );
+}
+
 /** Far apart on the colour wheel, so states are told apart at a glance. */
 const DOT = {
   success: 'bg-[var(--color-data-categorical-green)]',
@@ -124,13 +136,15 @@ const DOT = {
 /** A state as a dot and its word: colour never carries it alone. */
 export function Status({ of }: { of: { label: string; variant: keyof typeof DOT } }) {
   return (
-    <HStack gap={2} vAlign="center">
-      <span
-        className={cn('size-[10px] shrink-0 rounded-full', DOT[of.variant])}
-        aria-hidden="true"
-      />
-      <Text>{of.label}</Text>
-    </HStack>
+    <span className="whitespace-nowrap">
+      <HStack gap={2} vAlign="center">
+        <span
+          className={cn('size-[10px] shrink-0 rounded-full', DOT[of.variant])}
+          aria-hidden="true"
+        />
+        <Text>{of.label}</Text>
+      </HStack>
+    </span>
   );
 }
 

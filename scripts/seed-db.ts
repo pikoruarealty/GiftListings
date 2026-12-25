@@ -6,6 +6,7 @@
 import { getTableName, sql as raw } from 'drizzle-orm';
 import { getDb } from '../data/db/client';
 import * as t from '../data/db/schema';
+import { keepMissingCopies } from '../data/db/live';
 import { seedUuid } from '../data/db/seed-id';
 import { mockCatalog } from '../data/mock/catalog';
 import real from '../data/real/projects.json';
@@ -34,6 +35,7 @@ const when = (iso: string | null) => (iso ? new Date(iso) : null);
 const { db, sql } = getDb(url);
 
 const tables = [
+  t.projectLive,
   t.sourceRecords,
   t.commuteDestinations,
   t.popularSearches,
@@ -174,6 +176,9 @@ await db.transaction(async (tx) => {
     );
   await tx.insert(t.commuteDestinations).values(seed.destinations);
 });
+
+// What the files mark published gets the copy the site shows.
+await keepMissingCopies();
 
 console.log(`Seeded ${seed.projects.length} projects.`);
 await sql.end();

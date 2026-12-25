@@ -2,8 +2,11 @@ import { SiteMap } from '@/components/ui/map/site-map';
 import type { MapPin } from '@/components/ui/map/types';
 import type { ProjectDetail } from '@/data/types';
 
+/** Further than this, by road, a place is in the list only: its pin would shrink the map. */
+const PIN_WITHIN_KM = 5;
+
 /**
- * The project and the places its distances are measured to. No plot outline: GujRERA's drawings
+ * The project and the places near it that distances are measured to. No plot outline: GujRERA's drawings
  * do not match the registered land.
  */
 export function ProjectMap({ project }: { project: ProjectDetail }) {
@@ -17,6 +20,7 @@ export function ProjectMap({ project }: { project: ProjectDetail }) {
   const taken = new Set<string>();
   for (const place of project.nearbyPlaces) {
     if (place.lat == null || place.lng == null || !place.distanceSource) continue;
+    if (place.distanceKm > PIN_WITHIN_KM) continue;
     // The nearest well-known place can be the metro station itself.
     const at = `${place.lat},${place.lng}`;
     if (taken.has(at)) continue;

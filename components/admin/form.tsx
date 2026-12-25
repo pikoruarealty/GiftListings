@@ -100,6 +100,7 @@ export function Pick({
   options,
   blank,
   defaultValue,
+  onPick,
 }: {
   label: string;
   name: string;
@@ -107,6 +108,8 @@ export function Pick({
   /** A first choice meaning "none". */
   blank?: string;
   defaultValue?: Value;
+  /** Told the choice, when the form shows different fields for it. */
+  onPick?: (value: string) => void;
 }) {
   const choices = blank === undefined ? [...options] : [{ value: '', label: blank }, ...options];
   const [value, setValue] = useState(String(defaultValue ?? choices[0]?.value ?? ''));
@@ -116,7 +119,10 @@ export function Pick({
       htmlName={name}
       options={choices}
       value={value}
-      onChange={(v) => setValue(v ?? '')}
+      onChange={(v) => {
+        setValue(v ?? '');
+        onPick?.(v ?? '');
+      }}
       width="100%"
     />
   );
@@ -167,13 +173,16 @@ function Outcome({ state }: { state: ActionState }) {
 }
 
 /** An action's answer, and how many times it has succeeded. */
-function useRound(action: Action) {
+function useRound(action: Action, onDone?: () => void) {
   const [round, setRound] = useState(0);
   const [state, run, busy] = useActionState(
     async (previous: ActionState, form: FormData) => {
       const next = await action(previous, form);
       // A redirect answers with nothing.
-      if (next && !next.error) setRound((n) => n + 1);
+      if (next && !next.error) {
+        setRound((n) => n + 1);
+        onDone?.();
+      }
       return next;
     },
     { error: null },
@@ -189,6 +198,7 @@ export function ActionForm({
   variant = 'primary',
   icon,
   clears = false,
+  onDone,
 }: {
   action: Action;
   submit: string;
@@ -197,8 +207,10 @@ export function ActionForm({
   icon?: React.ReactNode;
   /** For "add" forms: empty the fields once the server has taken them. */
   clears?: boolean;
+  /** Called once the server has taken it: a dialog closes itself. */
+  onDone?: () => void;
 }) {
-  const { state, run, busy, round } = useRound(action);
+  const { state, run, busy, round } = useRound(action, onDone);
   return (
     <form action={run}>
       <VStack gap={4}>
@@ -229,6 +241,7 @@ export function UploadForm({
   accept = 'image/*,application/pdf',
   submit = 'Upload',
   icon,
+  onDone,
 }: {
   action: Action;
   children: React.ReactNode;
@@ -237,8 +250,9 @@ export function UploadForm({
   accept?: string;
   submit?: string;
   icon?: React.ReactNode;
+  onDone?: () => void;
 }) {
-  const { state, run, busy, round } = useRound(action);
+  const { state, run, busy, round } = useRound(action, onDone);
   // Cleared once the server has taken it, and kept when it says no.
   const [held, setHeld] = useState<{ file: File; round: number } | null>(null);
   const file = held?.round === round ? held.file : null;
@@ -250,9 +264,6 @@ export function UploadForm({
       }}
     >
       <VStack gap={4}>
-        <VStack gap={4} key={round}>
-          {children}
-        </VStack>
         <FileInput
           label={label}
           description={hint}
@@ -264,6 +275,9 @@ export function UploadForm({
           }}
           width="100%"
         />
+        <VStack gap={4} key={round}>
+          {children}
+        </VStack>
         <Outcome state={state} />
         <HStack>
           <Button

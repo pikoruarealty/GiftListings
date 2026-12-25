@@ -1,0 +1,347 @@
+/**
+ * What a person can ask about their data, what staff do about it, and when it is removed.
+ * Every field here is personal data: nothing logs it. Callers check who is asking.
+ */
+import { and, asc, desc, eq, inArray, isNull, lt, ne, or } from 'drizzle-orm';
+import { createHash, randomUUID } from 'node:crypto';
+import { CONSENT_VERSION } from '@/lib/config/consent';
+import { PRIVACY } from '@/lib/config/privacy';
+import type { PrivacyKind, PrivacyRequest, PrivacyStatus } from '../types';
+import { getDb } from './client';
+import * as t from './schema';
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/** `date` moved by whole months. */
+export function monthsAfter(date: Date, months: number): Date {
+  const out = new Date(date);
+  out.setUTCMonth(out.getUTCMonth() + months);
+  return out;
+}
+
+const toRequest = (r: typeof t.privacyRequests.$inferSelect): PrivacyRequest => ({
+  id: r.id,
+  reference: `PR-${r.number}`,
+  kind: r.kind,
+  details: r.details,
+  status: r.status,
+  response: r.response,
+  phoneVerified: r.phoneVerified,
+  createdAt: r.createdAt.toISOString(),
+  dueAt: r.dueAt.toISOString(),
+  resolvedAt: r.resolvedAt?.toISOString() ?? null,
+});
+
+/** The person holding this number, made if new. Asking about data is not contact: it does not
+ * move the day their data is due to be removed. */
+async function personByPhone(phoneE164: string, url?: string) {
+  const { db } = getDb(url);
+  await db.insert(t.customers).values({ phoneE164 }).onConflictDoNothing();
+  const [row] = await db.select().from(t.customers).where(eq(t.customers.phoneE164, phoneE164));
+  return row!;
+}
+
+async function withdrawAll(customerId: string, pageUrl: string, url?: string) {
+  const { db } = getDb(url);
+  const now = new Date();
+  await db.insert(t.consentLog).values(
+    (['enquiry', 'site_visit', 'marketing'] as const).map((purpose) => ({
+      customerId,
+      purpose,
+      granted: false,
+      consentTextVersion: CONSENT_VERSION,
+      acceptedAt: now,
+      pageUrl,
+    })),
+  );
+  await db
+    .update(t.customers)
+    .set({ doNotContactAt: now })
+    .where(and(eq(t.customers.id, customerId), isNull(t.customers.doNotContactAt)));
+}
+
+/**
+ * Files a request. With a proven number, withdrawing and deleting take effect at once: contact
+ * stops now, and erasure follows when the law allows. Unproven requests wait for staff.
+ */
+export async function fileRequest(
+  input: { phoneE164: string; kind: PrivacyKind; details: string | null; verified: boolean },
+  url?: string,
+): Promise<PrivacyRequest> {
+  const { db } = getDb(url);
+  const person = await personByPhone(input.phoneE164, url);
+  const stops = input.kind === 'withdraw' || input.kind === 'erasure';
+  if (input.verified && stops) await withdrawAll(person.id, '/your-data', url);
+  // Withdrawing is complete once done; everything else is answered by a person.
+  const done = input.verified && input.kind === 'withdraw';
+  const now = new Date();
+  const [row] = await db
+    .insert(t.privacyRequests)
+    .values({
+      customerId: person.id,
+      kind: input.kind,
+      details: input.details,
+      phoneVerified: input.verified,
+      status: done ? 'done' : 'open',
+      resolvedAt: done ? now : null,
+      dueAt: new Date(now.getTime() + PRIVACY.responseDays * DAY_MS),
+    })
+    .returning();
+  return toRequest(row!);
+}
+
+/** Everything held about one person, for them or for the file sent to them. */
+export async function personData(customerId: string, url?: string) {
+  const { db } = getDb(url);
+  const [[person], consents, enquiries, visits, requests] = await Promise.all([
+    db.select().from(t.customers).where(eq(t.customers.id, customerId)),
+    db
+      .select()
+      .from(t.consentLog)
+      .where(eq(t.consentLog.customerId, customerId))
+      .orderBy(asc(t.consentLog.acceptedAt)),
+    db
+      .select()
+      .from(t.enquiries)
+      .where(eq(t.enquiries.customerId, customerId))
+      .orderBy(asc(t.enquiries.createdAt)),
+    db
+      .select()
+      .from(t.siteVisits)
+      .where(eq(t.siteVisits.customerId, customerId))
+      .orderBy(asc(t.siteVisits.createdAt)),
+    db
+      .select()
+      .from(t.privacyRequests)
+      .where(eq(t.privacyRequests.customerId, customerId))
+      .orderBy(desc(t.privacyRequests.createdAt)),
+  ]);
+  if (!person) return null;
+  const lead = (r: (typeof enquiries)[number] | (typeof visits)[number]) => ({
+    project: r.projectName,
+    unit: r.configurationLabel,
+    at: r.createdAt.toISOString(),
+    campaign: [r.utmSource, r.utmMedium, r.utmCampaign, r.utmContent].filter(Boolean),
+    firstPage: r.landingUrl,
+    cameFrom: r.referrer,
+  });
+  return {
+    name: person.name,
+    phone: person.phoneE164,
+    email: person.email,
+    firstSeen: person.createdAt.toISOString(),
+    lastContact: person.lastSeenAt.toISOString(),
+    doNotContact: !!person.doNotContactAt,
+    agreements: consents.map((c) => ({
+      purpose: c.purpose,
+      agreed: c.granted,
+      wording: c.consentTextVersion,
+      language: c.language,
+      at: c.acceptedAt.toISOString(),
+      page: c.pageUrl,
+      browser: c.userAgent,
+    })),
+    enquiries: enquiries.map((r) => ({
+      reference: `GL-${r.number}`,
+      kind: r.kind,
+      message: r.message,
+      ...lead(r),
+    })),
+    visits: visits.map((r) => ({
+      reference: `SV-${r.number}`,
+      visitAt: r.scheduledAt.toISOString(),
+      notes: r.notes,
+      ...lead(r),
+    })),
+    requests: requests.map(toRequest),
+  };
+}
+
+export type PersonData = NonNullable<Awaited<ReturnType<typeof personData>>>;
+
+export async function personDataByPhone(phoneE164: string, url?: string) {
+  const [row] = await getDb(url)
+    .db.select({ id: t.customers.id })
+    .from(t.customers)
+    .where(eq(t.customers.phoneE164, phoneE164));
+  return row ? personData(row.id, url) : null;
+}
+
+/** A person's own correction, applied at once and noted as a request already answered. */
+export async function correctPerson(
+  phoneE164: string,
+  values: { name: string | null; email: string | null },
+  url?: string,
+) {
+  const { db } = getDb(url);
+  const person = await personByPhone(phoneE164, url);
+  await db.update(t.customers).set(values).where(eq(t.customers.id, person.id));
+  const now = new Date();
+  await db.insert(t.privacyRequests).values({
+    customerId: person.id,
+    kind: 'correction',
+    details: 'Corrected by the person on the site.',
+    phoneVerified: true,
+    status: 'done',
+    dueAt: now,
+    resolvedAt: now,
+  });
+}
+
+// ---------------------------------------------------------------- what staff see and do
+
+/** When the law first allows this person's data to be removed. */
+export const erasableFrom = (lastContact: Date) => monthsAfter(lastContact, PRIVACY.minimumMonths);
+
+/** Open requests first, the soonest due at the top; then the answered ones, newest first. */
+export async function listRequests(url?: string) {
+  const rows = await getDb(url)
+    .db.select()
+    .from(t.privacyRequests)
+    .innerJoin(t.customers, eq(t.privacyRequests.customerId, t.customers.id))
+    .orderBy(desc(t.privacyRequests.createdAt))
+    .limit(500);
+  const all = rows.map(({ privacy_request: r, customer: c }) => ({
+    ...toRequest(r),
+    customerId: c.id,
+    name: c.name,
+    phone: c.erasedAt ? null : c.phoneE164,
+    doNotContact: !!c.doNotContactAt,
+    erased: !!c.erasedAt,
+    erasableFrom: erasableFrom(c.lastSeenAt).toISOString(),
+  }));
+  const open = all
+    .filter((r) => r.status === 'open')
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  return [...open, ...all.filter((r) => r.status !== 'open')];
+}
+
+export type AdminRequest = Awaited<ReturnType<typeof listRequests>>[number];
+
+/** Answers a request. False when there is no such open request. */
+export async function resolveRequest(
+  id: string,
+  status: Exclude<PrivacyStatus, 'open'>,
+  response: string,
+  url?: string,
+) {
+  const changed = await getDb(url)
+    .db.update(t.privacyRequests)
+    .set({ status, response, resolvedAt: new Date() })
+    .where(and(eq(t.privacyRequests.id, id), eq(t.privacyRequests.status, 'open')))
+    .returning({ id: t.privacyRequests.id });
+  return changed.length > 0;
+}
+
+/** Staff action for a person who opted out by phone or message. */
+export async function stopContacting(customerId: string, url?: string) {
+  await withdrawAll(customerId, 'admin', url);
+}
+
+/**
+ * Removes who the person was: name, number, email, messages, leads and browser names. The consent
+ * log stays as proof, and the number is kept only as a one-way mark.
+ */
+async function anonymise(customerId: string, url?: string) {
+  await getDb(url).db.transaction(async (tx) => {
+    const [person] = await tx.select().from(t.customers).where(eq(t.customers.id, customerId));
+    if (!person || person.erasedAt) return;
+    const mark = createHash('sha256')
+      .update(`${process.env.SESSION_SECRET ?? randomUUID()}:${person.phoneE164}`)
+      .digest('hex')
+      .slice(0, 32);
+    const now = new Date();
+    await tx.delete(t.enquiries).where(eq(t.enquiries.customerId, customerId));
+    await tx.delete(t.siteVisits).where(eq(t.siteVisits.customerId, customerId));
+    await tx.delete(t.otpChallenges).where(eq(t.otpChallenges.phoneE164, person.phoneE164));
+    await tx
+      .update(t.consentLog)
+      .set({ userAgent: null })
+      .where(eq(t.consentLog.customerId, customerId));
+    await tx
+      .update(t.privacyRequests)
+      .set({ details: null })
+      .where(eq(t.privacyRequests.customerId, customerId));
+    await tx
+      .update(t.privacyRequests)
+      .set({ status: 'done', resolvedAt: now, response: 'Data removed.' })
+      .where(
+        and(
+          eq(t.privacyRequests.customerId, customerId),
+          eq(t.privacyRequests.kind, 'erasure'),
+          eq(t.privacyRequests.status, 'open'),
+        ),
+      );
+    await tx
+      .update(t.customers)
+      .set({
+        name: null,
+        email: null,
+        phoneE164: `erased:${mark}`,
+        phoneVerifiedAt: null,
+        doNotContactAt: person.doNotContactAt ?? now,
+        erasedAt: now,
+      })
+      .where(eq(t.customers.id, customerId));
+  });
+}
+
+/** 'early' when the year the law asks for is not up. */
+export async function erasePerson(
+  customerId: string,
+  now = new Date(),
+  url?: string,
+): Promise<'erased' | 'early' | 'none'> {
+  const [person] = await getDb(url)
+    .db.select()
+    .from(t.customers)
+    .where(eq(t.customers.id, customerId));
+  if (!person || person.erasedAt) return 'none';
+  if (now < erasableFrom(person.lastSeenAt)) return 'early';
+  await anonymise(customerId, url);
+  return 'erased';
+}
+
+export async function logAccess(actor: string, action: string, subject: string, url?: string) {
+  await getDb(url).db.insert(t.accessLog).values({ actor, action, subject });
+}
+
+/**
+ * The scheduled clean-up: people whose time is up (two years since the last contact, or a year
+ * for someone who asked to be deleted), old one-time codes and access records past 13 months.
+ */
+export async function applyRetention(
+  { now = new Date(), dryRun = false }: { now?: Date; dryRun?: boolean } = {},
+  url?: string,
+) {
+  const { db } = getDb(url);
+  const asked = db
+    .select({ id: t.privacyRequests.customerId })
+    .from(t.privacyRequests)
+    .where(and(eq(t.privacyRequests.kind, 'erasure'), ne(t.privacyRequests.status, 'refused')));
+  const due = await db
+    .select({ id: t.customers.id })
+    .from(t.customers)
+    .where(
+      and(
+        isNull(t.customers.erasedAt),
+        or(
+          lt(t.customers.lastSeenAt, monthsAfter(now, -PRIVACY.retentionMonths)),
+          and(
+            lt(t.customers.lastSeenAt, monthsAfter(now, -PRIVACY.minimumMonths)),
+            inArray(t.customers.id, asked),
+          ),
+        ),
+      ),
+    );
+  if (!dryRun) {
+    for (const { id } of due) await anonymise(id, url);
+    await db
+      .delete(t.otpChallenges)
+      .where(lt(t.otpChallenges.createdAt, new Date(now.getTime() - 2 * DAY_MS)));
+    await db
+      .delete(t.accessLog)
+      .where(lt(t.accessLog.createdAt, monthsAfter(now, -(PRIVACY.minimumMonths + 1))));
+  }
+  return { erased: due.length };
+}

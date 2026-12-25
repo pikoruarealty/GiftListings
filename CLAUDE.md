@@ -1,6 +1,6 @@
-# GIFT Listings
+# GiftCityDekho
 
-GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand "GIFT Listings" is a neutral placeholder. PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
+GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand is "GiftCityDekho" (user, 2026-12-25). PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
 
 Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording.
 
@@ -10,7 +10,7 @@ If your instructions don't already include the working rules (heading "Working r
 
 Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
 `docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources), `docs/deployment.md`
-(server set-up, updates, backups, launch blockers).
+(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`.
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
 
@@ -72,6 +72,10 @@ public/placeholders/ clearly marked placeholder images
 
 - Every admin page, action and route checks the admin itself (`requireAdmin` / `currentAdmin`): a layout or a hidden button is not a guard. No sign-up, no `/api/auth` route; the first admin comes from `bun run admin:create`.
 - Imports and AI reading only make drafts or suggestions. A person publishes.
+- A published project shows the copy taken at publish (`project_live`, `data/db/live`): edits, imports
+  and refreshes wait until they are published (user, 2026-12-25). A new kind of project data must be added
+  to that copy and to its list of changed parts. Developers, Home page choices and general FAQs are live
+  at once.
 - Publishing needs a RERA registration, or a stated reason why none is needed (completed building, or lease only) that the unit types and stage agree with. The rule lives once, in `lib/rules/publish` (user, 2026-12-23: most commercial property is not on RERA).
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
   GIFT City's list carries occupant names and developer contacts: same rule (`lib/gift-city`).
@@ -93,13 +97,22 @@ public/placeholders/ clearly marked placeholder images
 
 - Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
+- Public prices also show in AED or US$ (user, 2026-12-25): India ₹, UAE AED, everyone else US$, chosen by
+  country code or dropdown, else guessed from the device's time zone. Render money only through
+  `components/ui/money` or `useCurrency()`. Converted figures are a guide: rupees are what is stored and
+  filtered, and pages that show them carry the "Rates By Exchange Rate API" link (its terms).
+- Phone numbers carry a country code (`lib/phone`, `components/ui/phone-field`); never assume +91.
 - Area shows sq ft with a sq m toggle; the choice persists on the device.
 - SEZ/DTA wording appears in Commercial mode on commercial projects. Homes say one thing only, "GIFT SEZ" when they are in it, never DTA (user, 2026-12-23). A Confirmed zone reads just "SEZ", "DTA" or "GIFT SEZ"; Likely and Unverified always say so (`lib/rules`).
 - Project pages with homes say "99-year leasehold" and "Who can live here: Ask us" (`lib/config/gift-city`). Never say "freehold", or that anyone can buy and live in a home: see `docs/TASKS.md` data findings.
 - Locations are block and zone numbers plus the distance to GIFT City Metro, measured along the roads, never in a straight line (user, 2026-12-23). Don't store Google Maps distances (its terms restrict it): route on OpenStreetMap. No invented area names (none are official).
 - Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
-- Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there).
+- Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there). Never edit an old wording version: add a new one.
+- Privacy (user, 2026-12-25; stricter of DPDP and GDPR): two ticks (contact for this request, required;
+  other offers, optional and nothing depends on it); campaign tracking only after "Accept"; enquiries erased
+  2 years after last contact, never under 1; nothing optional is stored before a choice. A change to what is
+  collected also changes `lib/config/legal.ts`.
 - No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
 - Footer follows the user's design: advisor strip, link columns (accordions on phones), Company / Explore / Follow. Social links and support email come from `lib/config/site.ts`; never invent them.
 - Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.
@@ -157,3 +170,11 @@ public/placeholders/ clearly marked placeholder images
   `app/layout.tsx` and `app/sitemap.ts` are `force-dynamic`; add no `generateStaticParams` that reads data.
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.
+- Brochure pictures (user, 2026-12-25: "right photos in right place, right property"): only from that
+  building's own brochure, never stock-looking interiors; a floor plan goes on a unit type only when the
+  carpet areas agree closely. After any bulk load, check the stored records, not the input lists.
+- Photos and documents are separate tabs in the admin (user, 2026-12-25). Pictures are grouped by
+  `lib/gallery`, the same as the public gallery: a stored category must be one it knows, so after any bulk
+  load look at the public gallery. New admin screens start from an Astryx template (`astryx build`).
+- While background agents run, commit named files, never `git add -A`: one saved a page into the repo
+  root and it was pushed (2026-12-25).

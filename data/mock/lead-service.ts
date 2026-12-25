@@ -4,7 +4,7 @@ import type { LeadService } from '../repositories/lead-service';
 import type { EnquiryInput, EnquiryRecord, SiteVisitInput, VerificationToken } from '../types';
 import { isValidMockToken, UnverifiedError } from './token';
 
-const KEY = 'gift_listings_mock_enquiries_v1';
+const KEY = 'giftcitydekho_mock_enquiries_v1';
 
 type Store = Record<string, EnquiryRecord[]>;
 

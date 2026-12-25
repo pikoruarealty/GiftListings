@@ -25,7 +25,8 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
-import { formatIndiaDateTime, formatIndianMobile } from '@/lib/format';
+import { formatIndiaDateTime } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { TabMarks } from './marks';
 import { Status } from './page';
 
@@ -50,13 +51,14 @@ const CONSENT: Record<ConsentPurpose, string> = {
   enquiry: 'Being contacted',
   site_visit: 'A site visit',
   whatsapp_updates: 'WhatsApp updates',
+  marketing: 'Other projects and offers',
 };
 
 type Row = AdminLead & Record<string, unknown>;
 
 const asked = (lead: AdminLead) => (lead.kind ? KIND[lead.kind] : 'Site visit');
 
-const who = (lead: AdminLead) => lead.name ?? formatIndianMobile(lead.phone);
+const who = (lead: AdminLead) => lead.name ?? formatPhone(lead.phone);
 
 /** The campaign that brought the visitor, else the site they came from. */
 function source(lead: AdminLead): string {
@@ -86,7 +88,7 @@ function Detail({ lead }: { lead: AdminLead }) {
     <VStack gap={5}>
       <VStack gap={1}>
         <Heading level={2}>{lead.name ?? 'No name given'}</Heading>
-        <Text>{formatIndianMobile(lead.phone)}</Text>
+        <Text>{formatPhone(lead.phone)}</Text>
         <HStack gap={2} vAlign="center">
           <StatusDot
             variant={lead.phoneVerified ? 'success' : 'warning'}
@@ -98,21 +100,28 @@ function Detail({ lead }: { lead: AdminLead }) {
         </HStack>
       </VStack>
 
-      <HStack gap={2} wrap="wrap">
-        <Button
-          label="Call"
-          href={`tel:${lead.phone}`}
-          variant="primary"
-          icon={<Phone aria-hidden="true" />}
+      {lead.doNotContact ? (
+        <Banner
+          status="error"
+          title="Do not contact: this person opted out or asked to be deleted."
         />
-        <Button
-          label="Chat"
-          href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          icon={<WhatsAppIcon className="size-4" />}
-        />
-      </HStack>
+      ) : (
+        <HStack gap={2} wrap="wrap">
+          <Button
+            label="Call"
+            href={`tel:${lead.phone}`}
+            variant="primary"
+            icon={<Phone aria-hidden="true" />}
+          />
+          <Button
+            label="Chat"
+            href={`https://wa.me/${lead.phone.replace(/\D/g, '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<WhatsAppIcon className="size-4" />}
+          />
+        </HStack>
+      )}
 
       <VStack gap={2}>
         <Text weight="semibold">Follow-up</Text>
@@ -155,7 +164,9 @@ function Detail({ lead }: { lead: AdminLead }) {
             <VStack gap={1}>
               {lead.consents.map((c) => (
                 <Text key={c.purpose}>
-                  {CONSENT[c.purpose]}, {formatIndiaDateTime(c.acceptedAt)} (wording {c.version})
+                  {CONSENT[c.purpose]}
+                  {c.granted ? '' : ' withdrawn'}, {formatIndiaDateTime(c.acceptedAt)} (wording{' '}
+                  {c.version})
                 </Text>
               ))}
             </VStack>
@@ -195,7 +206,7 @@ export function EnquiriesView({
   };
 
   const q = text.trim().toLowerCase();
-  // A number typed with or without spaces and +91.
+  // A number typed with or without spaces and its country code.
   const digits = /^[+\d\s]+$/.test(q) ? q.replace(/\D/g, '') : '';
   const rows = leads.filter(
     (l) =>
@@ -260,7 +271,7 @@ export function EnquiriesView({
                   >
                     {who(l)}
                   </Link>
-                  {l.name ? <Text type="supporting">{formatIndianMobile(l.phone)}</Text> : null}
+                  {l.name ? <Text type="supporting">{formatPhone(l.phone)}</Text> : null}
                 </VStack>
               ),
             },

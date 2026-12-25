@@ -1,6 +1,8 @@
 'use client';
 
 import { ChevronRight } from 'lucide-react';
+import { Money } from '@/components/ui/money';
+import { PRICE_ON_REQUEST } from '@/lib/format';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -14,7 +16,7 @@ export interface SpotlightDeveloper {
   name: string;
   monogram: string;
   projectCount: number;
-  projects: { slug: string; name: string; priceText: string }[];
+  projects: { slug: string; name: string; priceMinInr: number | null }[];
 }
 
 /** Pick a developer, see two of their projects below (a "notch" points at the picked card). */
@@ -82,7 +84,15 @@ export function DeveloperSpotlight({
               )}
             >
               <span className="text-title-sm text-on-surface lg:text-title-lg">{p.name}</span>
-              <span className="text-title-sm text-primary tabular-nums">{p.priceText}</span>
+              <span className="text-title-sm text-primary tabular-nums">
+                {p.priceMinInr == null ? (
+                  PRICE_ON_REQUEST
+                ) : (
+                  <>
+                    <Money inr={p.priceMinInr} />+
+                  </>
+                )}
+              </span>
             </ProjectLink>
           ))}
         </div>

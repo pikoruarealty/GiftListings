@@ -1,18 +1,11 @@
 import { notFound } from 'next/navigation';
 import { RefreshCw, Trash2 } from 'lucide-react';
-import {
-  ActionForm,
-  Area,
-  DateField,
-  Field,
-  Pick,
-  Tick,
-  UploadForm,
-} from '@/components/admin/form';
+import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
+import { FaqTab } from '@/components/admin/faq-tab';
+import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
   CONFIDENCE_OPTIONS,
-  FILE_OPTIONS,
   STAGE_OPTIONS,
   SUBTYPE_OPTIONS,
   TYPE_OPTIONS,
@@ -21,22 +14,24 @@ import {
 import {
   Block,
   Fields,
-  Fold,
   Line,
   Note,
   Notice,
   OpenLink,
   Page,
-  Rule,
   Stack,
+  Waiting,
   WithAside,
   Words,
 } from '@/components/admin/page';
+import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
-import { UnitForm } from '@/components/admin/unit-form';
+import { TowerTab } from '@/components/admin/tower-tab';
+import { FilesTab } from '@/components/admin/files-tab';
+import { PhotosTab } from '@/components/admin/photos-tab';
+import { UnitTab } from '@/components/admin/unit-tab';
 import {
   addReraAction,
-  deleteMediaAction,
   deleteProjectAction,
   deleteReraAction,
   publishAction,
@@ -48,9 +43,14 @@ import {
   saveLocationAction,
   saveTextAction,
   setFloorPlanAction,
-  uploadAction,
 } from '@/data/admin/actions';
-import { getProject, listAmenities, listDevelopers, listForReview } from '@/data/admin/projects';
+import {
+  getParts,
+  getProject,
+  listAmenities,
+  listDevelopers,
+  listForReview,
+} from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { specificationsText } from '@/lib/admin-input';
 import { factsFor } from '@/lib/config/project-facts';
@@ -70,28 +70,38 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const found = await getProject(id);
   if (!found) notFound();
-  const [developers, amenities, reviewed] = await Promise.all([
+  const [developers, amenities, reviewed, parts] = await Promise.all([
     listDevelopers(),
     listAmenities(),
     listForReview(),
+    getParts(id),
   ]);
   const review = reviewed.find((r) => r.id === id)!;
   const missing = new Set(review.items.filter((i) => !i.done).map((i) => i.tab));
   const { project: p, block, configurations, rera, media, floorGroups } = found;
   const published = p.publishStatus === 'published';
+  const { pending } = review;
   const chosen = new Set(found.amenities.flatMap((a) => (a.amenityId ? [a.amenityId] : [])));
   const plans = media.filter((m) => m.kind === 'floor_plan');
+  const documents = media.filter((m) => m.kind === 'brochure' || m.kind === 'price_sheet');
+  const pictures = media.filter((m) => !documents.includes(m));
+  const brochure = documents.find((m) => m.kind === 'brochure' && m.url?.endsWith('.pdf'));
   const metro = found.nearby.find((n) => n.category === 'metro');
 
   const tabs = [
     { value: 'basics', label: 'Basics' },
     { value: 'description', label: 'Description' },
+    { value: 'photos', label: 'Photos', count: pictures.length },
     { value: 'details', label: 'Details' },
     { value: 'location', label: 'Location' },
+    { value: 'nearby', label: 'Nearby', count: found.nearby.length },
     { value: 'units', label: 'Units', count: configurations.length },
+    { value: 'towers', label: 'Towers', count: parts.towers.length },
     { value: 'rera', label: 'RERA' },
     { value: 'amenities', label: 'Amenities' },
-    { value: 'files', label: 'Files', count: media.length },
+    { value: 'payment', label: 'Payment', count: parts.plans.length },
+    { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
+    { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
@@ -105,12 +115,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
       back={{ href: '/admin', label: 'Projects' }}
       status={{
         live: published,
-        label: `${published ? 'On the site' : 'Draft'} · ${block.name}${metro ? ` · ${metro.distanceKm} km to the metro` : ''}`,
+        label: `${!published ? 'Draft' : pending.length ? 'On the site, with changes waiting' : 'On the site'} · ${block.name}${metro ? ` · ${metro.distanceKm} km to the metro` : ''}`,
       }}
       actions={
         <Stack gap={2}>
           {published ? (
             <OpenLink href={`/projects/${p.slug}`} label="See it on the site" newTab />
+          ) : null}
+          {pending.length ? (
+            <ActionForm action={publishAction.bind(null, p.id, true)} submit="Publish changes" />
           ) : null}
           <ActionForm
             action={publishAction.bind(null, p.id, !published)}
@@ -120,6 +133,8 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         </Stack>
       }
     >
+      {pending.length ? <Waiting parts={pending} /> : null}
+
       {review.brochure === 'review' ? (
         <Notice
           title="A brochure has been read for this project"
@@ -274,22 +289,21 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
           </Block>
         ) : null}
 
-        {tab === 'units' ? (
-          <>
-            {configurations.length ? (
-              <Block>
-                {configurations.map((unit) => (
-                  <Fold key={unit.id} title={unit.label}>
-                    <UnitForm projectId={p.id} unit={unit} />
-                  </Fold>
-                ))}
-              </Block>
-            ) : null}
-            <Block title="Add a unit type">
-              <UnitForm projectId={p.id} />
-            </Block>
-          </>
+        {tab === 'nearby' ? (
+          <NearbyTab
+            projectId={p.id}
+            onMap={p.lat != null && p.lng != null}
+            places={found.nearby}
+          />
         ) : null}
+
+        {tab === 'towers' ? <TowerTab projectId={p.id} towers={parts.towers} /> : null}
+
+        {tab === 'payment' ? <PlanTab projectId={p.id} plans={parts.plans} /> : null}
+
+        {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
+
+        {tab === 'units' ? <UnitTab projectId={p.id} units={configurations} /> : null}
 
         {tab === 'rera' ? (
           <>
@@ -377,61 +391,21 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
           </Block>
         ) : null}
 
-        {tab === 'files' ? (
-          <>
-            {media.length ? (
-              <Block title={pluralise(media.length, 'file')}>
-                {media.map((m, i) => (
-                  <Stack key={m.id} gap={3}>
-                    {i ? <Rule /> : null}
-                    <Line
-                      title={m.title}
-                      note={FILE_OPTIONS.find((o) => o.value === m.kind)?.label ?? m.kind}
-                    >
-                      {m.url?.endsWith('.pdf') ? (
-                        <OpenLink href={`/admin/projects/${p.id}/brochure/${m.id}`} label="Pages" />
-                      ) : null}
-                      {m.url && m.accessTier === 'open' ? (
-                        <OpenLink href={m.url} label="View" newTab />
-                      ) : null}
-                      <ActionForm
-                        action={deleteMediaAction.bind(null, p.id, m.id)}
-                        submit="Remove"
-                        variant="ghost"
-                        icon={<Trash2 aria-hidden="true" />}
-                      />
-                    </Line>
-                  </Stack>
-                ))}
-              </Block>
-            ) : null}
-            <Block title="Add a file">
-              <UploadForm action={uploadAction.bind(null, p.id)}>
-                <Fields>
-                  <Pick label="What it is" name="kind" options={FILE_OPTIONS} />
-                  <Pick
-                    label="Floor plan of"
-                    name="configurationId"
-                    blank="Not a unit plan"
-                    options={configurations.map((c) => ({ value: c.id, label: c.label }))}
-                  />
-                  <Field label="Title (optional)" name="title" />
-                  <Field label="Order" name="sort" inputMode="numeric" />
-                </Fields>
-                <Tick name="artist" label="Artist's impression" />
-                <Note>
-                  A brochure must not carry the developer&apos;s phone or email: remove those pages
-                  first.
-                </Note>
-              </UploadForm>
-            </Block>
-          </>
+        {tab === 'photos' ? (
+          <PhotosTab
+            projectId={p.id}
+            pictures={pictures}
+            units={configurations}
+            brochureId={brochure?.id}
+          />
         ) : null}
+
+        {tab === 'files' ? <FilesTab projectId={p.id} files={documents} /> : null}
 
         {tab === 'floors' ? (
           <Block title="Plan of each floor group">
             {plans.length ? null : (
-              <Words>Add floor plans under Files first, then choose them here.</Words>
+              <Words>Add floor plans under Photos first, then choose them here.</Words>
             )}
             {floorGroups.map((g) => (
               <ActionForm

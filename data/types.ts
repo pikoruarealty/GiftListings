@@ -15,6 +15,8 @@
 
 import type { ProjectFacts } from '@/lib/config/project-facts';
 
+import type { Language } from '@/lib/config/consent';
+
 export type Id = string;
 export type IsoDate = string;
 export type IsoDateTime = string;
@@ -60,7 +62,7 @@ export type EnquiryKind = 'price_details' | 'brochure' | 'callback' | 'whatsapp'
 export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
-export type ConsentPurpose = 'enquiry' | 'site_visit' | 'whatsapp_updates';
+export type ConsentPurpose = 'enquiry' | 'site_visit' | 'whatsapp_updates' | 'marketing';
 /** Where the staff are with a lead. */
 export type FollowUp = 'new' | 'contacted' | 'closed';
 export type OtpPurpose = ConsentPurpose | 'my_enquiries';
@@ -556,6 +558,10 @@ export interface ConsentRecord {
   consentTextVersion: string;
   acceptedAt: IsoDateTime;
   pageUrl: string;
+  /** The language the wording was shown in. */
+  language: Language;
+  /** The optional tick, only when it was just given or just taken back. */
+  marketing?: 'granted' | 'withdrawn';
 }
 
 export interface Attribution {
@@ -641,7 +647,14 @@ export interface AdminLead {
   followUp: FollowUp;
   crm: 'pending' | 'synced' | 'failed';
   attribution: Attribution;
-  consents: { purpose: ConsentPurpose; version: string; acceptedAt: IsoDateTime }[];
+  consents: {
+    purpose: ConsentPurpose;
+    version: string;
+    acceptedAt: IsoDateTime;
+    granted: boolean;
+  }[];
+  /** Opted out, or asked to be deleted: no call or message. */
+  doNotContact: boolean;
 }
 
 export interface OtpChallenge {
@@ -653,3 +666,24 @@ export interface OtpChallenge {
 export type VerifyOtpResult =
   | { ok: true; token: VerificationToken }
   | { ok: false; reason: 'wrong_code' | 'expired' | 'too_many_attempts' };
+
+// ---------------------------------------------------------------- privacy requests
+
+export type PrivacyKind =
+  'access' | 'correction' | 'erasure' | 'withdraw' | 'nominee' | 'grievance';
+export type PrivacyStatus = 'open' | 'done' | 'refused';
+
+export interface PrivacyRequest {
+  id: Id;
+  /** "PR-1001". */
+  reference: string;
+  kind: PrivacyKind;
+  details: string | null;
+  status: PrivacyStatus;
+  response: string | null;
+  /** Asked with a real code. */
+  phoneVerified: boolean;
+  createdAt: IsoDateTime;
+  dueAt: IsoDateTime;
+  resolvedAt: IsoDateTime | null;
+}

@@ -102,14 +102,16 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
   useEffect(() => {
     points.current = fit;
   });
+  // A named place's label is wide and sits below its spot, over the map credit.
+  const named = pins.some((p) => p.kind === 'place');
   useEffect(() => {
     // Pins stand above their spots, so more room is left at the top.
     map.current?.fitBounds(bounds(points.current), {
-      paddingTopLeft: [32, 72],
-      paddingBottomRight: [32, 28],
+      paddingTopLeft: [named ? 56 : 32, 72],
+      paddingBottomRight: named ? [56, 64] : [32, 28],
       maxZoom: 17,
     });
-  }, [view]);
+  }, [view, named]);
 
   const picked = useRef(selectedId);
   /** Marked in place, not redrawn, so a picked pin keeps keyboard focus. */

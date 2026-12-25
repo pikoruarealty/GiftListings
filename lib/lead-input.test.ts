@@ -1,3 +1,4 @@
+import { CONSENT_VERSION } from './config/consent';
 import { describe, expect, it } from 'vitest';
 import type { SiteVisitInput } from '@/data/types';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from './lead-input';
@@ -23,7 +24,8 @@ const visit: SiteVisitInput = {
   notes: 'x'.repeat(5000),
   consent: {
     purpose: 'site_visit',
-    consentTextVersion: 'v1',
+    consentTextVersion: CONSENT_VERSION,
+    language: 'en',
     acceptedAt: now.toISOString(),
     pageUrl: '/projects/tower',
   },
@@ -49,6 +51,8 @@ describe('lead input', () => {
     expect(at({}, null)).toThrow('project');
     expect(at({ projectId: 'other' })).toThrow('project');
     expect(at({ token: { ...visit.token, phoneE164: '+10000000000' } })).toThrow('phone');
+    // A real foreign number is taken (user, 2026-12-25: country codes).
+    expect(at({ token: { ...visit.token, phoneE164: '+971501234567' } })).not.toThrow();
     expect(at({ name: ' ' })).toThrow('name');
   });
 

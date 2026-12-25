@@ -19,7 +19,7 @@ export function SavedClient() {
 
   const handleShareShortlist = async () => {
     const lines = [
-      'My GIFT Listings shortlist:',
+      'My GiftCityDekho shortlist:',
       ...savedProjects.map(
         (p) => `- ${p.name} (${p.block}, ${p.zoneLabel}) · ${p.priceOnRequest ? 'Price on request' : p.priceDisplay}`
       ),

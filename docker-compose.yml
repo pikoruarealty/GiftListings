@@ -1,5 +1,5 @@
 # Local database for development. Listens on this machine only.
-name: gift-listings
+name: giftcitydekho
 
 services:
   db:

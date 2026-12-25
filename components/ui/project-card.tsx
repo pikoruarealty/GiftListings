@@ -1,10 +1,11 @@
-import { formatInrRange, formatMonthYear, PRICE_ON_REQUEST } from '@/lib/format';
+import { formatMonthYear } from '@/lib/format';
 import { monthlyLine } from '@/lib/project';
 import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { Badge } from './badge';
 import { LocationLine } from './location-line';
+import { Monthly, MoneyRange } from './money';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
 import { SaveButton } from './save-button';
@@ -77,16 +78,16 @@ export function ProjectCard({
         <SizeLine project={project} />
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-md pt-xs">
           <p className="text-title-lg text-primary">
-            {project.priceMinInr == null
-              ? PRICE_ON_REQUEST
-              : formatInrRange(project.priceMinInr, project.priceMaxInr)}
+            <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
           </p>
           {possession ? (
             <p className="text-label-md text-on-surface-variant">Possession {possession}</p>
           ) : null}
         </div>
         {monthly ? (
-          <p className="text-label-md text-on-surface-variant tabular-nums">{monthly}</p>
+          <p className="text-label-md text-on-surface-variant tabular-nums">
+            <Monthly project={project} mode={mode} />
+          </p>
         ) : null}
       </div>
     </article>

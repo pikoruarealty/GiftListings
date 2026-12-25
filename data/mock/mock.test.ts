@@ -218,6 +218,7 @@ describe('LeadService', () => {
       consent: {
         purpose: 'enquiry',
         consentTextVersion: 'test',
+        language: 'en' as const,
         acceptedAt: new Date().toISOString(),
         pageUrl: '/',
       },

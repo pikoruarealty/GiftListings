@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Pencil, Send } from 'lucide-react';
+import { Check, Send } from 'lucide-react';
 import {
   attribution,
   consentRecord,
@@ -9,19 +9,20 @@ import {
   type LeadProject,
   type LeadUnit,
 } from '@/components/lead/lead-record';
+import { AgreedLine, ConsentFields, useConsent } from '@/components/lead/consent-fields';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
-import { CheckboxField, PhoneField, phoneError, TextField } from '@/components/ui/fields';
+import { TextField } from '@/components/ui/fields';
+import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { SelectField } from '@/components/ui/select-field';
 import { Sheet } from '@/components/ui/sheet';
 import { getLeadService } from '@/data/client';
 import type { Contact } from '@/data/repositories/device-store';
-import type { VerificationToken } from '@/data/types';
+import type { ConsentRecord, VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
-import { CONSENT } from '@/lib/config/consent';
-import { formatIndianMobile, isValidIndianMobile, toE164India } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { visitDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
 
 const PASSED = 'That time is now too close. Please pick another.';
@@ -49,8 +50,8 @@ export default function SiteVisitSheet({
   const [time, setTime] = useState('');
   const [unitId, setUnitId] = useState(initialUnitId ?? '');
   const [name, setName] = useState(() => contact?.name ?? '');
-  const [phone, setPhone] = useState(() => verification?.phoneE164.slice(-10) ?? '');
-  const [agreed, setAgreed] = useState(false);
+  const phone = usePhone();
+  const consent = useConsent(contact);
   const [tried, setTried] = useState(false);
   const [booked, setBooked] = useState<{ reference: string; when: string } | null>(null);
 
@@ -69,6 +70,7 @@ export default function SiteVisitSheet({
     token: VerificationToken,
     choice: { day: VisitDay; slot: VisitSlot },
     given: Contact,
+    marketing: ConsentRecord['marketing'],
   ): Promise<string | null> {
     if (!stillOpen(choice.slot.iso)) return PASSED;
     const unit = units.find((u) => u.id === unitId);
@@ -83,7 +85,7 @@ export default function SiteVisitSheet({
       email: null,
       scheduledAt: choice.slot.iso,
       notes: null,
-      consent: consentRecord('site_visit', given),
+      consent: consentRecord('site_visit', given, marketing),
       attribution: attribution(),
     });
     setContact(given);
@@ -99,12 +101,15 @@ export default function SiteVisitSheet({
     setTried(true);
     if (!day || !slot) return;
     if (askName && name.trim().length < 2) return;
-    if (!known && (!isValidIndianMobile(phone) || !agreed)) return;
+    if (!known && (!phone.valid || !consent.agreed)) return;
     const fullName = known?.contact.name ?? name.trim();
-    const given = known ? { ...known.contact, name: fullName } : newContact(fullName);
+    const given = known
+      ? { ...known.contact, name: fullName }
+      : newContact(fullName, { language: consent.language, offers: consent.offers });
+    const marketing = known ? undefined : consent.marketing();
     const choice = { day, slot };
-    lead.send(known?.verification.phoneE164 ?? toE164India(phone), (token) =>
-      book(token, choice, given),
+    lead.send(known?.verification.phoneE164 ?? phone.e164, (token) =>
+      book(token, choice, given, marketing),
     );
   }
 
@@ -159,32 +164,25 @@ export default function SiteVisitSheet({
             />
           ) : null}
           {known ? (
-            <div className="flex items-center justify-between gap-sm">
-              <p className="min-w-0 text-body-md text-on-surface">
+            <>
+              <p className="text-body-md text-on-surface">
                 Booking as {known.contact.name ? `${known.contact.name}, ` : ''}
                 <span className="whitespace-nowrap">
-                  {formatIndianMobile(known.verification.phoneE164)}
+                  {formatPhone(known.verification.phoneE164)}
                 </span>
               </p>
-              <Button variant="tertiary" className="px-sm" onClick={() => setEditing(true)}>
-                <Pencil className="size-4" aria-hidden="true" />
-                Change
-              </Button>
-            </div>
+              <AgreedLine
+                contact={known.contact}
+                onChange={() => {
+                  consent.revisit();
+                  setEditing(true);
+                }}
+              />
+            </>
           ) : (
             <>
-              <PhoneField
-                value={phone}
-                onChange={setPhone}
-                error={tried && !phone ? 'Enter your mobile number' : phoneError(phone, tried)}
-              />
-              <CheckboxField
-                label={CONSENT.checkbox}
-                checked={agreed}
-                onChange={setAgreed}
-                error={tried && !agreed ? 'Please tick this box to continue' : null}
-              />
-              <p className="text-label-md text-on-surface-variant">{CONSENT.dataUseNote}</p>
+              <PhoneField phone={phone} tried={tried} />
+              <ConsentFields consent={consent} tried={tried} />
             </>
           )}
           <LeadError message={lead.error} />
@@ -196,7 +194,7 @@ export default function SiteVisitSheet({
       ) : null}
 
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={phone} submitLabel="Verify and book" />
+        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and book" />
       ) : null}
 
       {lead.step === 'done' && booked ? (

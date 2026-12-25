@@ -2,8 +2,10 @@ import { BedDouble, HardHat, MapPin, Tag, FileDown } from 'lucide-react';
 import { DownloadButton } from '@/components/lead/download-button';
 import { AreaRange, Rate } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
+import { CurrencySelect } from '@/components/ui/currency-select';
+import { MoneyRange, RateNote } from '@/components/ui/money';
 import { ADVISOR, CONTACT } from '@/lib/config/site';
-import { PRICE_ON_REQUEST, formatDistanceKm, formatInrRange } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatDistanceKm } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
 import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
@@ -14,12 +16,6 @@ import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
 
 /** The price summary (first card), the desktop side card with the actions, and the phone bar. */
-
-function priceText(project: ProjectDetail): string {
-  return project.priceMinInr == null
-    ? PRICE_ON_REQUEST
-    : formatInrRange(project.priceMinInr, project.priceMaxInr);
-}
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -66,10 +62,16 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           <p className="text-label-md text-on-surface-variant">
             {project.priceMinInr == null ? 'Price' : 'Indicative price range'}
           </p>
-          <p className="text-headline-lg text-on-surface tabular-nums">{priceText(project)}</p>
+          <p className="text-headline-lg text-on-surface tabular-nums">
+            <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
+          </p>
         </div>
-        <AreaUnitToggle />
+        <div className="flex flex-wrap items-center gap-sm">
+          <CurrencySelect />
+          <AreaUnitToggle />
+        </div>
       </div>
+      <RateNote />
 
       <p className="text-title-sm text-on-surface">{projectHeadline(units, project.block.name)}</p>
 
@@ -123,7 +125,7 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           const range = project.monthly[offer];
           return (
             <Fact key={offer} label={`${OFFER_MODE_LABEL[offer]} per month`}>
-              {range ? formatInrRange(range.minInr, range.maxInr) : PRICE_ON_REQUEST}
+              <MoneyRange min={range?.minInr ?? null} max={range?.maxInr ?? null} />
             </Fact>
           );
         })}

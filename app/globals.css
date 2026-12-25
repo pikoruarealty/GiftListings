@@ -1,5 +1,5 @@
 /*
- * GIFT Listings design tokens (ONE place) + global base styles.
+ * GiftCityDekho design tokens (ONE place) + global base styles.
  *
  * Order matters (Astryx + Tailwind coexist): the layer line must come first and this file
  * must be the first stylesheet loaded (see app/layout.tsx). Do NOT import Astryx's

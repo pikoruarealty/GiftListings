@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
+import { CurrencySelect } from '@/components/ui/currency-select';
 import { CONTACT, SITE, telHref } from '@/lib/config/site';
 import { MainNav } from './main-nav';
 
@@ -13,13 +14,16 @@ export function DesktopHeader() {
           {SITE.name}
         </Link>
         <MainNav />
-        <a
-          href={telHref()}
-          className="inline-flex min-h-[44px] items-center gap-sm justify-self-end rounded-md px-md text-label-lg text-primary hover:bg-primary-tint"
-        >
-          <Phone className="size-4" aria-hidden="true" />
-          {CONTACT.phoneDisplay}
-        </a>
+        <div className="flex items-center gap-sm justify-self-end">
+          <CurrencySelect />
+          <a
+            href={telHref()}
+            className="inline-flex min-h-[44px] items-center gap-sm rounded-md px-md text-label-lg text-primary hover:bg-primary-tint"
+          >
+            <Phone className="size-4" aria-hidden="true" />
+            {CONTACT.phoneDisplay}
+          </a>
+        </div>
       </div>
     </header>
   );

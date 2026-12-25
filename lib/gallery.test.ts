@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaItem } from '@/data/types';
-import { galleryCaption, galleryGroups } from './gallery';
+import { galleryCaption, galleryGroups, PHOTO_SECTIONS, sectionOf } from './gallery';
 
 function item(id: string, patch: Partial<MediaItem>): MediaItem {
   return {
@@ -47,6 +47,25 @@ describe('galleryGroups', () => {
     ]);
     expect(groups.map((g) => g.id)).toEqual(['more-photos']);
     expect(groups[0]!.items.map((m) => m.id)).toEqual(['view']);
+  });
+});
+
+describe('photo sections', () => {
+  it('has a section of its own for the lobby', () => {
+    expect(galleryGroups([item('desk', { category: 'lobby' })]).map((g) => g.label)).toEqual([
+      'Lobby',
+    ]);
+  });
+
+  it('puts every section it offers somewhere other than More photos', () => {
+    for (const { value, label } of PHOTO_SECTIONS) {
+      expect(galleryGroups([item(value, { category: value })])[0]!.label).toBe(label);
+    }
+  });
+
+  it('reads an aerial view or an entrance as Exterior', () => {
+    expect(sectionOf('aerial')).toBe('elevation');
+    expect(sectionOf(null)).toBeNull();
   });
 });
 

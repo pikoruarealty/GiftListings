@@ -2,7 +2,7 @@
  * Writes leads: the person, the consent they gave, and the enquiry or visit. Callers check the
  * input first (data/lead-actions). Nothing here logs: every field is personal data.
  */
-import { eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { ConsentRecord, EnquiryInput, EnquiryRecord, SiteVisitInput } from '../types';
 import { getDb } from './client';
 import * as t from './schema';
@@ -36,27 +36,55 @@ async function saveCustomer(tx: Tx, input: LeadInput, verified: boolean): Promis
         name: sql`coalesce(excluded.name, ${t.customers.name})`,
         email: sql`coalesce(excluded.email, ${t.customers.email})`,
         lastSeenAt: new Date(),
-        ...(verified ? { phoneVerifiedAt: new Date() } : {}),
+        // Someone who proves their number and asks again has asked to be contacted.
+        ...(verified ? { phoneVerifiedAt: new Date(), doNotContactAt: null } : {}),
       },
     })
     .returning({ id: t.customers.id });
   return row!.id;
 }
 
+/**
+ * Records what was agreed with this lead. Someone who was not asked again keeps the time they
+ * first agreed to this wording, as the server recorded it.
+ */
 async function saveConsent(
   tx: Tx,
   customerId: string,
   consent: ConsentRecord,
   context: LeadContext,
 ) {
-  await tx.insert(t.consentLog).values({
+  const [first] = await tx
+    .select({ at: t.consentLog.acceptedAt })
+    .from(t.consentLog)
+    .where(
+      and(
+        eq(t.consentLog.customerId, customerId),
+        eq(t.consentLog.consentTextVersion, consent.consentTextVersion),
+        inArray(t.consentLog.purpose, ['enquiry', 'site_visit']),
+      ),
+    )
+    .orderBy(asc(t.consentLog.acceptedAt))
+    .limit(1);
+  const row = {
     customerId,
-    purpose: consent.purpose,
     consentTextVersion: consent.consentTextVersion,
-    acceptedAt: new Date(consent.acceptedAt),
+    language: consent.language,
     pageUrl: consent.pageUrl,
     userAgent: context.userAgent,
-  });
+  };
+  const now = new Date();
+  await tx
+    .insert(t.consentLog)
+    .values({ ...row, purpose: consent.purpose, acceptedAt: first?.at ?? now });
+  if (consent.marketing) {
+    await tx.insert(t.consentLog).values({
+      ...row,
+      purpose: 'marketing',
+      granted: consent.marketing === 'granted',
+      acceptedAt: now,
+    });
+  }
 }
 
 const leadValues = (input: LeadInput, customerId: string) => ({

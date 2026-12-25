@@ -2,20 +2,19 @@
 
 ## Resume here
 
-**Start here next session:** "Privacy: DPDP and GDPR" below: plan written, waiting for "go" and four
-choices. The admin screens are on hold. The enquiries screen is built, for the user to review. After that:
-"What is left" (brochure downloads without developer contacts, real one-time codes, going live). 42 real
-listings are in the local database (40 drafts, 2 on the site) and 7 brochure readings wait for review.
-The user parked the step 1 questions (2026-12-23): don't raise them again for now.
+**Start here next session:** waiting for the user to review the drafts and publish (all built 2026-12-25).
+Dream Heights and Regalia have pictures waiting to be published. 41 of the 42 listings have photos (not
+Bakeri Scintilla); 36 pass the publishing rules. After that: "What is left". The user parked the step 1
+questions (2026-12-23): don't raise them again for now.
 
-2026-12-25: the code goes to GitHub (pikoruarealty/GiftListings) for a colleague to deploy from
-`docs/deployment.md`. The data handover (`handover/`, not in git) has to reach them privately. Next: the
-admin screens (on hold lifted), then "Privacy: DPDP and GDPR".
+The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
+The data handover (`handover/`, not in git; `bun run handover`) goes to them privately. Once the server
+is filled, it is the master copy.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
 `BETTER_AUTH_SECRET` in `.env.local`).
 
-Everything is committed with no AI credit; push after each phase once the repo has a remote.
+Commit with no AI credit and push after each phase.
 Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
 
 To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
@@ -42,9 +41,77 @@ Needed from the user (before launch):
       restart, health check, back to the old image).
 - [ ] 4. Deploy on the VPS. Waiting for: VPS details, domain, data handover files, repo secrets.
 
-### Privacy: DPDP and GDPR (asked 2026-12-24; plan waiting for "go")
+### Published projects keep their live version while edited (asked 2026-12-25)
 
-"see what things we need to make our gift listing platform gdpr and dpdp compliant, include everything like
+"whenever some changes are made to the published project, its current version should stay live until its
+current draft is published, just like propcompare, so do that, and add photos to dream heights and regalia"
+
+- [x] 1. Publishing keeps a copy (`project_live`); the site shows the copy, the admin edits the draft.
+- [x] 2. The admin says when changes are waiting and which parts changed, with "Publish changes".
+- [x] 3. A removed file stays until the change that removes it is published.
+- [x] 4. Pictures from their brochures for Dream Heights and Regalia, added as changes: the user publishes
+      them. Regalia's floors 16, 19 and 25-29 have no plan (the drawing shows fewer offices than GujRERA).
+
+### Details, brochures and pictures for the drafts without them (asked 2026-12-25)
+
+"for the properties which we dont have brochures for, try finding current and accurate details from its
+website ... if available, then download it and then use them, otherwise try to find its website for details and
+photos and make sure you are scraping correct info ... spawn agents to do this in background"
+
+- [x] 1. Four agents, one per group of developers, on the 23 drafts without a brochure, and Prana (Vida too,
+      whose brochure pictures were badly blurred).
+- [x] 2. Checked and added to the drafts; each project's review screen lists the sources and doubts.
+- [ ] Ask for the brochures behind a form: Shilp (Centrica, North Sky, Twin Towers), Savvy (Marina,
+      Pragya-2), Sangath (Accolade), Nila (Prana), Venus.
+- [ ] From the user: may Hiranandani's 676 px lobby photos and GIFT Two's 765 px one be used (below the
+      800 px rule)?
+- [ ] Check before publishing: Curv's zone (developer says SEZ, GIFT City DTA); Marina's promoter (RERA
+      certificate names Savvy ATS Realty LLP); Janaadhar's RERA number; Prana's areas (three sets); Pragya-1
+      marked under construction but the tower is built; Oryx's developer is not confirmed; Prestige is now
+      sold as "Fintech One".
+
+### Better admin tables, amenity icons and fuller drafts (asked 2026-12-25; built, to review)
+
+- [x] 1. "what a pathetic ui for these unit types, improve it /astryx:astryx , same for towers, and file uploads
+      elements are also misaligned": unit types, towers, questions and files are tables with a dialog to add or
+      change and a confirmation to remove.
+- [x] 2. "keep a catalog of generic icons which may apply to possible amenities ... with tags": `lib/amenity-icons.ts`;
+      none of the 354 names now on projects falls on the general icon.
+- [x] 3. "add some faqs for all the properties using websearch which are common for them, add 3 for each":
+      126 in the database, the 2 published projects included.
+- [x] 4. "extract images of the properties or crop them from pdf pages of the available brochures and put them
+      with proper tags in the property drafts": 109 photos, 95 floor plans, 11 site plans in 18 drafts.
+      "make sure you put the right photos in right place, right property": checked from the stored records.
+- [x] 5. "what other sections can you fill like nearby places": airport, railway station, hospital, university
+      and Infocity (by car) on the 31 mapped projects; developer "about" for 30 of 36; facts from developer and
+      city websites on 18 drafts without a brochure; towers only where the names could be trusted.
+- [x] 6. "shouldnt the files section and photo gallery be different? ... photos should be sectioned right? plans,
+      interior, exterior", "use /astryx:astryx for the designs": a Photos tab with the public gallery's sections,
+      filters and a large view; Files keeps documents. Fixed: the pictures loaded earlier carried labels the
+      public gallery did not know, so all sat under "More photos".
+- [ ] From the user: may bedrooms be filled where the brochure's sizes only roughly match GujRERA's (Vida by
+      order, Reva by ratio, Prana, Presente penthouses)? Left empty until then.
+- [ ] Get each developer's permission before publishing their brochure pictures. FlexOne's brochure says
+      "Private and confidential. Not for distribution".
+- [ ] Do not publish WTC without checking: GIFT City cancelled WTC Noida's development agreement in June 2025
+      (https://deshgujarat.com/2025/06/20/gift-city-scraps-wtc-development-agreement-investors-left-in-limbo/).
+
+### Country codes and currency (asked 2026-12-25)
+
+"in the contact information form, give option for country codes and show the currency in USD/INR/AED
+according to country, AED and INR are for specific countries and USD for all the others, and give option to
+switch between them through currency dropdown and convert the currency using realtime conversion rates"
+
+Decided 2026-12-25: free daily rates (ExchangeRate-API, credit link shown; true live rates are paid); before a
+choice the currency is guessed from the device's time zone (India ₹, UAE AED, else USD). Keep using Astryx.
+
+- [x] C1. Country code on every phone box; numbers checked and stored with their country.
+- [x] C2. Prices, rent, lease and rates shown in ₹, AED or US$ with a currency dropdown; ₹ stays the price.
+- [ ] Send a test code to a foreign number once WhatsApp is set up.
+
+### Privacy: DPDP and GDPR (asked 2026-12-24; approved 2026-12-25 with the recommended choices)
+
+"see what things we need to make our GiftCityDekho platform gdpr and dpdp compliant, include everything like
 cookie policy, consent policy, banners, everything also consents at each step where we take data from user"
 
 **The law** (checked 2026-12-24)
@@ -76,88 +143,45 @@ cookie policy, consent policy, banners, everything also consents at each step wh
   sheet is not asked to tick; consent time and version are taken from the browser; no way to withdraw, see
   or delete; no retention, access log, backups, security headers or breach steps.
 
-**P1. Notice and consent at every step** (copy stays in `lib/config/consent.ts`)
+Built 2026-12-25, to review:
 
-- [ ] A short notice on each form: what is taken, why, PIKORUA Realty as the one responsible, how long, and
-      links to the privacy policy and "Your data" (withdraw, rights, complain to the Board).
-- [ ] Download and site visit: required tick "contact me about this request", 18 or over; separate optional
-      tick, never pre-ticked, for other projects and offers. Downloading never depends on the optional one.
-- [ ] Returning visitor: not asked again; one line "You agreed on <date>" with Change. A new number is.
-- [ ] Code step says who sends the code and how. "My enquiries" gets its own notice. Place search says it
-      goes to OpenStreetMap services.
-- [ ] Server stamps the time, refuses an old wording version, records each purpose; every wording version is
-      kept (needs a migration).
+- [x] P1. Short notice and two ticks (contact required, offers optional) on download and visit, in
+      English, Hindi and Gujarati; returning visitors see "You agreed on" with Change; server-stamped,
+      old wording refused, each purpose and language recorded.
+- [x] P2. Banner with Accept, Reject, Choose; "Cookie settings" in footer and menu; "Clear data on this
+      device". Campaign tags stored and sent only after Accept.
+- [x] P3. Privacy, cookie, consent and terms pages (drafts).
+- [x] P4. "Your data" page (see, correct, download, delete, withdraw, nominee, complaint); admin
+      "Privacy" with due dates, export, stop contacting, erase after a year; do not contact on enquiries.
+- [x] P5. `bun run privacy:retention`, access record, security headers with a content policy,
+      `docs/privacy-operations.md` (processors, breach steps, call and message wording, staff notice).
+- [ ] Waiting on others: contacts and legal name (`lib/config/privacy.ts`), lawyer's review, a native
+      reader for Hindi and Gujarati, processor contracts, the retention cron and encrypted backups on the
+      server.
 
-**P2. Cookie and storage banner**
+**Decided** (user, 2026-12-25): two ticks; campaign tracking stays behind a banner; enquiries erased 2 years
+after last contact; built to the stricter of DPDP and GDPR, EU or UK representatives only if marketed there.
 
-- [ ] Banner with Accept, Reject and Choose, equal weight, nothing optional stored before a choice. Needed
-      today only for campaign tracking; analytics and Google Maps go behind it later.
-- [ ] "Cookie settings" link in the footer and menu to change the choice; "Clear data on this device".
-
-**P3. Policies and pages** (drafts by us, reviewed by a lawyer)
-
-- [ ] Privacy policy: the list above, purposes, who receives it, where it is stored, retention, rights,
-      children, how to complain, contact person, date and version.
-- [ ] Cookie and storage policy (each item: name, purpose, how long); consent policy; terms.
-- [ ] Contact person for privacy and grievances published (Rule 9), with the response time (90 days at most
-      under DPDP, one month under GDPR).
-- [ ] Notice and consent wording in English, Hindi and Gujarati.
-
-**P4. Rights**
-
-- [ ] "Your data" page: confirm the number by code, then see, correct, download, delete, withdraw, name a
-      nominee, or raise a grievance. Withdrawing is as easy as agreeing.
-- [ ] Admin "Privacy requests" with due dates; export and erase a person; a do-not-contact list that enquiry
-      screens and the CRM feed respect (opt-out and erasure are already in the CRM brief).
-
-**P5. Behind the site**
-
-- [ ] Retention job: erase leads after the agreed period, never under a year; keep the consent proof.
-- [ ] Access log of who viewed or exported leads, one-year logs, encrypted backups, security headers,
-      HTTPS-only, encrypted database disk (Rule 6).
-- [ ] Breach steps written: Board without delay and in detail within 72 hours, each person without delay,
-      CERT-In in 6 hours.
-- [ ] Contracts with every processor (hosting, WhatsApp or SMS, CRM); a record of what is processed and why.
-- [ ] Staff notice for admin users; wording for calls, WhatsApp chats and in-person visits.
-
-**To decide** (recommendation first)
-
-- Two ticks as in P1 (changes "one tick covers everything"); or keep one.
-- Keep campaign tracking with a banner; or drop it, so no banner is needed yet.
-- Erase leads 2 years after last contact; or another period (1 year at least).
-- Build to the stricter of DPDP and GDPR now, representatives only if we market to the EU or UK; or DPDP only.
-
-**From you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
+**Still from you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
 whether NRIs in the EU or UK will be targeted, and a lawyer to review.
 
 **For the lawyer:** DPDP wording and languages (are all 22 needed?); Rule 8(3) against a GDPR delete request;
 the MeitY corrigendum of 16 Dec 2025; age check; OpenStreetMap tiles without consent; TRAI rules for calling
 leads; whether forwarding enquiries needs a RERA agent number.
 
-### Admin screens not built (asked 2026-12-25: "start with the remaining work of admin panel")
+### Admin screens (asked 2026-12-25: "start with the remaining work of admin panel"; built, to review)
 
 "Editing FAQs, payment plans, towers and nearby places. Choosing which projects are featured on the Home
-page." Use Astryx for the UI. No schema change needed.
+page." Astryx UI, no schema change.
 
-Phase A, three new tabs on a project:
-
-- [ ] A1. FAQs: add, edit, remove, order.
-- [ ] A2. Towers: name, floors, units, available (behind the code), status, progress, expected date, order.
-- [ ] A3. Payment plan: name, type, "as of" date, source, notes; steps as rows (percent, milestone, note)
-      with a running total that must reach 100 to save. One plan belongs to one project.
-
-Phase B:
-
-- [ ] B1. Nearby places tab: search a place by name; distance and time by road on OpenStreetMap, never
-      typed. Metro and landmark stay automatic and are shown read-only.
-- [ ] B2. "Home page" screen in the side menu: Residential and Commercial lists of featured projects, drag
-      to reorder, add from published ones. Empty list: the banner keeps showing published projects.
-
-To decide (recommendation first):
-
-- Added places: by car, and the site says "by car"; or walking like the metro.
-- Featured: no start and end dates; or with dates.
-- FAQ answers and plan notes: refuse "freehold", stamp duty, GST, yield and appreciation; or no check.
+- [x] A1. FAQs tab: add, edit, remove, order.
+- [x] A2. Towers tab: name, floors, units, available (behind the code), status, progress, expected date, order.
+- [x] A3. Payment tab: name, type, "as of" date, source, notes; step rows that must add up to 100%.
+- [x] B1. Nearby tab: places found by name, measured by car (user, 2026-12-25); metro and landmark shown only.
+- [x] B2. "Home page" screen: Residential and Commercial featured lists, drag to reorder; no dates (user,
+      2026-12-25). Empty list: the banner shows published projects.
+- [x] FAQ answers and plan wording refuse freehold, stamp duty, GST, yield, appreciation (user, 2026-12-25),
+      `lib/rules/wording`.
 
 ### Get the 39 listings in (asked 2026-12-24; plan waiting for "go")
 
@@ -167,7 +191,8 @@ To decide (recommendation first):
 - [x] 2. GIFT City import (`bun run gift:import`): 9 office drafts, the official zone mark for them and
       for Pragya, XChange and Rajyash. Their sizes are "Area" (the city does not say carpet). Those three
       keep GujRERA's carpet sizes and booked counts, not the city's.
-- [ ] 3. Facts from developers' own websites (bedrooms, amenities), each with its source. Not started.
+- [x] 3. Facts from developers' own websites, each with its source (2026-12-25; not found for Venus, Oryx,
+      Prestige and Scintilla).
 - [x] 4. Descriptions for all, put together from each record (`bun run drafts:describe`, new imports too).
 - [ ] 5. From the user: sale or lease per building, permission for photos.
 - [ ] 6. Map position for LIC, Prestige Fintech Tower, FlexOne, Savvy Pragya-2 and the IFSCA building
@@ -191,7 +216,15 @@ To decide (recommendation first):
 
 **A. The user's work on the listings**
 
-- [ ] Review the 7 brochure readings, then review and publish drafts.
+- [x] Brochures read by Claude Code agents, not OpenRouter, and copied into the 18 drafts that have one
+      (2026-12-25). GujRERA's sizes came first; the readings' doubts are on each project's review screen.
+- [ ] Review and publish the drafts.
+- [ ] Check before publishing: Vida (brochure carpet 483, 529, 871, 1180 sq ft against GujRERA's 425, 468,
+      747, 1004); Rajyash One (brochure prints an Ahmedabad RERA number, not the one on file); IFSCA (lease
+      tender closed July 2025: is space still free); WTC (2019 brochure, Tower C studios only); The Ganga
+      (its amenity list says "Narmada").
+- [ ] Ask developers for unit sizes: Stella, Siban and The Identity print none. Bedrooms are still empty
+      where a brochure gives only saleable area (Reva, Prana, Presente).
 - [ ] Say sale, rent or lease per project (the 9 city offices are marked lease, unconfirmed).
 - [ ] Prices and rents; photos the site may use; brochures for the 22 still missing.
 - [x] Map pins for GIFT City Club and Grand Mercure (2026-12-24).
@@ -203,7 +236,9 @@ To decide (recommendation first):
 - [x] Admin screen for enquiries and visit bookings (`/admin/enquiries`, 2026-12-24).
 - [ ] "the enquiries screen should be in sync with the crm" (user, 2026-12-24): with 3A-3, leads go to
       the CRM and its statuses come back. Then show those and drop the interim New / Contacted / Closed.
-- [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
+- [ ] Real one-time codes over WhatsApp (user, 2026-12-25, "mostprobably"): a Meta business number and an
+      approved authentication template, then `SMS_PROVIDER=whatsapp`, the three `WHATSAPP_*` values and
+      `SESSION_SECRET`.
 - [ ] Legal and consent wording reviewed (see "Privacy: DPDP and GDPR"); RERA agent number; support
       email and social links; real visiting hours.
 - [x] Deployment guide and data handover for a colleague (`docs/deployment.md`, 2026-12-25).
@@ -228,7 +263,7 @@ site's address.
 
 **D. Admin, not built**
 
-- [ ] Editing FAQs, payment plans, towers, nearby places and which projects are featured: planned above.
+- [x] Editing FAQs, payment plans, towers, nearby places and which projects are featured (2026-12-25).
 - [ ] A way to make a clean copy of a developer's brochure for download.
 
 **E. Later**
@@ -236,7 +271,6 @@ site's address.
 - [ ] Weekly inventory check with dates and changes.
 - [ ] CRM sending (waiting for the developer).
 - [ ] Popular searches from real searches; a page explaining GIFT City terms and zones.
-- [ ] Facts from developers' websites (bedrooms, amenities) where there is no brochure.
 - [ ] Short videos (ShortyEdit added to this machine's Claude Code, needs sign-in; needs real photos).
 - [ ] PropCompare commercial side: parked.
 
@@ -399,8 +433,25 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-25
 
+- In the admin, unit types, towers, questions and files are tables you can scan and edit.
+- Every amenity has a fitting icon.
+- 18 drafts have pictures and floor plans from their own brochures; every project has 3 questions; mapped
+  projects list the airport, station, hospital, university and Infocity.
+- Fixed: the far places zoomed the project map out until its labels overlapped.
+- Photos have their own admin tab, in sections; the public gallery now sorts them the same way.
+- A published project keeps its live version until its changes are published.
+- Pictures and facts from developers' and GIFT City's websites are on the drafts that had no brochure.
+- The project is now called GiftCityDekho everywhere. The GitHub repository keeps its old name until its
+  owner renames it.
+- Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
+- Fixed: copying a brochure reading into a project failed when a unit type was already listed.
+- Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.
+- Two-tick consent, cookie banner, policy pages, "Your data" page, admin privacy requests, retention job
+  and security headers are in place.
 - A colleague can deploy from the repo: `docs/deployment.md`, `README.md`, and a data handover bundle.
   Rehearsed on an empty database: restore, build, all 31 sitemap pages answer.
+- The code is on GitHub. The admin edits FAQs, towers, payment plans and nearby places, and chooses the
+  projects featured on the Home page.
 - Fixed: block pages failed on a site built before it had any blocks.
 
 ### 2026-12-24

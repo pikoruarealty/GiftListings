@@ -11,7 +11,7 @@ import { getLeadService, getOtpService } from '@/data/client';
 import type { EnquiryRecord, VerificationToken } from '@/data/types';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { enquirySummary } from '@/lib/enquiry';
-import { formatIndianMobile } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 
 // The form library only loads for someone who still has to confirm a number.
 const VerifyNumber = dynamic(() => import('./verify-number'), {
@@ -53,9 +53,7 @@ function EnquiryList({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <p className="text-body-md text-on-surface-variant">
-          For {formatIndianMobile(token.phoneE164)}
-        </p>
+        <p className="text-body-md text-on-surface-variant">For {formatPhone(token.phoneE164)}</p>
         <Button variant="tertiary" className="px-sm" onClick={onForget}>
           <UserX className="size-4" aria-hidden="true" />
           Forget this number

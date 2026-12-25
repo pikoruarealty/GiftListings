@@ -1,23 +1,5 @@
 import Link from 'next/link';
-import {
-  Briefcase,
-  Camera,
-  Car,
-  Check,
-  ChevronRight,
-  Dumbbell,
-  Flower2,
-  Gamepad2,
-  House,
-  Laptop,
-  Plug,
-  Shield,
-  Sun,
-  Trees,
-  Trophy,
-  Waves,
-  type LucideIcon,
-} from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import {
   formatAcres,
   formatDistanceKm,
@@ -27,6 +9,7 @@ import {
 } from '@/lib/format';
 import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/rules';
 import { factRows } from '@/lib/config/project-facts';
+import { AmenityIcon } from '@/components/ui/amenity-icon';
 import type { ProjectDetail } from '@/data/types';
 import { ProjectZoneBadge } from './project-actions';
 import { ProjectMap } from './project-map';
@@ -88,6 +71,12 @@ export function HighlightsSection({ highlights }: { highlights: string[] }) {
   );
 }
 
+/** Places added by hand are routed by car; the metro and the landmark on foot. */
+const byCar = (place: ProjectDetail['nearbyPlaces'][number]) =>
+  place.distanceSource === 'openstreetmap' &&
+  place.category !== 'metro' &&
+  place.category !== 'landmark';
+
 export function LocationSection({ project }: { project: ProjectDetail }) {
   return (
     <ProjectSection id="location" title="Location">
@@ -110,7 +99,7 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
                 {formatDistanceKm(place.distanceKm)}
                 {place.travelTimeMin ? (
                   <span className="block text-label-md text-on-surface-variant">
-                    about {place.travelTimeMin} min
+                    about {place.travelTimeMin} min{byCar(place) ? ' by car' : ''}
                   </span>
                 ) : null}
               </p>
@@ -120,7 +109,10 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
       ) : null}
       {project.nearbyPlaces.some((p) => p.distanceSource === 'openstreetmap') ? (
         <p className="text-label-md text-on-surface-variant">
-          Metro distance is a walking route along roads, from the middle of the plot. Map data{' '}
+          {project.nearbyPlaces.some(byCar)
+            ? 'Distances are routes along roads from the middle of the plot: on foot unless marked by car.'
+            : 'Metro distance is a walking route along roads, from the middle of the plot.'}{' '}
+          Map data{' '}
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -204,41 +196,21 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
   );
 }
 
-const AMENITY_ICONS: Record<string, LucideIcon> = {
-  pool: Waves,
-  dumbbell: Dumbbell,
-  flower: Flower2,
-  trophy: Trophy,
-  gamepad: Gamepad2,
-  home: House,
-  trees: Trees,
-  sun: Sun,
-  laptop: Laptop,
-  briefcase: Briefcase,
-  plug: Plug,
-  car: Car,
-  shield: Shield,
-  camera: Camera,
-};
-
 export function AmenitiesSection({ project }: { project: ProjectDetail }) {
   return (
     <ProjectSection id="amenities" title="Amenities and specifications">
       <ul className="grid grid-cols-2 gap-sm xl:grid-cols-3">
-        {project.amenities.map((a) => {
-          const Icon = (a.iconKey && AMENITY_ICONS[a.iconKey]) || Check;
-          return (
-            <li
-              key={a.label}
-              className="flex min-h-[40px] items-center gap-sm text-body-md text-on-surface"
-            >
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              {a.label}
-            </li>
-          );
-        })}
+        {project.amenities.map((a) => (
+          <li
+            key={a.label}
+            className="flex min-h-[40px] items-center gap-sm text-body-md text-on-surface"
+          >
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+              <AmenityIcon label={a.label} className="size-4" />
+            </span>
+            {a.label}
+          </li>
+        ))}
       </ul>
       {project.specifications.length ? (
         <div className="divide-y divide-outline-variant border-y border-outline-variant">

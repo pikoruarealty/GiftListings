@@ -88,8 +88,12 @@ export async function applyReading(projectId: string, picks: Picks) {
     if (at >= 0) {
       const [held] = listed.splice(at, 1);
       const byRera = / sq ft home$|^(Office|Shop)$/.test(held!.label);
-      await saveConfiguration(projectId, held!.id, {
-        ...held!,
+      // The row's own numbers are the database's: writing `seq` back is refused.
+      const { id: heldId, seq, projectId: owner, ...values } = held!;
+      void seq;
+      void owner;
+      await saveConfiguration(projectId, heldId, {
+        ...values,
         label: byRera ? unit.label : held!.label,
         bedrooms: held!.bedrooms ?? unit.bedrooms,
         superBuiltUpAreaSqft: held!.superBuiltUpAreaSqft ?? unit.superBuiltUpSqft,

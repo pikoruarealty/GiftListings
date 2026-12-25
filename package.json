@@ -1,5 +1,5 @@
 {
-  "name": "gift-listings",
+  "name": "giftcitydekho",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,13 +15,15 @@
     "theme:build": "astryx theme build theme/gift/giftTheme.ts",
     "db:up": "docker compose up -d --wait db",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "handover": "bun scripts/make-handover.ts",
+    "db:migrate": "drizzle-kit migrate && bun scripts/keep-live.ts",
     "db:seed": "bun scripts/seed-db.ts",
     "gift:import": "bun --conditions=react-server --env-file=.env.local scripts/import-official.ts",
     "drafts:describe": "bun --conditions=react-server --env-file=.env.local scripts/describe-drafts.ts",
     "rera:refresh": "bun --conditions=react-server --env-file=.env.local scripts/refresh-rera.ts",
     "metro:route": "bun scripts/route-metro.ts",
     "admin:create": "bun scripts/first-admin.ts",
+    "privacy:retention": "bun scripts/privacy-retention.ts",
     "test:db": "bun --env-file=.env.local scripts/test-db.ts"
   },
   "dependencies": {

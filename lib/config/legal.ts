@@ -1,12 +1,29 @@
-/** Legal page registry and the disclaimer copy. MOCK-DATA: draft text, needs legal review. */
+/**
+ * Legal pages. MOCK-DATA: draft text written from what the site does, to be reviewed by a lawyer.
+ * The privacy and cookie pages describe the code: change them when what is collected changes.
+ */
+import { PRIVACY, TO_BE_PUBLISHED } from './privacy';
+
 export const LEGAL_PAGES = [
   { slug: 'terms', title: 'Terms of use' },
   { slug: 'privacy', title: 'Privacy policy' },
+  { slug: 'cookies', title: 'Cookie and storage policy' },
+  { slug: 'consent', title: 'Consent policy' },
   { slug: 'disclaimer', title: 'Disclaimer' },
   { slug: 'rera-information', title: 'RERA information' },
 ] as const;
 
 export type LegalSlug = (typeof LEGAL_PAGES)[number]['slug'];
+
+export interface LegalSection {
+  heading?: string;
+  text?: string[];
+  list?: string[];
+  table?: { head: string[]; rows: string[][] };
+}
+
+/** The day the wording below was last changed. */
+export const LEGAL_UPDATED = '2026-12-25';
 
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
@@ -15,14 +32,204 @@ export const SHORT_DISCLAIMER =
 /** The one-line version in the footer, followed by a "Read more" link. */
 export const FOOTER_DISCLAIMER = 'Information is indicative and prices and availability change.';
 
-/** Draft page bodies. Replace with reviewed text. */
-export const LEGAL_PAGE_BODY: Record<LegalSlug, string[]> = {
-  terms: ['This page will carry the terms of use. The text is a placeholder pending legal review.'],
+const or = (value: string | null) => value ?? TO_BE_PUBLISHED;
+
+const YEARS = PRIVACY.retentionMonths / 12;
+
+const WHO = [
+  `Responsible for your data: ${PRIVACY.controller} (legal name: ${or(PRIVACY.legalName)}).`,
+  `Address: ${or(PRIVACY.address)}.`,
+  `Privacy and grievance contact: ${or(PRIVACY.contactPerson)}, ${or(PRIVACY.email)}.`,
+];
+
+export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
   privacy: [
-    'This page will describe what personal data is collected (name and phone number), why, how long it is kept, and how to ask for deletion. The text is a placeholder pending legal review.',
+    {
+      text: [
+        'This page says what GiftCityDekho collects about you, why, who receives it, how long it is kept and what you can ask for. It is written to meet India’s Digital Personal Data Protection Act, 2023 and its Rules of 2025, and the General Data Protection Regulation (GDPR) where that applies.',
+      ],
+      list: WHO,
+    },
+    {
+      heading: 'What we collect',
+      table: {
+        head: ['When', 'What'],
+        rows: [
+          [
+            'You download a brochure or price sheet',
+            'Mobile number with its country code; the project; your ticks, the wording and its language, the time, the page and your browser’s name.',
+          ],
+          ['You book a site visit', 'The same, with your name, the time you chose and the unit.'],
+          [
+            'You ask for a one-time code',
+            'Your number and a scrambled copy of the code, removed within about two days.',
+          ],
+          [
+            'You accept campaign tracking',
+            'Which advert or website brought you, and the first page you saw, sent with an enquiry.',
+          ],
+          ['You send a privacy request', 'Your number, what you ask and our answer.'],
+          [
+            'You use the site',
+            'Nothing that names you. What you save stays on your device (see the cookie and storage policy). The server that hosts the site sees your internet address, as every web server does.',
+          ],
+        ],
+      },
+    },
+    {
+      heading: 'Why, and on what ground',
+      list: [
+        'To answer your request: call or message you about the project, arrange a visit, send the file. You ask for this and agree to it with the first tick.',
+        'To tell you about other projects and offers: only with the second, optional tick.',
+        'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
+        'To keep proof of what you agreed to and records the law asks for.',
+        'To know which advertising works: only if you accept campaign tracking.',
+      ],
+    },
+    {
+      heading: 'Who receives it',
+      list: [
+        `${PRIVACY.controller} staff, who sign in with a password and an authenticator app.`,
+        'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
+        `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
+        `${PRIVACY.controller}’s customer management system, once connected, to follow up your request.`,
+        'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
+        'We do not sell personal data, and do not give it to developers or advertisers without asking you.',
+        'Some of these services may process data outside India.',
+      ],
+    },
+    {
+      heading: 'How long we keep it',
+      list: [
+        `Enquiries and visits: ${YEARS} years after your last contact with us, then your name and number are removed.`,
+        `If you ask us to delete them, we stop using and contacting you at once. The law asks us to keep records for at least ${PRIVACY.minimumMonths / 12} year, so they are removed when that year is up.`,
+        'Proof of what you agreed to: kept without your name and number.',
+        'One-time codes: about two days. The record of which staff member saw data: at least a year.',
+      ],
+    },
+    {
+      heading: 'Your rights',
+      text: [
+        `Use the “Your data” page to see and download what we hold, correct it, delete it, withdraw consent, name someone to act for you if you die or cannot act, or raise a complaint. We answer within ${PRIVACY.responseDays} days.`,
+        'Under the GDPR you may also ask us to restrict or stop particular processing, and to receive your data in a form you can take elsewhere.',
+        'If we do not resolve your complaint, you may take it to the Data Protection Board of India, or, where the GDPR applies, to the data protection authority where you live.',
+      ],
+    },
+    {
+      heading: 'Children and security',
+      text: [
+        'The site is for adults. Do not send us your details if you are under 18.',
+        'The site is served over an encrypted connection, staff access is limited and recorded, and files you are sent come through links that expire. If your data is exposed, we will tell you and the authorities as the law requires.',
+      ],
+    },
   ],
-  disclaimer: [SHORT_DISCLAIMER],
+  cookies: [
+    {
+      text: [
+        'GiftCityDekho sets no cookies for visitors. It keeps the items below in your browser’s own storage, on your device. Staff who sign in to the admin get sign-in cookies.',
+      ],
+    },
+    {
+      heading: 'Needed for what you ask the site to do',
+      table: {
+        head: ['Item', 'What it is for', 'How long'],
+        rows: [
+          [
+            'giftcitydekho_device_v1',
+            'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language.',
+            'Until you clear it. The confirmed number: one year.',
+          ],
+          [
+            'giftcitydekho_mock_enquiries_v1',
+            'Your own list of what you asked for, for “My enquiries”.',
+            'Until you clear it.',
+          ],
+          [
+            'giftcitydekho_privacy_v1',
+            'Your answer to the cookie banner.',
+            'Until you clear it, or we ask again.',
+          ],
+        ],
+      },
+    },
+    {
+      heading: 'Optional: only if you accept',
+      table: {
+        head: ['Item', 'What it is for', 'How long'],
+        rows: [
+          [
+            'giftcitydekho_campaign_v1',
+            'The advert or website that brought you, and the first page you saw.',
+            '30 days.',
+          ],
+        ],
+      },
+    },
+    {
+      heading: 'Changing your choice',
+      text: [
+        '“Cookie settings”, at the foot of every page and in the menu, changes your answer or removes everything kept on this device.',
+        'Map pictures come from OpenStreetMap’s servers when you open a map. They set no cookie, but do see your internet address.',
+      ],
+    },
+  ],
+  consent: [
+    {
+      text: [
+        'We ask before we take your details, and never tick a box for you.',
+        'A request (a download or a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; a download or visit never depends on it.',
+      ],
+    },
+    {
+      heading: 'What we record',
+      list: [
+        'What you ticked, the version and language of the wording, the time on our server, the page and your browser’s name.',
+        'You are not asked again for the same number until the wording changes.',
+      ],
+    },
+    {
+      heading: 'Withdrawing',
+      text: [
+        'It is as easy as agreeing: untick the offers box with “Change” on any form, or use the “Your data” page to withdraw everything. Withdrawing does not undo what was done before.',
+      ],
+    },
+  ],
+  terms: [
+    {
+      text: [
+        `GiftCityDekho is an information site about property in GIFT City, run by ${PRIVACY.controller}. Using it means you accept these terms.`,
+      ],
+    },
+    {
+      heading: 'What the site is',
+      list: [
+        'Project details are collected from public records and developers, and may be incomplete or out of date. Confirm them with the developer and on the official RERA website.',
+        'Nothing here is an offer to sell or let, or legal, tax or investment advice.',
+        'Prices are in rupees. Amounts shown in other currencies are approximate conversions at a daily rate.',
+        'Travel times and distances are estimates from map data, without traffic.',
+      ],
+    },
+    {
+      heading: 'Using the site',
+      list: [
+        'Give your own phone number and true details.',
+        'Do not copy the listings in bulk, attack the site, or use another person’s number.',
+        'Brochures and pictures belong to their owners and are shared for your own use.',
+      ],
+    },
+    {
+      heading: 'Responsibility and law',
+      text: [
+        'We take care with the information but do not promise it is free of errors, and are not responsible for decisions made on it, as far as the law allows. Indian law applies, and the courts of Gujarat.',
+      ],
+    },
+  ],
+  disclaimer: [{ text: [SHORT_DISCLAIMER] }],
   'rera-information': [
-    'Project RERA registration numbers are shown on each project page. Always confirm them on the official GujRERA website. This text is a placeholder pending legal review.',
+    {
+      text: [
+        'Project RERA registration numbers are shown on each project page. Always confirm them on the official GujRERA website.',
+      ],
+    },
   ],
 };

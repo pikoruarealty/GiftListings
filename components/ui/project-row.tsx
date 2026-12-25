@@ -1,20 +1,26 @@
-import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
+import { PRICE_ON_REQUEST } from '@/lib/format';
 import { monthlyLine } from '@/lib/project';
 import { projectPageMode } from '@/lib/rules/mode';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { unitTypesText } from '@/lib/project';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
+import { Monthly, MoneyRange } from './money';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
 
 /** Compact row: thumbnail, name, developer and configs, price and block. Used in short lists. */
 export function ProjectRow({ project, mode }: { project: ProjectSummary; mode?: Mode }) {
   // Lease-only projects have no sale price: show what they do have.
+  const side = mode ?? projectPageMode(project.projectType);
   const price =
-    project.priceMinInr == null
-      ? (monthlyLine(project, mode ?? projectPageMode(project.projectType)) ?? PRICE_ON_REQUEST)
-      : formatInrRange(project.priceMinInr, project.priceMaxInr);
+    project.priceMinInr != null ? (
+      <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
+    ) : monthlyLine(project, side) ? (
+      <Monthly project={project} mode={side} />
+    ) : (
+      PRICE_ON_REQUEST
+    );
   return (
     <ProjectLink
       slug={project.slug}

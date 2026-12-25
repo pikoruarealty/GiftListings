@@ -19,6 +19,18 @@ describe('matching a brochure unit to a listed one', () => {
   });
 });
 
+describe('several listed sizes close enough', () => {
+  it('takes the closest, not the first', () => {
+    const homes = [
+      { unitKind: 'apartment' as const, carpetAreaSqft: 732 },
+      { unitKind: 'apartment' as const, carpetAreaSqft: 746 },
+    ];
+    const read = (areaSqft: number) =>
+      sameUnit(homes, { unitKind: 'apartment', areaSqft, areaBasis: 'carpet' });
+    expect([read(743), read(731)]).toEqual([1, 0]);
+  });
+});
+
 describe('a size that is not carpet area', () => {
   it('is left out when that kind is already listed by carpet area', () => {
     const held = [

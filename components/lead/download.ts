@@ -1,7 +1,7 @@
 import { unlockedFilesAction, type UnlockedFile } from '@/app/actions';
 import type { Contact } from '@/data/repositories/device-store';
 import { getLeadService } from '@/data/client';
-import type { EnquiryKind, VerificationToken } from '@/data/types';
+import type { ConsentRecord, EnquiryKind, VerificationToken } from '@/data/types';
 import { attribution, consentRecord, type LeadProject } from './lead-record';
 
 /** Which gated file a button hands over. `id` is only needed for documents. */
@@ -30,6 +30,8 @@ export async function downloadFile(
   want: FileWant,
   token: VerificationToken,
   contact: Contact,
+  /** The optional tick, when it was given or taken back just now. */
+  marketing?: ConsentRecord['marketing'],
 ): Promise<UnlockedFile | null> {
   const files = await unlockedFilesAction(project.id, token);
   const file = files.find((f) => f.id === (want.kind === 'document' ? want.id : want.kind));
@@ -38,7 +40,7 @@ export async function downloadFile(
   const leads = getLeadService();
   const kind = ENQUIRY_KIND[want.kind];
   const sent = await leads.listEnquiriesByPhone(token);
-  if (!sent.some((e) => e.projectId === project.id && e.kind === kind)) {
+  if (marketing || !sent.some((e) => e.projectId === project.id && e.kind === kind)) {
     await leads.submitEnquiry({
       token,
       projectId: project.id,
@@ -50,7 +52,7 @@ export async function downloadFile(
       name: contact.name,
       email: null,
       message: null,
-      consent: consentRecord('enquiry', contact),
+      consent: consentRecord('enquiry', contact, marketing),
       attribution: attribution(),
     });
   }

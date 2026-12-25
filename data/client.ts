@@ -4,6 +4,7 @@ import { createLocalStorageDeviceStore } from './device/local-storage-device-sto
 import { listEnquiriesAction, storeEnquiryAction, storeSiteVisitAction } from './lead-actions';
 import { createMockLeadService } from './mock/lead-service';
 import { checkSessionAction, requestOtpAction, verifyOtpAction } from './otp-actions';
+import { correctMyDataAction, fileRequestAction, myDataAction } from './privacy-actions';
 import type { DeviceStore } from './repositories/device-store';
 import type { LeadService } from './repositories/lead-service';
 import type { OtpService } from './repositories/otp-service';
@@ -38,6 +39,16 @@ let deviceStore: DeviceStore | null = null;
 export function getDeviceStore(): DeviceStore {
   deviceStore ??= createLocalStorageDeviceStore();
   return deviceStore;
+}
+
+const privacyService = {
+  file: fileRequestAction,
+  myData: myDataAction,
+  correct: correctMyDataAction,
+};
+
+export function getPrivacyService() {
+  return privacyService;
 }
 
 export type * from './types';

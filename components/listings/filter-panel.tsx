@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, RotateCcw } from 'lucide-react';
 import { countListingsAction, searchPlacesAction } from '@/app/actions';
+import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -15,7 +16,7 @@ import { Sheet } from '@/components/ui/sheet';
 import type { CommuteDestination, FilterOptions, Place, TravelMode } from '@/data/types';
 import { clearedParams } from '@/lib/active-filters';
 import { TRAVEL_MODE_LABEL } from '@/lib/commute-labels';
-import { formatArea, formatInr, pluralise } from '@/lib/format';
+import { formatArea, pluralise } from '@/lib/format';
 import {
   COMMUTE_LIMITS,
   TRAVEL_MODES,
@@ -23,7 +24,7 @@ import {
   type ListingsParams,
 } from '@/lib/listings-params';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
-import { AREA_STEPS_SQFT, budgetSteps, orderedRange } from '@/lib/search-options';
+import { AREA_STEPS_SQFT, budgetSteps, budgetSummary, orderedRange } from '@/lib/search-options';
 import { cn } from '@/lib/utils';
 
 const CR = 10_000_000;
@@ -133,10 +134,14 @@ export default function FilterPanel({
     set({ commute: to ? { travelMode: 'drive', ...commute, to } : undefined });
 
   const renting = d.offer === 'rent' || d.offer === 'lease';
-  const presets = renting ? MONTHLY_PRESETS[d.mode] : SALE_PRESETS;
+  const { currency, money } = useCurrency();
+  // The rupee wording is written by hand; other currencies are put together from the amounts.
+  const presets = (renting ? MONTHLY_PRESETS[d.mode] : SALE_PRESETS).map((p) =>
+    currency === 'INR' ? p : { ...p, label: budgetSummary(p.min, p.max, money) },
+  );
   const priceOptions = budgetSteps(d.mode, d.offer).map((v) => ({
     value: String(v),
-    label: formatInr(v),
+    label: money(v),
   }));
   const areaOptions = AREA_STEPS_SQFT.map((v) => ({
     value: String(v),

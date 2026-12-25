@@ -13,7 +13,7 @@ export interface Session {
 }
 
 // MOCK-DATA: signs test-mode sessions only. A real provider requires SESSION_SECRET.
-const TEST_SECRET = 'gift-listings-test-mode-only';
+const TEST_SECRET = 'giftcitydekho-test-mode-only';
 
 /** A provider that really delivers to the number. `console` and none are test mode. */
 export function sendsRealCodes(env: NodeJS.ProcessEnv = process.env): boolean {

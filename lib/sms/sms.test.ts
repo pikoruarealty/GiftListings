@@ -39,7 +39,7 @@ describe("sending a buyer's one-time code", () => {
 describe('the DLT message text', () => {
   it('fills the registered template and nothing else', () => {
     expect(renderOtpMessage('482915')).toBe(
-      '482915 is your GIFT Listings verification code. It is valid for 5 minutes. Do not share it with anyone.',
+      '482915 is your GiftCityDekho verification code. It is valid for 5 minutes. Do not share it with anyone.',
     );
     expect(OTP_DLT_TEMPLATE.match(/\{#var#\}/g)).toHaveLength(2);
   });

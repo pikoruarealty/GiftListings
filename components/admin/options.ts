@@ -1,5 +1,5 @@
 import { PROJECT_TYPE_LABEL, STAGE_LABEL } from '@/lib/rules';
-import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
+import { CONSTRUCTION_LABEL, UNIT_KIND_LABEL } from '@/lib/rules/labels';
 
 const from = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
@@ -26,4 +26,20 @@ export const FILE_OPTIONS = from({
   master_plan: 'Site plan',
   brochure: 'Brochure (PDF, behind the code)',
   price_sheet: 'Price sheet (PDF, behind the code)',
+});
+export const BUILD_OPTIONS = from(CONSTRUCTION_LABEL);
+export const PLAN_OPTIONS = from({
+  construction_linked: 'Construction linked',
+  time_linked: 'Time linked',
+  possession_linked: 'Possession linked',
+  other: 'Other',
+});
+/** Metro and landmark are not here: they are measured automatically. */
+export const PLACE_OPTIONS = from({
+  airport: 'Airport',
+  school: 'School',
+  hospital: 'Hospital',
+  mall: 'Mall',
+  office_hub: 'Business district',
+  other: 'Other place',
 });

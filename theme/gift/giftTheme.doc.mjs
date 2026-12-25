@@ -2,7 +2,7 @@
 export default {
   type: 'theme',
   name: 'gift',
-  displayName: 'GIFT Listings',
-  description: 'Teal brand theme for GIFT Listings, light only.',
+  displayName: 'GiftCityDekho',
+  description: 'Teal brand theme for GiftCityDekho, light only.',
   maintained: false,
 };

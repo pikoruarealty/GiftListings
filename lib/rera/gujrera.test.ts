@@ -314,7 +314,7 @@ describe('GujRERA adapter — a full record', () => {
     expect(seen.length).toBe(11);
     for (const init of seen) {
       const headers = init.headers as Record<string, string>;
-      expect(headers['User-Agent']).toMatch(/^GiftListings-RERA-Check/);
+      expect(headers['User-Agent']).toMatch(/^GiftCityDekho-RERA-Check/);
       expect(headers).not.toHaveProperty('Authorization');
       expect(headers).not.toHaveProperty('Cookie');
     }
