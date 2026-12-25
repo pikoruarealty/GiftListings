@@ -41,7 +41,7 @@ choice the currency is guessed from the device's time zone (India ₹, UAE AED, 
 
 - [x] C1. Country code on every phone box; numbers checked and stored with their country.
 - [x] C2. Prices, rent, lease and rates shown in ₹, AED or US$ with a currency dropdown; ₹ stays the price.
-- [ ] Check an SMS provider delivers to foreign numbers, once one is set up.
+- [ ] Send a test code to a foreign number once WhatsApp is set up.
 
 ### Privacy: DPDP and GDPR (asked 2026-12-24; approved 2026-12-25 with the recommended choices)
 
@@ -149,7 +149,15 @@ page." Astryx UI, no schema change.
 
 **A. The user's work on the listings**
 
-- [ ] Review the 7 brochure readings, then review and publish drafts.
+- [x] Brochures read by Claude Code agents, not OpenRouter, and copied into the 18 drafts that have one
+      (2026-12-25). GujRERA's sizes came first; the readings' doubts are on each project's review screen.
+- [ ] Review and publish the drafts.
+- [ ] Check before publishing: Vida (brochure carpet 483, 529, 871, 1180 sq ft against GujRERA's 425, 468,
+      747, 1004); Rajyash One (brochure prints an Ahmedabad RERA number, not the one on file); IFSCA (lease
+      tender closed July 2025: is space still free); WTC (2019 brochure, Tower C studios only); The Ganga
+      (its amenity list says "Narmada").
+- [ ] Ask developers for unit sizes: Stella, Siban and The Identity print none. Bedrooms are still empty
+      where a brochure gives only saleable area (Reva, Prana, Presente).
 - [ ] Say sale, rent or lease per project (the 9 city offices are marked lease, unconfirmed).
 - [ ] Prices and rents; photos the site may use; brochures for the 22 still missing.
 - [x] Map pins for GIFT City Club and Grand Mercure (2026-12-24).
@@ -161,7 +169,9 @@ page." Astryx UI, no schema change.
 - [x] Admin screen for enquiries and visit bookings (`/admin/enquiries`, 2026-12-24).
 - [ ] "the enquiries screen should be in sync with the crm" (user, 2026-12-24): with 3A-3, leads go to
       the CRM and its statuses come back. Then show those and drop the interim New / Contacted / Closed.
-- [ ] Real one-time codes: WhatsApp or SMS provider, `SMS_PROVIDER`, `SESSION_SECRET`.
+- [ ] Real one-time codes over WhatsApp (user, 2026-12-25, "mostprobably"): a Meta business number and an
+      approved authentication template, then `SMS_PROVIDER=whatsapp`, the three `WHATSAPP_*` values and
+      `SESSION_SECRET`.
 - [ ] Legal and consent wording reviewed (see "Privacy: DPDP and GDPR"); RERA agent number; support
       email and social links; real visiting hours.
 - [x] Deployment guide and data handover for a colleague (`docs/deployment.md`, 2026-12-25).
@@ -357,6 +367,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-25
 
+- Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
+- Fixed: copying a brochure reading into a project failed when a unit type was already listed.
 - Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.
 - Two-tick consent, cookie banner, policy pages, "Your data" page, admin privacy requests, retention job
   and security headers are in place.

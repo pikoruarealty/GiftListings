@@ -3,7 +3,7 @@
  * then `bun run test:db`. Skipped by the plain `bun run test`.
  */
 import { eq, like } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createBlockRepository } from '../catalog/block-repository';
 import { createCommuteService } from '../catalog/commute-service';
 import { createDeveloperRepository } from '../catalog/developer-repository';
@@ -39,6 +39,9 @@ import {
 } from './project-parts';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
+
+// The admin's data functions refuse to load outside a server without this.
+vi.mock('server-only', () => ({}));
 
 const repos = (load: typeof loadDbCatalog) => ({
   // Travel times made up from the position alone, so both sources are asked the same thing.
@@ -499,5 +502,56 @@ describe.skipIf(!process.env.DATABASE_URL)('privacy', () => {
     await store.saveEnquiry(lead(), context);
     expect((await personDataByPhone(phone))!.doNotContact).toBe(false);
     await remove();
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('copying a brochure reading into a project', () => {
+  it('fills a unit type that is already listed instead of failing or repeating it', async () => {
+    const { applyReading } = await import('../admin/reading');
+    const { db } = getDb();
+    const projectId = seedUuid('prj-skyline');
+    const units = () =>
+      db.select().from(t.configurations).where(eq(t.configurations.projectId, projectId));
+    const before = await units();
+    const home = before.find((c) => c.unitKind === 'apartment')!;
+    const [record] = await db
+      .insert(t.sourceRecords)
+      .values({
+        projectId,
+        source: 'brochure',
+        data: {
+          overview: '',
+          highlights: [],
+          specifications: [],
+          amenities: [],
+          facts: {},
+          units: [
+            {
+              label: 'Type A',
+              unitKind: 'apartment',
+              bedrooms: home.bedrooms,
+              areaSqft: home.carpetAreaSqft,
+              areaMaxSqft: null,
+              superBuiltUpSqft: null,
+              areaBasis: 'carpet',
+              page: 1,
+            },
+          ],
+        },
+      })
+      .returning({ id: t.sourceRecords.id });
+    try {
+      await applyReading(projectId, {
+        overview: false,
+        highlights: false,
+        specifications: false,
+        amenities: false,
+        facts: false,
+        units: [0],
+      });
+      expect(await units()).toHaveLength(before.length);
+    } finally {
+      await db.delete(t.sourceRecords).where(eq(t.sourceRecords.id, record!.id));
+    }
   });
 });

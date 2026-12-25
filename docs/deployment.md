@@ -179,9 +179,10 @@ These are open today. Keep the site private (proxy password or IP allow list) un
 
 - **Test mode.** With no `SMS_PROVIDER`, the code is `123456` for everyone, so anyone can download the
   gated files, and enquiry numbers are unproven.
-- **Codes go to any country.** Visitors pick a country code, so check the SMS provider delivers abroad
-  (WhatsApp does; 2Factor's support for foreign numbers is not confirmed) and set a spending limit with it:
-  codes to foreign numbers cost more and can be abused.
+- **Codes go out by WhatsApp** (the plan). Set `SMS_PROVIDER=whatsapp` with `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME` (an approved authentication template) and
+  `SESSION_SECRET`. Visitors can be in any country and each message costs money, so set a spending limit
+  in Meta. If `TWO_FACTOR_API_KEY` is also set, a refused WhatsApp send falls back to SMS.
 - **Privacy and legal pages are drafts** waiting for a lawyer, and PIKORUA's legal name, address and
   privacy contact are not filled in (`lib/config/privacy.ts`). See `docs/privacy-operations.md`.
 - **Redirect HTTP to HTTPS** at the proxy. The app sends its own security headers, a content policy
