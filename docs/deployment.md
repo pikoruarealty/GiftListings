@@ -1,6 +1,6 @@
 # Deployment
 
-How to put GIFT Listings on a server. No deployment has happened yet.
+How to put GiftCityDekho on a server. No deployment has happened yet.
 
 The build, database set-up, data restore and page checks below were rehearsed on 2026-12-25 on a Windows
 machine with Node 24.18 and Bun 1.3.14, against a throwaway database. The Linux-specific parts (systemd,
@@ -63,13 +63,13 @@ Use hex passwords, so nothing in `DATABASE_URL` needs URL encoding.
 ## First deploy
 
 ```bash
-git clone https://github.com/pikoruarealty/GiftListings.git /srv/giftlistings
-cd /srv/giftlistings
+git clone https://github.com/pikoruarealty/GiftListings.git /srv/giftcitydekho
+cd /srv/giftcitydekho
 # copy the two handover files into ./handover/, and create .env and .env.local (above)
 
 bun install --frozen-lockfile          # not --production: the build and migrations use dev tools
 docker compose up -d --wait db
-docker update --restart unless-stopped gift-listings-db-1   # start again after a reboot
+docker update --restart unless-stopped giftcitydekho-db-1   # start again after a reboot
 
 docker compose exec -T db pg_restore -U gift -d gift --no-owner --exit-on-error < handover/gift-catalogue.dump
 tar -xzf handover/gift-files.tar.gz
@@ -85,17 +85,17 @@ backup codes.
 
 ## Keep it running
 
-`/etc/systemd/system/giftlistings.service` (adjust the user and the path to `bun`):
+`/etc/systemd/system/giftcitydekho.service` (adjust the user and the path to `bun`):
 
 ```ini
 [Unit]
-Description=GIFT Listings
+Description=GiftCityDekho
 After=network-online.target docker.service
 Wants=network-online.target
 
 [Service]
-User=giftlistings
-WorkingDirectory=/srv/giftlistings
+User=giftcitydekho
+WorkingDirectory=/srv/giftcitydekho
 ExecStart=/usr/local/bin/bun run start -H 127.0.0.1 -p 3100
 Environment=NODE_ENV=production
 Restart=always
@@ -130,15 +130,27 @@ There is a short outage while it builds: building into `.next` under a running s
 
 ```bash
 # back up first (below)
-sudo systemctl stop giftlistings
+sudo systemctl stop giftcitydekho
 git pull
 bun install --frozen-lockfile
 bun run db:migrate
 bun run build
-sudo systemctl start giftlistings
+sudo systemctl start giftcitydekho
 ```
 
 Migrations only go forward. To go back after one has run, restore the backup taken before it.
+
+**A server set up before 2026-12-25** ran under the project's earlier name, `gift-listings`, and its data
+sits in that volume. Copy it once, before `docker compose up` on the newer code, or the site comes up
+empty:
+
+```bash
+docker compose -p gift-listings down
+docker volume create giftcitydekho_db-data
+docker run --rm -v gift-listings_db-data:/from:ro -v giftcitydekho_db-data:/to postgres:17-alpine cp -a /from/. /to/
+```
+
+Its folder and service can keep their old names.
 
 ## Backups
 
@@ -160,7 +172,7 @@ rebuild. Encrypt the server's disk as well if the host offers it.
 Removes data whose time is up (`docs/privacy-operations.md`). One cron line for the app's user:
 
 ```
-30 2 * * * cd /srv/giftlistings && /usr/local/bin/bun run privacy:retention >> retention.log 2>&1
+30 2 * * * cd /srv/giftcitydekho && /usr/local/bin/bun run privacy:retention >> retention.log 2>&1
 ```
 
 `bun run privacy:retention --dry-run` only counts.

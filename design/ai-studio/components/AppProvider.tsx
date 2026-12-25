@@ -48,7 +48,7 @@ const DEFAULT_STATE: PersistedState = {
   areaUnit: 'sqft',
 };
 
-const STORAGE_KEY = 'gift_listings_state_v1';
+const STORAGE_KEY = 'giftcitydekho_state_v1';
 
 interface LeadSheetPayload {
   project: Project;

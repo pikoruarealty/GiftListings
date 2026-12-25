@@ -11,7 +11,7 @@
 export const OTP_VALID_MINUTES = 5;
 
 export const OTP_DLT_TEMPLATE =
-  '{#var#} is your GIFT Listings verification code. It is valid for {#var#} minutes. Do not share it with anyone.';
+  '{#var#} is your GiftCityDekho verification code. It is valid for {#var#} minutes. Do not share it with anyone.';
 
 export const renderOtpMessage = (code: string): string =>
   OTP_DLT_TEMPLATE.replace('{#var#}', code).replace('{#var#}', String(OTP_VALID_MINUTES));

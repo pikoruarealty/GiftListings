@@ -1,4 +1,4 @@
-# GIFT Listings
+# GiftCityDekho
 
 Property listing and discovery site for GIFT City, Gandhinagar, with an admin at `/admin`. Next.js 16,
 React 19, TypeScript, Postgres with Drizzle. Package manager: bun.

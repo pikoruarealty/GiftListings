@@ -1,6 +1,6 @@
-# GIFT Listings
+# GiftCityDekho
 
-GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand "GIFT Listings" is a neutral placeholder. PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
+GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand is "GiftCityDekho" (user, 2026-12-25). PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
 
 Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording.
 

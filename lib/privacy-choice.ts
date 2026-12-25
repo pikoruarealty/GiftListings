@@ -4,10 +4,10 @@
  * CHOICE_VERSION when what is asked changes, so everyone is asked again.
  */
 
-const KEY = 'gift_listings_privacy_v1';
+const KEY = 'giftcitydekho_privacy_v1';
 export const CHOICE_VERSION = 1;
 /** Everything the site keeps on a device starts with this. */
-const PREFIX = 'gift_listings_';
+const PREFIX = 'giftcitydekho_';
 
 export interface Choice {
   campaign: boolean;

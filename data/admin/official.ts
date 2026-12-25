@@ -42,7 +42,7 @@ async function findOnMap(name: string): Promise<{ lat: number; lng: number } | n
   }).toString();
   await new Promise((done) => setTimeout(done, 1500));
   const res = await fetch(url, {
-    headers: { 'User-Agent': 'GiftListings/1.0' },
+    headers: { 'User-Agent': 'GiftCityDekho/1.0' },
     signal: AbortSignal.timeout(60_000),
   }).catch(() => null);
   const [hit] = res?.ok ? ((await res.json()) as { lat: string; lon: string; type: string }[]) : [];

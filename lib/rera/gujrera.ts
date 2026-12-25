@@ -200,7 +200,7 @@ export const createGujreraAdapter = (options: GujreraAdapterOptions = {}): Regul
         method: init?.body === undefined ? 'GET' : 'POST',
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'GiftListings-RERA-Check/1.0',
+          'User-Agent': 'GiftCityDekho-RERA-Check/1.0',
           ...(init?.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         body: init?.body === undefined ? undefined : JSON.stringify(init.body),

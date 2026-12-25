@@ -85,7 +85,7 @@ export function toBuilding(row: unknown, detail: unknown): OfficialBuilding {
 
 async function get(path: string): Promise<unknown> {
   const res = await fetch(`${API}/${path}`, {
-    headers: { Accept: 'application/json', 'User-Agent': 'GiftListings/1.0' },
+    headers: { Accept: 'application/json', 'User-Agent': 'GiftCityDekho/1.0' },
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`GIFT City's site answered ${res.status}`);

@@ -2,7 +2,7 @@ import { defineTheme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral';
 
 /**
- * GIFT Listings theme for Astryx. Astryx components (sheets, dialog, tabs, carousel,
+ * GiftCityDekho theme for Astryx. Astryx components (sheets, dialog, tabs, carousel,
  * fields) wear the same teal as our Tailwind tokens in app/globals.css.
  *
  * Light only: the Stitch design has no dark mode. The app renders <Theme mode="light">.

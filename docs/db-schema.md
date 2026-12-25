@@ -1,4 +1,4 @@
-# GIFT Listings: logical schema v1 (reference only)
+# GiftCityDekho: logical schema v1 (reference only)
 
 Owner's draft, changed where the site needed it (user, 2026-12-23). The tables that exist are in
 `data/db/schema.ts`; keep the two matching.

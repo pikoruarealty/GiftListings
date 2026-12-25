@@ -4,7 +4,7 @@
  */
 export const SITE = {
   /** MOCK-DATA: neutral placeholder brand. */
-  name: 'GIFT Listings',
+  name: 'GiftCityDekho',
   shortDescription:
     'Browse residential and commercial projects across GIFT City, Gandhinagar: blocks, floor plans, amenities and advisor contact.',
   // MOCK-DATA: set NEXT_PUBLIC_SITE_URL to the real domain.

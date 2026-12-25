@@ -6,7 +6,7 @@ import { readChoice } from './privacy-choice';
  * A visit from a campaign link replaces what is held; an ordinary page load never does.
  */
 
-const KEY = 'gift_listings_campaign_v1';
+const KEY = 'giftcitydekho_campaign_v1';
 const KEEP_MS = 30 * 24 * 60 * 60_000;
 
 export interface HeldAttribution {

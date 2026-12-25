@@ -100,7 +100,7 @@ choice the currency is guessed from the device's time zone (India ₹, UAE AED, 
 
 ### Privacy: DPDP and GDPR (asked 2026-12-24; approved 2026-12-25 with the recommended choices)
 
-"see what things we need to make our gift listing platform gdpr and dpdp compliant, include everything like
+"see what things we need to make our GiftCityDekho platform gdpr and dpdp compliant, include everything like
 cookie policy, consent policy, banners, everything also consents at each step where we take data from user"
 
 **The law** (checked 2026-12-24)
@@ -430,6 +430,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Photos have their own admin tab, in sections; the public gallery now sorts them the same way.
 - A published project keeps its live version until its changes are published.
 - Pictures and facts from developers' and GIFT City's websites are on the drafts that had no brochure.
+- The project is now called GiftCityDekho everywhere. The GitHub repository keeps its old name until its
+  owner renames it.
 - Drafts with a brochure now have descriptions, highlights, amenities and building facts from it.
 - Fixed: copying a brochure reading into a project failed when a unit type was already listed.
 - Phone numbers carry a country code; prices also show in AED or US$ at the day's rate.

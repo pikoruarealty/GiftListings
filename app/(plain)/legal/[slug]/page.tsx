@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
   return pageMetadata({
     title: page.title,
-    description: `${page.title} for GIFT Listings.`,
+    description: `${page.title} for GiftCityDekho.`,
     path: `/legal/${page.slug}`,
   });
 }

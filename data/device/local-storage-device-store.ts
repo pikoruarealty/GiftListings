@@ -2,7 +2,7 @@ import { isCurrency, type Currency } from '@/lib/money';
 import type { Contact, DeviceSnapshot, DeviceStore } from '../repositories/device-store';
 import type { AreaUnit, VerificationToken } from '../types';
 
-const KEY = 'gift_listings_device_v1';
+const KEY = 'giftcitydekho_device_v1';
 const MAX_RECENT = 12;
 const MAX_RECENT_SEARCHES = 6;
 

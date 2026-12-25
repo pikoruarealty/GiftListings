@@ -23,7 +23,7 @@ export function MobileFooter({ className = '' }: MobileFooterProps) {
   const [disclaimerExpanded, setDisclaimerExpanded] = useState(false);
 
   const handleSocialClick = (platform: string) => {
-    showToast(`GIFT Listings on ${platform}`);
+    showToast(`GiftCityDekho on ${platform}`);
   };
 
   return (
@@ -399,13 +399,13 @@ export function MobileFooter({ className = '' }: MobileFooterProps) {
         {/* Support & Copyright */}
         <div className="flex flex-col gap-xs">
           <a
-            href="mailto:support@giftlistings.in"
+            href="mailto:support@giftcitydekho.in"
             className="text-label-sm text-on-surface-variant hover:text-primary"
           >
-            support@giftlistings.in
+            support@giftcitydekho.in
           </a>
           <p className="text-label-sm text-on-surface-variant">
-            © 2026 GIFT Listings. All rights reserved.
+            © 2026 GiftCityDekho. All rights reserved.
           </p>
         </div>
       </div>

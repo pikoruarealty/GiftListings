@@ -46,7 +46,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
   privacy: [
     {
       text: [
-        'This page says what GIFT Listings collects about you, why, who receives it, how long it is kept and what you can ask for. It is written to meet India’s Digital Personal Data Protection Act, 2023 and its Rules of 2025, and the General Data Protection Regulation (GDPR) where that applies.',
+        'This page says what GiftCityDekho collects about you, why, who receives it, how long it is kept and what you can ask for. It is written to meet India’s Digital Personal Data Protection Act, 2023 and its Rules of 2025, and the General Data Protection Regulation (GDPR) where that applies.',
       ],
       list: WHO,
     },
@@ -126,7 +126,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
   cookies: [
     {
       text: [
-        'GIFT Listings sets no cookies for visitors. It keeps the items below in your browser’s own storage, on your device. Staff who sign in to the admin get sign-in cookies.',
+        'GiftCityDekho sets no cookies for visitors. It keeps the items below in your browser’s own storage, on your device. Staff who sign in to the admin get sign-in cookies.',
       ],
     },
     {
@@ -135,17 +135,17 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         head: ['Item', 'What it is for', 'How long'],
         rows: [
           [
-            'gift_listings_device_v1',
+            'giftcitydekho_device_v1',
             'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language.',
             'Until you clear it. The confirmed number: one year.',
           ],
           [
-            'gift_listings_mock_enquiries_v1',
+            'giftcitydekho_mock_enquiries_v1',
             'Your own list of what you asked for, for “My enquiries”.',
             'Until you clear it.',
           ],
           [
-            'gift_listings_privacy_v1',
+            'giftcitydekho_privacy_v1',
             'Your answer to the cookie banner.',
             'Until you clear it, or we ask again.',
           ],
@@ -158,7 +158,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         head: ['Item', 'What it is for', 'How long'],
         rows: [
           [
-            'gift_listings_campaign_v1',
+            'giftcitydekho_campaign_v1',
             'The advert or website that brought you, and the first page you saw.',
             '30 days.',
           ],
@@ -197,7 +197,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
   terms: [
     {
       text: [
-        `GIFT Listings is an information site about property in GIFT City, run by ${PRIVACY.controller}. Using it means you accept these terms.`,
+        `GiftCityDekho is an information site about property in GIFT City, run by ${PRIVACY.controller}. Using it means you accept these terms.`,
       ],
     },
     {

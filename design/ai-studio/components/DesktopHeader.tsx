@@ -26,7 +26,7 @@ export function DesktopHeader() {
           href="/"
           className="text-title-md font-bold tracking-tight text-primary whitespace-nowrap shrink-0"
         >
-          GIFT Listings
+          GiftCityDekho
         </Link>
 
         {/* Zone 2: Clean single-line typography navigation links */}
