@@ -8,10 +8,8 @@ import {
   formatInr,
   formatInrRange,
   formatMonthYear,
-  formatPhoneDisplay,
   formatRate,
   formatUpdatedAgo,
-  isValidIndianMobile,
 } from './index';
 
 describe('formatInr (Indian Lac / Cr)', () => {
@@ -83,14 +81,8 @@ describe('dates and misc', () => {
     expect(formatUpdatedAgo('2026-12-21T00:00:00Z', now)).toBe('Updated today');
     expect(formatUpdatedAgo('2026-11-01T00:00:00Z', now)).toBe('Updated 1mo ago');
   });
-  it('formats phones and distances', () => {
-    expect(formatPhoneDisplay('+916354359222')).toBe('+91 63543 59222');
+  it('formats distances', () => {
     expect(formatDistanceKm(0.6)).toBe('600 m');
     expect(formatDistanceKm(2.4)).toBe('2.4 km');
-  });
-  it('validates Indian mobiles', () => {
-    expect(isValidIndianMobile('6354359222')).toBe(true);
-    expect(isValidIndianMobile('1234567890')).toBe(false);
-    expect(isValidIndianMobile('63543592')).toBe(false);
   });
 });

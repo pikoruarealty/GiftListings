@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowUp, ChevronDown, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { CurrencySelect } from '@/components/ui/currency-select';
+import { RateNote } from '@/components/ui/money';
 import { ProjectLink } from '@/components/ui/project-link';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { XIcon } from '@/components/ui/x-icon';
@@ -252,6 +254,11 @@ export async function SiteFooter() {
         </div>
         <div className={`hidden pt-md lg:block ${RULE}`}>
           <FooterLinkTabs tabs={data.tabs} />
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <CurrencySelect label="Show prices in" showLabel className="self-start" />
+          <RateNote />
         </div>
 
         <div

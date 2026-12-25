@@ -26,6 +26,7 @@ export function activeFilters(
   p: ListingsParams,
   names: FilterNames,
   unit: AreaUnit = 'sqft',
+  money: (amountInr: number) => string = formatInr,
 ): ActiveFilter[] {
   const out: ActiveFilter[] = [];
   const add = (key: string, label: string, patch: Record<string, string | undefined>) =>
@@ -46,7 +47,7 @@ export function activeFilters(
   each('bedrooms', p.bedrooms, (b) => `${b} BHK`);
   each('kind', p.kinds, (k) => UNIT_KIND_LABEL[k]);
   if (p.minPriceInr || p.maxPriceInr) {
-    const amounts = range(p.minPriceInr, p.maxPriceInr, formatInr);
+    const amounts = range(p.minPriceInr, p.maxPriceInr, money);
     add('price', monthly ? `${amounts} / month` : amounts, {
       minPrice: undefined,
       maxPrice: undefined,

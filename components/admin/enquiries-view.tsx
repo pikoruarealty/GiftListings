@@ -25,7 +25,8 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
-import { formatIndiaDateTime, formatIndianMobile } from '@/lib/format';
+import { formatIndiaDateTime } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { TabMarks } from './marks';
 import { Status } from './page';
 
@@ -56,7 +57,7 @@ type Row = AdminLead & Record<string, unknown>;
 
 const asked = (lead: AdminLead) => (lead.kind ? KIND[lead.kind] : 'Site visit');
 
-const who = (lead: AdminLead) => lead.name ?? formatIndianMobile(lead.phone);
+const who = (lead: AdminLead) => lead.name ?? formatPhone(lead.phone);
 
 /** The campaign that brought the visitor, else the site they came from. */
 function source(lead: AdminLead): string {
@@ -86,7 +87,7 @@ function Detail({ lead }: { lead: AdminLead }) {
     <VStack gap={5}>
       <VStack gap={1}>
         <Heading level={2}>{lead.name ?? 'No name given'}</Heading>
-        <Text>{formatIndianMobile(lead.phone)}</Text>
+        <Text>{formatPhone(lead.phone)}</Text>
         <HStack gap={2} vAlign="center">
           <StatusDot
             variant={lead.phoneVerified ? 'success' : 'warning'}
@@ -195,7 +196,7 @@ export function EnquiriesView({
   };
 
   const q = text.trim().toLowerCase();
-  // A number typed with or without spaces and +91.
+  // A number typed with or without spaces and its country code.
   const digits = /^[+\d\s]+$/.test(q) ? q.replace(/\D/g, '') : '';
   const rows = leads.filter(
     (l) =>
@@ -260,7 +261,7 @@ export function EnquiriesView({
                   >
                     {who(l)}
                   </Link>
-                  {l.name ? <Text type="supporting">{formatIndianMobile(l.phone)}</Text> : null}
+                  {l.name ? <Text type="supporting">{formatPhone(l.phone)}</Text> : null}
                 </VStack>
               ),
             },

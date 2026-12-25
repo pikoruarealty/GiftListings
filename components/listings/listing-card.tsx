@@ -8,10 +8,11 @@ import { LocationLine } from '@/components/ui/location-line';
 import { ReraBadge } from '@/components/ui/rera-badge';
 import { SaveButton } from '@/components/ui/save-button';
 import { SizeLine } from '@/components/ui/size-line';
-import { PRICE_ON_REQUEST, formatInrRange, formatMonthYear, formatUpdatedAgo } from '@/lib/format';
+import { formatMonthYear, formatUpdatedAgo } from '@/lib/format';
 import { OFFER_MODE_LABEL, STAGE_LABEL, regZoneTag } from '@/lib/rules';
 import { monogram } from '@/lib/placeholders';
 import { monthlyLine } from '@/lib/project';
+import { Monthly, MoneyRange } from '@/components/ui/money';
 import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
@@ -36,15 +37,23 @@ export function ListingCard({
   const possession = formatMonthYear(project.possessionDate);
   const updated = formatUpdatedAgo(project.updatedAt);
   const sale =
-    project.priceMinInr == null ? null : formatInrRange(project.priceMinInr, project.priceMaxInr);
+    project.priceMinInr == null ? null : (
+      <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
+    );
   const renting = offer && offer !== 'buy' ? offer : null;
   const range = renting ? project.monthly[renting] : null;
-  const headline = renting
-    ? range
-      ? formatInrRange(range.minInr, range.maxInr)
-      : PRICE_ON_REQUEST
-    : (sale ?? PRICE_ON_REQUEST);
-  const also = renting ? (sale ? `Buy ${sale}` : null) : monthlyLine(project, mode);
+  const headline = renting ? (
+    <MoneyRange min={range?.minInr ?? null} max={range?.maxInr ?? null} />
+  ) : (
+    <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
+  );
+  const also = renting ? (
+    sale ? (
+      <>Buy {sale}</>
+    ) : null
+  ) : monthlyLine(project, mode) ? (
+    <Monthly project={project} mode={mode} />
+  ) : null;
 
   return (
     <article

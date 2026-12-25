@@ -1,7 +1,8 @@
 'use client';
 
+import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
-import { formatArea, formatAreaRange, formatRate } from '@/lib/format';
+import { formatArea, formatAreaRange } from '@/lib/format';
 
 /**
  * Areas are stored in sq ft. These read the visitor's saved sq ft / sq m choice from the
@@ -19,5 +20,6 @@ export function AreaRange({ min, max }: { min: number | null; max: number | null
 
 export function Rate({ ratePerSqftInr }: { ratePerSqftInr: number }) {
   const [unit] = useAreaUnit();
-  return <>{formatRate(ratePerSqftInr, unit)}</>;
+  const { rate } = useCurrency();
+  return <>{rate(ratePerSqftInr, unit)}</>;
 }

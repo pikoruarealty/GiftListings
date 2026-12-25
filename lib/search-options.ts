@@ -41,10 +41,10 @@ export function budgetSteps(mode: Mode, offer: OfferMode | undefined): number[] 
 export const AREA_STEPS_SQFT = [500, 750, 1000, 1500, 2000, 3000, 5000, 10000];
 
 /** "Budget", "Under ₹1 Cr", "Above ₹2 Cr" or "₹1 Cr – ₹2 Cr". */
-export function budgetSummary(min?: number, max?: number): string {
-  if (min && max) return `${formatInr(min)} – ${formatInr(max)}`;
-  if (min) return `Above ${formatInr(min)}`;
-  if (max) return `Under ${formatInr(max)}`;
+export function budgetSummary(min?: number, max?: number, money = formatInr): string {
+  if (min && max) return `${money(min)} – ${money(max)}`;
+  if (min) return `Above ${money(min)}`;
+  if (max) return `Under ${money(max)}`;
   return 'Budget';
 }
 

@@ -1,4 +1,5 @@
 import type { Attribution, ConsentRecord, EnquiryInput, SiteVisitInput } from '@/data/types';
+import { isValidMobileE164 } from '@/lib/phone';
 import { visitDays } from '@/lib/visit-slots';
 
 /**
@@ -52,7 +53,7 @@ function attributionOf(a: Attribution | undefined): Attribution {
 }
 
 function common(input: EnquiryInput | SiteVisitInput, project: KnownProject | null) {
-  if (!/^\+91[6-9]\d{9}$/.test(input.token?.phoneE164 ?? '')) refuse('phone number');
+  if (!isValidMobileE164(input.token?.phoneE164)) refuse('phone number');
   if (!project || project.id !== input.projectId) refuse('project');
   const picked = Array.isArray(input.configurationIds) ? input.configurationIds : [];
   const units = project.configurations.filter((c) => picked.includes(c.id));

@@ -2,6 +2,7 @@
 
 /** Asks for and checks one-time codes. Input can be anything, so it is checked first. */
 import { headers } from 'next/headers';
+import { isValidMobileE164 } from '@/lib/phone';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { getOtpServer, getSession } from './index';
 import type { OtpPurpose, VerificationToken } from './types';
@@ -15,7 +16,7 @@ async function limit() {
 }
 
 export async function requestOtpAction(input: { phoneE164: string; purpose: OtpPurpose }) {
-  if (!/^\+91[6-9]\d{9}$/.test(input.phoneE164) || !PURPOSES.includes(input.purpose)) {
+  if (!isValidMobileE164(input.phoneE164) || !PURPOSES.includes(input.purpose)) {
     throw new Error('Invalid request.');
   }
   await limit();

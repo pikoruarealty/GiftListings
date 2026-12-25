@@ -13,7 +13,8 @@ import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
-import { CheckboxField, PhoneField, phoneError, TextField } from '@/components/ui/fields';
+import { CheckboxField, TextField } from '@/components/ui/fields';
+import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { SelectField } from '@/components/ui/select-field';
 import { Sheet } from '@/components/ui/sheet';
 import { getLeadService } from '@/data/client';
@@ -21,7 +22,7 @@ import type { Contact } from '@/data/repositories/device-store';
 import type { VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { CONSENT } from '@/lib/config/consent';
-import { formatIndianMobile, isValidIndianMobile, toE164India } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { visitDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
 
 const PASSED = 'That time is now too close. Please pick another.';
@@ -49,7 +50,7 @@ export default function SiteVisitSheet({
   const [time, setTime] = useState('');
   const [unitId, setUnitId] = useState(initialUnitId ?? '');
   const [name, setName] = useState(() => contact?.name ?? '');
-  const [phone, setPhone] = useState(() => verification?.phoneE164.slice(-10) ?? '');
+  const phone = usePhone();
   const [agreed, setAgreed] = useState(false);
   const [tried, setTried] = useState(false);
   const [booked, setBooked] = useState<{ reference: string; when: string } | null>(null);
@@ -99,13 +100,11 @@ export default function SiteVisitSheet({
     setTried(true);
     if (!day || !slot) return;
     if (askName && name.trim().length < 2) return;
-    if (!known && (!isValidIndianMobile(phone) || !agreed)) return;
+    if (!known && (!phone.valid || !agreed)) return;
     const fullName = known?.contact.name ?? name.trim();
     const given = known ? { ...known.contact, name: fullName } : newContact(fullName);
     const choice = { day, slot };
-    lead.send(known?.verification.phoneE164 ?? toE164India(phone), (token) =>
-      book(token, choice, given),
-    );
+    lead.send(known?.verification.phoneE164 ?? phone.e164, (token) => book(token, choice, given));
   }
 
   return (
@@ -163,7 +162,7 @@ export default function SiteVisitSheet({
               <p className="min-w-0 text-body-md text-on-surface">
                 Booking as {known.contact.name ? `${known.contact.name}, ` : ''}
                 <span className="whitespace-nowrap">
-                  {formatIndianMobile(known.verification.phoneE164)}
+                  {formatPhone(known.verification.phoneE164)}
                 </span>
               </p>
               <Button variant="tertiary" className="px-sm" onClick={() => setEditing(true)}>
@@ -173,11 +172,7 @@ export default function SiteVisitSheet({
             </div>
           ) : (
             <>
-              <PhoneField
-                value={phone}
-                onChange={setPhone}
-                error={tried && !phone ? 'Enter your mobile number' : phoneError(phone, tried)}
-              />
+              <PhoneField phone={phone} tried={tried} />
               <CheckboxField
                 label={CONSENT.checkbox}
                 checked={agreed}
@@ -196,7 +191,7 @@ export default function SiteVisitSheet({
       ) : null}
 
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={phone} submitLabel="Verify and book" />
+        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and book" />
       ) : null}
 
       {lead.step === 'done' && booked ? (

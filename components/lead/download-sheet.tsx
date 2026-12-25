@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { Check, FileDown } from 'lucide-react';
 import type { UnlockedFile } from '@/app/actions';
-import { useContact, useVerification } from '@/components/providers/device-provider';
+import { useContact } from '@/components/providers/device-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { CheckboxField, PhoneField, phoneError } from '@/components/ui/fields';
+import { CheckboxField } from '@/components/ui/fields';
+import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { Sheet } from '@/components/ui/sheet';
 import type { VerificationToken } from '@/data/types';
 import { CONSENT } from '@/lib/config/consent';
-import { isValidIndianMobile, toE164India } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { downloadFile, type FileWant } from './download';
 import { newContact, type LeadProject } from './lead-record';
 import { CodeStep, LeadError } from './lead-steps';
@@ -34,10 +35,9 @@ export default function DownloadSheet({
   want: FileWant;
   onClose: () => void;
 }) {
-  const [verification] = useVerification();
   const [contact, setContact] = useContact();
   const lead = useVerifiedLead('enquiry');
-  const [phone, setPhone] = useState(() => verification?.phoneE164.slice(-10) ?? '');
+  const phone = usePhone();
   const [agreed, setAgreed] = useState(false);
   const [tried, setTried] = useState(false);
   const [file, setFile] = useState<UnlockedFile | null>(null);
@@ -45,9 +45,9 @@ export default function DownloadSheet({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (!isValidIndianMobile(phone) || !(contact || agreed)) return;
+    if (!phone.valid || !(contact || agreed)) return;
     const given = contact ?? newContact(null);
-    lead.send(toE164India(phone), async (token: VerificationToken) => {
+    lead.send(phone.e164, async (token: VerificationToken) => {
       setContact(given);
       setFile(await downloadFile(project, want, token, given));
       return null;
@@ -63,11 +63,7 @@ export default function DownloadSheet({
     >
       {lead.step === 'details' ? (
         <form onSubmit={submit} noValidate className="flex flex-col gap-md">
-          <PhoneField
-            value={phone}
-            onChange={setPhone}
-            error={tried && !phone ? 'Enter your mobile number' : phoneError(phone, tried)}
-          />
+          <PhoneField phone={phone} tried={tried} />
           {contact ? null : (
             <>
               <CheckboxField
@@ -88,7 +84,7 @@ export default function DownloadSheet({
       ) : null}
 
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={phone} submitLabel="Verify and download" />
+        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and download" />
       ) : null}
 
       {lead.step === 'done' ? (

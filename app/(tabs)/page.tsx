@@ -14,7 +14,6 @@ import { Badge } from '@/components/ui/badge';
 import { FALLBACK_IMAGE } from '@/components/ui/project-image';
 import { ProjectRow } from '@/components/ui/project-row';
 import { SectionDivider } from '@/components/ui/section-divider';
-import { PRICE_ON_REQUEST, formatInr, formatInrRange } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
 import { blockZoneTag } from '@/lib/blocks';
 import { parseMode } from '@/lib/rules';
@@ -56,8 +55,8 @@ export default async function HomePage({
   const slides: HeroSlide[] = banner.map((p) => ({
     slug: p.slug,
     name: p.name,
-    priceText:
-      p.priceMinInr == null ? PRICE_ON_REQUEST : formatInrRange(p.priceMinInr, p.priceMaxInr),
+    priceMinInr: p.priceMinInr,
+    priceMaxInr: p.priceMaxInr,
     locationText: `${p.block.name} · ${unitTypesText(p.unitTypes)}`,
     hasRera: !!p.reraRegistrationNo,
     imageUrl: p.heroImage?.url ?? FALLBACK_IMAGE,
@@ -86,7 +85,7 @@ export default async function HomePage({
       projects: (await getDeveloperRepository().listProjects(d.id)).slice(0, 2).map((p) => ({
         slug: p.slug,
         name: p.name,
-        priceText: p.priceMinInr == null ? PRICE_ON_REQUEST : `${formatInr(p.priceMinInr)}+`,
+        priceMinInr: p.priceMinInr,
       })),
     })),
   );

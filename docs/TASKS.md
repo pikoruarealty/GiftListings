@@ -32,7 +32,20 @@ Needed from the user (before launch):
 
 ## Open
 
-### Privacy: DPDP and GDPR (asked 2026-12-24; plan waiting for "go")
+### Country codes and currency (asked 2026-12-25)
+
+"in the contact information form, give option for country codes and show the currency in USD/INR/AED
+according to country, AED and INR are for specific countries and USD for all the others, and give option to
+switch between them through currency dropdown and convert the currency using realtime conversion rates"
+
+Decided 2026-12-25: free daily rates (ExchangeRate-API, credit link shown; true live rates are paid); before a
+choice the currency is guessed from the device's time zone (India ₹, UAE AED, else USD). Keep using Astryx.
+
+- [x] C1. Country code on every phone box; numbers checked and stored with their country.
+- [x] C2. Prices, rent, lease and rates shown in ₹, AED or US$ with a currency dropdown; ₹ stays the price.
+- [ ] Check an SMS provider delivers to foreign numbers, once one is set up.
+
+### Privacy: DPDP and GDPR (asked 2026-12-24; approved 2026-12-25 with the recommended choices)
 
 "see what things we need to make our gift listing platform gdpr and dpdp compliant, include everything like
 cookie policy, consent policy, banners, everything also consents at each step where we take data from user"
@@ -110,12 +123,8 @@ cookie policy, consent policy, banners, everything also consents at each step wh
 - [ ] Contracts with every processor (hosting, WhatsApp or SMS, CRM); a record of what is processed and why.
 - [ ] Staff notice for admin users; wording for calls, WhatsApp chats and in-person visits.
 
-**To decide** (recommendation first)
-
-- Two ticks as in P1 (changes "one tick covers everything"); or keep one.
-- Keep campaign tracking with a banner; or drop it, so no banner is needed yet.
-- Erase leads 2 years after last contact; or another period (1 year at least).
-- Build to the stricter of DPDP and GDPR now, representatives only if we market to the EU or UK; or DPDP only.
+**Decided** (user, 2026-12-25): two ticks; campaign tracking stays behind a banner; enquiries erased 2 years
+after last contact; built to the stricter of DPDP and GDPR, EU or UK representatives only if marketed there.
 
 **From you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
 whether NRIs in the EU or UK will be targeted, and a lawyer to review.

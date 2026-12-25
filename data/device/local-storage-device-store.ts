@@ -1,3 +1,4 @@
+import { isCurrency, type Currency } from '@/lib/money';
 import type { Contact, DeviceSnapshot, DeviceStore } from '../repositories/device-store';
 import type { AreaUnit, VerificationToken } from '../types';
 
@@ -11,6 +12,7 @@ const EMPTY: DeviceSnapshot = Object.freeze({
   recentIds: [],
   recentSearches: [],
   areaUnit: 'sqft',
+  currency: null,
   verification: null,
   contact: null,
 }) as DeviceSnapshot;
@@ -35,6 +37,7 @@ function parse(raw: string | null): DeviceSnapshot {
         ? v.recentSearches.filter((x) => typeof x === 'string')
         : [],
       areaUnit: v.areaUnit === 'sqm' ? 'sqm' : 'sqft',
+      currency: isCurrency(v.currency) ? v.currency : null,
       verification,
       contact:
         v.contact && typeof v.contact.consentVersion === 'string' ? (v.contact as Contact) : null,
@@ -130,6 +133,10 @@ export function createLocalStorageDeviceStore(): DeviceStore {
     setAreaUnit(unit: AreaUnit) {
       load();
       commit({ ...snapshot, areaUnit: unit });
+    },
+    setCurrency(currency: Currency) {
+      load();
+      commit({ ...snapshot, currency });
     },
     setVerification(token: VerificationToken | null) {
       load();

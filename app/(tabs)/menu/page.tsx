@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Building2, Briefcase, FileText, LayoutGrid, Phone, User, Users } from 'lucide-react';
 import { TabHeader } from '@/components/layout/tab-header';
+import { CurrencySelect } from '@/components/ui/currency-select';
 import { LinkRow, LinkRows } from '@/components/ui/link-rows';
+import { RateNote } from '@/components/ui/money';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { CONTACT, telHref, whatsappHref } from '@/lib/config/site';
@@ -55,6 +57,10 @@ export default function MenuPage() {
             detail="Recently viewed, enquiries and area unit"
           />
         </Group>
+        <section className="flex flex-col gap-sm px-lg lg:px-0">
+          <CurrencySelect label="Show prices in" showLabel />
+          <RateNote />
+        </section>
         <Group title="Talk to an advisor">
           <LinkRow
             href={telHref()}

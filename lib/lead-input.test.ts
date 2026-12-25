@@ -49,6 +49,8 @@ describe('lead input', () => {
     expect(at({}, null)).toThrow('project');
     expect(at({ projectId: 'other' })).toThrow('project');
     expect(at({ token: { ...visit.token, phoneE164: '+10000000000' } })).toThrow('phone');
+    // A real foreign number is taken (user, 2026-12-25: country codes).
+    expect(at({ token: { ...visit.token, phoneE164: '+971501234567' } })).not.toThrow();
     expect(at({ name: ' ' })).toThrow('name');
   });
 

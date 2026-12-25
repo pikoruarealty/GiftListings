@@ -5,17 +5,17 @@ import { Search } from 'lucide-react';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
 import { Button } from '@/components/ui/button';
-import { PhoneField, phoneError } from '@/components/ui/fields';
-import { isValidIndianMobile, toE164India } from '@/lib/format';
+import { PhoneField, usePhone } from '@/components/ui/phone-field';
+import { formatPhone } from '@/lib/phone';
 
 /** Confirm a number to see what was asked for with it. Nothing is sent to anyone. */
 export default function VerifyNumber() {
   const lead = useVerifiedLead('my_enquiries');
-  const [phone, setPhone] = useState('');
+  const phone = usePhone();
   const [tried, setTried] = useState(false);
 
   if (lead.step === 'code') {
-    return <CodeStep lead={lead} phone={phone} submitLabel="Verify and show" />;
+    return <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and show" />;
   }
   return (
     <form
@@ -24,14 +24,10 @@ export default function VerifyNumber() {
       onSubmit={(e) => {
         e.preventDefault();
         setTried(true);
-        if (isValidIndianMobile(phone)) lead.send(toE164India(phone), async () => null);
+        if (phone.valid) lead.send(phone.e164, async () => null);
       }}
     >
-      <PhoneField
-        value={phone}
-        onChange={setPhone}
-        error={tried && !phone ? 'Enter your mobile number' : phoneError(phone, tried)}
-      />
+      <PhoneField phone={phone} tried={tried} />
       <LeadError message={lead.error} />
       <Button type="submit" fullWidth disabled={lead.busy}>
         <Search className="size-4" aria-hidden="true" />

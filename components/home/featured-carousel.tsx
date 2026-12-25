@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyRange } from '@/components/ui/money';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -9,7 +10,8 @@ import type { Mode } from '@/data/types';
 export interface HeroSlide {
   slug: string;
   name: string;
-  priceText: string;
+  priceMinInr: number | null;
+  priceMaxInr: number | null;
   locationText: string;
   hasRera: boolean;
   imageUrl: string;
@@ -92,7 +94,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
                   ) : null}
                 </div>
                 <p className="text-title-md tabular-nums lg:text-[22px] lg:leading-[28px]">
-                  {s.priceText}
+                  <MoneyRange min={s.priceMinInr} max={s.priceMaxInr} />
                 </p>
                 <p className="text-body-sm opacity-90 lg:text-body-md">{s.locationText}</p>
               </div>

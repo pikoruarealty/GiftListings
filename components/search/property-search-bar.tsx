@@ -28,7 +28,7 @@ import type {
   SearchSuggestion,
   UnitKind,
 } from '@/data/types';
-import { formatInr } from '@/lib/format';
+import { useCurrency } from '@/components/providers/currency-provider';
 import { OFFER_MODE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
 import {
   BEDROOM_OPTIONS,
@@ -73,6 +73,7 @@ export function PropertySearchBar({
   const [picked, setPicked] = useState<string[]>([]);
   const [kinds, setKinds] = useState<UnitKind[]>([]);
   const [bedrooms, setBedrooms] = useState<number[]>([]);
+  const { money } = useCurrency();
   // Sale and monthly budgets are different scales, so each pick remembers which it was.
   const [budget, setBudget] = useState({ offer, min: '', max: '' });
   const [zone, setZone] = useState<FilterOptions['zones'][number] | ''>('');
@@ -129,9 +130,9 @@ export function PropertySearchBar({
 
   const budgetOptions = budgetSteps(mode, offer).map((v) => ({
     value: String(v),
-    label: formatInr(v),
+    label: money(v),
   }));
-  const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined);
+  const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined, money);
   const showSuggestions =
     focused &&
     (popularMatches.length > 0 || blockMatches.length > 0 || (!!q && results.length > 0));

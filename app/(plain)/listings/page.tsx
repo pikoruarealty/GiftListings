@@ -10,6 +10,8 @@ import {
 import { ModeChips } from '@/components/blocks/mode-chips';
 import { BackHeader } from '@/components/layout/back-header';
 import { ActiveFilters } from '@/components/listings/active-filters';
+import { CurrencySelect } from '@/components/ui/currency-select';
+import { RateNote } from '@/components/ui/money';
 import { FiltersButton } from '@/components/listings/filters-button';
 import { ListingCard } from '@/components/listings/listing-card';
 import { SortSelect } from '@/components/listings/sort-select';
@@ -102,11 +104,13 @@ export default async function ListingsPage({ searchParams }: Props) {
           <p className="text-title-sm text-on-surface" aria-live="polite">
             {pluralise(total, 'project')}
           </p>
-          <div className="flex items-center gap-sm">
+          <div className="flex flex-wrap items-center gap-sm">
+            <CurrencySelect />
             <FiltersButton params={p} options={options} destinations={destinations} total={total} />
             <SortSelect value={p.sort} hrefs={sortHrefs} />
           </div>
         </div>
+        <RateNote className="mt-sm" />
         <div className="mt-sm empty:hidden">
           <ActiveFilters params={p} names={options} />
         </div>

@@ -32,7 +32,8 @@ project can be added. Restore the dump.
 ## Server requirements
 
 Linux, Node 24, Bun 1.3.14, Docker with Compose, git, and a reverse proxy that does HTTPS. Outbound HTTPS is
-needed (OpenStreetMap place search and routing, GujRERA imports, the SMS provider). Memory and disk needs
+needed (OpenStreetMap place search and routing, GujRERA imports, the SMS provider, and the day's exchange
+rates from `open.er-api.com`; without that last one prices simply show in rupees). Memory and disk needs
 have not been measured; the repository and its dependencies are the bulk of the disk use.
 
 ## Environment
@@ -165,6 +166,9 @@ These are open today. Keep the site private (proxy password or IP allow list) un
 
 - **Test mode.** With no `SMS_PROVIDER`, the code is `123456` for everyone, so anyone can download the
   gated files, and enquiry numbers are unproven.
+- **Codes go to any country.** Visitors pick a country code, so check the SMS provider delivers abroad
+  (WhatsApp does; 2Factor's support for foreign numbers is not confirmed) and set a spending limit with it:
+  codes to foreign numbers cost more and can be abused.
 - **Privacy and legal pages are placeholders**, and the DPDP notice and consent work is not built
   (`docs/TASKS.md`, "Privacy: DPDP and GDPR").
 - **No security headers**, no retention job, no error alerts.

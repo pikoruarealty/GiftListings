@@ -1,11 +1,12 @@
 'use client';
 
+import { useCurrency } from '@/components/providers/currency-provider';
 import { Fragment, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { LayoutPanelTop, CalendarDays } from 'lucide-react';
 import { Area, AreaRange, Rate } from '@/components/ui/area-text';
 import { Chip, ChipRow } from '@/components/ui/chip';
-import { PRICE_ON_REQUEST, formatInrRange, formatMonthly, pluralise } from '@/lib/format';
+import { PRICE_ON_REQUEST, pluralise } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
@@ -33,6 +34,7 @@ export function UnitsSection({
   totalUnits: number | null;
   projectName: string;
 }) {
+  const { range } = useCurrency();
   const [group, setGroup] = useState('All');
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
   const groups = ['All', ...new Set(units.map(unitGroup))];
@@ -75,17 +77,17 @@ export function UnitsSection({
           const priceLabel = sold ? 'Sale price' : `${otherNames} per month`;
           const price = sold
             ? forSale
-              ? formatInrRange(unit.priceMinInr, unit.priceMaxInr)
+              ? range(unit.priceMinInr, unit.priceMaxInr)
               : PRICE_ON_REQUEST
             : monthly
-              ? formatInrRange(monthly.minInr, monthly.maxInr)
+              ? range(monthly.minInr, monthly.maxInr)
               : PRICE_ON_REQUEST;
           const details = [
             forSale && unit.ratePerSqftInr ? (
               <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
             ) : null,
             sold && others.length
-              ? `${otherNames} ${monthly ? formatMonthly(monthly) : 'on request'}`
+              ? `${otherNames} ${monthly ? `${range(monthly.minInr, monthly.maxInr)} / month` : 'on request'}`
               : null,
           ].filter(Boolean);
           return (

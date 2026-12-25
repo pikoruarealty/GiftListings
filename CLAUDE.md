@@ -93,6 +93,11 @@ public/placeholders/ clearly marked placeholder images
 
 - Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
+- Public prices also show in AED or US$ (user, 2026-12-25): India ₹, UAE AED, everyone else US$, chosen by
+  country code or dropdown, else guessed from the device's time zone. Render money only through
+  `components/ui/money` or `useCurrency()`. Converted figures are a guide: rupees are what is stored and
+  filtered, and pages that show them carry the "Rates By Exchange Rate API" link (its terms).
+- Phone numbers carry a country code (`lib/phone`, `components/ui/phone-field`); never assume +91.
 - Area shows sq ft with a sq m toggle; the choice persists on the device.
 - SEZ/DTA wording appears in Commercial mode on commercial projects. Homes say one thing only, "GIFT SEZ" when they are in it, never DTA (user, 2026-12-23). A Confirmed zone reads just "SEZ", "DTA" or "GIFT SEZ"; Likely and Unverified always say so (`lib/rules`).
 - Project pages with homes say "99-year leasehold" and "Who can live here: Ask us" (`lib/config/gift-city`). Never say "freehold", or that anyone can buy and live in a home: see `docs/TASKS.md` data findings.
