@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Building2, Download, FolderKanban, Inbox, LogOut } from 'lucide-react';
+import { Building2, Download, FolderKanban, House, Inbox, LogOut } from 'lucide-react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { Button } from '@astryxdesign/core/Button';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
@@ -12,6 +12,7 @@ import { SITE } from '@/lib/config/site';
 const LINKS = [
   { href: '/admin', label: 'Projects', icon: FolderKanban },
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
+  { href: '/admin/home', label: 'Home page', icon: House },
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
   { href: '/admin/import', label: 'Import', icon: Download },
 ];

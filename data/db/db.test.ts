@@ -15,6 +15,20 @@ import { getDb } from './client';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import {
+  addPlace,
+  deleteFaq,
+  deletePlan,
+  deleteTower,
+  listAddedPlaces,
+  listParts,
+  moveFaq,
+  removePlace,
+  saveFaq,
+  savePlan,
+  saveTower,
+  setFeatured,
+} from './project-parts';
 import * as t from './schema';
 import { seedUuid } from './seed-id';
 
@@ -249,5 +263,118 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
     } finally {
       await db.delete(t.customers).where(mine);
     }
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('what the admin adds to a project', () => {
+  const projectId = seedUuid('prj-skyline');
+  const slug = 'aurelia-skyline-residences';
+  const page = async () =>
+    (await createProjectRepository(loadDbCatalog, isValidMockToken).getBySlug(slug))!;
+
+  it('orders FAQs as set and removes them', async () => {
+    const before = (await listParts(projectId)).faqs.map((f) => f.question);
+    await saveFaq(projectId, null, { question: 'First added?', answer: 'Yes.' });
+    await saveFaq(projectId, null, { question: 'Second added?', answer: 'Yes.' });
+    const added = (await listParts(projectId)).faqs.slice(before.length);
+    await moveFaq(projectId, added[1]!.id, -1);
+    expect((await page()).faqs.map((f) => f.question)).toEqual([
+      ...before,
+      'Second added?',
+      'First added?',
+    ]);
+    for (const faq of added) await deleteFaq(projectId, faq.id);
+    expect((await page()).faqs.map((f) => f.question)).toEqual(before);
+  });
+
+  it('keeps a tower’s available count off the open page, and unit types when it goes', async () => {
+    await saveTower(projectId, null, {
+      name: 'Test tower',
+      floors: 20,
+      unitsTotal: 80,
+      unitsAvailable: 7,
+      constructionStatus: 'under_construction',
+      progressPct: 40,
+      expectedCompletion: '2028-03-01',
+    });
+    const tower = (await listParts(projectId)).towers.find((w) => w.name === 'Test tower')!;
+    const open = (await page()).towers.find((w) => w.id === tower.id)!;
+    expect(open).toMatchObject({ name: 'Test tower', progressPct: 40 });
+    expect(open).not.toHaveProperty('unitsAvailable');
+
+    const { db } = getDb();
+    const [unit] = await db
+      .select()
+      .from(t.configurations)
+      .where(eq(t.configurations.projectId, projectId))
+      .limit(1);
+    await db
+      .update(t.configurations)
+      .set({ towerId: tower.id })
+      .where(eq(t.configurations.id, unit!.id));
+    await deleteTower(projectId, tower.id);
+    const kept = (await page()).configurations.find((c) => c.id === unit!.id)!;
+    expect(kept.towerId).toBeNull();
+    await db
+      .update(t.configurations)
+      .set({ towerId: unit!.towerId })
+      .where(eq(t.configurations.id, unit!.id));
+  });
+
+  it('replaces a plan’s steps together, only on its own project', async () => {
+    const values = { name: 'Test plan', planType: 'other' as const };
+    const steps = [
+      { percent: 10, milestone: 'Booking', dueNote: null },
+      { percent: 90, milestone: 'Possession', dueNote: null },
+    ];
+    expect(await savePlan(projectId, null, values, steps)).toBe(true);
+    const plan = (await listParts(projectId)).plans.find((p) => p.name === 'Test plan')!;
+    await savePlan(projectId, plan.id, values, [
+      { percent: 100, milestone: 'Booking', dueNote: null },
+    ]);
+    const shown = (await page()).paymentPlans.find((p) => p.id === plan.id)!;
+    expect(shown.installments.map((i) => i.percent)).toEqual([100]);
+
+    expect(await savePlan(seedUuid('test-nowhere'), plan.id, values, steps)).toBe(false);
+    await deletePlan(projectId, plan.id);
+    const { db } = getDb();
+    expect(await db.select().from(t.paymentPlans).where(eq(t.paymentPlans.id, plan.id))).toEqual(
+      [],
+    );
+  });
+
+  it('adds a place measured by car and leaves the automatic ones alone', async () => {
+    await addPlace(projectId, {
+      name: 'Test airport',
+      category: 'airport',
+      lat: 23.07,
+      lng: 72.62,
+      distanceKm: 19.4,
+      travelTimeMin: 31,
+    });
+    const place = (await listAddedPlaces(projectId)).find((p) => p.name === 'Test airport')!;
+    expect((await page()).nearbyPlaces.find((p) => p.id === place.id)).toMatchObject({
+      travelTimeMin: 31,
+      distanceSource: 'openstreetmap',
+    });
+    const metro = (await page()).nearbyPlaces.find((p) => p.category === 'metro')!;
+    await removePlace(projectId, metro.id);
+    await removePlace(projectId, place.id);
+    const after = (await page()).nearbyPlaces.map((p) => p.id);
+    expect(after).toContain(metro.id);
+    expect(after).not.toContain(place.id);
+  });
+
+  it('shows the featured projects in the order set, one side at a time', async () => {
+    const repo = createProjectRepository(loadDbCatalog, isValidMockToken);
+    const ids = async (mode: Mode) => (await repo.listFeatured(mode)).map((s) => s.project.id);
+    const [home, office] = [await ids('residential'), await ids('commercial')];
+    const reversed = [...home].reverse();
+    await setFeatured('residential', reversed);
+    expect(await ids('residential')).toEqual(reversed);
+    expect(await ids('commercial')).toEqual(office);
+    await setFeatured('residential', []);
+    expect(await ids('residential')).toEqual([]);
+    await setFeatured('residential', home);
   });
 });

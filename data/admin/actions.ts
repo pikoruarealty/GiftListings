@@ -1,7 +1,6 @@
 'use server';
 
 /** One action per admin form. Each checks the admin first: a page is not a guard. */
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
   date,
@@ -20,32 +19,17 @@ import { cleanFacts, factsFor } from '@/lib/config/project-facts';
 import { codeOf } from '@/lib/rera/gift';
 import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
+import { act, type ActionState } from './act';
 import type { ProjectType } from '../types';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
 import { bringIn, findGiftCandidates, importFromRera, refreshFromRera } from './import';
 import type { BringInResult, GiftCandidate } from './import';
+import { rerouteAddedPlaces } from './places';
 import * as store from './projects';
 import { applyReading, readIntoSuggestion } from './reading';
 
-export type ActionState = { error: string | null; done?: string };
-
-/** Guards, runs, and refreshes the public pages. Only our own messages reach the screen. */
-async function act(work: () => Promise<string | void>): Promise<ActionState> {
-  await requireAdmin();
-  try {
-    const done = await work();
-    // Project, listing and home pages are built ahead: any change may show on any of them.
-    revalidatePath('/', 'layout');
-    return { error: null, done: done || 'Saved.' };
-  } catch (cause) {
-    if (cause instanceof InputError) return { error: cause.message };
-    // redirect() and notFound() work by throwing.
-    if (cause && typeof cause === 'object' && 'digest' in cause) throw cause;
-    console.error('admin action failed', cause instanceof Error ? cause.message : cause);
-    return { error: 'Something went wrong. Nothing was saved.' };
-  }
-}
+export type { ActionState };
 
 const TYPES = t.projectType.enumValues;
 const STAGES = t.stage.enumValues;
@@ -142,7 +126,12 @@ export async function saveLocationAction(id: string, _: ActionState, form: FormD
       regZoneConfidence: oneOf(form, 'confidence', t.confidence.enumValues, 'confidence'),
       regZoneEvidence: text(form, 'evidence', 300),
     });
-    if (lat != null && lng != null) await store.setDistances(id, lat, lng);
+    if (lat != null && lng != null) {
+      await store.setDistances(id, lat, lng);
+      if (!(await rerouteAddedPlaces(id, lat, lng))) {
+        return 'Saved. The distances to added places could not be measured again: check them under Nearby.';
+      }
+    }
   });
 }
 

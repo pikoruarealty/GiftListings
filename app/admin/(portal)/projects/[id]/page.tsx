@@ -10,6 +10,8 @@ import {
   UploadForm,
 } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
+import { FaqTab } from '@/components/admin/faq-tab';
+import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
   CONFIDENCE_OPTIONS,
   FILE_OPTIONS,
@@ -32,7 +34,9 @@ import {
   WithAside,
   Words,
 } from '@/components/admin/page';
+import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
+import { TowerTab } from '@/components/admin/tower-tab';
 import { UnitForm } from '@/components/admin/unit-form';
 import {
   addReraAction,
@@ -50,7 +54,13 @@ import {
   setFloorPlanAction,
   uploadAction,
 } from '@/data/admin/actions';
-import { getProject, listAmenities, listDevelopers, listForReview } from '@/data/admin/projects';
+import {
+  getParts,
+  getProject,
+  listAmenities,
+  listDevelopers,
+  listForReview,
+} from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { specificationsText } from '@/lib/admin-input';
 import { factsFor } from '@/lib/config/project-facts';
@@ -70,10 +80,11 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const found = await getProject(id);
   if (!found) notFound();
-  const [developers, amenities, reviewed] = await Promise.all([
+  const [developers, amenities, reviewed, parts] = await Promise.all([
     listDevelopers(),
     listAmenities(),
     listForReview(),
+    getParts(id),
   ]);
   const review = reviewed.find((r) => r.id === id)!;
   const missing = new Set(review.items.filter((i) => !i.done).map((i) => i.tab));
@@ -88,9 +99,13 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'description', label: 'Description' },
     { value: 'details', label: 'Details' },
     { value: 'location', label: 'Location' },
+    { value: 'nearby', label: 'Nearby', count: found.nearby.length },
     { value: 'units', label: 'Units', count: configurations.length },
+    { value: 'towers', label: 'Towers', count: parts.towers.length },
     { value: 'rera', label: 'RERA' },
     { value: 'amenities', label: 'Amenities' },
+    { value: 'payment', label: 'Payment', count: parts.plans.length },
+    { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
     { value: 'files', label: 'Files', count: media.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
   ];
@@ -273,6 +288,20 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
             </ActionForm>
           </Block>
         ) : null}
+
+        {tab === 'nearby' ? (
+          <NearbyTab
+            projectId={p.id}
+            onMap={p.lat != null && p.lng != null}
+            places={found.nearby}
+          />
+        ) : null}
+
+        {tab === 'towers' ? <TowerTab projectId={p.id} towers={parts.towers} /> : null}
+
+        {tab === 'payment' ? <PlanTab projectId={p.id} plans={parts.plans} /> : null}
+
+        {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
 
         {tab === 'units' ? (
           <>

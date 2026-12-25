@@ -9,8 +9,9 @@ listings are in the local database (40 drafts, 2 on the site) and 7 brochure rea
 The user parked the step 1 questions (2026-12-23): don't raise them again for now.
 
 2026-12-25: the code goes to GitHub (pikoruarealty/GiftListings) for a colleague to deploy from
-`docs/deployment.md`. The data handover (`handover/`, not in git) has to reach them privately. Next: the
-admin screens (on hold lifted), then "Privacy: DPDP and GDPR".
+`docs/deployment.md`. The data handover (`handover/`, not in git) has to reach them privately. The admin
+screens are built and pushed, for the user to review. Next: "Privacy: DPDP and GDPR", after its four
+choices.
 
 Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
 `BETTER_AUTH_SECRET` in `.env.local`).
@@ -123,30 +124,19 @@ whether NRIs in the EU or UK will be targeted, and a lawyer to review.
 the MeitY corrigendum of 16 Dec 2025; age check; OpenStreetMap tiles without consent; TRAI rules for calling
 leads; whether forwarding enquiries needs a RERA agent number.
 
-### Admin screens not built (asked 2026-12-25: "start with the remaining work of admin panel")
+### Admin screens (asked 2026-12-25: "start with the remaining work of admin panel"; built, to review)
 
 "Editing FAQs, payment plans, towers and nearby places. Choosing which projects are featured on the Home
-page." Use Astryx for the UI. No schema change needed.
+page." Astryx UI, no schema change.
 
-Phase A, three new tabs on a project:
-
-- [ ] A1. FAQs: add, edit, remove, order.
-- [ ] A2. Towers: name, floors, units, available (behind the code), status, progress, expected date, order.
-- [ ] A3. Payment plan: name, type, "as of" date, source, notes; steps as rows (percent, milestone, note)
-      with a running total that must reach 100 to save. One plan belongs to one project.
-
-Phase B:
-
-- [ ] B1. Nearby places tab: search a place by name; distance and time by road on OpenStreetMap, never
-      typed. Metro and landmark stay automatic and are shown read-only.
-- [ ] B2. "Home page" screen in the side menu: Residential and Commercial lists of featured projects, drag
-      to reorder, add from published ones. Empty list: the banner keeps showing published projects.
-
-To decide (recommendation first):
-
-- Added places: by car, and the site says "by car"; or walking like the metro.
-- Featured: no start and end dates; or with dates.
-- FAQ answers and plan notes: refuse "freehold", stamp duty, GST, yield and appreciation; or no check.
+- [x] A1. FAQs tab: add, edit, remove, order.
+- [x] A2. Towers tab: name, floors, units, available (behind the code), status, progress, expected date, order.
+- [x] A3. Payment tab: name, type, "as of" date, source, notes; step rows that must add up to 100%.
+- [x] B1. Nearby tab: places found by name, measured by car (user, 2026-12-25); metro and landmark shown only.
+- [x] B2. "Home page" screen: Residential and Commercial featured lists, drag to reorder; no dates (user,
+      2026-12-25). Empty list: the banner shows published projects.
+- [x] FAQ answers and plan wording refuse freehold, stamp duty, GST, yield, appreciation (user, 2026-12-25),
+      `lib/rules/wording`.
 
 ### Get the 39 listings in (asked 2026-12-24; plan waiting for "go")
 
@@ -217,7 +207,7 @@ site's address.
 
 **D. Admin, not built**
 
-- [ ] Editing FAQs, payment plans, towers, nearby places and which projects are featured: planned above.
+- [x] Editing FAQs, payment plans, towers, nearby places and which projects are featured (2026-12-25).
 - [ ] A way to make a clean copy of a developer's brochure for download.
 
 **E. Later**
@@ -390,6 +380,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 - A colleague can deploy from the repo: `docs/deployment.md`, `README.md`, and a data handover bundle.
   Rehearsed on an empty database: restore, build, all 31 sitemap pages answer.
+- The code is on GitHub. The admin edits FAQs, towers, payment plans and nearby places, and chooses the
+  projects featured on the Home page.
 - Fixed: block pages failed on a site built before it had any blocks.
 
 ### 2026-12-24

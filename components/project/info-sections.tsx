@@ -88,6 +88,12 @@ export function HighlightsSection({ highlights }: { highlights: string[] }) {
   );
 }
 
+/** Places added by hand are routed by car; the metro and the landmark on foot. */
+const byCar = (place: ProjectDetail['nearbyPlaces'][number]) =>
+  place.distanceSource === 'openstreetmap' &&
+  place.category !== 'metro' &&
+  place.category !== 'landmark';
+
 export function LocationSection({ project }: { project: ProjectDetail }) {
   return (
     <ProjectSection id="location" title="Location">
@@ -110,7 +116,7 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
                 {formatDistanceKm(place.distanceKm)}
                 {place.travelTimeMin ? (
                   <span className="block text-label-md text-on-surface-variant">
-                    about {place.travelTimeMin} min
+                    about {place.travelTimeMin} min{byCar(place) ? ' by car' : ''}
                   </span>
                 ) : null}
               </p>
@@ -120,7 +126,10 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
       ) : null}
       {project.nearbyPlaces.some((p) => p.distanceSource === 'openstreetmap') ? (
         <p className="text-label-md text-on-surface-variant">
-          Metro distance is a walking route along roads, from the middle of the plot. Map data{' '}
+          {project.nearbyPlaces.some(byCar)
+            ? 'Distances are routes along roads from the middle of the plot: on foot unless marked by car.'
+            : 'Metro distance is a walking route along roads, from the middle of the plot.'}{' '}
+          Map data{' '}
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"

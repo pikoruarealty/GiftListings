@@ -8,9 +8,11 @@ import { checklistOf } from '@/lib/admin-checklist';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
 import { nearestLandmark, toKm, walkToMetroMetres } from '@/lib/geo/walking';
+import { isProjectInMode } from '@/lib/rules/mode';
 import { publishProblems, reraProblem, type ReraFacts } from '@/lib/rules/publish';
 import { removeUpload } from '@/lib/uploads';
 import { getDb } from '../db/client';
+import { deletePlan, listFeaturedSlots, listParts } from '../db/project-parts';
 import * as t from '../db/schema';
 
 const db = () => getDb().db;
@@ -135,6 +137,10 @@ export async function getProject(id: string) {
 }
 
 export type AdminProject = NonNullable<Awaited<ReturnType<typeof getProject>>>;
+
+/** FAQs, towers and payment plans, for their own tabs. */
+export const getParts = (projectId: string) => listParts(projectId);
+export type { ProjectParts } from '../db/project-parts';
 
 export const listDevelopers = () =>
   db().select().from(t.developers).orderBy(asc(t.developers.name));
@@ -390,6 +396,8 @@ export async function deleteDraft(id: string) {
   if (found.project.publishStatus === 'published') {
     throw new InputError('Unpublish the project before deleting it.');
   }
+  // Plans are linked, not owned, so they do not go with the project by themselves.
+  for (const plan of (await listParts(id)).plans) await deletePlan(id, plan.id);
   await db().delete(t.projects).where(eq(t.projects.id, id));
   for (const m of found.media) await removeUpload(m.url);
 }
@@ -407,4 +415,33 @@ export async function saveDeveloper(
     .values({ ...values, slug: await freeSlug(t.developers, values.name) })
     .returning({ id: t.developers.id });
   return row!.id;
+}
+
+/**
+ * For the "Home page" screen: per side, the featured projects in order and the published ones
+ * that could be added.
+ */
+export async function getFeaturedLists() {
+  const [projects, slots] = await Promise.all([listProjects(), listFeaturedSlots()]);
+  const side = (mode: 'residential' | 'commercial') => {
+    const eligible = projects.filter(
+      (p) => p.status === 'published' && isProjectInMode(p.type, mode),
+    );
+    const featured = slots
+      .filter((s) => s.segment === mode || s.segment === 'both')
+      .flatMap((s) => eligible.find((p) => p.id === s.projectId) ?? []);
+    const named = (p: (typeof projects)[number]) => ({
+      id: p.id,
+      name: p.name,
+      developer: p.developer,
+    });
+    return {
+      featured: featured.map(named),
+      others: eligible
+        .filter((p) => !featured.includes(p))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(named),
+    };
+  };
+  return { residential: side('residential'), commercial: side('commercial') };
 }
