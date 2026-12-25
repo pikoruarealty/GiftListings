@@ -3,6 +3,9 @@ import { getBlockRepository, getDeveloperRepository, getProjectRepository } from
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { absoluteUrl } from '@/lib/seo/site-url';
 
+// Read on request: there is no database when the site is built.
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, developers, blocks] = await Promise.all([
     getProjectRepository().listAllSlugs(),

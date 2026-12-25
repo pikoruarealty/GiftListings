@@ -1,0 +1,52 @@
+# The server: the app and its database. docker-compose.yml is for development only.
+# Reads .env (GIFT_DB_PASSWORD, optionally APP_IMAGE and APP_PORT) and .env.app (the site's settings).
+name: giftlistings
+
+services:
+  app:
+    image: ${APP_IMAGE:-giftlistings:local}
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    env_file: .env.app
+    environment:
+      DATABASE_URL: postgres://gift:${GIFT_DB_PASSWORD:?set it in .env}@db:5432/gift
+    ports:
+      - '127.0.0.1:${APP_PORT:-3100}:3000'
+    volumes:
+      # Both folders must be writable by user 1000, the one the app runs as.
+      - ./uploads:/app/uploads
+      - ./private-files:/app/private-files
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # A page that reads the database, so a lost connection shows.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/developers').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gift
+      POSTGRES_PASSWORD: ${GIFT_DB_PASSWORD:?set it in .env}
+      POSTGRES_DB: gift
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first set-up Postgres answers on its socket before it is ready.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U gift -d gift']
+      interval: 2s
+      retries: 30
+
+volumes:
+  db-data:

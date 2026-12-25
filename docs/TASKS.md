@@ -31,6 +31,17 @@ Needed from the user (before launch):
 
 ## Open
 
+### CI/CD to the VPS (asked 2026-12-25)
+
+"the image has to be built on github" (the VPS cannot afford the build). Branch `deploy/dynamic-rendering`.
+
+- [x] 1. App changes: render pages per request, so the build needs no database.
+- [x] 2. Test locally, with and without Docker Compose (2026-12-25; admin publish checked by the user).
+      The image keeps all dependencies (about 2.3 GB) so `bun run` scripts work on the server (user).
+- [ ] 3. Workflow files: checks, image to GitHub's registry, deploy over SSH (backup, pull, migrate,
+      restart, health check, back to the old image).
+- [ ] 4. Deploy on the VPS. Waiting for: VPS details, domain, data handover files, repo secrets.
+
 ### Privacy: DPDP and GDPR (asked 2026-12-24; plan waiting for "go")
 
 "see what things we need to make our gift listing platform gdpr and dpdp compliant, include everything like

@@ -70,7 +70,7 @@ docker compose exec -T db pg_restore -U gift -d gift --no-owner --exit-on-error 
 tar -xzf handover/gift-files.tar.gz
 bun run db:migrate                     # applies anything newer than the dump
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at least 12 characters' bun run admin:create
-bun run build                          # after the restore, not before: pages are pre-built from the database
+bun run build                          # reads no data: pages are rendered when visited
 bun run start -H 127.0.0.1 -p 3100     # any free port
 ```
 
@@ -145,7 +145,7 @@ tar -czf backup-files-$(date +%F).tar.gz uploads private-files
 ```
 
 The dump holds visitors' names and phone numbers: encrypt it. Restore into an empty database with the
-`pg_restore` line above, unpack the files, then rebuild.
+`pg_restore` line above and unpack the files.
 
 ## Never on the server
 

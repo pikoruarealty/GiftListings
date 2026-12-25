@@ -14,10 +14,6 @@ import type { ProjectSummary } from '@/data/types';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return (await getDeveloperRepository().listAllSlugs()).map((d) => ({ slug: d.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dev = await getDeveloperRepository().getBySlug((await params).slug);
   if (!dev) return {};

@@ -153,5 +153,7 @@ public/placeholders/ clearly marked placeholder images
   cards or pill badges. States are a small dot and a word (`Status`), counts on tabs are round marks
   (`TabMarks`), something missing is an amber icon, lists are numbered ("Sr. no."), the side menu is
   dark teal and corners are squarer (`app/admin/admin.css`).
+- The build must not read the database (user, 2026-12-25: the image is built on GitHub, not on the VPS).
+  `app/layout.tsx` and `app/sitemap.ts` are `force-dynamic`; add no `generateStaticParams` that reads data.
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.
