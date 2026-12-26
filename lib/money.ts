@@ -2,7 +2,14 @@
  * Prices are stored and set in rupees. Dirhams and US dollars are shown as a guide, converted at the day's
  * rate (lib/rates); nothing is ever priced, filtered or stored in them.
  */
-import { formatInr, formatRate, PRICE_ON_REQUEST, SQFT_PER_SQM, areaUnitLabel } from '@/lib/format';
+import {
+  areaUnitLabel,
+  formatInr,
+  formatInteger,
+  formatRate,
+  PRICE_ON_REQUEST,
+  SQFT_PER_SQM,
+} from '@/lib/format';
 import type { AreaUnit } from '@/data/types';
 
 export const CURRENCIES = ['INR', 'AED', 'USD'] as const;
@@ -73,6 +80,18 @@ export function formatMoneyRange(
   const a = formatMoney(minInr ?? maxInr!, currency, rates);
   const b = formatMoney(maxInr ?? minInr!, currency, rates);
   return a === b ? a : `${a} – ${b}`;
+}
+
+const WHOLE = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+/** Every rupee, or every unit of the chosen currency: for sums a visitor checks line by line. */
+export function formatMoneyExact(
+  amountInr: number,
+  currency: Currency,
+  rates: Rates | null,
+): string {
+  if (currency === 'INR' || !rates) return `₹${formatInteger(Math.max(0, amountInr))}`;
+  return `${PREFIX[currency]}${WHOLE.format(Math.max(0, amountInr) * rates[currency])}`;
 }
 
 /** Price per area, in the chosen currency and area unit. */

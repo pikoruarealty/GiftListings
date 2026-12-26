@@ -11,6 +11,7 @@ import type {
   MediaItem,
   OfferMode,
   PaymentPlan,
+  ProjectCharge,
   ProjectDocument,
   ProjectSource,
   ProjectType,
@@ -80,6 +81,8 @@ export interface ProjectRow {
   lastVerifiedAt: IsoDateTime | null;
   /** Absent in the sample files and in copies published before they were kept. */
   sources?: ProjectSource[];
+  /** Absent in the sample files and in copies published before charges existed. */
+  charges?: ProjectCharge[];
   translations?: Translations;
   /** The English name, kept beside a translated one so both can be searched. */
   nameEn?: string;

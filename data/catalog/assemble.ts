@@ -279,6 +279,7 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     media: openMediaOf(c, p.id),
     documents: c.documents.filter((d) => d.projectId === p.id).map((d) => toDocument(d, false)),
     paymentPlans: plans,
+    charges: p.charges ?? [],
     advisor: toAdvisor(),
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,

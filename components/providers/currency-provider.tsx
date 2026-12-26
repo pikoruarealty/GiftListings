@@ -9,6 +9,7 @@ import {
   countryForTimeZone,
   currencyForCountry,
   formatMoney,
+  formatMoneyExact,
   formatMoneyRange,
   formatMoneyRate,
   usable,
@@ -31,6 +32,8 @@ interface CurrencyValue {
   setCurrency: (currency: Currency) => void;
   /** Amounts in rupees, written in the chosen currency. */
   money: (amountInr: number) => string;
+  /** Every rupee (or unit), with no Lac or Cr. */
+  exact: (amountInr: number) => string;
   range: (minInr: number | null | undefined, maxInr: number | null | undefined) => string;
   rate: (ratePerSqftInr: number, unit: AreaUnit) => string;
 }
@@ -58,6 +61,7 @@ export function CurrencyProvider({
       rates,
       setCurrency: (next) => store.setCurrency(next),
       money: (amount) => localWords(formatMoney(amount, currency, rates), t),
+      exact: (amount) => formatMoneyExact(amount, currency, rates),
       range: (min, max) => localWords(formatMoneyRange(min, max, currency, rates), t),
       rate: (perSqft, unit) => localWords(formatMoneyRate(perSqft, unit, currency, rates), t),
     }),

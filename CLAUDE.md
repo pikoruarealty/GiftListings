@@ -19,7 +19,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, calculators (no EMI), reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners.
+- Out of v1: compare, video/reels, reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26 (user).
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -128,6 +128,15 @@ public/placeholders/ clearly marked placeholder images
 - The assistant's answers are checked before they show (`lib/ai/assistant` `unsafe`). Conversations are not
   stored. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
 
+**Calculators** (user, 2026-12-26)
+
+- Sums live in `lib/calc` (pure, tested); a calculator is a definition there, drawn by one screen
+  (`components/calculators`). Government rates come from `lib/config/calc-rates.ts`, changed in the admin
+  ("Calculator rates"); never add one without a source and the day it was checked.
+- Developer charges are per project (admin "Charges" tab), go live with publish and fill the price sheet.
+- An answer says what it leaves out. Never forecast a price rise: buy or rent finds the rise needed, and
+  any growth or return figure is the visitor's own.
+
 **Sources, dates and stamps** (user, 2026-12-26)
 
 - A date is shown only when it was recorded: never today's by default. Sources live in
@@ -156,7 +165,7 @@ public/placeholders/ clearly marked placeholder images
 - SEZ/DTA wording appears in Commercial mode on commercial projects. Homes say one thing only, "GIFT SEZ" when they are in it, never DTA (user, 2026-12-23). A Confirmed zone reads just "SEZ", "DTA" or "GIFT SEZ"; Likely and Unverified always say so (`lib/rules`).
 - Project pages with homes say "99-year leasehold" and "Who can live here: Ask us" (`lib/config/gift-city`). Never say "freehold", or that anyone can buy and live in a home: see `docs/TASKS.md` data findings.
 - Locations are block and zone numbers plus the distance to GIFT City Metro, measured along the roads, never in a straight line (user, 2026-12-23). Don't store Google Maps distances (its terms restrict it): route on OpenStreetMap. No invented area names (none are official).
-- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "Price on request" (user, 2026-12-26) or omit.
+- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, a yield or an appreciation figure. GST, stamp duty, registration and TDS rates show in the calculators only (user, 2026-12-26). Show "Price on request" (user, 2026-12-26) or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
 - Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there). Never edit an old wording version: add a new one.
 - Privacy (user, 2026-12-25; stricter of DPDP and GDPR): two ticks (contact for this request, required;

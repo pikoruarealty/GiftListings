@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
 import { localePath, routing } from '@/i18n/routing';
+import { CALCULATORS } from '@/lib/calc';
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { absoluteUrl } from '@/lib/seo/site-url';
 
@@ -22,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/certified',
     '/guide',
     '/events',
+    '/calculators',
+    ...CALCULATORS.map((c) => `/calculators/${c.slug}`),
   ].map((p) => ({
     url: absoluteUrl(p),
   }));

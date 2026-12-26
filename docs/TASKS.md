@@ -11,6 +11,9 @@ yet to review N3 to N5 and the CRM work in detail.
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
 
+**Calculators** (ten, with admin rates and project charges) are on branch `feature/calculators`, to
+review; it includes `feature/crm-phase2`. Merging runs migrations `0020` to `0022`.
+
 **CRM phase 2** (visit change, taps, visit times, advisors) is on branch `feature/crm-phase2`, to
 review; not merged.
 
@@ -61,10 +64,31 @@ Needed from the user (before launch):
 
 Health was already built. Lead search is not used: our database holds every submission and its status.
 
-### Buy or rent calculator (asked 2026-12-26, discussing)
+### Calculators (asked 2026-12-26; "figure out how many ... and then start making them, quick")
 
-"a rent/lease or buy calculator which helps user to decide if buying a property or renting similar or same
-property if available is beneficial". Proposal given in chat; waiting for the user's answers.
+"we can provide all the kinds of calculator required for these kinda journeys ... even the whole price sheet
+calculator with all kinds of taxes like PLC and all that, but we need to find accurate data and make it
+editable in admin panel, so that if a customer enters their base price per sqft and size, they can get the
+final price of the property with mentioned taxes which are going to be fixed in all propperties and mention
+clear inclusions and whats counted and whats not with exact figures"
+
+- [x] 1. Price sheet: base rate x size, developer charges, GST, stamp duty, registration; counted and not.
+- [x] 2. Taxes on buying. 3. Home loan EMI. 4. Loan prepayment. 5. What can I afford.
+- [x] 6. Buy or rent. 7. Rent or lease cost. 8. Rental return. 9. Payment schedule. 10. Area converter.
+- [x] 11. Government rates, with source and date, editable in the admin.
+- [x] 12. A project's own charges in the admin, filling the price sheet from its page.
+- [ ] From the user: check the rates (below) with an accountant or lawyer before this goes live.
+- [ ] Enter each project's basic rate and charges, then publish.
+- [ ] A native reader checks the calculators' Hindi and Gujarati.
+
+Rates were read on 2026-12-26: duty and registration from a Gujarat State Law Commission report of 2021 (not
+the Act); GST from the CBIC FAQ of May 2019 (the October 2026 Council release names no real-estate change);
+lending limits from an RBI circular of 2015 (the 2025 directions could not be opened); TDS and rent GST from
+official pages as a web search quoted them. Built on branch `feature/calculators`, on top of
+`feature/crm-phase2`; not merged.
+
+Left out: capital gains and home loan tax savings (depend on the person's tax position), balance transfer
+(a lender's product).
 
 ### CI/CD to the VPS (asked 2026-12-25)
 
@@ -599,6 +623,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-26
 
+- Ten calculators, with a full price sheet, rates editable in the admin and charges per project (on a
+  branch).
 - A visitor can move or cancel a booked visit; visit times and the project's advisor come from the CRM,
   and Call and WhatsApp taps are counted there (on a branch).
 - Planned and approved the new features.

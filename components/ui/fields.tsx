@@ -21,7 +21,9 @@ export function TextField({
   isOptional,
   name,
   placeholder,
+  inputMode,
 }: {
+  inputMode?: 'text' | 'numeric' | 'decimal';
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -46,6 +48,7 @@ export function TextField({
       isOptional={isOptional}
       htmlName={name}
       placeholder={placeholder}
+      inputMode={inputMode}
       width="100%"
       size="lg"
       status={error ? { type: 'error', message: error } : undefined}

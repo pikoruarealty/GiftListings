@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
+import { ChargesTab } from '@/components/admin/charges-tab';
 import { FaqTab } from '@/components/admin/faq-tab';
 import { LanguagesTab } from '@/components/admin/languages-tab';
 import { projectLanguages } from '@/data/admin/translations';
@@ -119,6 +120,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'rera', label: 'RERA' },
     { value: 'amenities', label: 'Amenities' },
     { value: 'payment', label: 'Payment', count: parts.plans.length },
+    { value: 'charges', label: 'Charges', count: p.charges.length },
     { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
     { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
@@ -341,6 +343,8 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         {tab === 'towers' ? <TowerTab projectId={p.id} towers={parts.towers} /> : null}
 
         {tab === 'payment' ? <PlanTab projectId={p.id} plans={parts.plans} /> : null}
+
+        {tab === 'charges' ? <ChargesTab projectId={p.id} charges={p.charges} /> : null}
 
         {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
 

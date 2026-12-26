@@ -3,8 +3,9 @@ import { getEventRepository } from '@/data';
 import {
   BadgeCheck,
   BookOpen,
-  Building2,
   Briefcase,
+  Building2,
+  Calculator,
   CalendarDays,
   FileText,
   LayoutGrid,
@@ -75,6 +76,12 @@ export default async function MenuPage() {
               title={t('Events in GIFT City')}
             />
           ) : null}
+          <LinkRow
+            href="/calculators"
+            icon={<Calculator className={ICON} aria-hidden="true" />}
+            title={t('Calculators')}
+            detail={t('Full price, EMI, buy or rent and more')}
+          />
           <LinkRow
             href="/guide"
             icon={<BookOpen className={ICON} aria-hidden="true" />}

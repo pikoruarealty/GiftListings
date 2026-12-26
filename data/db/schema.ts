@@ -23,7 +23,13 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { OtpPurpose, ProjectSource, SpecificationGroup, Translations } from '../types';
+import type {
+  OtpPurpose,
+  ProjectCharge,
+  ProjectSource,
+  SpecificationGroup,
+  Translations,
+} from '../types';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -214,6 +220,8 @@ export const projects = pgTable('project', {
   lastVerifiedAt: time(),
   /** Where the details came from (lib/rules/sources). */
   sources: jsonb().$type<ProjectSource[]>().notNull().default([]),
+  /** The developer's charges over the basic rate, for the price sheet calculator. */
+  charges: jsonb().$type<ProjectCharge[]>().notNull().default([]),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
 });
@@ -712,4 +720,11 @@ export const sourceRecords = pgTable('source_record', {
   source: text().notNull(),
   data: jsonb().notNull(),
   createdAt: time().notNull().defaultNow(),
+});
+
+/** Site-wide settings the admin edits, one row each: today only the calculators' rates. */
+export const siteSettings = pgTable('site_setting', {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  updatedAt: time().notNull().defaultNow(),
 });

@@ -1,8 +1,9 @@
-import { BedDouble, HardHat, MapPin, Tag, FileText } from 'lucide-react';
+import { BedDouble, HardHat, MapPin, ReceiptText, Scale, Tag, FileText } from 'lucide-react';
 import { ViewFileLink } from '@/components/lead/view-file-link';
 import { AreaRange, Rate } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { CurrencySelect } from '@/components/ui/currency-select';
+import { LinkButton } from '@/components/ui/button';
 import { MoneyRange, RateNote } from '@/components/ui/money';
 import { CONTACT } from '@/lib/config/site';
 import { PRICE_ON_REQUEST, formatDate, formatDistanceKm } from '@/lib/format';
@@ -165,6 +166,19 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           })}
         </p>
       ) : null}
+
+      <div className="flex flex-wrap gap-sm border-t border-outline-variant pt-md">
+        <LinkButton href={`/calculators/price-sheet?project=${project.slug}`} variant="secondary">
+          <ReceiptText className="size-4" aria-hidden="true" />
+          {t('Work out the full price')}
+        </LinkButton>
+        {project.priceMinInr != null && project.monthly.rent ? (
+          <LinkButton href={`/calculators/buy-or-rent?project=${project.slug}`} variant="secondary">
+            <Scale className="size-4" aria-hidden="true" />
+            {t('Buy or rent?')}
+          </LinkButton>
+        ) : null}
+      </div>
 
       {/* Visit and call are in the bottom bar here; on desktop all of it is in the side card. */}
       {project.hasBrochure ? (

@@ -79,6 +79,19 @@ export type SourceKind = 'gujrera' | 'giftcity' | 'developer' | 'brochure' | 'pi
 /** What a source was used for. */
 export type SourceCover = 'details' | 'sizes' | 'price' | 'construction';
 
+/** A developer's charge over the basic rate, e.g. parking. Entered in the admin. */
+export interface ProjectCharge {
+  id: Id;
+  label: string;
+  basis: 'sqft' | 'percent' | 'fixed';
+  /** Null: charged, but the figure is not known. */
+  amount: number | null;
+  /** Whether GST is as on the unit, at the service rate, or none. */
+  tax: 'unit' | 'service' | 'none';
+  /** Part of the sale agreement's price, which duty and TDS are charged on. */
+  inAgreement: boolean;
+}
+
 export interface ProjectSource {
   kind: SourceKind;
   covers: SourceCover[];
@@ -456,6 +469,7 @@ export interface ProjectDetail extends ProjectSummary {
   media: MediaItem[];
   documents: ProjectDocument[];
   paymentPlans: PaymentPlan[];
+  charges: ProjectCharge[];
   /** The advisor shown on the lead sheet. (No project-advisor link exists in the schema: mismatch.) */
   advisor: Advisor;
   seoTitle: string | null;

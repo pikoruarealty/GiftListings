@@ -9,6 +9,7 @@ const NAV = [
   { href: '/listings', label: 'Listings' },
   { href: '/blocks', label: 'Blocks' },
   { href: '/developers', label: 'Developers' },
+  { href: '/calculators', label: 'Calculators' },
   { href: '/saved', label: 'Saved' },
   { href: '/my-space', label: 'My space' },
 ] as const;
@@ -29,7 +30,7 @@ export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-[44px] items-center rounded-md px-md text-label-lg hover:bg-surface-container-low',
+              'inline-flex min-h-[44px] items-center rounded-md px-xs text-label-lg whitespace-nowrap hover:bg-surface-container-low xl:px-md',
               current ? 'bg-primary-tint text-primary' : 'text-on-surface',
             )}
           >

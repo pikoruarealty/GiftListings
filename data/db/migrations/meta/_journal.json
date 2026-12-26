@@ -148,6 +148,20 @@
       "when": 1798284693496,
       "tag": "0020_visit_change",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798285617953,
+      "tag": "0021_calculator_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798285691946,
+      "tag": "0022_project_charges",
+      "breakpoints": true
     }
   ]
 }
