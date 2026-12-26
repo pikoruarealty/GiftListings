@@ -1,6 +1,7 @@
 /** Price sheet, government charges, and the payment schedule. */
 import type { CalcRates } from '@/lib/config/calc-rates';
 import { BASIS_LABEL, TAX_LABEL } from './project-charges';
+import { RANGE } from './ranges';
 import { priceSheet, type Charge, type ChargeBasis, type ChargeTax, type Purchase } from './price';
 import { amount, type Calculator, type Field, type Input, type Row, type Words } from './types';
 
@@ -9,11 +10,6 @@ const isUnder = (i: Input) => i.values.stage !== 'ready';
 
 const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
-
-const YES_NO = [
-  { value: 'no', label: 'No' },
-  { value: 'yes', label: 'Yes' },
-];
 
 const unitFields: Field[] = [
   {
@@ -33,8 +29,9 @@ const unitFields: Field[] = [
     initial: 'under',
     options: [
       { value: 'under', label: 'Under construction' },
-      { value: 'ready', label: 'Ready, with completion certificate' },
+      { value: 'ready', label: 'Ready to move' },
     ],
+    hint: 'Ready means it has its completion certificate.',
   },
 ];
 
@@ -52,17 +49,17 @@ const buyerFields: Field[] = [
   {
     key: 'shop',
     label: 'Is it in a mostly residential project?',
-    kind: 'choice',
+    kind: 'switch',
     initial: 'no',
-    options: YES_NO,
     showIf: (i) => !isHome(i) && isUnder(i),
   },
 ];
 
 const carpetField: Field = {
   key: 'carpet',
-  label: 'Carpet area (sq ft)',
+  label: 'Carpet area',
   kind: 'number',
+  unit: 'sqft',
   optional: true,
   hint: 'Decides the lower GST rate on an affordable home.',
   showIf: (i) => isHome(i) && isUnder(i),
@@ -183,11 +180,13 @@ export const priceSheetCalc: Calculator = {
   sources: ['duty', 'gst', 'tds'],
   fields: () => [
     ...unitFields,
-    { key: 'rate', label: 'Basic rate (₹ per sq ft)', kind: 'money' },
+    { key: 'rate', label: 'Basic rate', kind: 'money', unit: 'perSqft', slider: RANGE.rate },
     {
       key: 'area',
-      label: 'Size the rate is charged on (sq ft)',
+      label: 'Size the rate is charged on',
       kind: 'number',
+      unit: 'sqft',
+      slider: RANGE.area,
       hint: 'Carpet or super built-up, whichever the quote uses.',
     },
     carpetField,
@@ -197,11 +196,18 @@ export const priceSheetCalc: Calculator = {
     key: 'charges',
     title: 'Developer charges',
     addLabel: 'Add a charge',
+    moreLabel: 'GST and agreement',
     initial: CHARGE_ROWS,
     blank: { label: '', basis: 'fixed', amount: '', tax: 'unit', agreement: 'yes' },
     columns: [
       { key: 'label', label: 'Charge', kind: 'text' },
-      { key: 'amount', label: 'Amount', kind: 'number' },
+      {
+        key: 'amount',
+        label: 'Amount',
+        kind: 'number',
+        unit: (row) =>
+          row.basis === 'percent' ? 'percent' : row.basis === 'sqft' ? 'perSqft' : undefined,
+      },
       {
         key: 'basis',
         label: 'Charged',
@@ -210,11 +216,12 @@ export const priceSheetCalc: Calculator = {
       },
       {
         key: 'tax',
+        more: true,
         label: 'GST',
         kind: 'choice',
         options: options(TAX_LABEL),
       },
-      { key: 'agreement', label: 'In the agreement value', kind: 'choice', options: YES_NO },
+      { key: 'agreement', label: 'In the agreement value', kind: 'switch', more: true },
     ],
   },
   compute(input, rates) {
@@ -293,7 +300,7 @@ export const taxesCalc: Calculator = {
   sources: ['duty', 'gst', 'tds'],
   fields: () => [
     ...unitFields,
-    { key: 'price', label: 'Agreement value (₹)', kind: 'money' },
+    { key: 'price', label: 'Agreement value', kind: 'money', slider: RANGE.price },
     carpetField,
     ...buyerFields,
   ],
@@ -327,8 +334,21 @@ export const scheduleCalc: Calculator = {
   group: 'buy',
   sources: ['gst', 'tds'],
   fields: (rates) => [
-    { key: 'price', label: 'Price before taxes (₹)', kind: 'money' },
-    { key: 'gst', label: 'GST on it (%)', kind: 'number', initial: String(rates.gstHomePct) },
+    { key: 'price', label: 'Price before taxes', kind: 'money', slider: RANGE.price },
+    {
+      key: 'gst',
+      label: 'GST on it',
+      kind: 'choice',
+      initial: String(rates.gstHomePct),
+      // Nil once ready; else the home rates, or the office one.
+      options: [
+        { value: '0', label: 'None' },
+        ...[rates.gstAffordablePct, rates.gstHomePct, rates.gstCommercialPct].map((pct) => ({
+          value: String(pct),
+          label: `${pct}%`,
+        })),
+      ],
+    },
   ],
   list: {
     key: 'stages',
@@ -342,7 +362,7 @@ export const scheduleCalc: Calculator = {
     blank: { label: '', percent: '' },
     columns: [
       { key: 'label', label: 'Stage', kind: 'text' },
-      { key: 'percent', label: 'Share (%)', kind: 'number' },
+      { key: 'percent', label: 'Share', kind: 'number', unit: () => 'percent' },
     ],
   },
   compute(input) {

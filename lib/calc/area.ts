@@ -29,7 +29,7 @@ export const areaCalc: Calculator = {
       kind: 'number',
       optional: true,
     },
-    { key: 'rate', label: 'Rate on the full area (₹)', kind: 'money', optional: true },
+    { key: 'rate', label: 'Rate on the full area', kind: 'money', optional: true },
   ],
   compute({ values }) {
     const area = amount(values.area);

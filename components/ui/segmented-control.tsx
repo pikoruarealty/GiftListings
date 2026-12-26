@@ -14,7 +14,10 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   className,
+  wrap = false,
 }: {
+  /** For long labels in a narrow form: they take two lines instead of pushing the page wide. */
+  wrap?: boolean;
   label: string;
   options: SegmentedOption<T>[];
   value: T;
@@ -37,7 +40,8 @@ export function SegmentedControl<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'min-h-[44px] flex-1 rounded-[10px] px-lg text-label-lg whitespace-nowrap',
+              'min-h-[44px] flex-1 rounded-[10px] text-label-lg',
+              wrap ? 'min-w-0 px-xs' : 'px-lg whitespace-nowrap',
               active
                 ? 'bg-surface-container-lowest text-primary shadow-sm'
                 : 'text-on-surface-variant hover:text-on-surface',

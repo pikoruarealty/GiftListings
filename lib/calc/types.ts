@@ -34,15 +34,24 @@ export interface Option {
   label: string;
 }
 
+export type Unit = 'percent' | 'sqft' | 'perSqft' | 'monthly' | 'months' | 'years';
+
 export interface Field {
   key: string;
   label: string;
-  kind: 'money' | 'number' | 'choice';
+  /** 'switch' answers 'yes' or 'no'; 'choice' is two or three options side by side. */
+  kind: 'money' | 'number' | 'choice' | 'switch';
   initial?: string;
-  hint?: string;
+  hint?: Words;
   options?: Option[];
   optional?: boolean;
   showIf?: (input: Input) => boolean;
+  /** Shown in the box, so the label need not say it. */
+  unit?: Unit;
+  /** The usual range, for a slider under the box. */
+  slider?: { min: number; max: number; step: number };
+  /** A small whole number set by minus and plus. */
+  stepper?: { min: number; max: number };
 }
 
 /** Rows the visitor adds to: developer charges, payment stages. */
@@ -50,7 +59,18 @@ export interface ListSpec {
   key: string;
   title: string;
   addLabel: string;
-  columns: { key: string; label: string; kind: 'text' | 'number' | 'choice'; options?: Option[] }[];
+  /** Heads the columns marked `more`. */
+  moreLabel?: string;
+  columns: {
+    key: string;
+    label: string;
+    kind: 'text' | 'number' | 'choice' | 'switch';
+    options?: Option[];
+    /** Rarely changed: shown only when asked for. */
+    more?: boolean;
+    /** May depend on the row, e.g. ₹ per sq ft or percent. */
+    unit?: (row: Record<string, string>) => Unit | undefined;
+  }[];
   initial: Record<string, string>[];
   /** What a row added by the visitor starts as. */
   blank: Record<string, string>;

@@ -164,10 +164,14 @@ describe('the screens', () => {
     for (const c of CALCULATORS) {
       said.push(c.title, c.about);
       for (const f of c.fields(rates)) {
-        said.push(f.label, ...(f.hint ? [f.hint] : []), ...(f.options ?? []).map((o) => o.label));
+        said.push(f.label);
+        if (f.hint) say(f.hint);
+        // "5%" reads the same in every language.
+        said.push(...(f.options ?? []).map((o) => o.label).filter((l) => /[a-z]/i.test(l)));
       }
       if (c.list) {
         said.push(c.list.title, c.list.addLabel);
+        if (c.list.moreLabel) said.push(c.list.moreLabel);
         for (const col of c.list.columns) {
           said.push(col.label, ...(col.options ?? []).map((o) => o.label));
         }

@@ -1,6 +1,7 @@
 /** Buying against renting, the cost of a rent or lease, and what letting would bring in. */
 import { breakEvenPct, buyerAhead, type Stay } from './buy-or-rent';
 import { emiOf } from './math';
+import { RANGE } from './ranges';
 import { amount, type Calculator, type Row, type Words } from './types';
 
 export const buyOrRentCalc: Calculator = {
@@ -10,34 +11,101 @@ export const buyOrRentCalc: Calculator = {
   group: 'rent',
   sources: ['duty', 'gst'],
   fields: (rates) => [
-    { key: 'price', label: 'Price of the home (₹)', kind: 'money' },
-    { key: 'rent', label: 'Rent for a similar home (₹ a month)', kind: 'money' },
-    { key: 'years', label: 'Years you will stay', kind: 'number', initial: '7' },
+    { key: 'price', label: 'Price of the home', kind: 'money', slider: RANGE.price },
+    {
+      key: 'rent',
+      label: 'Rent for a similar home',
+      kind: 'money',
+      unit: 'monthly',
+      slider: RANGE.rent,
+    },
+    {
+      key: 'years',
+      label: 'Years you will stay',
+      kind: 'number',
+      unit: 'years',
+      slider: RANGE.years,
+      initial: '7',
+    },
+    {
+      key: 'down',
+      label: 'Down payment',
+      kind: 'number',
+      unit: 'percent',
+      slider: RANGE.downPayment,
+      initial: '20',
+    },
+    {
+      key: 'rate',
+      label: 'Interest a year',
+      kind: 'number',
+      unit: 'percent',
+      slider: RANGE.interest,
+      initial: String(rates.interestPct),
+    },
+    {
+      key: 'loanYears',
+      label: 'Loan period',
+      kind: 'number',
+      unit: 'years',
+      slider: RANGE.years,
+      initial: String(rates.loanYears),
+    },
     {
       key: 'costs',
-      label: 'Taxes and buying costs (% of price)',
+      label: 'Taxes and buying costs',
       kind: 'number',
+      unit: 'percent',
+      slider: RANGE.yearly,
       initial: String(rates.stampDutyPct + rates.registrationPct),
       hint: 'Duty and registration. Add GST if under construction.',
     },
-    { key: 'down', label: 'Down payment (%)', kind: 'number', initial: '20' },
+    { key: 'upkeep', label: 'Owner’s upkeep', kind: 'money', unit: 'monthly', optional: true },
     {
-      key: 'rate',
-      label: 'Interest a year (%)',
+      key: 'rise',
+      label: 'Rent and upkeep rise a year',
       kind: 'number',
-      initial: String(rates.interestPct),
+      unit: 'percent',
+      slider: RANGE.yearly,
+      initial: '5',
     },
-    { key: 'loanYears', label: 'Loan years', kind: 'number', initial: String(rates.loanYears) },
-    { key: 'upkeep', label: 'Owner’s upkeep (₹ a month)', kind: 'money', optional: true },
-    { key: 'rise', label: 'Rent and upkeep rise a year (%)', kind: 'number', initial: '5' },
-    { key: 'savings', label: 'Return on your savings a year (%)', kind: 'number', initial: '7' },
-    { key: 'deposit', label: 'Rent deposit (months)', kind: 'number', initial: '2' },
-    { key: 'selling', label: 'Cost of selling (% of price)', kind: 'number', initial: '2' },
-    { key: 'wait', label: 'Months until possession', kind: 'number', initial: '0' },
+    {
+      key: 'savings',
+      label: 'Return on your savings a year',
+      kind: 'number',
+      unit: 'percent',
+      slider: RANGE.yearly,
+      initial: '7',
+    },
+    {
+      key: 'selling',
+      label: 'Cost of selling',
+      kind: 'number',
+      unit: 'percent',
+      slider: RANGE.selling,
+      initial: '2',
+    },
+    {
+      key: 'deposit',
+      label: 'Rent deposit',
+      kind: 'number',
+      unit: 'months',
+      stepper: { min: 0, max: 24 },
+      initial: '2',
+    },
+    {
+      key: 'wait',
+      label: 'Wait until possession',
+      kind: 'number',
+      unit: 'months',
+      stepper: { min: 0, max: 120 },
+      initial: '0',
+    },
     {
       key: 'growth',
-      label: 'Your own guess of the price rise a year (%)',
+      label: 'Your own guess of the price rise a year',
       kind: 'number',
+      unit: 'percent',
       optional: true,
     },
   ],
@@ -142,26 +210,57 @@ export const rentCostCalc: Calculator = {
         { value: 'home', label: 'Home' },
       ],
     },
-    { key: 'rent', label: 'Rent (₹ a month)', kind: 'money' },
-    { key: 'upkeep', label: 'Maintenance (₹ a month)', kind: 'money', optional: true },
+    { key: 'rent', label: 'Rent', kind: 'money', unit: 'monthly', slider: RANGE.rent },
+    { key: 'upkeep', label: 'Maintenance', kind: 'money', unit: 'monthly', optional: true },
     {
       key: 'gst',
-      label: 'GST on rent and maintenance (%)',
-      kind: 'number',
-      initial: String(rates.gstCommercialRentPct),
+      label: 'Landlord charges GST',
+      kind: 'switch',
+      initial: 'yes',
+      hint: {
+        text: '{pct}% on rent and maintenance',
+        values: { pct: rates.gstCommercialRentPct },
+      },
       showIf: (i) => i.values.type !== 'home',
     },
-    { key: 'deposit', label: 'Deposit (months of rent)', kind: 'number', initial: '3' },
-    { key: 'rise', label: 'Rent rise a year (%)', kind: 'number', initial: '5' },
-    { key: 'years', label: 'Term (years)', kind: 'number', initial: '3' },
-    { key: 'free', label: 'Rent-free months to start', kind: 'number', initial: '0' },
+    {
+      key: 'deposit',
+      label: 'Deposit',
+      kind: 'number',
+      unit: 'months',
+      stepper: { min: 0, max: 24 },
+      initial: '3',
+    },
+    {
+      key: 'rise',
+      label: 'Rent rise a year',
+      kind: 'number',
+      unit: 'percent',
+      slider: RANGE.yearly,
+      initial: '5',
+    },
+    {
+      key: 'years',
+      label: 'Term',
+      kind: 'number',
+      unit: 'years',
+      slider: RANGE.years,
+      initial: '3',
+    },
+    {
+      key: 'free',
+      label: 'Rent-free months to start',
+      kind: 'number',
+      stepper: { min: 0, max: 24 },
+      initial: '0',
+    },
   ],
-  compute({ values }) {
+  compute({ values }, rates) {
     const rent = amount(values.rent);
     const years = amount(values.years);
     if (!rent || !years || years > 30) return null;
     const upkeep = amount(values.upkeep) ?? 0;
-    const gst = values.type === 'home' ? 0 : (amount(values.gst) ?? 0);
+    const gst = values.type === 'home' || values.gst !== 'yes' ? 0 : rates.gstCommercialRentPct;
     const rise = amount(values.rise) ?? 0;
     const deposit = rent * (amount(values.deposit) ?? 0);
     const free = amount(values.free) ?? 0;
@@ -215,10 +314,16 @@ export const rentalReturnCalc: Calculator = {
   group: 'rent',
   sources: [],
   fields: () => [
-    { key: 'cost', label: 'All-in price paid (₹)', kind: 'money' },
-    { key: 'rent', label: 'Rent expected (₹ a month)', kind: 'money' },
-    { key: 'costs', label: 'Owner’s costs a year (₹)', kind: 'money', optional: true },
-    { key: 'empty', label: 'Months empty a year', kind: 'number', initial: '1' },
+    { key: 'cost', label: 'All-in price paid', kind: 'money', slider: RANGE.price },
+    { key: 'rent', label: 'Rent expected', kind: 'money', unit: 'monthly', slider: RANGE.rent },
+    { key: 'costs', label: 'Owner’s costs a year', kind: 'money', optional: true },
+    {
+      key: 'empty',
+      label: 'Months empty a year',
+      kind: 'number',
+      stepper: { min: 0, max: 12 },
+      initial: '1',
+    },
   ],
   compute({ values }) {
     const cost = amount(values.cost);

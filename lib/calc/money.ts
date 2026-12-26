@@ -1,17 +1,27 @@
 /** Loans: instalment, paying early, and what one can afford. */
 import { emiOf, largest, loanFor, ltvPct, repay } from './math';
 import { priceSheet } from './price';
+import { RANGE } from './ranges';
 import { amount, type Calculator, type Field, type Table } from './types';
 
 const loanFields = (rates: { interestPct: number; loanYears: number }): Field[] => [
   {
     key: 'rate',
-    label: 'Interest a year (%)',
+    label: 'Interest a year',
     kind: 'number',
+    unit: 'percent',
+    slider: RANGE.interest,
     initial: String(rates.interestPct),
     hint: 'Use your bank’s offer.',
   },
-  { key: 'years', label: 'Years', kind: 'number', initial: String(rates.loanYears) },
+  {
+    key: 'years',
+    label: 'Loan period',
+    kind: 'number',
+    unit: 'years',
+    slider: RANGE.years,
+    initial: String(rates.loanYears),
+  },
 ];
 
 function loanInput(values: Record<string, string>) {
@@ -29,7 +39,7 @@ export const emiCalc: Calculator = {
   group: 'loan',
   sources: [],
   fields: (rates) => [
-    { key: 'loan', label: 'Loan amount (₹)', kind: 'money' },
+    { key: 'loan', label: 'Loan amount', kind: 'money', slider: RANGE.loan },
     ...loanFields(rates),
   ],
   compute({ values }) {
@@ -74,14 +84,15 @@ export const prepayCalc: Calculator = {
   group: 'loan',
   sources: [],
   fields: (rates) => [
-    { key: 'loan', label: 'Loan outstanding (₹)', kind: 'money' },
+    { key: 'loan', label: 'Loan outstanding', kind: 'money', slider: RANGE.loan },
     ...loanFields(rates),
-    { key: 'monthly', label: 'Extra every month (₹)', kind: 'money', optional: true },
-    { key: 'once', label: 'One extra payment (₹)', kind: 'money', optional: true },
+    { key: 'monthly', label: 'Extra every month', kind: 'money', optional: true },
+    { key: 'once', label: 'One extra payment', kind: 'money', optional: true },
     {
       key: 'after',
       label: 'Paid after how many months?',
       kind: 'number',
+      stepper: { min: 1, max: 360 },
       initial: '12',
       showIf: (i) => !!amount(i.values.once),
     },
@@ -130,18 +141,27 @@ export const affordCalc: Calculator = {
   group: 'loan',
   sources: ['loan', 'duty', 'gst'],
   fields: (rates) => [
-    { key: 'income', label: 'Monthly income in hand (₹)', kind: 'money' },
+    {
+      key: 'income',
+      label: 'Monthly income in hand',
+      kind: 'money',
+      unit: 'monthly',
+      slider: RANGE.income,
+    },
     {
       key: 'emis',
-      label: 'Instalments you already pay (₹ a month)',
+      label: 'Instalments you already pay',
       kind: 'money',
+      unit: 'monthly',
       optional: true,
     },
-    { key: 'savings', label: 'Savings you can put in (₹)', kind: 'money' },
+    { key: 'savings', label: 'Savings you can put in', kind: 'money', slider: RANGE.savings },
     {
       key: 'share',
-      label: 'Share of income for instalments (%)',
+      label: 'Share of income for instalments',
       kind: 'number',
+      unit: 'percent',
+      slider: RANGE.share,
       initial: '50',
       hint: 'Banks each set their own limit.',
     },
@@ -153,8 +173,9 @@ export const affordCalc: Calculator = {
       initial: 'under',
       options: [
         { value: 'under', label: 'Under construction' },
-        { value: 'ready', label: 'Ready, with completion certificate' },
+        { value: 'ready', label: 'Ready to move' },
       ],
+      hint: 'Ready means it has its completion certificate.',
     },
   ],
   compute({ values }, rates) {

@@ -77,6 +77,8 @@ clear inclusions and whats counted and whats not with exact figures"
 - [x] 6. Buy or rent. 7. Rent or lease cost. 8. Rental return. 9. Payment schedule. 10. Area converter.
 - [x] 11. Government rates, with source and date, editable in the admin.
 - [x] 12. A project's own charges in the admin, filling the price sheet from its page.
+- [x] "instead of everything as text fields, we can put different input controls whichever applicable as
+      per the field": side-by-side choices, switches, sliders with a number box, minus and plus for months.
 - [ ] From the user: check the rates (below) with an accountant or lawyer before this goes live.
 - [ ] Enter each project's basic rate and charges, then publish.
 - [ ] A native reader checks the calculators' Hindi and Gujarati.
