@@ -26,7 +26,7 @@ export function CurrencySelect({
       <select
         value={currency}
         onChange={(e) => setCurrency(e.target.value as Currency)}
-        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md text-on-surface"
+        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md whitespace-nowrap text-on-surface"
       >
         {CURRENCIES.map((c) => (
           <option key={c} value={c}>

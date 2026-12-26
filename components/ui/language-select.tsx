@@ -34,7 +34,7 @@ export function LanguageSelect({
       <select
         value={locale}
         onChange={(e) => choose(e.target.value as Locale)}
-        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md text-on-surface"
+        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md whitespace-nowrap text-on-surface"
       >
         {routing.locales.map((code) => (
           <option key={code} value={code} lang={code}>

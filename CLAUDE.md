@@ -113,7 +113,7 @@ public/placeholders/ clearly marked placeholder images
   `i18n/navigation`, not `next/link`. The admin is English only.
 - Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
-- Public prices also show in AED or US$ (user, 2026-12-25): India ₹, UAE AED, everyone else US$, chosen by
+- Public prices also show in AED or US dollars (user, 2026-12-25): India ₹, UAE AED, everyone else $, chosen by
   country code or dropdown, else guessed from the device's time zone. Render money only through
   `components/ui/money` or `useCurrency()`. Converted figures are a guide: rupees are what is stored and
   filtered, and pages that show them carry the "Rates By Exchange Rate API" link (its terms).

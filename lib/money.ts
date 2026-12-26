@@ -1,5 +1,5 @@
 /**
- * Prices are stored and set in rupees. AED and US$ are shown as a guide, converted at the day's
+ * Prices are stored and set in rupees. Dirhams and US dollars are shown as a guide, converted at the day's
  * rate (lib/rates); nothing is ever priced, filtered or stored in them.
  */
 import { formatInr, formatRate, PRICE_ON_REQUEST, SQFT_PER_SQM, areaUnitLabel } from '@/lib/format';
@@ -9,9 +9,9 @@ export const CURRENCIES = ['INR', 'AED', 'USD'] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
 export const CURRENCY_LABEL: Record<Currency, string> = {
-  INR: '₹ INR',
-  AED: 'AED',
-  USD: 'US$ USD',
+  INR: 'INR (₹)',
+  AED: 'AED (د.إ)',
+  USD: 'USD ($)',
 };
 
 export interface Rates {

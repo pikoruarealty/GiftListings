@@ -27,10 +27,12 @@ export async function DesktopHeader() {
           <CurrencySelect />
           <a
             href={telHref()}
-            className="inline-flex min-h-[44px] items-center gap-sm rounded-md px-md text-label-lg text-primary hover:bg-primary-tint"
+            aria-label={CONTACT.phoneDisplay}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-sm rounded-md px-sm text-label-lg whitespace-nowrap text-primary hover:bg-primary-tint"
           >
             <Phone className="size-4" aria-hidden="true" />
-            {CONTACT.phoneDisplay}
+            {/* The number needs a wide screen; below it the icon still calls. */}
+            <span className="hidden min-[1360px]:inline">{CONTACT.phoneDisplay}</span>
           </a>
         </div>
       </div>
