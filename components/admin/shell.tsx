@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import {
+  Bell,
   Building2,
   CalendarDays,
   Download,
@@ -21,6 +22,7 @@ import { SITE } from '@/lib/config/site';
 const LINKS = [
   { href: '/admin', label: 'Projects', icon: FolderKanban },
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
+  { href: '/admin/alerts', label: 'Alerts', icon: Bell },
   { href: '/admin/home', label: 'Home page', icon: House },
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },

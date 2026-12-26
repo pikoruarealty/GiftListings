@@ -40,6 +40,10 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   nominee, grievance; details, phone_verified, status: open, done, refused; response, due_at,
   resolved_at, created_at).
 - `access_log` (actor, action, subject, created_at): which admin saw or changed personal data.
+- Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
+  both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
+  confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and
+  `alert_project` (alert_id, project_id, sent_at; a null sent_at matched when the alert was set).
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,

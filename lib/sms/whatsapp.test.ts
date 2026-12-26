@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getSmsProvider } from './index';
 import { SmsProviderError } from './provider';
 import { createWhatsAppProvider } from './whatsapp';
-import { failedDeliveries, signatureIsValid, verifySubscription } from './whatsapp-webhook';
+import {
+  failedDeliveries,
+  signatureIsValid,
+  stopRequests,
+  verifySubscription,
+} from './whatsapp-webhook';
 
 const TOKEN = 'EAAtest-token-0000000000';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -139,5 +144,29 @@ describe('WhatsApp webhook', () => {
         ],
       }),
     ).toEqual([{ recipient: '919800000002', codes: [131026] }]);
+  });
+});
+
+describe('"STOP" to an alert', () => {
+  const report = (messages: unknown[]) => ({ entry: [{ changes: [{ value: { messages } }] }] });
+
+  it('reads the typed word and the button, in each language', () => {
+    expect(
+      stopRequests(
+        report([
+          { from: '919876543210', type: 'text', text: { body: ' Stop. ' } },
+          { from: '919000000001', type: 'button', button: { text: 'Stop alerts' } },
+          { from: '919000000002', type: 'button', button: { text: 'અલર્ટ બંધ કરો' } },
+          { from: '919876543210', type: 'text', text: { body: 'stop' } },
+        ]),
+      ),
+    ).toEqual(['+919876543210', '+919000000001', '+919000000002']);
+  });
+
+  it('ignores anything else', () => {
+    expect(
+      stopRequests(report([{ from: '919876543210', text: { body: 'please do not stop' } }])),
+    ).toEqual([]);
+    expect(stopRequests({ entry: 'x' })).toEqual([]);
   });
 });

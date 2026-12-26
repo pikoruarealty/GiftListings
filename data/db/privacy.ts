@@ -44,8 +44,19 @@ async function personByPhone(phoneE164: string, url?: string) {
 async function withdrawAll(customerId: string, pageUrl: string, url?: string) {
   const { db } = getDb(url);
   const now = new Date();
+  const alerts = await db
+    .update(t.alerts)
+    .set({ stoppedAt: now, pending: null })
+    .where(and(eq(t.alerts.customerId, customerId), isNull(t.alerts.stoppedAt)))
+    .returning({ id: t.alerts.id });
+  const purposes = [
+    'enquiry',
+    'site_visit',
+    'marketing',
+    ...(alerts.length ? (['whatsapp_updates'] as const) : []),
+  ] as const;
   await db.insert(t.consentLog).values(
-    (['enquiry', 'site_visit', 'marketing'] as const).map((purpose) => ({
+    purposes.map((purpose) => ({
       customerId,
       purpose,
       granted: false,
@@ -93,7 +104,7 @@ export async function fileRequest(
 /** Everything held about one person, for them or for the file sent to them. */
 export async function personData(customerId: string, url?: string) {
   const { db } = getDb(url);
-  const [[person], consents, enquiries, visits, requests] = await Promise.all([
+  const [[person], consents, enquiries, visits, requests, alerts] = await Promise.all([
     db.select().from(t.customers).where(eq(t.customers.id, customerId)),
     db
       .select()
@@ -115,6 +126,7 @@ export async function personData(customerId: string, url?: string) {
       .from(t.privacyRequests)
       .where(eq(t.privacyRequests.customerId, customerId))
       .orderBy(desc(t.privacyRequests.createdAt)),
+    db.select().from(t.alerts).where(eq(t.alerts.customerId, customerId)),
   ]);
   if (!person) return null;
   const lead = (r: (typeof enquiries)[number] | (typeof visits)[number]) => ({
@@ -152,6 +164,13 @@ export async function personData(customerId: string, url?: string) {
       visitAt: r.scheduledAt.toISOString(),
       notes: r.notes,
       ...lead(r),
+    })),
+    alerts: alerts.map((a) => ({
+      search: a.query,
+      language: a.language,
+      setAt: a.consentedAt.toISOString(),
+      lastSentAt: a.lastSentAt?.toISOString() ?? null,
+      on: !a.stoppedAt,
     })),
     requests: requests.map(toRequest),
   };
@@ -253,6 +272,7 @@ async function anonymise(customerId: string, url?: string) {
     const now = new Date();
     await tx.delete(t.enquiries).where(eq(t.enquiries.customerId, customerId));
     await tx.delete(t.siteVisits).where(eq(t.siteVisits.customerId, customerId));
+    await tx.delete(t.alerts).where(eq(t.alerts.customerId, customerId));
     await tx.delete(t.otpChallenges).where(eq(t.otpChallenges.phoneE164, person.phoneE164));
     await tx
       .update(t.consentLog)
@@ -309,6 +329,8 @@ export async function logAccess(actor: string, action: string, subject: string, 
 /**
  * The scheduled clean-up: people whose time is up (two years since the last contact, or a year
  * for someone who asked to be deleted), old one-time codes and access records past 13 months.
+ * Email alerts, which have no person's record: unconfirmed ones after a week, stopped ones after
+ * the year the law asks for, and running ones two years after they were last asked for.
  */
 export async function applyRetention(
   { now = new Date(), dryRun = false }: { now?: Date; dryRun?: boolean } = {},
@@ -336,6 +358,21 @@ export async function applyRetention(
     );
   if (!dryRun) {
     for (const { id } of due) await anonymise(id, url);
+    await db
+      .delete(t.alerts)
+      .where(
+        and(
+          eq(t.alerts.channel, 'email'),
+          or(
+            and(
+              isNull(t.alerts.confirmedAt),
+              lt(t.alerts.consentedAt, new Date(now.getTime() - 7 * DAY_MS)),
+            ),
+            lt(t.alerts.stoppedAt, monthsAfter(now, -PRIVACY.minimumMonths)),
+            lt(t.alerts.consentedAt, monthsAfter(now, -PRIVACY.retentionMonths)),
+          ),
+        ),
+      );
     await db
       .delete(t.otpChallenges)
       .where(lt(t.otpChallenges.createdAt, new Date(now.getTime() - 2 * DAY_MS)));

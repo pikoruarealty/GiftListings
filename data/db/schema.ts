@@ -601,6 +601,54 @@ export const otpChallenges = pgTable('otp_challenge', {
   createdAt: time().notNull().defaultNow(),
 });
 
+export const alertChannel = pgEnum('alert_channel', ['whatsapp', 'email']);
+
+/**
+ * What someone asked to be told about (user, 2026-12-26): one per number and one per address.
+ * The id is the secret in the link sent to them, so it never goes back to a browser.
+ */
+export const alerts = pgTable(
+  'alert',
+  {
+    id: id(),
+    channel: alertChannel().notNull(),
+    /** WhatsApp alerts: the person whose number was proved by a code. */
+    customerId: uuid()
+      .unique()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    /** Email alerts: the address, which is proved by the link sent to it. */
+    email: text().unique(),
+    /** The /listings query string: the same filters the page uses. */
+    query: text().notNull(),
+    language: text().notNull().default('en'),
+    /** A change to an email alert, waiting for its link: nobody else can change what you get. */
+    pending: jsonb().$type<{ query: string; language: string }>(),
+    confirmedAt: time(),
+    consentTextVersion: text().notNull(),
+    pageUrl: text().notNull(),
+    userAgent: text(),
+    consentedAt: time().notNull(),
+    stoppedAt: time(),
+    lastSentAt: time(),
+    createdAt: time().notNull().defaultNow(),
+  },
+  (t) => [check('alert_one_contact', sql`num_nonnulls(${t.customerId}, ${t.email}) = 1`)],
+);
+
+/** Projects an alert already knows: matching when it was set, or sent since. Never sent twice. */
+export const alertProjects = pgTable(
+  'alert_project',
+  {
+    alertId: uuid()
+      .notNull()
+      .references(() => alerts.id, { onDelete: 'cascade' }),
+    projectId: uuid().notNull(),
+    /** Null: it matched already when the alert was set, so it is never sent. */
+    sentAt: time(),
+  },
+  (t) => [primaryKey({ columns: [t.alertId, t.projectId] })],
+);
+
 /** A person's request about their own data, with the day an answer is due. */
 export const privacyRequests = pgTable('privacy_request', {
   id: id(),

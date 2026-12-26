@@ -68,6 +68,10 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
             'You accept campaign tracking',
             'Which advert or website brought you, and the first page you saw, sent with an enquiry.',
           ],
+          [
+            'You set an alert',
+            'Your mobile number or email address, what you want to hear about, your language, your tick and its wording, and which projects were sent to you.',
+          ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
             'You use the site',
@@ -81,6 +85,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       list: [
         'To answer your request: call or message you about the project, arrange a visit, send the file. You ask for this and agree to it with the first tick.',
         'To tell you about other projects and offers: only with the second, optional tick.',
+        'To send the alerts you set, at most one message a day: only with the tick on the alert.',
         'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
@@ -91,6 +96,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       list: [
         `${PRIVACY.controller} staff, who sign in with a password and an authenticator app.`,
         'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
+        'WhatsApp alerts go through Meta, which receives your number and the message. Email alerts go through Brevo, which receives your address and the message.',
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, once connected, to follow up your request.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
@@ -105,6 +111,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         `Enquiries and visits: ${YEARS} years after your last contact with us, then your name and number are removed.`,
         `If you ask us to delete them, we stop using and contacting you at once. The law asks us to keep records for at least ${PRIVACY.minimumMonths / 12} year, so they are removed when that year is up.`,
         'Proof of what you agreed to: kept without your name and number.',
+        `Alerts: stop them by replying STOP on WhatsApp or with the link in any email. An email alert that is never confirmed is removed after a week, a stopped one after ${PRIVACY.minimumMonths / 12} year, and any alert ${YEARS} years after you last asked for it.`,
         'One-time codes: about two days. The record of which staff member saw data: at least a year.',
       ],
     },
@@ -197,6 +204,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       heading: 'Withdrawing',
       text: [
         'It is as easy as agreeing: untick the offers box with “Change” on any form, or use the “Your data” page to withdraw everything. Withdrawing does not undo what was done before.',
+        'Alerts have their own tick. Stop them by replying STOP on WhatsApp, with the link in any alert email, or on the alert’s own page.',
       ],
     },
   ],

@@ -100,6 +100,15 @@ public/placeholders/ clearly marked placeholder images
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
 
+**Alerts** (user, 2026-12-26)
+
+- An alert is a listing search. A project is sent once, only when it newly matches; at most one message
+  a day; rules in `data/alerts/service`. One alert per number and per address.
+- A number is proved by a code, an address by a link. The alert's id is the secret in its link: never
+  send it to the browser that set the alert.
+- A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
+  has its own wording and versions in `lib/config/consent.ts`.
+
 **Sources, dates and stamps** (user, 2026-12-26)
 
 - A date is shown only when it was recorded: never today's by default. Sources live in

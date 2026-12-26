@@ -15,6 +15,7 @@ import { loadMockCatalog, mockCatalog } from '../mock/catalog';
 import { isValidMockToken, issueMockToken } from '../mock/token';
 import type { Mode, ProjectQuery } from '../types';
 import { getDb } from './client';
+import { createDbAlertStore } from './alerts';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
@@ -673,5 +674,87 @@ describe.skipIf(!process.env.DATABASE_URL)('events and sources', () => {
     expect(await sources()).toMatchObject([{ kind: 'brochure', covers: ['details', 'sizes'] }]);
     await deleteSource(id, 'brochure');
     expect(await sources()).toEqual([]);
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('alerts in the database', () => {
+  const phone = '+919999900001';
+  const email = 'alerts-test@example.com';
+  const request = {
+    query: 'bedrooms=2',
+    language: 'en',
+    consentTextVersion: 'alerts-test',
+    pageUrl: '/',
+    userAgent: null,
+  };
+  const remove = async () => {
+    const { db } = getDb();
+    // Only this test's own rows: deleting the person removes their alert with them.
+    await db.delete(t.alerts).where(eq(t.alerts.email, email));
+    await db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+    await db.delete(t.customers).where(like(t.customers.phoneE164, 'erased:%'));
+  };
+
+  it('keeps one alert per number, and "STOP" ends it with a record', async () => {
+    await remove();
+    const store = createDbAlertStore();
+    const id = await store.saveWhatsApp({ ...request, phoneE164: phone, verified: true });
+    const again = await store.saveWhatsApp({
+      ...request,
+      query: 'bedrooms=3',
+      phoneE164: phone,
+      verified: true,
+    });
+    expect(again).toBe(id);
+    expect(await store.listActive()).toEqual([
+      expect.objectContaining({ id, to: phone, query: 'bedrooms=3', proved: true }),
+    ]);
+
+    const project = '00000000-0000-4000-8000-000000000001';
+    await store.remember(id, [project]);
+    await store.sent(id, [project], new Date());
+    expect([...(await store.knownProjects(id))]).toEqual([project]);
+
+    expect(await store.stopByPhone(phone)).toBe('en');
+    expect(await store.stopByPhone(phone)).toBeNull();
+    expect(await store.listActive()).toEqual([]);
+    const data = (await personDataByPhone(phone))!;
+    expect(data.alerts).toEqual([expect.objectContaining({ search: 'bedrooms=3', on: false })]);
+    expect(data.agreements.at(-1)).toMatchObject({ purpose: 'whatsapp_updates', agreed: false });
+    await remove();
+  });
+
+  it('starts an email alert only when confirmed, and holds a change until then', async () => {
+    await remove();
+    const store = createDbAlertStore();
+    const id = await store.requestEmail({ ...request, email });
+    expect(await store.listActive()).toEqual([]);
+    expect(await store.confirm(id)).toBe(true);
+    await store.requestEmail({ ...request, query: 'bedrooms=4', email });
+    expect((await store.get(id))!.query).toBe('bedrooms=2');
+    await store.confirm(id);
+    expect(await store.get(id)).toMatchObject({ query: 'bedrooms=4', pending: null });
+    await remove();
+  });
+
+  it('removes alerts when their time is up, and on erasure', async () => {
+    await remove();
+    const store = createDbAlertStore();
+    const unconfirmed = await store.requestEmail({ ...request, email });
+    await applyRetention({ now: new Date(Date.now() + 8 * 86_400_000) });
+    expect(await store.get(unconfirmed)).toBeNull();
+
+    const stopped = await store.requestEmail({ ...request, email });
+    await store.confirm(stopped);
+    await store.stop(stopped);
+    await applyRetention({ now: monthsAfter(new Date(), 11) });
+    expect(await store.get(stopped)).not.toBeNull();
+    await applyRetention({ now: monthsAfter(new Date(), 13) });
+    expect(await store.get(stopped)).toBeNull();
+
+    const own = await store.saveWhatsApp({ ...request, phoneE164: phone, verified: true });
+    await applyRetention({ now: monthsAfter(new Date(), 25) });
+    expect(await store.get(own)).toBeNull();
+    await remove();
   });
 });

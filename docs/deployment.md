@@ -122,6 +122,35 @@ Removes data whose time is up (`docs/privacy-operations.md`). Add to the deploy 
 
 With `--dry-run` it only counts.
 
+## Alerts
+
+Visitors can ask to be told when a project newly matches their search. Each way of sending appears on
+the site only once it is set up.
+
+1. **WhatsApp templates** (WhatsApp Manager): `gcd_alert_set`, `gcd_alert_match`, `gcd_alert_matches`,
+   with these body values in order:
+   - `gcd_alert_set`: the search.
+   - `gcd_alert_match`: project, what matches, location, price, the search. Button address
+     `https://<domain>/projects/{{1}}` (`/hi/projects/` and `/gu/projects/` in Hindi and Gujarati),
+     then a quick reply "Stop alerts".
+   - `gcd_alert_matches`: how many, first project, what matches, price, the search. Button
+     `https://<domain>/alerts/{{1}}`, then "Stop alerts".
+2. In the server's env file: the three `WHATSAPP_ALERT_*_TEMPLATE` names, `WHATSAPP_ALERT_LANGUAGES`,
+   `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SMS_PROVIDER=whatsapp`.
+3. **"STOP" replies:** in the Meta app's WhatsApp settings, set the webhook to
+   `https://<domain>/api/webhooks/whatsapp` with the verify token you put in
+   `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, subscribe to `messages`, and set `WHATSAPP_APP_SECRET`.
+4. **Email:** verify the sending address and domain in Brevo, then set `BREVO_API_KEY` and
+   `ALERT_EMAIL_FROM`.
+5. `NEXT_PUBLIC_SITE_URL` must be the real address: emails link to it.
+6. **The daily job**, in the deploy user's crontab (11:00 India time on a server set to UTC):
+
+```
+30 5 * * * cd ~/giftcitydekho && docker compose -f compose.prod.yml run --rm -T app bun run alerts:send >> alerts.log 2>&1
+```
+
+With `--dry-run` it only counts.
+
 ## Never on the server
 
 - `bun run db:seed` wipes the catalogue and reloads only what is in git (zones, blocks and two projects).

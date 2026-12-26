@@ -83,4 +83,40 @@ export const wording = (language: Language): Wording => HISTORY[CONSENT_VERSION]
 /** Every version ever shown, for the record. */
 export const CONSENT_HISTORY = HISTORY;
 
+export interface AlertWording {
+  /** The tick for each way of sending. Never pre-ticked. */
+  whatsapp: string;
+  email: string;
+  notice: string;
+}
+
+/** What someone agrees to when setting an alert. Its own versions: the lead wording is apart. */
+const ALERT_HISTORY = {
+  'alerts-2026-12-26': {
+    en: {
+      whatsapp: 'Send me WhatsApp alerts for this search. I am 18 or older.',
+      email: 'Email me alerts for this search. I am 18 or older.',
+      notice:
+        'PIKORUA Realty sends at most one message a day. It keeps your number or email and this search for up to 2 years after you last asked. Stop at any time: reply STOP on WhatsApp, or use the link in any email.',
+    },
+    hi: {
+      whatsapp: 'इस खोज के अलर्ट मुझे WhatsApp पर भेजें। मेरी उम्र 18 वर्ष या अधिक है।',
+      email: 'इस खोज के अलर्ट मुझे ईमेल करें। मेरी उम्र 18 वर्ष या अधिक है।',
+      notice:
+        'PIKORUA Realty दिन में ज़्यादा से ज़्यादा एक संदेश भेजता है। आपका नंबर या ईमेल और यह खोज आपके आख़िरी अनुरोध के बाद 2 साल तक रखी जाती है। कभी भी बंद करें: WhatsApp पर STOP लिखें, या किसी भी ईमेल का लिंक इस्तेमाल करें।',
+    },
+    gu: {
+      whatsapp: 'આ શોધના અલર્ટ મને WhatsApp પર મોકલો. મારી ઉંમર 18 વર્ષ કે તેથી વધુ છે.',
+      email: 'આ શોધના અલર્ટ મને ઈમેલ કરો. મારી ઉંમર 18 વર્ષ કે તેથી વધુ છે.',
+      notice:
+        'PIKORUA Realty દિવસમાં વધુમાં વધુ એક સંદેશ મોકલે છે. તમારો નંબર કે ઈમેલ અને આ શોધ તમારી છેલ્લી વિનંતી પછી 2 વર્ષ સુધી રાખવામાં આવે છે. ક્યારેય પણ બંધ કરો: WhatsApp પર STOP લખો, અથવા કોઈ પણ ઈમેલની લિંક વાપરો.',
+    },
+  },
+} satisfies Record<string, Record<Language, AlertWording>>;
+
+export const ALERT_CONSENT_VERSION: keyof typeof ALERT_HISTORY = 'alerts-2026-12-26';
+
+export const alertWording = (language: Language): AlertWording =>
+  ALERT_HISTORY[ALERT_CONSENT_VERSION][language];
+
 export const DRAFT_NOTICE = 'Draft wording, pending legal review.';

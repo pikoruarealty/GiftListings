@@ -2,8 +2,12 @@
 
 ## Resume here
 
-**Now:** N3 (smart search and matching) is built on `feature/n3-smart-search` (2026-12-26), to review.
-Merging it to `main` deploys. Next: N4, alerts.
+**Now:** N3 (`feature/n3-smart-search`) and N4, alerts (`feature/n4-alerts`, on top of N3), are built
+(2026-12-26), to review. Merging to `main` deploys; N4 adds a migration, which the deploy runs.
+Next: N5, knowledge base and assistant.
+
+**To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
+sender; the daily cron (`docs/deployment.md`, "Alerts").
 
 **Still open from N2** (user started N3 instead, 2026-12-26): names transliterated, project text.
 
@@ -132,18 +136,20 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
       (`lib/match/parse.ts`) with the screen lines.
 - [ ] Matching has little to work on: no unit type has a price, and 16 of 206 say how many bedrooms.
 
-**N4. Alerts**
+**N4. Alerts** (built 2026-12-26, to review)
 
-- [ ] Email (Brevo) and WhatsApp. Email confirmed by a link, number by a code. New consent wording version
-      in three languages, unticked; stop link in every email and "STOP" on WhatsApp.
-- [ ] Sent when a newly published project or published change matches; at most one message a day; never the
-      same project twice.
-- [ ] Admin screen of alerts (what buyers are asking for); daily job on the server; retention rules apply.
-- [ ] WhatsApp (recommended: Meta's Cloud API directly, the code for codes is already written). Alerts are
-      "Marketing" templates (Meta's page), about ₹0.86 each; codes about ₹0.12, abroad about ₹2.50, plus 18%
-      GST (third-party figures, check Meta's rate card). Unofficial WhatsApp libraries: no, numbers get
-      banned.
-- [ ] Brevo free: 300 emails a day, shared; needs our own domain verified.
+- [x] Email (Brevo) and WhatsApp. Email confirmed by a link, number by a code. Its own consent wording in
+      three languages, unticked; stop link in every email and "STOP" on WhatsApp.
+- [x] Sent when a newly published project or published change matches; at most one message a day; never the
+      same project twice. One alert per number and one per address: a new one replaces it.
+- [x] Admin screen of alerts; daily job (`bun run alerts:send`); privacy export, withdrawal, retention.
+- [x] WhatsApp through Meta's Cloud API: templates `gcd_alert_set`, `gcd_alert_match`, `gcd_alert_matches`
+      (bodies given to the user in chat; values and order in `docs/deployment.md`), plus
+      `gcd_verification_code` for codes (authentication, copy code, 5 minutes).
+- [ ] Never sent through a real Meta or Brevo account: tested with printed messages. Try one of each after
+      the keys are in.
+- [ ] Brevo free: a daily limit (300 when checked earlier, not re-confirmed); the job stops at 250 emails.
+- [ ] A native reader checks the alert wording; the lawyer checks its consent text.
 
 **N5. Knowledge base and assistant**
 
@@ -571,6 +577,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Results say what fits and what differs; when nothing matches, the closest projects are shown.
 - "Help me choose" asks three questions, and offers itself once a month.
 - The results page has the search at the top, filled with what was typed, to change and search again.
+- Visitors can ask to be told on WhatsApp or by email when a project newly matches their search, and can
+  stop at any time. The admin shows what people asked for.
 
 ### 2026-12-25
 

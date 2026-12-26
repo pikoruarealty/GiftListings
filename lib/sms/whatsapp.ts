@@ -20,96 +20,135 @@ import { SmsProviderError, type SmsProvider } from './provider';
 const GRAPH_URL = 'https://graph.facebook.com';
 const REQUEST_TIMEOUT_MS = 8000;
 
-export interface WhatsAppConfig {
+export interface WhatsAppAccount {
   accessToken: string;
   phoneNumberId: string;
-  /** The approved authentication template's name in WhatsApp Manager. */
-  templateName: string;
-  /** The template's language code as approved ("en", "en_US"). */
-  language?: string;
   apiVersion?: string;
   /** For tests. */
   fetchImpl?: typeof fetch;
   baseUrl?: string;
 }
 
+export interface WhatsAppConfig extends WhatsAppAccount {
+  /** The approved authentication template's name in WhatsApp Manager. */
+  templateName: string;
+  /** The template's language code as approved ("en", "en_US"). */
+  language?: string;
+}
+
+/** An approved template filled in: its body's values, and the end of its link button. */
+export interface WhatsAppTemplate {
+  name: string;
+  language: string;
+  body: string[];
+  /** The value appended to the first button's address (or the code on a copy-code button). */
+  urlSuffix?: string;
+}
+
+const text = (value: string) => ({ type: 'text', text: value });
+
+async function post(
+  {
+    accessToken,
+    phoneNumberId,
+    apiVersion = 'v23.0',
+    fetchImpl = fetch,
+    baseUrl = GRAPH_URL,
+  }: WhatsAppAccount,
+  to: string,
+  message: Record<string, unknown>,
+): Promise<void> {
+  // Meta takes the number with its country code and no plus sign.
+  const number = to.replace(/\D/g, '');
+  const body = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: number,
+    ...message,
+  };
+
+  let response: Response;
+  try {
+    response = await fetchImpl(
+      `${baseUrl}/${apiVersion}/${encodeURIComponent(phoneNumberId)}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        cache: 'no-store',
+      },
+    );
+  } catch {
+    log('error', 'sms_send_failed', {
+      provider: 'whatsapp',
+      phone: maskPhone(to),
+      reason: 'network',
+    });
+    throw new SmsProviderError('provider_error', 'WhatsApp could not be reached');
+  }
+
+  let accepted = false;
+  let errorCode: number | undefined;
+  try {
+    const reply = (await response.json()) as {
+      messages?: unknown[];
+      error?: { code?: unknown };
+    };
+    accepted = Array.isArray(reply.messages) && reply.messages.length > 0;
+    errorCode = typeof reply.error?.code === 'number' ? reply.error.code : undefined;
+  } catch {
+    accepted = false;
+  }
+
+  if (!response.ok || !accepted) {
+    log('error', 'sms_send_failed', {
+      provider: 'whatsapp',
+      phone: maskPhone(to),
+      http: response.status,
+      providerCode: errorCode ?? 'unreadable',
+    });
+    throw new SmsProviderError('provider_error', 'WhatsApp did not accept the message');
+  }
+}
+
+export const sendTemplate = (
+  account: WhatsAppAccount,
+  to: string,
+  { name, language, body, urlSuffix }: WhatsAppTemplate,
+): Promise<void> =>
+  post(account, to, {
+    type: 'template',
+    template: {
+      name,
+      language: { code: language },
+      components: [
+        { type: 'body', parameters: body.map(text) },
+        ...(urlSuffix
+          ? [{ type: 'button', sub_type: 'url', index: '0', parameters: [text(urlSuffix)] }]
+          : []),
+      ],
+    },
+  });
+
+/** A free message: Meta allows it only within a day of the person writing to us. */
+export const sendText = (account: WhatsAppAccount, to: string, body: string): Promise<void> =>
+  post(account, to, { type: 'text', text: { body } });
+
 export const createWhatsAppProvider = ({
-  accessToken,
-  phoneNumberId,
   templateName,
   language = 'en',
-  apiVersion = 'v23.0',
-  fetchImpl = fetch,
-  baseUrl = GRAPH_URL,
+  ...account
 }: WhatsAppConfig): SmsProvider => ({
   async sendOtp({ to, code }) {
-    // Meta takes the number with its country code and no plus sign.
-    const number = to.replace(/\D/g, '');
-    const body = {
-      messaging_product: 'whatsapp',
-      recipient_type: 'individual',
-      to: number,
-      type: 'template',
-      template: {
-        name: templateName,
-        language: { code: language },
-        components: [
-          { type: 'body', parameters: [{ type: 'text', text: code }] },
-          {
-            type: 'button',
-            sub_type: 'url',
-            index: '0',
-            parameters: [{ type: 'text', text: code }],
-          },
-        ],
-      },
-    };
-
-    let response: Response;
-    try {
-      response = await fetchImpl(
-        `${baseUrl}/${apiVersion}/${encodeURIComponent(phoneNumberId)}/messages`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-          cache: 'no-store',
-        },
-      );
-    } catch {
-      log('error', 'sms_send_failed', {
-        provider: 'whatsapp',
-        phone: maskPhone(to),
-        reason: 'network',
-      });
-      throw new SmsProviderError('provider_error', 'WhatsApp could not be reached');
-    }
-
-    let accepted = false;
-    let errorCode: number | undefined;
-    try {
-      const reply = (await response.json()) as {
-        messages?: unknown[];
-        error?: { code?: unknown };
-      };
-      accepted = Array.isArray(reply.messages) && reply.messages.length > 0;
-      errorCode = typeof reply.error?.code === 'number' ? reply.error.code : undefined;
-    } catch {
-      accepted = false;
-    }
-
-    if (!response.ok || !accepted) {
-      log('error', 'sms_send_failed', {
-        provider: 'whatsapp',
-        phone: maskPhone(to),
-        http: response.status,
-        providerCode: errorCode ?? 'unreadable',
-      });
-      throw new SmsProviderError('provider_error', 'WhatsApp did not accept the message');
-    }
+    await sendTemplate(account, to, {
+      name: templateName,
+      language,
+      body: [code],
+      urlSuffix: code,
+    });
   },
 });

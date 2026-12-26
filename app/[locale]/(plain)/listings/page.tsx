@@ -8,6 +8,7 @@ import {
   getProjectRepository,
 } from '@/data';
 import { ModeChips } from '@/components/blocks/mode-chips';
+import { AlertPrompt } from '@/components/alerts/alert-prompt';
 import { BackHeader } from '@/components/layout/back-header';
 import { ActiveFilters } from '@/components/listings/active-filters';
 import { CurrencySelect } from '@/components/ui/currency-select';
@@ -20,6 +21,8 @@ import { FinderButton } from '@/components/match/finder-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/button';
+import { activeFilters } from '@/lib/active-filters';
+import { alertChannels } from '@/lib/alerts/config';
 import { commuteText } from '@/lib/commute-labels';
 import {
   listingsHref,
@@ -78,6 +81,11 @@ export default async function ListingsPage({ searchParams }: Props) {
     toProjectQuery(p, { blockIds: picked.map((b) => b.id), developerId: developer?.id }),
   );
   const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  const channels = alertChannels();
+  // The filters alone: the alert does not keep the page, the order or the typed words.
+  const alertQuery =
+    listingsHref({ ...p, sort: 'relevance', page: 1, asked: undefined }).split('?')[1] ?? '';
 
   const t = await getT();
   const title = [
@@ -150,6 +158,11 @@ export default async function ListingsPage({ searchParams }: Props) {
         <div className="mt-sm empty:hidden">
           <ActiveFilters params={p} names={options} />
         </div>
+        {/* Offered once something was asked for, or when there is nothing yet. */}
+        {(channels.whatsapp || channels.email) &&
+        (total === 0 || activeFilters(p, options).length > 0) ? (
+          <AlertPrompt query={alertQuery} channels={channels} />
+        ) : null}
         {p.commute ? (
           <p className="mt-sm text-label-md text-on-surface-variant">
             {t(
