@@ -231,11 +231,18 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     .map((a) => {
       if (a.amenityId) {
         const am = c.index.amenity.get(a.amenityId)!;
-        return { amenityId: am.id, label: am.name, category: am.category, iconKey: am.iconKey };
+        return {
+          amenityId: am.id,
+          label: am.name,
+          shown: a.shownLabel,
+          category: am.category,
+          iconKey: am.iconKey,
+        };
       }
       return {
         amenityId: null,
         label: a.customLabel ?? '',
+        shown: a.shownLabel,
         category: 'other' as const,
         iconKey: null,
       };

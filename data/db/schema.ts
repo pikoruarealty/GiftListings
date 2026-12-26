@@ -23,7 +23,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { OtpPurpose, ProjectSource, SpecificationGroup } from '../types';
+import type { OtpPurpose, ProjectSource, SpecificationGroup, Translations } from '../types';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -155,6 +155,8 @@ export const developers = pgTable('developer', {
   logoUrl: text(),
   about: text(),
   website: text(),
+  /** Hindi and Gujarati for the name and the description, keyed by the English. */
+  translations: jsonb().$type<Translations>().notNull().default({}),
 });
 
 export const promoterEntities = pgTable('promoter_entity', {
@@ -203,6 +205,11 @@ export const projects = pgTable('project', {
   seoTitle: text(),
   seoDescription: text(),
   reraExemption: reraExemption(),
+  /**
+   * Hindi and Gujarati for the project's own words, keyed by the English sentence: edit the
+   * English and the old translation no longer matches, so English shows.
+   */
+  translations: jsonb().$type<Translations>().notNull().default({}),
   publishStatus: publishStatus().notNull().default('draft'),
   lastVerifiedAt: time(),
   /** Where the details came from (lib/rules/sources). */

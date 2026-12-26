@@ -18,6 +18,7 @@ import type {
   RegZoneConfidence,
   SezSubtype,
   Stage,
+  Translations,
   UnitKind,
 } from '../types';
 
@@ -43,6 +44,9 @@ export interface DeveloperRow {
   logoUrl: string | null;
   about: string | null;
   website: string | null;
+  translations?: Translations;
+  /** The English name, kept beside a translated one so both can be searched. */
+  nameEn?: string;
 }
 export interface ProjectRow {
   id: Id;
@@ -76,6 +80,9 @@ export interface ProjectRow {
   lastVerifiedAt: IsoDateTime | null;
   /** Absent in the sample files and in copies published before they were kept. */
   sources?: ProjectSource[];
+  translations?: Translations;
+  /** The English name, kept beside a translated one so both can be searched. */
+  nameEn?: string;
   /** Why it may be published with no RERA registration. */
   reraExemption?: 'completed_building' | 'lease_only' | null;
   createdAt: IsoDateTime;
@@ -139,6 +146,8 @@ export interface ProjectAmenityRow {
   projectId: Id;
   amenityId: Id | null;
   customLabel: string | null;
+  /** Set only in a translated catalogue. */
+  shownLabel?: string;
 }
 export interface NearbyRow {
   id: Id;

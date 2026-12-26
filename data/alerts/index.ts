@@ -9,6 +9,8 @@ import { createDeveloperRepository } from '../catalog/developer-repository';
 import { createProjectRepository } from '../catalog/project-repository';
 import { createDbAlertStore } from '../db/alerts';
 import { loadDbCatalog } from '../db/load';
+import { localizeCatalog } from '../catalog/localize';
+import type { Language } from '@/lib/config/consent';
 import type { AlertDeps, AlertSenders, Found } from './service';
 
 /**
@@ -46,11 +48,13 @@ export function createAlertDeps(env: NodeJS.ProcessEnv = process.env): AlertDeps
   // Read once however many alerts are looked at.
   let catalog: ReturnType<typeof loadDbCatalog> | null = null;
   const load = () => (catalog ??= loadDbCatalog());
-  const projects = createProjectRepository(load, () => false);
-  const blocks = createBlockRepository(load);
-  const developers = createDeveloperRepository(load);
 
-  async function search(query: string): Promise<Found> {
+  async function search(query: string, language: Language = 'en'): Promise<Found> {
+    // Names in the language the message is written in.
+    const translated = async () => localizeCatalog(await load(), language);
+    const projects = createProjectRepository(translated, () => false);
+    const blocks = createBlockRepository(translated);
+    const developers = createDeveloperRepository(translated);
     const params = parseListingsParams(Object.fromEntries(new URLSearchParams(query)));
     const [picked, developer, names] = await Promise.all([
       Promise.all(params.blockSlugs.map((slug) => blocks.getBySlug(slug, params.mode))),

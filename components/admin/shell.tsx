@@ -9,6 +9,7 @@ import {
   FolderKanban,
   House,
   Inbox,
+  Languages,
   LogOut,
   ShieldCheck,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ const LINKS = [
   { href: '/admin/alerts', label: 'Alerts', icon: Bell },
   { href: '/admin/home', label: 'Home page', icon: House },
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
+  { href: '/admin/names', label: 'Names', icon: Languages },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },
   { href: '/admin/import', label: 'Import', icon: Download },
   { href: '/admin/privacy', label: 'Privacy', icon: ShieldCheck },

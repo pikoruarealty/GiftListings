@@ -22,6 +22,9 @@ export type Id = string;
 export type IsoDate = string;
 export type IsoDateTime = string;
 
+/** Hindi and Gujarati for a record's own words, keyed by the English text. */
+export type Translations = Record<string, { hi?: string; gu?: string }>;
+
 // ---------------------------------------------------------------- enums
 
 /** The Home / Listings toggle. Not a DB column: it selects which project types show. */
@@ -270,7 +273,10 @@ export interface FloorGroup {
 export interface ProjectAmenity {
   /** Catalogue id, or null for a free-text "additional amenity". */
   amenityId: Id | null;
+  /** In English: the icon and the amenity filters are worked out from it. */
   label: string;
+  /** In the page's language, when it has been translated. */
+  shown?: string;
   category: AmenityCategory;
   iconKey: string | null;
 }

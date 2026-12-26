@@ -2,10 +2,12 @@
 // SMS_PROVIDER one-time codes are in test mode. Commute times are a stand-in either way.
 import 'server-only';
 import { cache } from 'react';
+import { getLocale } from 'next-intl/server';
 import { createBlockRepository } from './catalog/block-repository';
 import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
 import { createEventRepository } from './catalog/event-repository';
+import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
 import { createDbLeadStore } from './db/leads';
 import { createDbChallengeStore } from './db/otp';
@@ -20,6 +22,7 @@ import type { ProjectRepository } from './repositories/project-repository';
 import type { VerificationToken } from './types';
 import { sendBuyerOtp } from '@/lib/sms';
 import { readSession, sendsRealCodes, sessionSecret } from '@/lib/session';
+import { isLanguage, type Language } from '@/lib/config/consent';
 
 /**
  * SERVER-SIDE data access. The one place that decides where the catalogue comes from.
@@ -33,6 +36,19 @@ if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
 
 /** Read once per request, however many repository calls the page makes. */
 const load = cache(process.env.DATABASE_URL ? loadDbCatalog : loadMockCatalog);
+
+/** The language of the page being built; English where there is no page. */
+async function pageLanguage(): Promise<Language> {
+  try {
+    const locale = await getLocale();
+    return isLanguage(locale) ? locale : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+/** The same catalogue with approved translations in place. */
+const loadTranslated = cache(async () => localizeCatalog(await load(), await pageLanguage()));
 
 /** The session a token stands for, or null when it is forged, old or signed with another key. */
 export function getSession(token: VerificationToken | null | undefined) {
@@ -49,9 +65,12 @@ export function getOtpServer() {
   return otp;
 }
 
-const projects = createProjectRepository(load, (token) => !!getSession(token));
-const developers = createDeveloperRepository(load);
-const blocks = createBlockRepository(load);
+const tokenHolds = (token: VerificationToken) => !!getSession(token);
+const projects = createProjectRepository(loadTranslated, tokenHolds);
+const englishProjects = createProjectRepository(load, tokenHolds);
+const developers = createDeveloperRepository(loadTranslated);
+const englishDevelopers = createDeveloperRepository(load);
+const blocks = createBlockRepository(loadTranslated);
 const commute = createCommuteService(load);
 const events = createEventRepository(load);
 
@@ -62,12 +81,13 @@ export function getLeadStore() {
   return leadStore;
 }
 
-export function getProjectRepository(): ProjectRepository {
-  return projects;
+/** `english` is for what is stored or matched: a lead's project name, the assistant's facts. */
+export function getProjectRepository({ english = false } = {}): ProjectRepository {
+  return english ? englishProjects : projects;
 }
 
-export function getDeveloperRepository(): DeveloperRepository {
-  return developers;
+export function getDeveloperRepository({ english = false } = {}): DeveloperRepository {
+  return english ? englishDevelopers : developers;
 }
 
 export function getBlockRepository(): BlockRepository {

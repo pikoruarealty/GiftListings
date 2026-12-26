@@ -40,6 +40,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   nominee, grievance; details, phone_verified, status: open, done, refused; response, due_at,
   resolved_at, created_at).
 - `access_log` (actor, action, subject, created_at): which admin saw or changed personal data.
+- Translations (2026-12-26): `project.translations` and `developer.translations` (jsonb,
+  `{ "<English text>": { hi, gu } }`). Keyed by the English, so an edited sentence loses its translation
+  and shows in English. A project's go live with publish; a developer's at once.
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and

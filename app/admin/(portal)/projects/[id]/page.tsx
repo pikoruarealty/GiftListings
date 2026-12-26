@@ -3,6 +3,9 @@ import { RefreshCw, Trash2 } from 'lucide-react';
 import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
 import { FaqTab } from '@/components/admin/faq-tab';
+import { LanguagesTab } from '@/components/admin/languages-tab';
+import { projectLanguages } from '@/data/admin/translations';
+import { translationOn } from '@/lib/ai/translate';
 import { SourceTab } from '@/components/admin/source-tab';
 import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
@@ -120,8 +123,10 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
     { value: 'sources', label: 'Sources', count: p.sources.length },
+    { value: 'languages', label: 'Languages' },
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
+  const languages = tab === 'languages' ? await projectLanguages(id) : null;
   // Marked: a tab with something still to add.
   const marked = tabs.map((t) => ({ ...t, missing: missing.has(t.value) }));
 
@@ -241,6 +246,10 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
               </Block>
             ) : null}
           </>
+        ) : null}
+
+        {languages ? (
+          <LanguagesTab projectId={p.id} canDraft={translationOn()} {...languages} />
         ) : null}
 
         {tab === 'description' ? (

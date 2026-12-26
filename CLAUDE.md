@@ -127,6 +127,9 @@ public/placeholders/ clearly marked placeholder images
 
 **Content**
 
+- A project's and developer's own words are translated in the admin (Names screen, project Languages tab),
+  keyed by the English text. AI only fills boxes; a person saves. `data/catalog/localize` applies them;
+  anything stored or matched uses the English repositories (`getProjectRepository({ english: true })`).
 - Screens are in English, Hindi and Gujarati (user, 2026-12-26). Write text as `t('English line')`
   (`i18n/t`, `i18n/server`) and add it to `i18n/lines.ts` with both translations; link with
   `i18n/navigation`, not `next/link`. The admin is English only.

@@ -116,18 +116,19 @@ const readWithModel = createSearchReader();
 
 /** The /listings address for a typed search; `picked` is what the search bar already has chosen. */
 export async function understandAction(sentence: string, picked = ''): Promise<string> {
-  const repo = getProjectRepository();
+  // Names as typed in English and, where translated, in the page's language.
+  const repos = [getProjectRepository({ english: true }), getProjectRepository()];
   const [sides, developers] = await Promise.all([
     Promise.all(
       MODES.map(async (mode) => {
-        const [options, listed] = await Promise.all([
-          repo.listFilterOptions(mode),
-          repo.list({ mode, pageSize: 500 }),
+        const [options, ...listed] = await Promise.all([
+          repos[0]!.listFilterOptions(mode),
+          ...repos.map((repo) => repo.list({ mode, pageSize: 500 })),
         ]);
-        return { mode, options, projects: listed.items };
+        return { mode, options, projects: listed.flatMap((page) => page.items) };
       }),
     ),
-    getDeveloperRepository().list(),
+    getDeveloperRepository({ english: true }).list(),
   ]);
   const vocabulary: Vocabulary = {
     blocks: sides

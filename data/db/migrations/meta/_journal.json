@@ -127,6 +127,13 @@
       "when": 1798273492136,
       "tag": "0017_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798280617416,
+      "tag": "0018_translations",
+      "breakpoints": true
     }
   ]
 }

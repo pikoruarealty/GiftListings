@@ -30,7 +30,8 @@ async function guard(input: EnquiryInput | SiteVisitInput) {
 }
 
 async function knownProject(slug: unknown): Promise<KnownProject | null> {
-  return typeof slug === 'string' ? getProjectRepository().getBySlug(slug) : null;
+  // In English whatever the page's language: this name is stored with the lead.
+  return typeof slug === 'string' ? getProjectRepository({ english: true }).getBySlug(slug) : null;
 }
 
 export async function storeEnquiryAction(input: EnquiryInput) {

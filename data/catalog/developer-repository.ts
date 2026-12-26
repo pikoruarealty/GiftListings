@@ -1,18 +1,30 @@
 import type { DeveloperRepository } from '../repositories/developer-repository';
 import { projectsInMode, toSummary } from './assemble';
 import type { LoadCatalog } from './catalog';
+import type { DeveloperRow } from './rows';
+
+/** What a page is given: not the stored translations behind the name. */
+const open = ({ id, slug, name, logoUrl, about, website }: DeveloperRow) => ({
+  id,
+  slug,
+  name,
+  logoUrl,
+  about,
+  website,
+});
 
 export function createDeveloperRepository(load: LoadCatalog): DeveloperRepository {
   return {
     async list() {
       const c = await load();
       return c.developers.map((d) => ({
-        ...d,
+        ...open(d),
         publishedProjectCount: c.projects.filter((p) => p.developerId === d.id).length,
       }));
     },
     async getBySlug(slug) {
-      return (await load()).developers.find((d) => d.slug === slug) ?? null;
+      const found = (await load()).developers.find((d) => d.slug === slug);
+      return found ? open(found) : null;
     },
     async listProjects(developerId, mode) {
       const c = await load();

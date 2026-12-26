@@ -251,7 +251,7 @@ export function AmenitiesSection({ project }: { project: ProjectDetail }) {
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
               <AmenityIcon label={a.label} className="size-4" />
             </span>
-            {t(a.label)}
+            {a.shown ?? t(a.label)}
           </li>
         ))}
       </ul>

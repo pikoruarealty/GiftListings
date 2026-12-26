@@ -11,7 +11,10 @@ detail. N6 is skipped. Still open: the N2 leftovers below, and switching on aler
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
 
-**Still open from N2** (user started N3 instead, 2026-12-26): names transliterated, project text.
+**N2's last two items** are built on `feature/n2-names-text`, to review.
+
+**Next:** send leads to the CRM (3A-3), now that its endpoints are live. The spec is
+`GIFT_LISTINGS_API_CRM.md` in the project folder (kept out of git: the repository is public).
 
 **To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
 be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
@@ -113,9 +116,12 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Screen text translated naturally; common terms kept (BHK, RERA, SEZ). Lac and Cr as लाख, करोड़ /
       લાખ, કરોડ. Lines live in `i18n/lines.ts`; a test fails on a line with no translation. Legal policy
       bodies stay English until a lawyer has settled them.
-- [ ] Project, developer and place names transliterated (next).
-- [ ] Project text (overview, highlights, FAQs, amenities): AI drafts, a person approves, goes live with
-      publish. Missing translation shows English. Admin and brochures stay as they are.
+- [x] Project, developer and place names in Hindi and Gujarati (built 2026-12-26): admin "Names" screen for
+      project and developer names; places on each project's "Languages" tab.
+- [x] Project text (overview, highlights, specifications, FAQs, amenities): AI drafts, a person saves, goes
+      live with publish. Missing translation shows English. Admin and brochures stay as they are.
+- [ ] Nothing is translated yet: draft, check and publish in the admin. Needs `OPENROUTER_TRANSLATE_MODEL`
+      (tested with a stand-in only; no model has been tried for quality).
 - [x] `next-intl` and Noto Sans Devanagari and Gujarati added.
 - [ ] A native reader checks `i18n/lines.ts`.
 
