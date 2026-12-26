@@ -2,8 +2,8 @@
 
 ## Resume here
 
-**Now:** N1 is live (pushed to `main` and deployed 2026-12-26). N2: the screens are in Hindi and Gujarati
-on branch `feature/n2-languages` (not pushed; a push to `main` deploys). Next: names, then project text.
+**Now:** N1, and N2's screens in Hindi and Gujarati, are pushed to `main` (2026-12-26; a push deploys).
+Next: names, then project text.
 
 **To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
 be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
@@ -101,7 +101,7 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 **N2. Hindi and Gujarati** (before the big new screens, so they are built translated)
 
 - [x] `/hi` and `/gu` addresses beside English, a language switch, choice remembered, search engine links
-      (built 2026-12-26 on branch `feature/n2-languages`, not pushed).
+      (built 2026-12-26).
 - [x] Screen text translated naturally; common terms kept (BHK, RERA, SEZ). Lac and Cr as लाख, करोड़ /
       લાખ, કરોડ. Lines live in `i18n/lines.ts`; a test fails on a line with no translation. Legal policy
       bodies stay English until a lawyer has settled them.
