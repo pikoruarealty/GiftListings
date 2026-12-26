@@ -2,9 +2,8 @@
 
 ## Resume here
 
-**Now:** N3 (`feature/n3-smart-search`) and N4, alerts (`feature/n4-alerts`, on top of N3), are built
-(2026-12-26), to review. Merging to `main` deploys; N4 adds a migration, which the deploy runs.
-Next: N5, knowledge base and assistant.
+**Now:** N3 (smart search) and N4 (alerts) are merged to `main` (2026-12-26, a push deploys). The user
+has yet to review them in detail. Next: N5, knowledge base and assistant.
 
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
