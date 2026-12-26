@@ -43,7 +43,7 @@ export const CRITERIA = [
   {
     key: 'price',
     title: 'Price shown',
-    text: `Every unit type shows a price or a monthly amount, not "On request", dated within the last ${PRICE_FRESH_DAYS} days.`,
+    text: `Every unit type shows a price or a monthly amount, not "Price on request", dated within the last ${PRICE_FRESH_DAYS} days.`,
   },
   {
     key: 'location',

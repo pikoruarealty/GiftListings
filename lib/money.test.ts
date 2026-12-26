@@ -39,7 +39,7 @@ describe('converted amounts', () => {
     expect(formatMoney(150_000_000, 'USD', rates)).toBe('$1.61M');
     expect(formatMoney(28_000, 'AED', rates)).toBe('AED 1,100');
     expect(formatMoneyRange(11_200_000, 16_800_000, 'AED', rates)).toBe('AED 440K – AED 660K');
-    expect(formatMoneyRange(null, null, 'USD', rates)).toBe('On request');
+    expect(formatMoneyRange(null, null, 'USD', rates)).toBe('Price on request');
     expect(formatMoneyRate(8850, 'sqft', 'USD', rates)).toBe('$95 / sq ft');
   });
 

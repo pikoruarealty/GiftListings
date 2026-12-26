@@ -15,7 +15,7 @@ const CRORE = 10_000_000;
 export const SQFT_PER_SQM = 10.7639104167;
 const SQM_PER_SQFT = 0.09290304;
 
-export const PRICE_ON_REQUEST = 'On request';
+export const PRICE_ON_REQUEST = 'Price on request';
 
 export function formatNumber(value: number): string {
   return NUMBER_IN.format(value);
@@ -48,7 +48,7 @@ export function formatInr(amountInr: number): string {
   return `₹${INT_IN.format(amount)}`;
 }
 
-/** "₹1.12 Cr – ₹1.68 Cr", one value when equal, "On request" when unknown. */
+/** "₹1.12 Cr – ₹1.68 Cr", one value when equal, "Price on request" when unknown. */
 export function formatInrRange(
   minInr: number | null | undefined,
   maxInr: number | null | undefined,

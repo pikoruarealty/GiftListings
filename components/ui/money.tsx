@@ -14,7 +14,7 @@ export function Money({ inr }: { inr: number }) {
   return <>{money(inr)}</>;
 }
 
-/** "₹1.12 Cr – ₹1.68 Cr", one figure when equal, "On request" when neither is known. */
+/** "₹1.12 Cr – ₹1.68 Cr", one figure when equal, "Price on request" when neither is known. */
 export function MoneyRange({ min, max }: { min: number | null; max: number | null }) {
   const { range } = useCurrency();
   return <>{range(min, max)}</>;

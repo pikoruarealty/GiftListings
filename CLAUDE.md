@@ -122,7 +122,7 @@ public/placeholders/ clearly marked placeholder images
 - SEZ/DTA wording appears in Commercial mode on commercial projects. Homes say one thing only, "GIFT SEZ" when they are in it, never DTA (user, 2026-12-23). A Confirmed zone reads just "SEZ", "DTA" or "GIFT SEZ"; Likely and Unverified always say so (`lib/rules`).
 - Project pages with homes say "99-year leasehold" and "Who can live here: Ask us" (`lib/config/gift-city`). Never say "freehold", or that anyone can buy and live in a home: see `docs/TASKS.md` data findings.
 - Locations are block and zone numbers plus the distance to GIFT City Metro, measured along the roads, never in a straight line (user, 2026-12-23). Don't store Google Maps distances (its terms restrict it): route on OpenStreetMap. No invented area names (none are official).
-- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "On request" or omit.
+- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "Price on request" (user, 2026-12-26) or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
 - Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there). Never edit an old wording version: add a new one.
 - Privacy (user, 2026-12-25; stricter of DPDP and GDPR): two ticks (contact for this request, required;

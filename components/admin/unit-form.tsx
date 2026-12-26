@@ -7,7 +7,7 @@ import { ActionForm, Field, Pick, Tick } from './form';
 import { AREA_BASIS_OPTIONS, KIND_OPTIONS } from './options';
 import { Fields } from './page';
 
-/** Add a unit type, or change one. Prices left empty show as "On request". */
+/** Add a unit type, or change one. Prices left empty show as "Price on request". */
 export function UnitForm({
   projectId,
   unit,

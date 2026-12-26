@@ -7,7 +7,7 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   // Units, dates and amounts (i18n/words)
   ['Cr', 'करोड़', 'કરોડ'],
   ['Lac', 'लाख', 'લાખ'],
-  ['On request', 'पूछने पर', 'પૂછવા પર'],
+  ['Price on request', 'क़ीमत पूछने पर', 'કિંમત પૂછવા પર'],
   ['on request', 'पूछने पर', 'પૂછવા પર'],
   ['sq ft', 'वर्ग फ़ुट', 'ચો. ફૂટ'],
   ['sq m', 'वर्ग मीटर', 'ચો. મીટર'],
@@ -1006,9 +1006,9 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['Price shown', 'क़ीमत दिखाई गई', 'કિંમત બતાવેલી'],
   [
-    'Every unit type shows a price or a monthly amount, not "On request", dated within the last 90 days.',
-    'हर यूनिट प्रकार की क़ीमत या मासिक राशि दिखती है ("पूछने पर" नहीं), और पिछले 90 दिनों की है।',
-    'દરેક યુનિટ પ્રકારની કિંમત કે માસિક રકમ દેખાય છે ("પૂછવા પર" નહીં), અને છેલ્લા 90 દિવસની છે.',
+    'Every unit type shows a price or a monthly amount, not "Price on request", dated within the last 90 days.',
+    'हर यूनिट प्रकार की क़ीमत या मासिक राशि दिखती है ("क़ीमत पूछने पर" नहीं), और पिछले 90 दिनों की है।',
+    'દરેક યુનિટ પ્રકારની કિંમત કે માસિક રકમ દેખાય છે ("કિંમત પૂછવા પર" નહીં), અને છેલ્લા 90 દિવસની છે.',
   ],
   ['Location confirmed', 'लोकेशन पक्की', 'લોકેશન પાકું'],
   [

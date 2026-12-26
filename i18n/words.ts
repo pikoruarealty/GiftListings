@@ -5,7 +5,7 @@
 import type { T } from './t';
 
 const WORD =
-  /\b(Cr|Lac|On request|on request|sq ft|sq m|month|km|min|acres|acre|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|(?<=\d )m\b/g;
+  /\b(Cr|Lac|Price on request|on request|sq ft|sq m|month|km|min|acres|acre|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|(?<=\d )m\b/g;
 
 export const localWords = <S extends string | null>(text: S, t: T): S =>
   (text === null ? text : text.replace(WORD, (word) => t(word))) as S;

@@ -40,8 +40,8 @@ describe('formatInrRange', () => {
     expect(formatInrRange(11_200_000, 16_800_000)).toBe('₹1.12 Cr – ₹1.68 Cr');
     expect(formatInrRange(7_176_000, 7_176_000)).toBe('₹71.76 Lac');
   });
-  it('says On request when both ends are unknown', () => {
-    expect(formatInrRange(null, null)).toBe('On request');
+  it('says Price on request when both ends are unknown', () => {
+    expect(formatInrRange(null, null)).toBe('Price on request');
   });
 });
 
