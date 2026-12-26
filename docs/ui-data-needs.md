@@ -161,6 +161,7 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 | `components/ui/project-image.tsx`                       | Artwork for a missing photo                                                                                                       | Final "no photo" artwork                                                |
 | `lib/config/site.ts`                                    | Brand name, site address, social links, support email                                                                             | Real values. Advisor and phone numbers are already real                 |
 | `lib/config/legal.ts`, `lib/config/consent.ts`          | Draft policies, disclaimer and consent wording; Hindi and Gujarati not checked by a native reader                                 | Counsel-reviewed text                                                   |
+| `lib/config/guide.ts`                                   | Guide text written from official sources; Hindi and Gujarati not checked by a native reader                                       | A native reader; re-read the sources before launch                      |
 | `lib/config/privacy.ts`                                 | PIKORUA's legal name, address, privacy email, contact person and hosting place are not filled in                                  | The real details, before launch                                         |
 
 Schema column the UI no longer reads (2026-12-24): `block.map_geometry` (the drawn block map).

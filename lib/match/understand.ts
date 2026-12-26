@@ -17,8 +17,8 @@ export interface Readers {
 const union = <T>(a: T[], b: T[]) => [...new Set([...a, ...b])];
 const monthly = (offer: OfferMode | undefined) => offer === 'rent' || offer === 'lease';
 
-/** What the sentence says over what was already picked in the search bar. */
-function merge(base: ListingsParams, found: Understood): ListingsParams {
+/** What a sentence says over what was already picked: in the search bar, or nothing. */
+export function merge(base: ListingsParams, found: Understood): ListingsParams {
   const mode = found.mode ?? base.mode;
   const same = mode === base.mode;
   // Home types, budgets and sizes mean something else on the other side.

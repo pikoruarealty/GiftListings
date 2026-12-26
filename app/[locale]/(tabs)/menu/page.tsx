@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getEventRepository } from '@/data';
 import {
   BadgeCheck,
+  BookOpen,
   Building2,
   Briefcase,
   CalendarDays,
@@ -74,6 +75,12 @@ export default async function MenuPage() {
               title={t('Events in GIFT City')}
             />
           ) : null}
+          <LinkRow
+            href="/guide"
+            icon={<BookOpen className={ICON} aria-hidden="true" />}
+            title={t('GIFT City guide')}
+            detail={t('SEZ, DTA, RERA, lease and city services')}
+          />
           <LinkRow
             href="/certified"
             icon={<BadgeCheck className={ICON} aria-hidden="true" />}

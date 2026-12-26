@@ -151,6 +151,13 @@ the site only once it is set up.
 
 With `--dry-run` it only counts.
 
+## Assistant
+
+The GIFT City assistant (`/guide/ask`) is off until `OPENROUTER_ASSISTANT_MODEL` and
+`OPENROUTER_API_KEY` are set. `ASSISTANT_DAILY_USD` caps a day's spend (1 when empty); it is counted in
+memory, so also set a credit limit on the key in OpenRouter. Behind Cloudflare set
+`TRUST_CLOUDFLARE_IP=1`, so the per-visitor limit sees each visitor.
+
 ## Never on the server
 
 - `bun run db:seed` wipes the catalogue and reloads only what is in git (zones, blocks and two projects).

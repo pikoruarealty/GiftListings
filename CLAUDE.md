@@ -109,6 +109,13 @@ public/placeholders/ clearly marked placeholder images
 - A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
   has its own wording and versions in `lib/config/consent.ts`.
 
+**Guide and assistant** (user, 2026-12-26)
+
+- Guide text lives in `lib/config/guide.ts`, three languages, each fact with its source and the day it was
+  read. It is what the assistant knows, with the published listings; never add a fact without a source.
+- The assistant's answers are checked before they show (`lib/ai/assistant` `unsafe`). Conversations are not
+  stored. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
+
 **Sources, dates and stamps** (user, 2026-12-26)
 
 - A date is shown only when it was recorded: never today's by default. Sources live in

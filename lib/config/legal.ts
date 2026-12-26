@@ -100,7 +100,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, once connected, to follow up your request.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
-        'An AI service reached through OpenRouter, only when switched on and only for a search the site cannot read on its own: the words you typed, with phone numbers and email addresses taken out. We allow only providers that do not keep or train on them. Do not type personal details into the search box.',
+        'An AI service reached through OpenRouter, only when switched on: a search the site cannot read on its own, and the questions you ask the assistant, with phone numbers and email addresses taken out. We allow only providers that do not keep or train on them, and we do not store your conversation. Do not type personal details into the search box or the assistant.',
         'We do not sell personal data, and do not give it to developers or advertisers without asking you.',
         'Some of these services may process data outside India.',
       ],

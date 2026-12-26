@@ -2,8 +2,11 @@
 
 ## Resume here
 
-**Now:** N3 (smart search) and N4 (alerts) are merged to `main` (2026-12-26, a push deploys). The user
-has yet to review them in detail. Next: N5, knowledge base and assistant.
+**Now:** N3 and N4 are live (merged 2026-12-26). N5, the guide and assistant, is built on
+`feature/n5-guide-assistant`, to review.
+
+**To switch the assistant on:** pick its model (the three-model test has not been run: it was blocked by the
+permission check), set `OPENROUTER_ASSISTANT_MODEL`, and set a spending limit on the OpenRouter key.
 
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
@@ -150,17 +153,18 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [ ] Brevo free: a daily limit (300 when checked earlier, not re-confirmed); the job stops at 250 emails.
 - [ ] A native reader checks the alert wording; the lawyer checks its consent text.
 
-**N5. Knowledge base and assistant**
+**N5. Knowledge base and assistant** (built 2026-12-26, to review)
 
-- [ ] Guide pages: terms and rules (SEZ, DTA, IFSC, RERA, carpet area, 99-year lease, services and
-      charges), each with source and "as of", from `docs/gift-city.md`; three languages.
-- [ ] Assistant: answers only from the guide and published listings, shows where an answer came from,
-      recommends with project cards through the same matcher, hands over to an advisor.
-- [ ] Limits: same wording bans as the site (no freehold, stamp duty, GST, yield, appreciation, "anyone can
-      buy and live"); no name or number sent to the model; providers that keep or train on data refused
-      (`data_collection: deny`, `zdr`); limit per visitor and a daily spend cap; chats not stored.
-- [ ] Model picked by testing cheap DeepSeek, Qwen and GLM on the same questions in three languages.
-      Estimate about ₹0.05 to 0.10 an answer (OpenRouter list prices, check live).
+- [x] Guide pages (`/guide`): terms and rules, each with source and "as of", three languages
+      (`lib/config/guide.ts`).
+- [x] Assistant (`/guide/ask`): answers only from the guide and published listings, shows where an answer
+      came from, recommends with project cards through the same matcher, hands over to an advisor.
+- [x] Limits: the site's wording bans (an answer that breaks one is withheld, as are invented money figures,
+      numbers and links); phone numbers and emails removed; providers that keep or train on data refused;
+      limit per visitor and a daily spend cap (in memory: a restart resets it); chats not stored.
+- [ ] Model picked by testing cheap DeepSeek, Qwen and GLM on the same questions in three languages. Not run.
+      Checked with a stand-in only, never a real model.
+- [ ] A native reader checks the guide's Hindi and Gujarati; re-read its sources before launch.
 
 **N6. Web app:** skipped for now (user, 2026-12-26).
 
@@ -578,6 +582,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - The results page has the search at the top, filled with what was typed, to change and search again.
 - Visitors can ask to be told on WhatsApp or by email when a project newly matches their search, and can
   stop at any time. The admin shows what people asked for.
+- There is a GIFT City guide in three languages, with a source and date for each term.
+- An assistant answers questions from the guide and listings. It stays hidden until a model is chosen.
 
 ### 2026-12-25
 

@@ -1266,4 +1266,49 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['WhatsApp alerts', 'WhatsApp अलर्ट', 'WhatsApp અલર્ટ'],
   ['On', 'चालू', 'ચાલુ'],
   ['Off', 'बंद', 'બંધ'],
+
+  // Guide and assistant
+  ['GIFT City guide', 'GIFT City गाइड', 'GIFT City માર્ગદર્શિકા'],
+  [
+    'Terms and rules in plain words, with where each comes from.',
+    'शब्द और नियम सरल भाषा में, हर एक का स्रोत साथ में।',
+    'શબ્દો અને નિયમો સાદી ભાષામાં, દરેકના સ્રોત સાથે.',
+  ],
+  ['Ask a question', 'सवाल पूछें', 'સવાલ પૂછો'],
+  ['On this page', 'इस पेज पर', 'આ પેજ પર'],
+  ['Source', 'स्रोत', 'સ્રોત'],
+  [
+    'SEZ, DTA, RERA, lease and city services',
+    'SEZ, DTA, RERA, लीज़ और शहर की सेवाएँ',
+    'SEZ, DTA, RERA, લીઝ અને શહેરની સેવાઓ',
+  ],
+  ['Ask about GIFT City', 'GIFT City के बारे में पूछें', 'GIFT City વિશે પૂછો'],
+  ['Ask', 'पूछें', 'પૂછો'],
+  ['Your question', 'आपका सवाल', 'તમારો સવાલ'],
+  [
+    'Answers come from our guide and listings, and can be wrong. Nothing is saved. Do not type your name or number.',
+    'जवाब हमारी गाइड और सूची से आते हैं और ग़लत हो सकते हैं। कुछ सहेजा नहीं जाता। अपना नाम या नंबर न लिखें।',
+    'જવાબ અમારી માર્ગદર્શિકા અને યાદીમાંથી આવે છે અને ખોટા હોઈ શકે. કંઈ સાચવાતું નથી. તમારું નામ કે નંબર ન લખો.',
+  ],
+  [
+    'I can’t answer that here. Our advisor can.',
+    'इसका जवाब मैं यहाँ नहीं दे सकता। हमारे सलाहकार दे सकते हैं।',
+    'આનો જવાબ હું અહીં આપી શકતો નથી. અમારા સલાહકાર આપી શકે.',
+  ],
+  ['From the guide:', 'गाइड से:', 'માર્ગદર્શિકામાંથી:'],
+  ['See all matches', 'सभी मेल खाते देखें', 'બધાં મળતાં જુઓ'],
+  ['You asked:', 'आपने पूछा:', 'તમે પૂછ્યું:'],
+  ['Looking…', 'देख रहे हैं…', 'જોઈ રહ્યા છીએ…'],
+  [
+    'The assistant is busy today. Please call or message us.',
+    'आज सहायक व्यस्त है। कृपया हमें कॉल या संदेश करें।',
+    'આજે સહાયક વ્યસ્ત છે. કૃપા કરીને અમને કૉલ કે મેસેજ કરો.',
+  ],
+  [
+    'What is the difference between SEZ and DTA?',
+    'SEZ और DTA में क्या फ़र्क़ है?',
+    'SEZ અને DTA વચ્ચે શું ફરક છે?',
+  ],
+  ['What does carpet area mean?', 'कारपेट एरिया का क्या मतलब है?', 'કાર્પેટ એરિયા એટલે શું?'],
+  ['Show me 2 BHK homes near the metro', 'मेट्रो के पास 2 BHK घर दिखाएँ', 'મેટ્રો પાસે 2 BHK ઘર બતાવો'],
 ];
