@@ -152,6 +152,9 @@ public/placeholders/ clearly marked placeholder images
 
 ## Learned rules (do not regress)
 
+- Umang Amrania also works on this repository (user, 2026-12-26: "always check for changes in the git
+  branch before pushing"). Before any push: `git fetch`, read what is new, rebase onto it and run the
+  checks again. A push to `main` deploys, so push a branch.
 - Every link to a project or its gallery uses `components/ui/project-link` (opens a new tab). Search, filters and developer/block links stay in the same tab. Pass it `mode` where the list knows it: a mixed-use project page shows SEZ/DTA only when opened from Commercial.
 - A `next dev` server is often running on port 3000. Never `bun run build` into `.next`: use `NEXT_DIST_DIR=.next-verify` for build and start (port 3200), then `git checkout tsconfig.json` and point `next-env.d.ts` back at `./.next/types` (the build rewrites both, or the type check fails on stale routes).
 - Load sheets with `next/dynamic` on first open: importing Astryx dialogs or fields eagerly doubled a page's JavaScript.
