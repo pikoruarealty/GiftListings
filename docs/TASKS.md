@@ -2,8 +2,8 @@
 
 ## Resume here
 
-**Now:** N3 and N4 are live (merged 2026-12-26). N5, the guide and assistant, is built on
-`feature/n5-guide-assistant`, to review.
+**Now:** N1 to N5 are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in
+detail. N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
 
 **To switch the assistant on:** set `OPENROUTER_ASSISTANT_MODEL=deepseek/deepseek-v4.1-flash-1214` with
 `OPENROUTER_API_KEY`, and set a spending limit on the key.
