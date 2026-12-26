@@ -2,8 +2,8 @@
 
 ## Resume here
 
-**Now:** N1 to N5 are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in
-detail. N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
+**Now:** N1 to N5 and the CRM connection are on `main` and live (2026-12-26). N6 is skipped. The user has
+yet to review N3 to N5 and the CRM work in detail.
 
 **To switch the assistant on:** set `OPENROUTER_ASSISTANT_MODEL=deepseek/deepseek-v4.1-flash-1214` with
 `OPENROUTER_API_KEY`, and set a spending limit on the key.
@@ -11,9 +11,7 @@ detail. N6 is skipped. Still open: the N2 leftovers below, and switching on aler
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
 
-**N2's last two items** are built on `feature/n2-names-text`, to review.
-
-**CRM (3A-3)** is built on `feature/crm-sync` (on top of N2), to review. To switch on: the three `CRM_*`
+**CRM (3A-3)** is built and merged. To switch on: the three `CRM_*`
 values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
 "CRM"). Never run against the real CRM or its sandbox yet: tested with a stand-in.
 
