@@ -1,4 +1,5 @@
 import { Clock, FileText } from 'lucide-react';
+import { MatchLines } from '@/components/listings/match-lines';
 import { ViewFileLink } from '@/components/lead/view-file-link';
 import { CallLink } from '@/components/project/contact-links';
 import { Badge } from '@/components/ui/badge';
@@ -130,6 +131,8 @@ export function ListingCard({
             {t('{journey} (estimate)', { journey: commuteNote })}
           </p>
         ) : null}
+
+        {project.match ? <MatchLines points={project.match} /> : null}
 
         <dl className="flex items-start justify-between gap-md border-t border-outline-variant pt-sm">
           {/* Room for the second price line, so a sale-only card is no shorter than the rest. */}

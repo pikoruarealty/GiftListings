@@ -6,6 +6,7 @@ import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
 import { giftTheme } from '@/theme/gift/gift';
 import '@/theme/gift/gift.css';
+import { FinderProvider } from '@/components/match/finder-provider';
 import { PrivacyProvider } from '@/components/privacy/privacy-provider';
 import { captureAttribution } from '@/lib/attribution';
 import { subscribeChoice } from '@/lib/privacy-choice';
@@ -34,7 +35,9 @@ export function AppProviders({
         <DeviceProvider>
           <CurrencyProvider rates={rates}>
             <ToastProvider>
-              <PrivacyProvider>{children}</PrivacyProvider>
+              <PrivacyProvider>
+                <FinderProvider>{children}</FinderProvider>
+              </PrivacyProvider>
             </ToastProvider>
           </CurrencyProvider>
         </DeviceProvider>

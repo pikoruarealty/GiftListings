@@ -13,7 +13,7 @@ import {
   RotateCcw,
   TrendingUp,
 } from 'lucide-react';
-import { suggestAction } from '@/app/actions';
+import { suggestAction, understandAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip } from '@/components/ui/chip';
 import { Dropdown } from '@/components/ui/dropdown';
@@ -84,6 +84,7 @@ export function PropertySearchBar({
   const [budget, setBudget] = useState({ offer, min: '', max: '' });
   const [zone, setZone] = useState<FilterOptions['zones'][number] | ''>('');
   const [focused, setFocused] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<SearchSuggestion[]>([]);
   const monthly = offer !== 'buy';
   const { min, max } = budget.offer === offer ? budget : { min: '', max: '' };
@@ -119,19 +120,28 @@ export function PropertySearchBar({
     setFocused(false);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (q) store.addRecentSearch(q);
     const params = new URLSearchParams({ mode, offer });
     if (picked.length) params.set('block', picked.join(','));
-    if (q) params.set('q', q);
     if (bedrooms.length) params.set('bedrooms', bedrooms.join(','));
     if (kinds.length) params.set('kind', kinds.join(','));
     if (zone && zones.length) params.set('zone', zone);
     const [lo, hi] = orderedRange(Number(min) || undefined, Number(max) || undefined);
     if (lo) params.set('minPrice', String(lo));
     if (hi) params.set('maxPrice', String(hi));
-    router.push(`/listings?${params.toString()}`);
+    if (!q) return router.push(`/listings?${params.toString()}`);
+    // What was typed may be a sentence: the server reads it into filters.
+    setBusy(true);
+    try {
+      router.push(await understandAction(q, params.toString()));
+    } catch {
+      params.set('q', q);
+      router.push(`/listings?${params.toString()}`);
+    } finally {
+      setBusy(false);
+    }
   };
 
   // Commercial has a fourth field: below 1280px the pills would squeeze it, so they keep a row.
@@ -327,7 +337,7 @@ export function PropertySearchBar({
             );
           })}
           <label htmlFor="property-search" className="sr-only">
-            {t('Block, project or developer')}
+            {t('Block, project or what you need')}
           </label>
           <input
             id="property-search"
@@ -337,7 +347,7 @@ export function PropertySearchBar({
               setText(e.target.value);
               setFocused(true);
             }}
-            placeholder={t(picked.length ? 'Add more…' : 'Block, project or developer')}
+            placeholder={t(picked.length ? 'Add more…' : 'Block, project or what you need')}
             onClick={() => setFocused(true)}
             autoComplete="off"
             enterKeyHint="search"
@@ -400,7 +410,9 @@ export function PropertySearchBar({
 
       <button
         type="submit"
-        className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-sm rounded-lg bg-primary px-xl text-label-lg text-on-primary hover:bg-[#0b4d5b] lg:rounded-xl"
+        disabled={busy}
+        aria-busy={busy}
+        className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-sm rounded-lg bg-primary px-xl text-label-lg text-on-primary hover:bg-[#0b4d5b] disabled:opacity-60 lg:rounded-xl"
       >
         <Search className="size-5" aria-hidden="true" />
         {t('Search')}

@@ -15,6 +15,7 @@ import { RateNote } from '@/components/ui/money';
 import { FiltersButton } from '@/components/listings/filters-button';
 import { ListingCard } from '@/components/listings/listing-card';
 import { SortSelect } from '@/components/listings/sort-select';
+import { FinderButton } from '@/components/match/finder-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LinkButton } from '@/components/ui/button';
@@ -49,8 +50,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   });
 }
 
+/** A short piece of the address, shown back to the visitor. */
+const shown = (value: RawParams[string]) => (typeof value === 'string' ? value.slice(0, 200) : '');
+
 export default async function ListingsPage({ searchParams }: Props) {
-  const p = parseListingsParams(await searchParams);
+  const raw = await searchParams;
+  const p = parseListingsParams(raw);
+  // Set when a typed search was turned into filters: the sentence, and what could not be used.
+  const [asked, unused] = [shown(raw.asked), shown(raw.unused)];
   const projects = getProjectRepository();
   const [options, destinations, blocks, developer] = await Promise.all([
     projects.listFilterOptions(p.mode),
@@ -59,7 +66,14 @@ export default async function ListingsPage({ searchParams }: Props) {
     p.developerSlug ? getDeveloperRepository().getBySlug(p.developerSlug) : null,
   ]);
   const picked = blocks.filter((b) => b !== null);
-  const { items, total, page, pageSize, journeysUnavailable } = await projects.list(
+  const {
+    items,
+    total,
+    page,
+    pageSize,
+    journeysUnavailable,
+    closest = [],
+  } = await projects.list(
     toProjectQuery(p, { blockIds: picked.map((b) => b.id), developerId: developer?.id }),
   );
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -109,6 +123,18 @@ export default async function ListingsPage({ searchParams }: Props) {
           <ModeChips mode={p.mode} hrefFor={modeHref} />
         </div>
 
+        {asked ? (
+          <p className="mt-sm text-body-md text-on-surface">
+            {t('You searched “{text}”.', { text: asked })}
+            {unused ? (
+              <span className="text-on-surface-variant">
+                {' '}
+                {t('Not used: {words}.', { words: unused })}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+
         {/* One toolbar: how many, then the two ways to change the list. */}
         <div className="mt-sm flex flex-wrap items-center justify-between gap-sm border-b border-outline-variant pb-sm">
           <p className="text-title-sm text-on-surface" aria-live="polite">
@@ -144,7 +170,7 @@ export default async function ListingsPage({ searchParams }: Props) {
           </p>
         ) : null}
 
-        {items.length === 0 ? (
+        {items.length === 0 && !closest.length ? (
           <EmptyState
             className="mt-lg"
             title={t('No projects match')}
@@ -157,23 +183,37 @@ export default async function ListingsPage({ searchParams }: Props) {
             }
           />
         ) : (
-          <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <h2 className="sr-only">{t('Results')}</h2>
-            {items.map((project, i) => (
-              <ListingCard
-                key={project.id}
-                project={project}
-                mode={p.mode}
-                offer={p.offer}
-                priority={i === 0}
-                commuteNote={
-                  p.commute && project.journey
-                    ? commuteText(project.journey, p.commute.travelMode, p.commute.to.name, t)
-                    : null
-                }
-              />
-            ))}
-          </div>
+          <>
+            {items.length ? (
+              <h2 className="sr-only">{t('Results')}</h2>
+            ) : (
+              <div className="mt-lg flex flex-wrap items-center justify-between gap-sm">
+                <div>
+                  <h2 className="text-title-lg text-on-surface">{t('No exact match')}</h2>
+                  <p className="text-body-md text-on-surface-variant">
+                    {t('These come closest. Each says what differs.')}
+                  </p>
+                </div>
+                <FinderButton />
+              </div>
+            )}
+            <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {(items.length ? items : closest).map((project, i) => (
+                <ListingCard
+                  key={project.id}
+                  project={project}
+                  mode={p.mode}
+                  offer={p.offer}
+                  priority={i === 0}
+                  commuteNote={
+                    p.commute && project.journey
+                      ? commuteText(project.journey, p.commute.travelMode, p.commute.to.name, t)
+                      : null
+                  }
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {pages > 1 ? (

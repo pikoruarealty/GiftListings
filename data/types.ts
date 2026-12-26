@@ -14,6 +14,7 @@
  */
 
 import type { ProjectFacts } from '@/lib/config/project-facts';
+import type { Feature } from '@/lib/match/features';
 
 import type { Language } from '@/lib/config/consent';
 
@@ -404,7 +405,31 @@ export interface ProjectSummary {
   priceAsOf: IsoDate | null;
   /** Only set when the list was queried with a commute destination. */
   journey?: Journey | null;
+  /** Only set when the list was queried with something to match: how this project answers it. */
+  match?: MatchPoint[];
 }
+
+/**
+ * One thing a search asked for, as one project answers it. `met` null: the listing does not say
+ * (a price on request, a home whose bedrooms are not listed).
+ */
+export type MatchPoint = { met: boolean | null } & (
+  | { ask: 'offer'; offer: OfferMode }
+  | { ask: 'bedrooms'; wanted: number[]; have: number[] }
+  | { ask: 'kind'; wanted: UnitKind[]; have: UnitKind[] }
+  | { ask: 'budget'; monthly: boolean; fromInr: number | null }
+  | { ask: 'area'; fromSqft: number | null }
+  | { ask: 'stage'; stage: Stage }
+  | { ask: 'block'; block: string }
+  | { ask: 'developer'; developer: string }
+  | { ask: 'zone'; zone: RegZone }
+  | { ask: 'possession'; date: IsoDate | null }
+  | { ask: 'amenity'; name: string }
+  | { ask: 'feature'; feature: Feature }
+  | { ask: 'metro'; km: number | null; withinKm: number }
+  | { ask: 'rera' }
+  | { ask: 'photos' }
+);
 
 /** The open project page. Gated fields are not here. */
 export interface ProjectDetail extends ProjectSummary {
@@ -535,6 +560,8 @@ export interface FilterOptions {
   stages: Stage[];
   bedrooms: number[];
   unitKinds: UnitKind[];
+  /** Features at least one project in the mode has. */
+  features: Feature[];
   /** SEZ / DTA values present. Always empty in Residential mode. */
   zones: Exclude<RegZone, 'unknown'>[];
   hasSalePrices: boolean;
@@ -567,6 +594,8 @@ export interface ProjectQuery {
   possessionBy?: IsoDate;
   /** Every listed amenity (catalogue id) must be present. */
   amenityIds?: Id[];
+  /** Every listed feature (lib/match/features) must be present. */
+  features?: Feature[];
   reraOnly?: boolean;
   withPhotos?: boolean;
   /** Straight distance to the nearest metro station listed for the project. */
@@ -584,6 +613,8 @@ export interface Page<T> {
   pageSize: number;
   /** A commute was asked for but travel times could not be had, so no time limit was applied. */
   journeysUnavailable?: boolean;
+  /** Nothing matched everything: what comes nearest, best first. Never counted in `total`. */
+  closest?: T[];
 }
 
 /** A popular search: a label plus the /listings URL params it applies. */

@@ -2,8 +2,10 @@
 
 ## Resume here
 
-**Now:** N1, and N2's screens in Hindi and Gujarati, are pushed to `main` (2026-12-26; a push deploys).
-Next: names, then project text.
+**Now:** N3 (smart search and matching) is built on `feature/n3-smart-search` (2026-12-26), to review.
+Merging it to `main` deploys. Next: N4, alerts.
+
+**Still open from N2** (user started N3 instead, 2026-12-26): names transliterated, project text.
 
 **To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
 be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
@@ -111,16 +113,22 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] `next-intl` and Noto Sans Devanagari and Gujarati added.
 - [ ] A native reader checks `i18n/lines.ts`.
 
-**N3. Smart search and matching**
+**N3. Smart search and matching** (built 2026-12-26, to review)
 
-- [ ] Search box understands sentences in English, Hindi, Gujarati and Hindi/Gujarati in English letters
-      ("3 bhk near metro under 1.5 cr with pool"). Fixed rules first (free, testable); the cheap AI model
-      only when they fail, and it returns filters only. What was understood shows as removable chips.
-- [ ] Ranked matches with the reason ("3 BHK, 900 m from metro, pool"); if none, the closest and what
-      differs. "Price on request" stays in results, marked.
-- [ ] Requirement popup: a small non-blocking sheet after about 60 seconds of use or 3 projects viewed,
-      never over the cookie banner or a form, not again for 30 days; also reachable from a button. Three
-      short steps, then filtered listings and "Get alerts for these".
+- [x] Search box understands sentences in English, Hindi, Gujarati and Hindi/Gujarati in English letters
+      ("3 bhk near metro under 1.5 cr with pool"). Fixed rules first; the cheap AI model only when they
+      fail, and it returns filters only. What was understood shows as removable chips.
+- [x] Ranked matches with the reason; if none, the closest and what differs. "Price on request" stays in
+      results, marked.
+- [x] Requirement popup: a small card after 60 seconds or 3 projects viewed, never over the cookie banner
+      or a form, not again for 30 days; also a "Help me choose" button. Three short steps, then filtered
+      listings.
+- [ ] "Get alerts for these" at the end of the popup: comes with N4, when alerts exist.
+- [ ] From the user: a model name in `OPENROUTER_SEARCH_MODEL` switches the fallback on. It has only been
+      tested against a stand-in, never a real model (a few paid calls, under ₹1).
+- [ ] From the user: confirm the popup timing. A native reader checks the Hindi and Gujarati search words
+      (`lib/match/parse.ts`) with the screen lines.
+- [ ] Matching has little to work on: no unit type has a price, and 16 of 206 say how many bedrooms.
 
 **N4. Alerts**
 
@@ -557,6 +565,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Brochures and price sheets open in a new tab as page pictures after a number and code; no file to save.
 - There is an events page, fed from a new admin screen.
 - The site has a stamp-like logo.
+- The search box reads sentences in English, Hindi and Gujarati, and shows what it understood as filters.
+- Results say what fits and what differs; when nothing matches, the closest projects are shown.
+- "Help me choose" asks three questions, and offers itself once a month.
 
 ### 2026-12-25
 

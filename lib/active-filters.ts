@@ -1,6 +1,7 @@
 import type { AreaUnit, FilterOptions } from '@/data/types';
 import { formatArea, formatInr } from '@/lib/format';
 import { listingsHref, type ListingsParams } from '@/lib/listings-params';
+import { FEATURES } from '@/lib/match/features';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
 import { english, type Values } from '@/i18n/key';
 import { localPlace, localWords } from '@/i18n/words';
@@ -96,6 +97,7 @@ export function activeFilters(
     });
   }
   each('amenity', p.amenityIds, (id) => t(names.amenities.find((a) => a.id === id)?.name ?? id));
+  each('has', p.features, (f) => t(FEATURES[f]));
   if (p.developerSlug) {
     const name = names.developers.find((d) => d.slug === p.developerSlug)?.name;
     add('developer', name ?? p.developerSlug, { developer: undefined });
@@ -127,6 +129,7 @@ export function clearedParams(p: ListingsParams): ListingsParams {
     kinds: [],
     blockSlugs: [],
     amenityIds: [],
+    features: [],
     reraOnly: false,
     withPhotos: false,
     sort: p.sort,

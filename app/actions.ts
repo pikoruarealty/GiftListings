@@ -9,11 +9,16 @@ import {
 } from '@/data';
 import { pageLink, privateName } from '@/lib/files';
 import { pageSizes } from '@/lib/page-images';
+import { createSearchReader, searchModelOn } from '@/lib/ai/search-reading';
+import { understand } from '@/lib/match/understand';
+import type { Vocabulary } from '@/lib/match/parse';
 import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sessionSecret } from '@/lib/session';
 import type {
+  FilterOptions,
   Id,
+  Mode,
   PlaceSuggestion,
   ProjectSummary,
   SearchSuggestion,
@@ -102,4 +107,56 @@ export async function searchPlacesAction(text: string): Promise<PlaceSuggestion[
   const caller = callerKey(await headers());
   if (caller && !placeSearches.allow(caller)) return null;
   return getCommuteService().search(query);
+}
+
+const MODES: Mode[] = ['residential', 'commercial'];
+/** The model is paid, so one visitor cannot keep asking it. */
+const modelQuestions = createRateLimiter(8, 60_000);
+const readWithModel = createSearchReader();
+
+/** The /listings address for a typed search; `picked` is what the search bar already has chosen. */
+export async function understandAction(sentence: string, picked = ''): Promise<string> {
+  const repo = getProjectRepository();
+  const [sides, developers] = await Promise.all([
+    Promise.all(
+      MODES.map(async (mode) => {
+        const [options, listed] = await Promise.all([
+          repo.listFilterOptions(mode),
+          repo.list({ mode, pageSize: 500 }),
+        ]);
+        return { mode, options, projects: listed.items };
+      }),
+    ),
+    getDeveloperRepository().list(),
+  ]);
+  const vocabulary: Vocabulary = {
+    blocks: sides
+      .flatMap((s) => s.options.blocks)
+      .map((b) => ({ slug: b.slug, blockNo: Number(/Block (\d+)/.exec(b.name)?.[1]) })),
+    developers: developers.map((d) => ({ slug: d.slug, name: d.name })),
+    projects: [...new Set(sides.flatMap((s) => s.projects.map((p) => p.name)))],
+  };
+
+  const namedIn = async (words: string) => {
+    const wanted = words.toLowerCase().split(' ');
+    const holds = (name: string) => wanted.every((w) => name.toLowerCase().includes(w));
+    return sides
+      .filter((s) => s.projects.some((p) => holds(p.name) || holds(p.developer.name)))
+      .map((s) => s.mode);
+  };
+
+  const model = searchModelOn()
+    ? async (text: string) => {
+        const caller = callerKey(await headers());
+        if (caller && !modelQuestions.allow(caller)) return null;
+        return readWithModel(text, vocabulary);
+      }
+    : undefined;
+
+  return understand(String(sentence), String(picked), { vocabulary, namedIn, model });
+}
+
+/** What the requirement popup can offer on one side: only what some project has. */
+export async function finderOptionsAction(mode: Mode): Promise<FilterOptions> {
+  return getProjectRepository().listFilterOptions(mode);
 }

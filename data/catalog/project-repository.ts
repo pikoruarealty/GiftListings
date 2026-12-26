@@ -2,6 +2,7 @@
 import { isProjectInMode, projectPageMode } from '@/lib/rules/mode';
 import { offerModesForMode } from '@/lib/rules/offer-modes';
 import { journeyTimes } from '@/lib/geo/travel-times';
+import { FEATURES, featuresOf, type Feature } from '@/lib/match/features';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
@@ -28,6 +29,7 @@ import {
   toSummary,
 } from './assemble';
 import type { Catalog, LoadCatalog } from './catalog';
+import { amenityNames, assess, type Assessment } from './match';
 import type { ProjectRow } from './rows';
 
 const DEFAULT_PAGE_SIZE = 12;
@@ -54,84 +56,56 @@ function priceRange(s: ProjectSummary, offer: ProjectQuery['offerMode']): [numbe
   return s.priceMinInr == null || s.priceMaxInr == null ? null : [s.priceMinInr, s.priceMaxInr];
 }
 
-function sortProjects(c: Catalog, rows: ProjectRow[], query: ProjectQuery): ProjectRow[] {
-  const sort = query.sort ?? 'relevance';
-  const summaries = new Map(rows.map((r) => [r.id, toSummary(c, r, query.mode)]));
-  const price = (r: ProjectRow) => priceRange(summaries.get(r.id)!, query.offerMode)?.[0] ?? null;
-  const out = [...rows];
-  out.sort((a, b) => {
-    switch (sort) {
-      case 'newest':
-        return (b.launchDate ?? '').localeCompare(a.launchDate ?? '');
-      case 'possession':
-        return (a.possessionDate ?? '9999').localeCompare(b.possessionDate ?? '9999');
-      case 'price_asc':
-        return (price(a) ?? Number.MAX_SAFE_INTEGER) - (price(b) ?? Number.MAX_SAFE_INTEGER);
-      case 'price_desc':
-        return (price(b) ?? -1) - (price(a) ?? -1);
-      default:
-        return b.updatedAt.localeCompare(a.updatedAt);
-    }
-  });
-  return out;
+interface Candidate {
+  row: ProjectRow;
+  found: Assessment;
 }
 
-function filterProjects(c: Catalog, query: ProjectQuery): ProjectRow[] {
-  return projectsInMode(c, query.mode).filter((p) => {
-    const configs = configsOf(c, p.id, query.mode);
-    if (query.offerMode && !configs.some((u) => u.offerModes.includes(query.offerMode!)))
-      return false;
-    if (query.text && !matchesText(c, p, query.text, query.mode)) return false;
-    if (query.blockIds?.length && !query.blockIds.includes(p.blockId)) return false;
-    if (query.developerId && p.developerId !== query.developerId) return false;
-    if (query.stages?.length && !query.stages.includes(p.stage)) return false;
-    if (
-      query.bedrooms?.length &&
-      !configs.some((u) => u.bedrooms != null && query.bedrooms!.includes(u.bedrooms))
-    )
-      return false;
-    if (query.unitKinds?.length && !configs.some((u) => query.unitKinds!.includes(u.unitKind)))
-      return false;
-    // SEZ/DTA filter only exists in Commercial mode.
-    if (query.mode === 'commercial' && query.regZone && p.regZone !== query.regZone) return false;
-    if (
-      (query.areaMinSqft != null || query.areaMaxSqft != null) &&
-      !configs.some(
-        (u) =>
-          (u.carpetAreaMaxSqft ?? u.carpetAreaSqft) >= (query.areaMinSqft ?? 0) &&
-          u.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER),
-      )
-    )
-      return false;
-    if (
-      query.possessionBy &&
-      p.stage !== 'ready_to_move' &&
-      (!p.possessionDate || p.possessionDate > query.possessionBy)
-    )
-      return false;
-    if (query.amenityIds?.length) {
-      const have = new Set(
-        c.projectAmenities.filter((a) => a.projectId === p.id).map((a) => a.amenityId),
-      );
-      if (!query.amenityIds.every((id) => have.has(id))) return false;
+/** How many near misses are offered when nothing matches. */
+const CLOSEST = 6;
+
+/** The mode's projects that the search text names, each assessed against what was asked. */
+function candidates(c: Catalog, query: ProjectQuery): Candidate[] {
+  return projectsInMode(c, query.mode)
+    .filter((p) => !query.text || matchesText(c, p, query.text, query.mode))
+    .map((row) => ({ row, found: assess(c, row, query) }));
+}
+
+/** 0 when a budget was asked for and the price is known, 1 when it is on request. */
+const unpriced = (a: Candidate) =>
+  Number(a.found.points.some((p) => p.ask === 'budget' && p.met === null));
+const metroOf = (a: Candidate) =>
+  a.found.points.find((p) => p.ask === 'metro')?.km ?? Number.MAX_SAFE_INTEGER;
+
+function sortProjects(c: Catalog, rows: Candidate[], query: ProjectQuery): Candidate[] {
+  const sort = query.sort ?? 'relevance';
+  const price = new Map(
+    rows.map(({ row }) => [
+      row.id,
+      priceRange(toSummary(c, row, query.mode), query.offerMode)?.[0] ?? null,
+    ]),
+  );
+  return [...rows].sort((a, b) => {
+    switch (sort) {
+      case 'newest':
+        return (b.row.launchDate ?? '').localeCompare(a.row.launchDate ?? '');
+      case 'possession':
+        return (a.row.possessionDate ?? '9999').localeCompare(b.row.possessionDate ?? '9999');
+      case 'price_asc':
+        return (
+          (price.get(a.row.id) ?? Number.MAX_SAFE_INTEGER) -
+          (price.get(b.row.id) ?? Number.MAX_SAFE_INTEGER)
+        );
+      case 'price_desc':
+        return (price.get(b.row.id) ?? -1) - (price.get(a.row.id) ?? -1);
+      default:
+        // Known prices before "on request", then nearer the metro if that was asked.
+        return (
+          unpriced(a) - unpriced(b) ||
+          metroOf(a) - metroOf(b) ||
+          b.row.updatedAt.localeCompare(a.row.updatedAt)
+        );
     }
-    if (query.reraOnly && !c.rera.some((r) => r.projectId === p.id)) return false;
-    if (query.withPhotos && !c.media.some((m) => m.projectId === p.id && m.kind === 'photo'))
-      return false;
-    if (
-      query.maxMetroKm != null &&
-      !c.nearby.some(
-        (n) => n.projectId === p.id && n.category === 'metro' && n.distanceKm <= query.maxMetroKm!,
-      )
-    )
-      return false;
-    if (query.priceMinInr != null || query.priceMaxInr != null) {
-      const range = priceRange(toSummary(c, p, query.mode), query.offerMode);
-      if (!range) return false;
-      if (query.priceMinInr != null && range[1] < query.priceMinInr) return false;
-      if (query.priceMaxInr != null && range[0] > query.priceMaxInr) return false;
-    }
-    return true;
   });
 }
 
@@ -164,21 +138,43 @@ export function createProjectRepository(
   return {
     async list(query) {
       const c = await load();
-      let rows = filterProjects(c, query);
+      const all = candidates(c, query);
+      let rows = all.filter((a) => a.found.strict);
+      // Near misses, only when nothing matches and something was asked that could be relaxed.
+      let near = rows.length ? [] : all.filter((a) => a.found.score > 0 && a.found.points.length);
+
       const { commute } = query;
-      const journeys = commute ? await journeysTo(rows, commute, travel) : null;
+      const journeys = commute
+        ? await journeysTo(
+            (rows.length ? rows : near).map((a) => a.row),
+            commute,
+            travel,
+          )
+        : null;
       const max = commute?.maxMinutes;
       if (journeys && max != null) {
-        rows = rows.filter((p) => (journeys.get(p.id)?.minutes ?? Infinity) <= max);
+        const within = (a: Candidate) => (journeys.get(a.row.id)?.minutes ?? Infinity) <= max;
+        rows = rows.filter(within);
+        near = near.filter(within);
       }
-      rows = sortProjects(c, rows, query);
+
+      const summary = ({ row, found }: Candidate): ProjectSummary => ({
+        ...toSummary(c, row, query.mode),
+        ...(journeys ? { journey: journeys.get(row.id) ?? null } : {}),
+        ...(found.points.length ? { match: found.points } : {}),
+      });
       const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
       const page = Math.max(1, query.page ?? 1);
-      const items = rows.slice((page - 1) * pageSize, page * pageSize).map((row) => {
-        const summary = toSummary(c, row, query.mode);
-        return journeys ? { ...summary, journey: journeys.get(row.id) ?? null } : summary;
-      });
+      const items = sortProjects(c, rows, query)
+        .slice((page - 1) * pageSize, page * pageSize)
+        .map(summary);
       const result: Page<ProjectSummary> = { items, total: rows.length, page, pageSize };
+      if (!rows.length && near.length) {
+        result.closest = [...near]
+          .sort((a, b) => b.found.score - a.found.score || metroOf(a) - metroOf(b))
+          .slice(0, CLOSEST)
+          .map(summary);
+      }
       return commute && !journeys ? { ...result, journeysUnavailable: true } : result;
     },
 
@@ -282,7 +278,14 @@ export function createProjectRepository(
       );
       const byName = <T extends { name: string }>(a: T, b: T) =>
         a.name.localeCompare(b.name, 'en', { numeric: true });
+      const features = featuresOf(
+        amenityNames(
+          c,
+          c.projectAmenities.filter((a) => ids.has(a.projectId)),
+        ),
+      );
       return {
+        features: (Object.keys(FEATURES) as Feature[]).filter((f) => features.has(f)),
         amenities: c.amenities
           .filter((a) => amenityIds.has(a.id))
           .map((a) => ({ id: a.id, name: a.name }))

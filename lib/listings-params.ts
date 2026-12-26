@@ -10,6 +10,7 @@ import type {
   UnitKind,
 } from '@/data/types';
 import { SEARCH_AREA } from '@/lib/config/maps';
+import { isFeature, type Feature } from '@/lib/match/features';
 import { parseMode, parseOfferMode } from '@/lib/rules';
 
 /** Raw Next searchParams, as strings. */
@@ -68,6 +69,8 @@ export interface ListingsParams {
   maxAreaSqft?: number;
   possessionYear?: number;
   amenityIds: string[];
+  /** Amenities by kind (lib/match/features), as a typed search or the popup asks for them. */
+  features: Feature[];
   reraOnly: boolean;
   withPhotos: boolean;
   maxMetroKm?: number;
@@ -103,6 +106,7 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
     maxAreaSqft: num(raw.maxArea),
     possessionYear: year && year >= 2000 && year <= 2100 ? Math.floor(year) : undefined,
     amenityIds: list(raw.amenity),
+    features: [...new Set(list(raw.has).filter(isFeature))],
     reraOnly: first(raw.rera) === '1',
     withPhotos: first(raw.photos) === '1',
     maxMetroKm: num(raw.metro),
@@ -139,6 +143,7 @@ export function toProjectQuery(
     areaMaxSqft: p.maxAreaSqft,
     possessionBy: p.possessionYear ? `${p.possessionYear}-12-31` : undefined,
     amenityIds: p.amenityIds.length ? p.amenityIds : undefined,
+    features: p.features.length ? p.features : undefined,
     reraOnly: p.reraOnly || undefined,
     withPhotos: p.withPhotos || undefined,
     maxMetroKm: p.maxMetroKm,
@@ -171,6 +176,7 @@ export function listingsHref(
     maxArea: p.maxAreaSqft ? String(p.maxAreaSqft) : undefined,
     possession: p.possessionYear ? String(p.possessionYear) : undefined,
     amenity: p.amenityIds.join(',') || undefined,
+    has: p.features.join(',') || undefined,
     rera: p.reraOnly ? '1' : undefined,
     photos: p.withPhotos ? '1' : undefined,
     metro: p.maxMetroKm ? String(p.maxMetroKm) : undefined,

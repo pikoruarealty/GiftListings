@@ -28,6 +28,8 @@ export interface DeviceSnapshot {
   /** Last verified session, so a visitor is not asked for an OTP on every action. */
   verification: VerificationToken | null;
   contact: Contact | null;
+  /** When the requirement questions were last offered or opened, so they are not pressed again. */
+  finderAskedAt: IsoDateTime | null;
 }
 
 export interface DeviceStore {
@@ -44,4 +46,5 @@ export interface DeviceStore {
   setCurrency(currency: Currency): void;
   setVerification(token: VerificationToken | null): void;
   setContact(contact: Contact | null): void;
+  noteFinderAsked(): void;
 }

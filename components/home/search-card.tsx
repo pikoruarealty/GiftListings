@@ -2,6 +2,7 @@
 
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
+import { FinderButton } from '@/components/match/finder-button';
 import { PropertySearchBar } from '@/components/search/property-search-bar';
 import { OFFER_MODE_LABEL, offerModesForMode } from '@/lib/rules';
 import type { FilterOptions, Mode, OfferMode, PopularSearch } from '@/data/types';
@@ -83,6 +84,7 @@ export function SearchCard({
             </div>
           }
         />
+        <FinderButton className="self-center" />
       </div>
     </section>
   );

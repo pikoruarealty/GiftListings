@@ -2,7 +2,8 @@
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { suggestAction } from '@/app/actions';
+import { suggestAction, understandAction } from '@/app/actions';
+import { FinderButton } from '@/components/match/finder-button';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -106,11 +107,15 @@ export function SearchScreen({
 
   const typing = query.trim().length > 0;
 
-  const go = (q: string) => {
+  const go = async (q: string) => {
     const text = q.trim();
     if (!text) return;
     store.addRecentSearch(text);
-    router.push(`/listings?q=${encodeURIComponent(text)}`);
+    try {
+      router.push(await understandAction(text));
+    } catch {
+      router.push(`/listings?q=${encodeURIComponent(text)}`);
+    }
   };
 
   return (
@@ -135,12 +140,13 @@ export function SearchScreen({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Search "2 BHK in Block 41"')}
+            placeholder={t('Try “3 BHK near metro under 1.5 Cr”')}
             enterKeyHint="search"
             autoComplete="off"
             className="min-h-[48px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
           />
         </form>
+        <FinderButton className="mt-xs -ml-md" />
       </div>
 
       {typing ? (
@@ -151,13 +157,13 @@ export function SearchScreen({
           <h2 className="text-title-sm text-on-surface-variant">{t('Results')}</h2>
           {results.length === 0 ? (
             <p className="py-md text-body-md text-on-surface-variant">
-              {t('No matches yet.')}{' '}
+              {t('No name matches.')}{' '}
               <button
                 type="button"
                 onClick={() => go(query)}
                 className="min-h-[44px] text-primary underline"
               >
-                {t('Search listings for “{text}”', { text: query.trim() })}
+                {t('Show projects for “{text}”', { text: query.trim() })}
               </button>
             </p>
           ) : (
@@ -191,19 +197,21 @@ export function SearchScreen({
         </section>
       ) : (
         <>
-          <section className="bg-surface-container-lowest px-lg pb-md">
-            <h2 className="text-title-sm text-on-surface-variant">{t('Popular searches')}</h2>
-            <ChipRow className="mt-sm lg:flex-wrap">
-              {popular.map((p) => (
-                <Chip
-                  key={p.label}
-                  onClick={() => router.push(`/listings?${new URLSearchParams(p.params)}`)}
-                >
-                  {t(p.label)}
-                </Chip>
-              ))}
-            </ChipRow>
-          </section>
+          {popular.length ? (
+            <section className="bg-surface-container-lowest px-lg pb-md">
+              <h2 className="text-title-sm text-on-surface-variant">{t('Popular searches')}</h2>
+              <ChipRow className="mt-sm lg:flex-wrap">
+                {popular.map((p) => (
+                  <Chip
+                    key={p.label}
+                    onClick={() => router.push(`/listings?${new URLSearchParams(p.params)}`)}
+                  >
+                    {t(p.label)}
+                  </Chip>
+                ))}
+              </ChipRow>
+            </section>
+          ) : null}
 
           {recentSearches.length > 0 ? (
             <section className="border-t border-outline-variant bg-surface-container-lowest px-lg py-md">

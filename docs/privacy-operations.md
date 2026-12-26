@@ -18,12 +18,13 @@ retention values the site shows.
 
 ## Who else handles it (each needs a written contract before launch)
 
-| Processor                                | What it gets                                            |
-| ---------------------------------------- | ------------------------------------------------------- |
-| Hosting and backup provider (not chosen) | Everything, encrypted at rest and in backups            |
-| Meta (WhatsApp) or 2Factor (SMS)         | Number and code                                         |
-| CRM (not connected yet)                  | Enquiries. It must honour "do not contact" and erasure  |
-| OpenStreetMap, Photon, routing servers   | Visitors' internet address (map pictures); typed places |
+| Processor                                | What it gets                                                                                                                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting and backup provider (not chosen) | Everything, encrypted at rest and in backups                                                                                                                        |
+| Meta (WhatsApp) or 2Factor (SMS)         | Number and code                                                                                                                                                     |
+| CRM (not connected yet)                  | Enquiries. It must honour "do not contact" and erasure                                                                                                              |
+| OpenStreetMap, Photon, routing servers   | Visitors' internet address (map pictures); typed places                                                                                                             |
+| OpenRouter and its model provider        | Typed searches the rules cannot read (numbers and emails removed). Only when `OPENROUTER_SEARCH_MODEL` is set; requests refuse providers that keep or train on data |
 
 ## Routine
 

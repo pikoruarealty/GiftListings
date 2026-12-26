@@ -93,6 +93,9 @@ public/placeholders/ clearly marked placeholder images
 - Gated files live in `private-files/` and never leave the server (user, 2026-12-26): a verified visitor
   reads them at `/projects/<slug>/view/<file>` as pictures of the pages, through short-lived signed
   links (`lib/files`, `lib/page-images`). No route serves the file, and there is no download button. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
+- Matching lives once, in `data/catalog/match`: filters, the typed search (`lib/match`), the popup and
+  later alerts and the assistant use it. A price on request stays in budget results, marked (user,
+  2026-12-26). The model that reads searches is off unless `OPENROUTER_SEARCH_MODEL` is set.
 - Each side counts only its own units (user, 2026-12-23): a card's price, area, unit types and rent or lease, and every filter and sort, ignore a mixed project's other side. The project page shows the whole project.
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
