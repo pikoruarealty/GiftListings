@@ -5,8 +5,8 @@
 **Now:** N3 and N4 are live (merged 2026-12-26). N5, the guide and assistant, is built on
 `feature/n5-guide-assistant`, to review.
 
-**To switch the assistant on:** pick its model (the three-model test has not been run: it was blocked by the
-permission check), set `OPENROUTER_ASSISTANT_MODEL`, and set a spending limit on the OpenRouter key.
+**To switch the assistant on:** set `OPENROUTER_ASSISTANT_MODEL=deepseek/deepseek-v4.1-flash-1214` with
+`OPENROUTER_API_KEY`, and set a spending limit on the key.
 
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
@@ -162,8 +162,11 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Limits: the site's wording bans (an answer that breaks one is withheld, as are invented money figures,
       numbers and links); phone numbers and emails removed; providers that keep or train on data refused;
       limit per visitor and a daily spend cap (in memory: a restart resets it); chats not stored.
-- [ ] Model picked by testing cheap DeepSeek, Qwen and GLM on the same questions in three languages. Not run.
-      Checked with a stand-in only, never a real model.
+- [x] Model picked by testing on the same questions in three languages (2026-12-26, sample listings,
+      $0.007): DeepSeek V4.1 Flash, about ₹0.03 an answer; GLM 5.3 Flash also worked, slower; Qwen 3.7 Flash
+      has no provider that keeps no data. Two fixes followed (refusals naming a barred word, prices per unit
+      type), not yet re-run against the real model.
+- [ ] The search fallback (`OPENROUTER_SEARCH_MODEL`) has not been tried with a real model.
 - [ ] A native reader checks the guide's Hindi and Gujarati; re-read its sources before launch.
 
 **N6. Web app:** skipped for now (user, 2026-12-26).

@@ -17,7 +17,14 @@ export function listingLine(p: ProjectDetail): string {
   const units = p.configurations.map((u) => {
     const size = formatArea(u.carpetAreaSqft, 'sqft');
     const name = u.bedrooms != null ? `${u.bedrooms} BHK` : UNIT_KIND_LABEL[u.unitKind];
-    return `${name} ${size}${u.areaIsCarpet ? ' carpet' : ''}`;
+    // Each type's own figures: the project's range would not say what a 3 BHK costs.
+    const price =
+      u.priceOnRequest || u.priceMinInr == null
+        ? ''
+        : ` for ${formatInrRange(u.priceMinInr, u.priceMaxInr)}`;
+    const rent =
+      u.rentMinInr == null ? '' : ` rent ${formatInrRange(u.rentMinInr, u.rentMaxInr)}/month`;
+    return `${name} ${size}${u.areaIsCarpet ? ' carpet' : ''}${price}${rent}`;
   });
   const offers = p.offerModes.join('/');
   const zone = regZoneTag(p.regZone, p.projectType, projectPageMode(p.projectType))?.text;
@@ -30,7 +37,7 @@ export function listingLine(p: ProjectDetail): string {
     `Block ${p.block.blockNo}, Zone ${p.block.zoneNo}`,
     zone,
     `by ${p.developer.name}`,
-    units.length ? `units: ${[...new Set(units)].slice(0, 10).join(', ')}` : null,
+    units.length ? `units: ${[...new Set(units)].slice(0, 12).join(', ')}` : null,
     offers ? `offered: ${offers}` : null,
     p.priceMinInr == null
       ? 'price on request'

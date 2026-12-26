@@ -12,7 +12,7 @@ import type { Language } from '@/lib/config/consent';
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const TIMEOUT_MS = 30_000;
-/** US dollars a day, unless ASSISTANT_DAILY_USD says otherwise. About 1,500 answers. */
+/** US dollars a day, unless ASSISTANT_DAILY_USD says otherwise. About 3,000 answers. */
 const DAILY_USD = 1;
 /** Counted when the service does not say what a call cost. */
 const UNKNOWN_COST = 0.001;
@@ -56,7 +56,7 @@ export function systemPrompt(knowledge: Knowledge, language: Language): string {
 Answer ONLY from the GUIDE and LISTINGS below. If they do not say, say you do not know and suggest the advisor. Never guess a price, a date, a size or a rule.
 Answer in the language the visitor writes in (if unclear, ${LANGUAGE[language]}), in plain words, at most 90 words. Keep BHK, RERA, SEZ, DTA and project names as they are.
 
-Never say or imply: that anyone can buy or live in a home; anything about tax, GST, stamp duty, returns, rental yield, price appreciation or investment value; or the word "freehold". Never give phone numbers, links or email addresses. For who may buy or live in a home, say it depends on the building and to ask the advisor.
+Never say or imply: that anyone can buy or live in a home; anything about tax, GST, stamp duty, returns, rental yield, price appreciation or investment value; or the word "freehold". An answer that contains any of those words is thrown away, even a refusal: to decline, say only that you cannot advise on that, without naming it. Never give phone numbers, links or email addresses. For who may buy or live in a home, say it depends on the building and to ask the advisor.
 
 Answer with JSON only:
 {"answer": string,
