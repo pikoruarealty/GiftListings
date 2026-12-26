@@ -29,8 +29,8 @@ export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-[44px] items-center rounded-md px-md text-label-lg hover:bg-surface-container-low',
-              current ? 'bg-primary-tint text-primary' : 'text-on-surface',
+              'inline-flex min-h-[44px] items-center rounded-full px-md text-label-lg hover:bg-surface-container-low',
+              current ? 'bg-primary-tint text-primary' : 'font-semibold text-on-surface-variant',
             )}
           >
             {t(item.label)}

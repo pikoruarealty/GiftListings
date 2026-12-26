@@ -17,7 +17,7 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
       slug={project.slug}
       mode={mode}
       className={cn(
-        'flex w-64 shrink-0 flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest lg:w-auto lg:flex-row lg:rounded-xl',
+        'flex w-72 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest lg:w-auto lg:flex-row',
         CARD_HOVER,
       )}
     >
@@ -28,7 +28,7 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
         sizes="(min-width: 1024px) 240px, 256px"
         className="w-full shrink-0 lg:h-auto lg:w-[240px]"
       />
-      <div className="flex flex-1 flex-col justify-between gap-xs p-md">
+      <div className="flex flex-1 flex-col justify-between gap-md p-lg">
         <div>
           <div className="mb-xs flex items-center gap-xs">
             <RegZoneBadge tag={tag} />

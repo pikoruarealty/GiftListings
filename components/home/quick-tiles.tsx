@@ -19,7 +19,7 @@ const STAGE_TILES: { stage: Stage; label: string; Icon: LucideIcon }[] = [
 export const NEAR_METRO_KM = 1;
 
 /**
- * Up to four round shortcuts under the search card. They never repeat what the card already
+ * Up to four shortcuts under the search card. They never repeat what the card already
  * does (mode, buy or lease, zone), and one with no results is left out.
  */
 export function QuickTiles({
@@ -59,19 +59,17 @@ export function QuickTiles({
   return (
     <section
       aria-label={t('Quick categories')}
-      className="bg-surface-container-lowest px-lg py-md lg:px-8 lg:py-8"
+      className="bg-surface-container-lowest px-5 pt-xl lg:px-8 lg:pt-8"
     >
-      <div className="mx-auto grid max-w-[880px] auto-cols-fr grid-flow-col gap-sm text-center">
+      <div className="mx-auto flex max-w-[1040px] flex-wrap justify-center gap-md">
         {tiles.map(({ href, label, Icon }) => (
           <Link
             key={label}
             href={href}
-            className="flex min-h-[44px] flex-col items-center gap-xs py-xs"
+            className="inline-flex min-h-[44px] items-center gap-sm rounded-full border border-outline-variant bg-surface-container-lowest py-xs pr-lg pl-md text-label-lg text-on-surface hover:border-primary/40 hover:bg-primary-tint"
           >
-            <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-tint text-primary">
-              <Icon className="size-[22px]" aria-hidden="true" />
-            </span>
-            <span className="text-label-sm text-on-surface">{t(label)}</span>
+            <Icon className="size-[18px] text-primary" aria-hidden="true" />
+            {t(label)}
           </Link>
         ))}
       </div>

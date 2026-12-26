@@ -49,7 +49,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
     <section
       aria-label={t('Featured projects')}
       aria-roledescription="carousel"
-      className="on-dark relative h-[350px] w-full overflow-hidden lg:h-[460px]"
+      className="on-dark relative h-[400px] w-full overflow-hidden lg:h-[540px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
@@ -83,10 +83,10 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-scrim/85 via-scrim/30 to-scrim/25" />
-            <div className="absolute inset-x-0 bottom-20 lg:bottom-28">
-              <div className="mx-auto flex max-w-[1280px] flex-col gap-xs px-lg text-on-primary lg:px-8">
+            <div className="absolute inset-x-0 bottom-24 lg:bottom-32">
+              <div className="mx-auto flex max-w-[1280px] flex-col gap-sm px-5 text-on-primary lg:px-8">
                 <div className="flex items-center gap-sm">
-                  <span className="truncate text-title-lg lg:text-[32px] lg:leading-[40px] lg:font-bold">
+                  <span className="truncate text-title-lg lg:text-[40px] lg:leading-[48px] lg:font-bold lg:tracking-tight">
                     {s.name}
                   </span>
                   {s.hasRera ? (
@@ -106,7 +106,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
       </div>
 
       {slides.length > 1 ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-20 lg:bottom-28">
+        <div className="pointer-events-none absolute inset-x-0 bottom-24 lg:bottom-32">
           <div className="mx-auto flex max-w-[1280px] justify-end px-lg lg:px-8">
             <div className="pointer-events-auto -mb-[18px] flex items-center">
               {slides.map((s, i) => (

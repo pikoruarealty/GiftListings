@@ -214,7 +214,7 @@ export async function SiteFooter() {
   return (
     <footer className={`mt-auto bg-surface-container-low ${RULE}`}>
       <div className="border-b border-outline-variant bg-primary-tint">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-sm px-lg py-md lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-md px-5 py-xl lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <p className="flex flex-wrap items-baseline justify-between gap-md">
             <span className={HEADING}>{t('Talk to an advisor')}</span>
             <span className="text-body-md text-on-surface-variant">{CONTACT.phoneDisplay}</span>
@@ -241,7 +241,7 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-lg py-lg lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-xl px-5 py-2xl lg:gap-2xl lg:px-8 lg:py-14">
         {/* Phones: accordions. */}
         <div className="divide-y divide-outline-variant border-b border-outline-variant lg:hidden">
           {columns.map((c, i) => (

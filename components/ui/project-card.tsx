@@ -81,7 +81,7 @@ export function ProjectCard({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-xs p-md">
+      <div className="flex min-w-0 flex-1 flex-col gap-sm p-lg">
         <h3 className="text-title-lg text-on-surface">
           <ProjectLink
             slug={project.slug}

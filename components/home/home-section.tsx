@@ -32,10 +32,10 @@ export function HomeSection({
         ? 'bg-warm-band'
         : 'bg-surface-container-lowest';
   return (
-    <section className={cn(bg, 'py-lg lg:py-12')}>
+    <section className={cn(bg, 'py-2xl lg:py-16')}>
       <div className="mx-auto max-w-[1280px]">
-        <div className="mb-md flex items-center justify-between px-lg lg:mb-6 lg:px-8">
-          <h2 className="text-headline-md text-on-surface lg:text-[26px] lg:leading-[32px]">
+        <div className="mb-lg flex items-center justify-between gap-md px-5 lg:mb-8 lg:px-8">
+          <h2 className="text-headline-md text-on-surface lg:text-[28px] lg:leading-[36px]">
             {title}
           </h2>
           {badge}
@@ -52,7 +52,7 @@ export function HomeSection({
             </Link>
           ) : null}
         </div>
-        <div className={cn(padContent && 'px-lg lg:px-8')}>{children}</div>
+        <div className={cn(padContent && 'px-5 lg:px-8')}>{children}</div>
       </div>
     </section>
   );
@@ -69,7 +69,7 @@ export function ScrollRow({
   return (
     <div
       className={cn(
-        'relative no-scrollbar flex items-stretch gap-md overflow-x-auto px-lg lg:grid lg:gap-6 lg:overflow-visible lg:px-8',
+        'relative no-scrollbar flex items-stretch gap-lg overflow-x-auto px-5 py-xs lg:grid lg:gap-6 lg:overflow-visible lg:px-8',
         className,
       )}
     >

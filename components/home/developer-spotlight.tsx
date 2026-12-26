@@ -37,7 +37,7 @@ export function DeveloperSpotlight({
       <div
         role="radiogroup"
         aria-label={t('Developer')}
-        className="relative no-scrollbar flex items-stretch gap-sm overflow-x-auto pb-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
+        className="relative no-scrollbar flex items-stretch gap-md overflow-x-auto py-xs lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
       >
         {developers.map((d) => {
           const on = d.id === active.id;
@@ -49,10 +49,10 @@ export function DeveloperSpotlight({
               aria-checked={on}
               onClick={() => setActiveId(d.id)}
               className={cn(
-                'relative flex w-48 shrink-0 flex-col gap-xs rounded-lg bg-surface-container-lowest p-md text-left lg:w-auto lg:p-5',
+                'relative flex w-52 shrink-0 flex-col gap-sm rounded-lg border bg-surface-container-lowest p-lg text-left shadow-card lg:w-auto lg:p-6',
                 on
-                  ? 'border-2 border-primary'
-                  : 'border border-outline-variant hover:border-primary/50',
+                  ? 'border-primary ring-1 ring-primary'
+                  : 'border-outline-variant hover:border-primary/40',
               )}
             >
               <span
@@ -74,7 +74,7 @@ export function DeveloperSpotlight({
         })}
       </div>
 
-      <div className="relative mt-sm rounded-lg border border-outline-variant bg-surface-container-low p-md lg:p-6">
+      <div className="relative mt-lg border-t border-outline-variant pt-sm">
         <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-6">
           {active.projects.map((p, i) => (
             <ProjectLink

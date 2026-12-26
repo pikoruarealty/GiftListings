@@ -13,7 +13,7 @@ export async function DesktopHeader() {
   return (
     <header className="sticky top-0 z-40 hidden border-b border-outline-variant bg-surface-container-lowest lg:block">
       {/* Equal side columns keep the links in the true centre of the bar. */}
-      <div className="mx-auto grid h-[68px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-lg px-8">
+      <div className="mx-auto grid h-[72px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-lg px-8">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-sm justify-self-start text-title-md text-primary"

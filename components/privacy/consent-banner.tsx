@@ -35,12 +35,12 @@ export function ConsentBanner({
     <section
       aria-label={t('Cookies and storage')}
       className={cn(
-        'fixed inset-x-0 z-50 border-t border-outline-variant bg-surface-container-lowest shadow-lg',
+        'fixed inset-x-0 z-50 border-t border-outline-variant bg-surface-container-lowest shadow-raised lg:right-auto lg:left-6 lg:mb-6 lg:max-w-[26rem] lg:rounded-xl lg:border',
         lift(path),
       )}
     >
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-sm px-lg py-md lg:flex-row lg:items-center lg:gap-xl lg:px-8">
-        <p className="min-w-0 flex-1 text-body-sm text-on-surface">
+      <div className="mx-auto flex w-full flex-col gap-md px-lg py-md lg:p-lg">
+        <p className="text-body-sm text-on-surface">
           {t(
             'This site keeps what you save on your device. May it also note which advert or website brought you here?',
           )}{' '}
@@ -48,7 +48,7 @@ export function ConsentBanner({
             {t('Cookie policy')}
           </Link>
         </p>
-        <div className="grid grid-cols-3 gap-sm lg:flex">
+        <div className="grid grid-cols-3 gap-sm">
           <Button variant="secondary" className="px-sm" onClick={() => onAnswer(true)}>
             <Check className="size-4" aria-hidden="true" />
             {t('Accept')}

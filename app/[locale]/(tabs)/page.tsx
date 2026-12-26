@@ -19,7 +19,6 @@ import { Badge } from '@/components/ui/badge';
 import { EventCard } from '@/components/ui/event-card';
 import { FALLBACK_IMAGE } from '@/components/ui/project-image';
 import { ProjectRow } from '@/components/ui/project-row';
-import { SectionDivider } from '@/components/ui/section-divider';
 import { monogram } from '@/lib/placeholders';
 import { blockZoneTag } from '@/lib/blocks';
 import { todayInIndia } from '@/lib/dates';
@@ -118,7 +117,6 @@ export default async function HomePage({
         popular={popular}
       />
       <QuickTiles mode={mode} stages={options.stages} nearMetro={metro.total > 0} />
-      <SectionDivider />
 
       {launches.length ? (
         <>
@@ -129,7 +127,6 @@ export default async function HomePage({
               ))}
             </ScrollRow>
           </HomeSection>
-          <SectionDivider />
         </>
       ) : null}
 
@@ -145,7 +142,6 @@ export default async function HomePage({
           ))}
         </ScrollRow>
       </HomeSection>
-      <SectionDivider />
 
       <HomeSection title={t('Commercial towers')} href="/listings?mode=commercial">
         <ScrollRow className="lg:grid-cols-2">
@@ -154,7 +150,6 @@ export default async function HomePage({
           ))}
         </ScrollRow>
       </HomeSection>
-      <SectionDivider />
 
       {ready.items.length ? (
         <>
@@ -170,7 +165,6 @@ export default async function HomePage({
               ))}
             </div>
           </HomeSection>
-          <SectionDivider />
         </>
       ) : null}
 
@@ -183,7 +177,6 @@ export default async function HomePage({
               ))}
             </div>
           </HomeSection>
-          <SectionDivider />
         </>
       ) : null}
 

@@ -24,7 +24,7 @@ export function SectionBand({
     <section className={cn(tones[tone], className)} {...props}>
       <div
         className={cn(
-          'mx-auto flex w-full max-w-[1280px] flex-col gap-md px-lg py-xl lg:px-8 lg:py-10',
+          'mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-5 py-2xl lg:px-8 lg:py-14',
           innerClassName,
         )}
       >

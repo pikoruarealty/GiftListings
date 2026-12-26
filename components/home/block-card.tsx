@@ -24,7 +24,7 @@ export function BlockCard({
   return (
     <article
       className={cn(
-        'relative flex w-44 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest lg:w-auto',
+        'relative flex w-64 shrink-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest lg:w-auto',
         CARD_HOVER,
       )}
     >
@@ -37,9 +37,9 @@ export function BlockCard({
         }}
         alt={`${block.name} placeholder`}
         ratio="3 / 2"
-        sizes="(min-width: 1024px) 400px, 176px"
+        sizes="(min-width: 1024px) 400px, 256px"
       />
-      <div className="flex flex-1 flex-col gap-sm p-md">
+      <div className="flex flex-1 flex-col gap-sm p-lg">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-xs">
             <h3 className="text-title-lg text-on-surface">

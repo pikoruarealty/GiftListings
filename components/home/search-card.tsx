@@ -36,10 +36,10 @@ export function SearchCard({
       scroll={false}
       aria-current={mode === value ? 'page' : undefined}
       className={cn(
-        'flex min-h-[44px] items-center justify-center border-b-2 text-label-lg',
+        'flex min-h-[44px] items-center justify-center rounded-[8px] px-xl text-label-lg',
         mode === value
-          ? 'border-primary text-primary'
-          : 'border-transparent text-on-surface-variant',
+          ? 'bg-surface-container-lowest text-primary shadow-card'
+          : 'text-on-surface-variant hover:text-on-surface',
       )}
     >
       {t(label)}
@@ -47,11 +47,11 @@ export function SearchCard({
   );
 
   return (
-    <section className="relative z-20 -mt-16 px-lg pb-md lg:-mt-20 lg:px-8">
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md lg:rounded-xl lg:p-6 lg:shadow-sm">
+    <section className="relative z-20 -mt-16 px-lg lg:-mt-20 lg:px-8">
+      <div className="mx-auto flex max-w-[1040px] flex-col gap-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-lg shadow-raised lg:p-6">
         <nav
           aria-label={t('Property type')}
-          className="grid grid-cols-2 border-b border-outline-variant"
+          className="grid grid-cols-2 gap-xs rounded-md bg-surface-container-low p-xs lg:self-center"
         >
           {tab('residential', 'Residential')}
           {tab('commercial', 'Commercial')}
