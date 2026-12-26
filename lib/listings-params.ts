@@ -77,6 +77,8 @@ export interface ListingsParams {
   commute?: CommuteQuery;
   sort: SortKey;
   page: number;
+  /** The typed search these filters came from, to show in the search box. Filters nothing. */
+  asked?: string;
 }
 
 export function parseListingsParams(raw: RawParams): ListingsParams {
@@ -117,6 +119,7 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
           maxMinutes,
         }
       : undefined,
+    asked: first(raw.asked)?.trim().slice(0, 200) || undefined,
     sort: SORTS.includes(sort) ? sort : 'relevance',
     page: Math.max(1, Math.floor(num(raw.page) ?? 1)),
   };
@@ -185,6 +188,7 @@ export function listingsHref(
     commuteBy: p.commute && p.commute.travelMode !== 'drive' ? p.commute.travelMode : undefined,
     commuteMax: p.commute?.maxMinutes ? String(p.commute.maxMinutes) : undefined,
     sort: p.sort === 'relevance' ? undefined : p.sort,
+    asked: p.asked,
   };
   const merged: Record<string, string | undefined> = { ...base, ...patch };
   for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);

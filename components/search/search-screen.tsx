@@ -4,10 +4,11 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { suggestAction, understandAction } from '@/app/actions';
 import { FinderButton } from '@/components/match/finder-button';
+import { SearchBox } from '@/components/search/search-box';
 import { useDevice } from '@/components/providers/device-provider';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { ProjectLink } from '@/components/ui/project-link';
-import { Building2, History, Search, User2, ArrowUpLeft, Map, X } from 'lucide-react';
+import { Building2, History, User2, ArrowUpLeft, Map, X } from 'lucide-react';
 import type { PopularSearch, SearchSuggestion } from '@/data/types';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
@@ -122,30 +123,12 @@ export function SearchScreen({
     // Holds the same content line as the header and footer on desktop.
     <div className="mx-auto w-full max-w-[1280px] lg:px-4 lg:py-lg">
       <div className="bg-surface-container-lowest px-lg py-md">
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go(query);
-          }}
-          className="flex items-center gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest px-md focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
-        >
-          <Search className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-          <label htmlFor="search-input" className="sr-only">
-            {t('Search projects, developers and blocks')}
-          </label>
-          <input
-            id="search-input"
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Try “3 BHK near metro under 1.5 Cr”')}
-            enterKeyHint="search"
-            autoComplete="off"
-            className="min-h-[48px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
-          />
-        </form>
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          onSubmit={() => go(query)}
+          inputRef={inputRef}
+        />
         <FinderButton className="mt-xs -ml-md" />
       </div>
 

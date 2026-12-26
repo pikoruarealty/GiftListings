@@ -10,6 +10,7 @@ export default function Loading() {
       aria-busy="true"
       aria-label={t('Loading projects')}
     >
+      <Skeleton className="mb-md h-[50px] w-full" />
       <div className="flex items-center justify-between border-b border-outline-variant pb-sm">
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-11 w-56" />

@@ -65,10 +65,9 @@ function merge(base: ListingsParams, found: Understood): ListingsParams {
 }
 
 const href = (p: ListingsParams, asked?: string, unused: string[] = []) => {
-  const url = listingsHref(p);
-  if (!asked) return url;
-  const note = new URLSearchParams({ asked });
-  if (unused.length) note.set('unused', unused.join(', '));
+  const url = listingsHref({ ...p, asked });
+  if (!unused.length) return url;
+  const note = new URLSearchParams({ unused: unused.join(', ') });
   return `${url}${url.includes('?') ? '&' : '?'}${note}`;
 };
 

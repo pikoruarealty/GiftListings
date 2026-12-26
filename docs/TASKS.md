@@ -123,6 +123,8 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Requirement popup: a small card after 60 seconds or 3 projects viewed, never over the cookie banner
       or a form, not again for 30 days; also a "Help me choose" button. Three short steps, then filtered
       listings.
+- [x] "give an option to edit the search query on that page, whether if results found or not, so keep that
+      search bar on top" (user, 2026-12-26).
 - [ ] "Get alerts for these" at the end of the popup: comes with N4, when alerts exist.
 - [ ] From the user: a model name in `OPENROUTER_SEARCH_MODEL` switches the fallback on. It has only been
       tested against a stand-in, never a real model (a few paid calls, under ₹1).
@@ -568,6 +570,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - The search box reads sentences in English, Hindi and Gujarati, and shows what it understood as filters.
 - Results say what fits and what differs; when nothing matches, the closest projects are shown.
 - "Help me choose" asks three questions, and offers itself once a month.
+- The results page has the search at the top, filled with what was typed, to change and search again.
 
 ### 2026-12-25
 

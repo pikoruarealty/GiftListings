@@ -1094,7 +1094,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Updated {count}y ago', '{count} साल पहले अपडेट', '{count} વર્ષ પહેલાં અપડેટ'],
 
   // Search, matching and the three questions
-  ['You searched “{text}”.', 'आपने खोजा: “{text}”', 'તમે શોધ્યું: “{text}”'],
   ['Not used: {words}.', 'इन शब्दों का उपयोग नहीं हुआ: {words}', 'આ શબ્દો વપરાયા નથી: {words}'],
   ['No exact match', 'पूरी तरह मेल खाता कुछ नहीं', 'પૂરેપૂરું મળતું કંઈ નથી'],
   [

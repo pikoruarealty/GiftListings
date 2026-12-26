@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { listingsHref, parseListingsParams } from '@/lib/listings-params';
 import { parseSentence, type Vocabulary } from './parse';
 import { understand, type Readers } from './understand';
 
@@ -19,6 +20,12 @@ describe('a typed search', () => {
       has: 'pool',
       asked: '3 bhk near metro with pool',
     });
+  });
+
+  it('keeps the sentence through sorting and paging', async () => {
+    const url = await understand('3 bhk near metro', '', readers);
+    const kept = listingsHref(parseListingsParams(query(url)), { sort: 'newest' });
+    expect(query(kept)).toMatchObject({ asked: '3 bhk near metro', sort: 'newest' });
   });
 
   it('switches side, dropping what only meant something on the other', async () => {

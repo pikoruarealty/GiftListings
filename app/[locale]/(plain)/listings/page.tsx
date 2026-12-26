@@ -14,6 +14,7 @@ import { CurrencySelect } from '@/components/ui/currency-select';
 import { RateNote } from '@/components/ui/money';
 import { FiltersButton } from '@/components/listings/filters-button';
 import { ListingCard } from '@/components/listings/listing-card';
+import { ListingSearch } from '@/components/listings/listing-search';
 import { SortSelect } from '@/components/listings/sort-select';
 import { FinderButton } from '@/components/match/finder-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
@@ -56,8 +57,8 @@ const shown = (value: RawParams[string]) => (typeof value === 'string' ? value.s
 export default async function ListingsPage({ searchParams }: Props) {
   const raw = await searchParams;
   const p = parseListingsParams(raw);
-  // Set when a typed search was turned into filters: the sentence, and what could not be used.
-  const [asked, unused] = [shown(raw.asked), shown(raw.unused)];
+  // Set when words in a typed search could not be used.
+  const unused = shown(raw.unused);
   const projects = getProjectRepository();
   const [options, destinations, blocks, developer] = await Promise.all([
     projects.listFilterOptions(p.mode),
@@ -120,18 +121,17 @@ export default async function ListingsPage({ searchParams }: Props) {
         </h1>
 
         <div className="lg:mt-md">
+          {/* A new key per search refills the box. */}
+          <ListingSearch key={p.asked ?? p.q ?? ''} initial={p.asked ?? p.q ?? ''} mode={p.mode} />
+        </div>
+
+        <div className="mt-sm">
           <ModeChips mode={p.mode} hrefFor={modeHref} />
         </div>
 
-        {asked ? (
-          <p className="mt-sm text-body-md text-on-surface">
-            {t('You searched “{text}”.', { text: asked })}
-            {unused ? (
-              <span className="text-on-surface-variant">
-                {' '}
-                {t('Not used: {words}.', { words: unused })}
-              </span>
-            ) : null}
+        {unused ? (
+          <p className="mt-sm text-body-sm text-on-surface-variant">
+            {t('Not used: {words}.', { words: unused })}
           </p>
         ) : null}
 
