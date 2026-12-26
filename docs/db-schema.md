@@ -46,6 +46,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - CRM (2026-12-26): both lead tables keep `status` as the CRM reports it, with `crm_error`,
   `crm_status_at` and `crm_advisor` (jsonb); `customer.crm_opt_out_at`; `privacy_request.crm_request_id`,
   `crm_sent_at`, `crm_outcome` (erased, rejected); `crm_event` (ids of reports already applied).
+  `site_visit.crm_change` (jsonb `{at, scheduledAt?, cancel?}`): a visitor's new time or cancellation
+  not yet passed to the CRM; while set, the CRM's older status does not overwrite the row. Call and
+  WhatsApp taps, visit times and advisors are not stored.
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and

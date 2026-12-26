@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { CalendarDays } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/button';
@@ -16,29 +16,40 @@ const SiteVisitSheet = dynamic(() => import('./site-visit-sheet'), { ssr: false 
 
 type Open = (configurationId?: string) => void;
 
-const LeadContext = createContext<Open | null>(null);
+const LeadContext = createContext<{ open: Open; crmSlots: string[] | null } | null>(null);
+
+function useLead() {
+  const lead = useContext(LeadContext);
+  if (!lead) throw new Error('LeadButton must be used inside <LeadProvider>');
+  return lead;
+}
 
 /** Owns the project page's visit form, so any button on the page can open it. */
 export function LeadProvider({
   project,
   units,
+  crmSlots,
   children,
 }: {
   project: LeadProject;
   units: LeadUnit[];
+  /** The CRM's visit times; null when our own hours apply. */
+  crmSlots: string[] | null;
   children: React.ReactNode;
 }) {
   const [visit, setVisit] = useState<{ unitId?: string } | null>(null);
   const open = useCallback<Open>((unitId) => setVisit({ unitId }), []);
+  const value = useMemo(() => ({ open, crmSlots }), [open, crmSlots]);
 
   return (
-    <LeadContext.Provider value={open}>
+    <LeadContext.Provider value={value}>
       {children}
       {visit ? (
         <SiteVisitSheet
           project={project}
           units={units}
           initialUnitId={visit.unitId}
+          crmSlots={crmSlots}
           onClose={() => setVisit(null)}
         />
       ) : null}
@@ -51,8 +62,7 @@ export function LeadButton({
   configurationId,
   ...props
 }: Omit<ButtonProps, 'onClick'> & { configurationId?: string }) {
-  const open = useContext(LeadContext);
-  if (!open) throw new Error('LeadButton must be used inside <LeadProvider>');
+  const { open } = useLead();
   return <Button onClick={() => open(configurationId)} {...props} />;
 }
 
@@ -70,7 +80,8 @@ export function VisitButton({
 }) {
   const t = useT();
   const now = useNow();
-  const slot = now ? earliestVisitText(now) : null;
+  const { crmSlots } = useLead();
+  const slot = now ? earliestVisitText(now, crmSlots) : null;
   // "today at 1:00 pm" read in the visitor's language.
   const earliest = slot
     ? localWords(

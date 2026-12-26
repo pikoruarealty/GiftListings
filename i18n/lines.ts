@@ -1311,4 +1311,20 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['What does carpet area mean?', 'कारपेट एरिया का क्या मतलब है?', 'કાર્પેટ એરિયા એટલે શું?'],
   ['Show me 2 BHK homes near the metro', 'मेट्रो के पास 2 BHK घर दिखाएँ', 'મેટ્રો પાસે 2 BHK ઘર બતાવો'],
+  ['Change time', 'समय बदलें', 'સમય બદલો'],
+  ['Cancel visit', 'विज़िट रद्द करें', 'વિઝિટ રદ કરો'],
+  ['Change visit time', 'विज़िट का समय बदलें', 'વિઝિટનો સમય બદલો'],
+  ['Cancel this site visit?', 'क्या यह साइट विज़िट रद्द करें?', 'શું આ સાઇટ વિઝિટ રદ કરવી છે?'],
+  [
+    'Our advisor will confirm the new time.',
+    'हमारे सलाहकार नए समय की पुष्टि करेंगे।',
+    'અમારા સલાહકાર નવા સમયની પુષ્ટિ કરશે.',
+  ],
+  ['Save new time', 'नया समय सहेजें', 'નવો સમય સાચવો'],
+  [
+    'This visit can no longer be changed. Please call us.',
+    'यह विज़िट अब बदली नहीं जा सकती। कृपया हमें कॉल करें।',
+    'આ વિઝિટ હવે બદલી શકાતી નથી. કૃપા કરીને અમને કૉલ કરો.',
+  ],
+  ['Cancelled', 'रद्द', 'રદ'],
 ];

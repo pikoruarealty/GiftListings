@@ -1,7 +1,9 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import { contactClick } from './click';
 import { crmConfig, crmRequest, type CrmError } from './client';
 import { leadPayload, type LeadToSend } from './payload';
+import { advisorFor, advisorsFrom, slotsFrom } from './reads';
 import { crmSignatureIsValid } from './webhook';
 
 const live = {
@@ -113,5 +115,40 @@ describe('a report from the CRM', () => {
     expect(crmSignatureIsValid(stamp, sign(stamp), body, 's', now + 301_000)).toBe(false);
     expect(crmSignatureIsValid(stamp, 'sha256=zz', body, 's', now)).toBe(false);
     expect(crmSignatureIsValid(stamp, sign(stamp), body, undefined, now)).toBe(false);
+  });
+});
+
+describe('what the CRM’s reads answer', () => {
+  it('takes active advisors with a number, and the one for the project', () => {
+    const rows = advisorsFrom([
+      { id: '1', name: 'All', phone: '+919000000001', projectSlugs: [], active: true },
+      { id: '2', name: 'Regalia', phone: '+919000000002', projectSlugs: ['regalia'], active: true },
+      { id: '3', name: 'Gone', phone: null, projectSlugs: ['regalia'], active: false },
+    ]);
+    expect(rows).toHaveLength(2);
+    expect(advisorFor(rows, 'regalia')?.name).toBe('Regalia');
+    expect(advisorFor(rows, 'other')).toMatchObject({ name: 'All', whatsappE164: '+919000000001' });
+    expect(advisorsFrom({ error: 'x' })).toEqual([]);
+    expect(slotsFrom({ slots: ['a', 1] })).toEqual(['a']);
+    expect(slotsFrom(null)).toEqual([]);
+  });
+
+  it('sends nothing personal with a tap', () => {
+    expect(
+      contactClick({
+        channel: 'call',
+        projectSlug: 'regalia',
+        pageUrl: 'https://x.test/projects/regalia?phone=1#units',
+        attribution: { utmSource: 'x', landingUrl: 'https://x.test/?a=1', phone: '1' },
+        phone: '+919876543210',
+      }),
+    ).toEqual({
+      channel: 'call',
+      projectSlug: 'regalia',
+      pageUrl: 'https://x.test/projects/regalia',
+      attribution: { utmSource: 'x' },
+    });
+    expect(contactClick({ channel: 'email' })).toBeNull();
+    expect(contactClick(null)).toBeNull();
   });
 });

@@ -140,7 +140,12 @@ Enquiries and visits go to PIKORUA's CRM; their statuses come back to the Enquir
 */5 * * * * cd ~/giftcitydekho && docker compose -f compose.prod.yml run --rm -T app bun run crm:sync >> crm.log 2>&1
 ```
 
-A new lead is also sent the moment it arrives.
+A new lead is also sent the moment it arrives, as is a visit the visitor moves or cancels.
+
+With the same three values the site also reads visit times and project advisors from the CRM, and
+reports Call and WhatsApp taps. Set these up in the CRM: visiting hours, holidays and notice period (with
+no times it offers our own hours, `lib/config/visits.ts`), and the advisors to show (with none,
+`lib/config/site.ts`).
 
 ## Alerts
 

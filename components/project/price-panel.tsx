@@ -4,14 +4,15 @@ import { AreaRange, Rate } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { MoneyRange, RateNote } from '@/components/ui/money';
-import { ADVISOR, CONTACT } from '@/lib/config/site';
+import { CONTACT } from '@/lib/config/site';
 import { PRICE_ON_REQUEST, formatDate, formatDistanceKm } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
+import { formatPhone } from '@/lib/phone';
 import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
 import { HOME_ELIGIBILITY, HOME_TENURE } from '@/lib/config/gift-city';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
-import type { MonthlyOffer, ProjectDetail } from '@/data/types';
+import type { Advisor, MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
 import { useT } from '@/i18n/t';
@@ -175,8 +176,18 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
   );
 }
 
-export function SideCard({ project, message }: { project: ProjectDetail; message: string }) {
+export function SideCard({
+  project,
+  message,
+  advisor,
+}: {
+  project: ProjectDetail;
+  message: string;
+  advisor: Advisor;
+}) {
   const t = useT();
+  const phone =
+    advisor.phoneE164 === CONTACT.phoneE164 ? CONTACT.phoneDisplay : formatPhone(advisor.phoneE164);
   return (
     <aside
       aria-label={t('Contact and enquiry')}
@@ -184,12 +195,12 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
     >
       <div className="flex items-center gap-md rounded-md border border-outline-variant bg-primary-tint p-md">
         <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-title-sm text-on-primary">
-          {monogram(ADVISOR.name)}
+          {monogram(advisor.name)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-title-sm text-on-surface">{ADVISOR.name}</p>
+          <p className="truncate text-title-sm text-on-surface">{advisor.name}</p>
           <p className="text-label-md text-on-surface-variant">
-            {t('Project advisor')} · {CONTACT.phoneDisplay}
+            {t('Project advisor')} · {phone}
           </p>
         </div>
       </div>
@@ -197,24 +208,25 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
       <div className="flex flex-col gap-sm">
         <CallLink
           label="Call now"
-          accessibleName={`${t('Call now')} ${CONTACT.phoneDisplay}`}
+          accessibleName={`${t('Call now')} ${phone}`}
+          to={advisor}
           variant="primary"
           className="min-h-[52px] w-full"
         />
         <VisitButton />
         {project.hasBrochure ? <BrochureButton project={project} /> : null}
-        <WhatsAppLink message={message} label="Chat with us" />
+        <WhatsAppLink message={message} label="Chat with us" to={advisor} />
       </div>
     </aside>
   );
 }
 
 /** Phone bottom bar. Sticks while the page content is on screen, then scrolls away. */
-export function ActionBar({ message }: { message: string }) {
+export function ActionBar({ message, advisor }: { message: string; advisor: Advisor }) {
   const t = useT();
   return (
     <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-md py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
-      <WhatsAppLink message={message} />
+      <WhatsAppLink message={message} to={advisor} />
       <VisitButton compact className="flex-1" />
       {/* Shorter on 320px phones, to leave room for the visit time. */}
       <CallLink
@@ -226,6 +238,7 @@ export function ActionBar({ message }: { message: string }) {
         }
         variant="primary"
         className="min-h-[52px] px-md"
+        to={advisor}
       />
     </div>
   );

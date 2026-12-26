@@ -30,6 +30,8 @@ function fakeStore(patch: Partial<Record<keyof CrmStore, unknown>> = {}) {
     pendingLeads: vi.fn(async () => [lead('a'), lead('b', 'site_visit')]),
     markSent: vi.fn(async () => {}),
     markRefused: vi.fn(async () => {}),
+    visitChanges: vi.fn(async () => []),
+    visitChangeDone: vi.fn(async () => {}),
     optOutsToSend: vi.fn(async () => []),
     optOutSent: vi.fn(async () => {}),
     erasuresToSend: vi.fn(async () => []),
@@ -82,6 +84,50 @@ describe('sending to the CRM', () => {
     });
     expect(call).toHaveBeenCalledTimes(1);
     expect(down.markRefused).not.toHaveBeenCalled();
+  });
+
+  it('passes on a moved or cancelled visit', async () => {
+    const store = fakeStore({
+      pendingLeads: vi.fn(async () => []),
+      visitChanges: vi.fn(async () => [
+        { id: 'a', crmId: 'crm-a', change: { at: 't1', cancel: true } },
+        { id: 'b', crmId: 'crm-b', change: { at: 't2', scheduledAt: '2027-01-10T11:00:00+05:30' } },
+      ]),
+    });
+    const call = vi.fn(async (r: CrmRequest) => ({
+      status: r.path.endsWith('crm-a') ? 'cancelled' : 'requested',
+    }));
+    expect(await runCrmSync({ store, call })).toMatchObject({ changes: 2 });
+    expect(call.mock.calls.map(([r]) => [r.method, r.path, r.body])).toEqual([
+      ['PATCH', '/site-visits/crm-a', { status: 'cancelled' }],
+      ['PATCH', '/site-visits/crm-b', { scheduledAt: '2027-01-10T11:00:00+05:30' }],
+    ]);
+  });
+
+  it('takes the CRM’s word when it will not take the change', async () => {
+    const store = fakeStore({
+      pendingLeads: vi.fn(async () => []),
+      visitChanges: vi.fn(async () => [
+        { id: 'a', crmId: 'crm-a', change: { at: 't1', cancel: true } },
+      ]),
+    });
+    const call = vi.fn(async (r: CrmRequest) => {
+      if (r.method === 'PATCH') throw new CrmError('refused', '409 conflict', 409);
+      return { status: 'completed' };
+    });
+    await runCrmSync({ store, call });
+    expect(store.visitChangeDone).toHaveBeenCalledWith(
+      'a',
+      't1',
+      { refused: '409 conflict' },
+      expect.any(Date),
+    );
+    expect(store.applyState).toHaveBeenCalledWith(
+      'site_visit',
+      'a',
+      expect.objectContaining({ status: 'completed' }),
+      expect.any(Date),
+    );
   });
 
   it('passes on opt-outs and deletion requests', async () => {

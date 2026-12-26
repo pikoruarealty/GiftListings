@@ -16,18 +16,19 @@ if (!deps) {
   const reply = await deps.call({ method: 'GET', path: '/health' });
   console.log(`CRM answers: ${reply.status} (${reply.environment}).`);
 } else if (process.argv.includes('--dry-run')) {
-  const [leads, optOuts, erasures] = await Promise.all([
+  const [leads, changes, optOuts, erasures] = await Promise.all([
     deps.store.pendingLeads(1000),
+    deps.store.visitChanges(1000),
     deps.store.optOutsToSend(1000),
     deps.store.erasuresToSend(1000),
   ]);
   console.log(
-    `Waiting: ${leads.length} leads and visits, ${optOuts.length} opt-outs, ${erasures.length} deletion requests.`,
+    `Waiting: ${leads.length} leads and visits, ${changes.length} visit changes, ${optOuts.length} opt-outs, ${erasures.length} deletion requests.`,
   );
 } else {
   const r = await runCrmSync(deps);
   console.log(
-    `Sent ${r.sent}, refused ${r.refused}, opt-outs ${r.optOuts}, deletion requests ${r.erasures}, checked ${r.checked}${r.stopped ? `. Stopped: ${r.stopped}` : '.'}`,
+    `Sent ${r.sent}, refused ${r.refused}, visit changes ${r.changes}, opt-outs ${r.optOuts}, deletion requests ${r.erasures}, checked ${r.checked}${r.stopped ? `. Stopped: ${r.stopped}` : '.'}`,
   );
   if (r.stopped) process.exitCode = 1;
 }

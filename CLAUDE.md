@@ -114,6 +114,12 @@ public/placeholders/ clearly marked placeholder images
 - Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).
 - A lead in the CRM shows the CRM's status and cannot be changed here (`data/crm/sync`). Outside the live
   site only the sandbox address is accepted. Never log a payload.
+- A visitor moves or cancels their own visit in "My enquiries"; it is stored, then passed on, and if the
+  CRM refuses, the CRM's record wins.
+- Visit times and the project page's advisor (name and numbers) come from the CRM (`data/crm/reads`); our
+  own hours and `lib/config/site.ts` when it has none. Everywhere else calls go to the main number.
+- A Call or WhatsApp tap is reported with no personal data (`components/layout/contact-clicks`). A link on
+  a card names its project (`project` on `CallLink`).
 
 **Guide and assistant** (user, 2026-12-26)
 

@@ -1,7 +1,13 @@
 // MOCK-DATA: the visitor's own list is kept in the browser, and nothing sends a lead to anyone.
 // Replace before launch.
 import type { LeadService } from '../repositories/lead-service';
-import type { EnquiryInput, EnquiryRecord, SiteVisitInput, VerificationToken } from '../types';
+import type {
+  EnquiryInput,
+  EnquiryRecord,
+  SiteVisitInput,
+  VerificationToken,
+  VisitChange,
+} from '../types';
 import { isValidMockToken, UnverifiedError } from './token';
 
 const KEY = 'giftcitydekho_mock_enquiries_v1';
@@ -52,6 +58,7 @@ export interface LeadSink {
   list?(token: VerificationToken): Promise<EnquiryRecord[] | null>;
   enquiry(input: EnquiryInput): Promise<Saved | null>;
   siteVisit(input: SiteVisitInput): Promise<Saved | null>;
+  change?(token: VerificationToken, id: string, change: VisitChange): Promise<boolean | null>;
 }
 
 /**
@@ -103,6 +110,21 @@ export const createMockLeadService = (
       createdAt: new Date().toISOString(),
     });
     return { id, reference: ref };
+  },
+
+  async changeSiteVisit(token, id, change) {
+    if (!accepts(token)) throw new UnverifiedError();
+    if ((await sink?.change?.(token, id, change)) === false) return false;
+    const store = read();
+    store[token.phoneE164] = (store[token.phoneE164] ?? []).map((r) =>
+      r.id !== id
+        ? r
+        : 'cancel' in change
+          ? { ...r, status: 'cancelled' as const }
+          : { ...r, status: 'requested' as const, scheduledAt: change.scheduledAt },
+    );
+    write(store);
+    return true;
   },
 
   async listEnquiriesByPhone(token) {

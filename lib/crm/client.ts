@@ -49,16 +49,18 @@ function failureOf(status: number): CrmFailure {
 }
 
 export interface CrmRequest {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PATCH';
   path: string;
   body?: unknown;
   /** The submission's id, so a repeat is not a second lead. */
   idempotencyKey?: string;
+  /** Shorter for a read a page is waiting on. */
+  timeoutMs?: number;
 }
 
 export async function crmRequest(
   { url, secret }: CrmConfig,
-  { method, path, body, idempotencyKey }: CrmRequest,
+  { method, path, body, idempotencyKey, timeoutMs = TIMEOUT_MS }: CrmRequest,
   send: typeof fetch = fetch,
 ): Promise<Record<string, unknown>> {
   let response: Response;
@@ -71,7 +73,7 @@ export async function crmRequest(
         ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: 'no-store',
     });
   } catch {

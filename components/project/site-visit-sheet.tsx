@@ -12,6 +12,7 @@ import {
 import { AgreedLine, ConsentFields, useConsent } from '@/components/lead/consent-fields';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
+import { VisitTimeFields } from '@/components/lead/visit-time-fields';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/fields';
@@ -23,7 +24,7 @@ import type { Contact } from '@/data/repositories/device-store';
 import type { ConsentRecord, VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { formatPhone } from '@/lib/phone';
-import { visitDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
+import { offeredDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 
@@ -34,16 +35,19 @@ export default function SiteVisitSheet({
   project,
   units,
   initialUnitId,
+  crmSlots,
   onClose,
 }: {
   project: LeadProject;
   units: LeadUnit[];
   initialUnitId?: string;
+  /** The CRM's visit times; null when our own hours apply. */
+  crmSlots: string[] | null;
   onClose: () => void;
 }) {
   const t = useT();
   const now = useNow();
-  const days = now ? visitDays(now) : [];
+  const days = now ? offeredDays(now, crmSlots) : [];
   const lead = useVerifiedLead('site_visit');
   const [verification] = useVerification();
   const [contact, setContact] = useContact();
@@ -67,7 +71,7 @@ export default function SiteVisitSheet({
   const slot = day?.slots.find((s) => s.time === time) ?? day?.slots[0];
 
   const stillOpen = (iso: string) =>
-    visitDays(new Date()).some((d) => d.slots.some((s) => s.iso === iso));
+    offeredDays(new Date(), crmSlots).some((d) => d.slots.some((s) => s.iso === iso));
 
   async function book(
     token: VerificationToken,
@@ -126,29 +130,19 @@ export default function SiteVisitSheet({
       {lead.step === 'details' ? (
         <form onSubmit={submitDetails} noValidate className="flex flex-col gap-md">
           {day && slot ? (
-            <div className="grid grid-cols-2 gap-sm">
-              <SelectField
-                label={t('Date')}
-                value={day.date}
-                onChange={(v) => {
-                  setDate(v);
-                  lead.setError(null);
-                }}
-                options={days.map((d) => ({
-                  value: d.date,
-                  label: localWords(t(d.label), t),
-                }))}
-              />
-              <SelectField
-                label={t('Time (India)')}
-                value={slot.time}
-                onChange={(v) => {
-                  setTime(v);
-                  lead.setError(null);
-                }}
-                options={day.slots.map((s) => ({ value: s.time, label: s.label }))}
-              />
-            </div>
+            <VisitTimeFields
+              days={days}
+              day={day}
+              slot={slot}
+              onDate={(v) => {
+                setDate(v);
+                lead.setError(null);
+              }}
+              onTime={(v) => {
+                setTime(v);
+                lead.setError(null);
+              }}
+            />
           ) : null}
           {units.length ? (
             <SelectField

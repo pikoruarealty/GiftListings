@@ -176,6 +176,7 @@ export function ListingCard({
             </ViewFileLink>
           ) : null}
           <CallLink
+            project={project.slug}
             variant="primary"
             accessibleName={t('Call about {name}', { name: project.name })}
             className={project.hasBrochure ? undefined : 'col-span-2'}

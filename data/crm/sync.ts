@@ -17,6 +17,8 @@ export interface CrmDeps {
 export interface SyncResult {
   sent: number;
   refused: number;
+  /** Visits the visitor moved or cancelled. */
+  changes: number;
   optOuts: number;
   erasures: number;
   checked: number;
@@ -53,7 +55,14 @@ export async function runCrmSync(
   { store, call }: CrmDeps,
   { now = () => new Date(), check = true }: { now?: () => Date; check?: boolean } = {},
 ): Promise<SyncResult> {
-  const result: SyncResult = { sent: 0, refused: 0, optOuts: 0, erasures: 0, checked: 0 };
+  const result: SyncResult = {
+    sent: 0,
+    refused: 0,
+    changes: 0,
+    optOuts: 0,
+    erasures: 0,
+    checked: 0,
+  };
 
   /** A refusal is noted and the rest go on; anything else ends the run. */
   const attempt = async (work: () => Promise<void>, refused?: (why: string) => Promise<void>) => {
@@ -90,6 +99,40 @@ export async function runCrmSync(
         result.sent += 1;
       },
       (why) => store.markRefused(lead.type, lead.id, why),
+    );
+    if (!ok) return result;
+  }
+
+  for (const visit of await store.visitChanges(PER_RUN)) {
+    const path = `/site-visits/${encodeURIComponent(visit.crmId)}`;
+    const ok = await attempt(
+      async () => {
+        const reply = await call({
+          method: 'PATCH',
+          path,
+          body: visit.change.cancel
+            ? { status: 'cancelled' }
+            : { scheduledAt: visit.change.scheduledAt },
+        });
+        if (!isStatus('site_visit', reply.status)) {
+          throw new CrmError('retry', 'The CRM did not say what it did');
+        }
+        await store.visitChangeDone(
+          visit.id,
+          visit.change.at,
+          { status: reply.status as string, scheduledAt: date(reply.scheduledAt) },
+          now(),
+        );
+        result.changes += 1;
+      },
+      // Refused (the visit is over, or gone there): the CRM's record is the true one again.
+      async (why) => {
+        await store.visitChangeDone(visit.id, visit.change.at, { refused: why }, now());
+        const asked = now();
+        const record = await call({ method: 'GET', path }).catch(() => null);
+        const state = record ? stateFrom('site_visit', record) : null;
+        if (state) await store.applyState('site_visit', visit.id, state, asked);
+      },
     );
     if (!ok) return result;
   }

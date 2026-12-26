@@ -114,6 +114,50 @@ export function createDbCrmStore(url?: string) {
         .slice(0, limit);
     },
 
+    /** Visits the CRM has, whose visitor has since moved or cancelled them. */
+    async visitChanges(limit: number) {
+      const rows = await db()
+        .select({
+          id: t.siteVisits.id,
+          crmId: t.siteVisits.crmLeadId,
+          change: t.siteVisits.crmChange,
+        })
+        .from(t.siteVisits)
+        .innerJoin(t.customers, eq(t.siteVisits.customerId, t.customers.id))
+        .where(
+          and(
+            isNotNull(t.siteVisits.crmChange),
+            isNotNull(t.siteVisits.crmLeadId),
+            isNull(t.customers.erasedAt),
+          ),
+        )
+        .limit(limit);
+      return rows.map((r) => ({ id: r.id, crmId: r.crmId!, change: r.change! }));
+    },
+
+    /** The CRM took it, or never will. A later change by the visitor is left waiting. */
+    async visitChangeDone(
+      id: string,
+      changedAt: string,
+      outcome: { status: string; scheduledAt: Date | null } | { refused: string },
+      now: Date,
+    ) {
+      await db()
+        .update(t.siteVisits)
+        .set({
+          crmChange: null,
+          ...('refused' in outcome
+            ? { crmError: outcome.refused.slice(0, 200) }
+            : {
+                crmError: null,
+                status: outcome.status as never,
+                crmStatusAt: now,
+                ...(outcome.scheduledAt ? { scheduledAt: outcome.scheduledAt } : {}),
+              }),
+        })
+        .where(and(eq(t.siteVisits.id, id), sql`${t.siteVisits.crmChange}->>'at' = ${changedAt}`));
+    },
+
     async markSent(type: LeadType, id: string, crmId: string, status: string, at: Date) {
       const table = tableOf(type);
       await db()
@@ -124,7 +168,11 @@ export function createDbCrmStore(url?: string) {
           crmSyncedAt: at,
           crmError: null,
           crmStatusAt: at,
-          status: status as never,
+          // A visit the visitor has already changed keeps their change until it is sent.
+          status:
+            type === 'site_visit'
+              ? sql`case when ${t.siteVisits.crmChange} is null then ${status}::site_visit_status else ${t.siteVisits.status} end`
+              : (status as never),
         })
         .where(eq(table.id, id));
     },
@@ -182,6 +230,8 @@ export function createDbCrmStore(url?: string) {
           and(
             eq(table.id, id),
             or(isNull(table.crmStatusAt), sql`${table.crmStatusAt} <= ${at.toISOString()}`),
+            // The CRM has not heard of the visitor's change yet: its news is older than that.
+            type === 'site_visit' ? isNull(t.siteVisits.crmChange) : undefined,
           ),
         );
     },

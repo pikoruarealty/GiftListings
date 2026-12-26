@@ -9,16 +9,23 @@ import { after } from 'next/server';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from '@/lib/lead-input';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sendWaitingToCrm } from './crm';
+import { acceptedVisitDays, crmVisitSlots } from './crm/reads';
 import { getLeadStore, getProjectRepository, getSession } from './index';
-import type { EnquiryInput, EnquiryRecord, SiteVisitInput, VerificationToken } from './types';
+import type {
+  EnquiryInput,
+  EnquiryRecord,
+  SiteVisitInput,
+  VerificationToken,
+  VisitChange,
+} from './types';
 
 const PER_WINDOW = 20;
 const WINDOW_MS = 10 * 60_000;
 const byPhone = createRateLimiter(PER_WINDOW, WINDOW_MS);
 const byCaller = createRateLimiter(PER_WINDOW * 3, WINDOW_MS);
 
-async function guard(input: EnquiryInput | SiteVisitInput) {
-  const session = getSession(input.token);
+async function guard(token: VerificationToken) {
+  const session = getSession(token);
   if (!session) throw new Error('Not verified.');
   const request = await headers();
   const caller = callerKey(request);
@@ -28,6 +35,7 @@ async function guard(input: EnquiryInput | SiteVisitInput) {
   return {
     userAgent: request.get('user-agent')?.slice(0, 300) ?? null,
     verified: session.verified,
+    phoneE164: session.phoneE164,
   };
 }
 
@@ -39,7 +47,7 @@ async function knownProject(slug: unknown): Promise<KnownProject | null> {
 export async function storeEnquiryAction(input: EnquiryInput) {
   const store = getLeadStore();
   if (!store) return null;
-  const context = await guard(input);
+  const context = await guard(input.token);
   const saved = await store.saveEnquiry(
     checkEnquiry(input, await knownProject(input.projectSlug)),
     context,
@@ -52,11 +60,51 @@ export async function storeEnquiryAction(input: EnquiryInput) {
 export async function storeSiteVisitAction(input: SiteVisitInput) {
   const store = getLeadStore();
   if (!store) return null;
-  const context = await guard(input);
-  const checked = checkSiteVisit(input, await knownProject(input.projectSlug), new Date());
+  const context = await guard(input.token);
+  const now = new Date();
+  const checked = checkSiteVisit(
+    input,
+    await knownProject(input.projectSlug),
+    now,
+    await acceptedVisitDays(now),
+  );
   const saved = await store.saveSiteVisit(checked, context);
   after(sendWaitingToCrm);
   return saved;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Moves or cancels a visit booked with the session's number. Null without a database. In test
+ * mode a session proves no number, but the visit's id is known only to the device that booked it.
+ */
+export async function changeVisitAction(
+  token: VerificationToken,
+  id: string,
+  change: VisitChange,
+): Promise<boolean | null> {
+  const store = getLeadStore();
+  if (!store) return null;
+  const { phoneE164 } = await guard(token);
+  if (typeof id !== 'string' || !UUID.test(id)) return false;
+  let checked: VisitChange;
+  if (change && 'scheduledAt' in change) {
+    const days = await acceptedVisitDays();
+    const open = days.some((d) => d.slots.some((s) => s.iso === change.scheduledAt));
+    if (!open) return false;
+    checked = { scheduledAt: change.scheduledAt };
+  } else if (change && change.cancel === true) {
+    checked = { cancel: true };
+  } else return false;
+  const changed = await store.changeVisit(id, phoneE164, checked);
+  if (changed) after(sendWaitingToCrm);
+  return changed;
+}
+
+/** The CRM's visit times, for choosing a new one. Null: the browser uses our own hours. */
+export async function visitSlotsAction(): Promise<string[] | null> {
+  return crmVisitSlots();
 }
 
 /**

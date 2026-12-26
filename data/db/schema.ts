@@ -594,6 +594,8 @@ export const enquiries = pgTable('enquiry', {
   status: enquiryStatus().notNull().default('new'),
 });
 
+export type PendingVisitChange = { at: string; scheduledAt?: string; cancel?: boolean };
+
 export const siteVisits = pgTable('site_visit', {
   ...leadColumns(),
   /** "SV-1001". */
@@ -601,6 +603,8 @@ export const siteVisits = pgTable('site_visit', {
   scheduledAt: time().notNull(),
   status: siteVisitStatus().notNull().default('requested'),
   notes: text(),
+  /** The visitor's change still to be passed to the CRM. `at` tells one change from the next. */
+  crmChange: jsonb().$type<PendingVisitChange>(),
 });
 
 /** A one-time code waiting to be typed. Only a keyed hash of the code is kept. */

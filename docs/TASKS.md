@@ -11,6 +11,9 @@ yet to review N3 to N5 and the CRM work in detail.
 **To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
 sender; the daily cron (`docs/deployment.md`, "Alerts").
 
+**CRM phase 2** (visit change, taps, visit times, advisors) is on branch `feature/crm-phase2`, to
+review; not merged.
+
 **CRM (3A-3)** is built and merged. To switch on: the three `CRM_*`
 values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
 "CRM"). Never run against the real CRM or its sandbox yet: tested with a stand-in.
@@ -45,6 +48,23 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### CRM phase 2 (asked 2026-12-26: "i updated the @GIFT_LISTINGS_API_CRM.md with the new phase 2 apis, so integrate those")
+
+- [x] 1. A visitor changes or cancels a visit from "My enquiries" (`PATCH /site-visits`).
+- [x] 2. Call and WhatsApp taps are reported, with no personal data (`POST /events/contact-click`).
+- [x] 3. Visit times come from the CRM (`GET /visit-slots`), our own hours when it has none.
+- [x] 4. The project page's advisor comes from the CRM (`GET /advisors`), `lib/config/site.ts` otherwise.
+- [ ] Try all four against the real sandbox (needs its key). Tested with a stand-in only.
+- [ ] Merge `feature/crm-phase2` to `main` when the user says (it deploys; one migration, `0020`).
+- [ ] From the user: may taps be counted without the cookie "Accept"? They name no one (built that way).
+
+Health was already built. Lead search is not used: our database holds every submission and its status.
+
+### Buy or rent calculator (asked 2026-12-26, discussing)
+
+"a rent/lease or buy calculator which helps user to decide if buying a property or renting similar or same
+property if available is beneficial". Proposal given in chat; waiting for the user's answers.
 
 ### CI/CD to the VPS (asked 2026-12-25)
 
@@ -579,6 +599,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-26
 
+- A visitor can move or cancel a booked visit; visit times and the project's advisor come from the CRM,
+  and Call and WhatsApp taps are counted there (on a branch).
 - Planned and approved the new features.
 - Project pages show where their details come from and as of when, a "RERA registered" stamp, and
   "GCD Certified" when a listing is complete and current.

@@ -694,6 +694,9 @@ export interface SiteVisitInput {
   attribution: Attribution;
 }
 
+/** A visitor's new time for a visit, or calling it off. */
+export type VisitChange = { scheduledAt: IsoDateTime } | { cancel: true };
+
 export interface EnquiryRecord {
   id: Id;
   /** Human reference shown to the visitor, e.g. "GL-4108". */

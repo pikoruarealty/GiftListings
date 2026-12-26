@@ -835,4 +835,80 @@ describe.skipIf(!process.env.DATABASE_URL)('leads and the CRM', () => {
     await store.forget(eventId);
     await remove();
   });
+
+  it('lets a visitor move or cancel only their own visit, and passes it to the CRM', async () => {
+    const phone = '+919000000077';
+    const remove = () => getDb().db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+    await remove();
+    const project = mockCatalog.projects[0]!;
+    const leads = createDbLeadStore();
+    const saved = await leads.saveSiteVisit(
+      {
+        token: { value: 'x', phoneE164: phone, expiresAt: '2999-01-01T00:00:00Z' },
+        projectId: seedUuid(project.id),
+        projectSlug: project.slug,
+        projectName: project.name,
+        configurationIds: [],
+        configurationLabels: [],
+        name: 'Visitor',
+        email: null,
+        scheduledAt: '2027-01-10T11:00:00+05:30',
+        notes: null,
+        consent: {
+          purpose: 'site_visit',
+          consentTextVersion: 'crm-test',
+          language: 'en',
+          acceptedAt: '',
+          pageUrl: '/p',
+        },
+        attribution: {},
+      },
+      { userAgent: null, verified: true },
+    );
+    const store = createDbCrmStore();
+    const row = async () =>
+      (await getDb().db.select().from(t.siteVisits).where(eq(t.siteVisits.id, saved.id)))[0]!;
+    const waiting = async () => (await store.visitChanges(1000)).find((v) => v.id === saved.id);
+    const later = { scheduledAt: '2027-01-11T12:00:00+05:30' };
+
+    expect(await leads.changeVisit(saved.id, '+919000000078', later)).toBe(false);
+    expect(await leads.changeVisit(saved.id, phone, later)).toBe(true);
+    // Not in the CRM yet: there is nothing there to change.
+    expect(await waiting()).toBeUndefined();
+
+    await store.markSent('site_visit', saved.id, 'crm-v', 'requested', new Date());
+    const first = (await waiting())!;
+    expect(first).toMatchObject({ crmId: 'crm-v', change: later });
+
+    // The CRM's older news does not undo what the visitor just asked for.
+    await store.applyState(
+      'site_visit',
+      saved.id,
+      { status: 'confirmed', advisor: null, scheduledAt: new Date('2027-01-10T05:30:00Z') },
+      new Date('2999-01-01T00:00:00Z'),
+    );
+    expect((await row()).scheduledAt.toISOString()).toBe('2027-01-11T06:30:00.000Z');
+
+    // A second change made while the first is being sent stays waiting.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(await leads.changeVisit(saved.id, phone, { cancel: true })).toBe(true);
+    await store.visitChangeDone(
+      saved.id,
+      first.change.at,
+      { status: 'requested', scheduledAt: null },
+      new Date(),
+    );
+    const second = (await waiting())!;
+    expect(second.change.cancel).toBe(true);
+    await store.visitChangeDone(
+      saved.id,
+      second.change.at,
+      { status: 'cancelled', scheduledAt: null },
+      new Date(),
+    );
+    expect(await waiting()).toBeUndefined();
+    expect((await row()).status).toBe('cancelled');
+    expect(await leads.changeVisit(saved.id, phone, later)).toBe(false);
+    await remove();
+  });
 });

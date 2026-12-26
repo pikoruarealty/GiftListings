@@ -3,7 +3,13 @@
  * input first (data/lead-actions). Nothing here logs: every field is personal data.
  */
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
-import type { ConsentRecord, EnquiryInput, EnquiryRecord, SiteVisitInput } from '../types';
+import type {
+  ConsentRecord,
+  EnquiryInput,
+  EnquiryRecord,
+  SiteVisitInput,
+  VisitChange,
+} from '../types';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -125,6 +131,42 @@ export function createDbLeadStore(url?: string) {
           .returning({ id: t.siteVisits.id, number: t.siteVisits.number });
         return { id: row!.id, reference: `SV-${row!.number}` };
       });
+    },
+
+    /**
+     * A visitor moving or cancelling their own visit: the number must be the one it was booked
+     * with, and only a visit still to happen can change. A new time needs confirming again.
+     */
+    async changeVisit(id: string, phoneE164: string, change: VisitChange): Promise<boolean> {
+      const { db } = getDb(url);
+      const at = new Date();
+      const rows = await db
+        .update(t.siteVisits)
+        .set({
+          ...('cancel' in change
+            ? { status: 'cancelled' as const, crmChange: { at: at.toISOString(), cancel: true } }
+            : {
+                status: 'requested' as const,
+                scheduledAt: new Date(change.scheduledAt),
+                crmChange: { at: at.toISOString(), scheduledAt: change.scheduledAt },
+              }),
+          updatedAt: at,
+        })
+        .where(
+          and(
+            eq(t.siteVisits.id, id),
+            inArray(t.siteVisits.status, ['requested', 'confirmed']),
+            inArray(
+              t.siteVisits.customerId,
+              db
+                .select({ id: t.customers.id })
+                .from(t.customers)
+                .where(eq(t.customers.phoneE164, phoneE164)),
+            ),
+          ),
+        )
+        .returning({ id: t.siteVisits.id });
+      return rows.length > 0;
     },
 
     /** "My enquiries". Only ever call this for a number a real code has proved. */

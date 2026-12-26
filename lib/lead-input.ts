@@ -1,7 +1,7 @@
 import type { Attribution, ConsentRecord, EnquiryInput, SiteVisitInput } from '@/data/types';
 import { CONSENT_VERSION, isLanguage } from '@/lib/config/consent';
 import { isValidMobileE164 } from '@/lib/phone';
-import { visitDays } from '@/lib/visit-slots';
+import { visitDays, type VisitDay } from '@/lib/visit-slots';
 
 /**
  * Checks a lead before it is stored. The request can be forged, so lengths are capped, the
@@ -92,10 +92,12 @@ export function checkSiteVisit(
   input: SiteVisitInput,
   project: KnownProject | null,
   now: Date,
+  /** The times that were on offer: the CRM's and our own hours. */
+  days: VisitDay[] = visitDays(now),
 ): SiteVisitInput {
   const name = clip(input.name, 100);
   if (!name) refuse('name');
-  const offered = visitDays(now).some((d) => d.slots.some((s) => s.iso === input.scheduledAt));
+  const offered = days.some((d) => d.slots.some((s) => s.iso === input.scheduledAt));
   if (!offered) refuse('visit time');
   return {
     ...common(input, project),

@@ -1,0 +1,1 @@
+ALTER TABLE "site_visit" ADD COLUMN "crm_change" jsonb;

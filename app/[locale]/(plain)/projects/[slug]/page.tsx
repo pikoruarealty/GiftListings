@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { Building2, MapPin } from 'lucide-react';
 import { getDeveloperRepository, getProjectRepository } from '@/data';
+import { crmAdvisor, crmVisitSlots } from '@/data/crm/reads';
 import {
   ClosingSection,
   DeveloperSection,
@@ -60,10 +61,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = await getProjectRepository().getBySlug((await params).slug);
   if (!project) notFound();
-  const [developer, similar] = await Promise.all([
+  const [developer, similar, crmSlots, fromCrm] = await Promise.all([
     getDeveloperRepository().getBySlug(project.developer.slug),
     getProjectRepository().listRelated(project.id, 3),
+    crmVisitSlots(),
+    crmAdvisor(project.slug),
   ]);
+  // The advisor PIKORUA chose in the CRM, else the one in lib/config/site.
+  const advisor = fromCrm ? { ...fromCrm, photoUrl: null } : project.advisor;
 
   const t = await getT();
   const blockName = t('Block {block}, Zone {zone}', {
@@ -99,6 +104,7 @@ export default async function ProjectPage({ params }: Props) {
     <LeadProvider
       project={{ id: project.id, slug: project.slug, name: project.name }}
       units={project.configurations.map((c) => ({ id: c.id, label: c.label }))}
+      crmSlots={crmSlots}
     >
       <TrackRecent projectId={project.id} />
       <ProjectHeader projectId={project.id} name={project.name} />
@@ -173,6 +179,7 @@ export default async function ProjectPage({ params }: Props) {
             {project.amenities.length ? <AmenitiesSection project={project} /> : null}
             {project.configurations.length ? (
               <UnitsSection
+                advisor={advisor}
                 units={project.configurations}
                 floorGroups={project.floorGroups}
                 floorPlans={floorPlans}
@@ -188,11 +195,11 @@ export default async function ProjectPage({ params }: Props) {
             {similar.length ? <SimilarSection projects={similar} mode={mode} /> : null}
             <ClosingSection project={project} />
           </div>
-          <SideCard project={project} message={message} />
+          <SideCard project={project} message={message} advisor={advisor} />
         </div>
       </div>
 
-      <ActionBar message={message} />
+      <ActionBar message={message} advisor={advisor} />
       {project.faqs.length ? <JsonLd data={faqJsonLd(project.faqs)} /> : null}
     </LeadProvider>
   );

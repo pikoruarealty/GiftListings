@@ -70,6 +70,7 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
           </p>
           <div className="pointer-events-auto pt-xs">
             <CallLink
+              project={project.slug}
               accessibleName={t('Call about {name}', { name: project.name })}
               className="border-transparent"
             />

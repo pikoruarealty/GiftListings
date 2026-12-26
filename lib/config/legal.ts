@@ -74,6 +74,10 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
+            'You tap Call or WhatsApp',
+            'That a tap happened: which of the two, the project, the page and the time, with no name, number or identifier. If you accepted campaign tracking, also which advert brought you.',
+          ],
+          [
             'You use the site',
             'Nothing that names you. What you save stays on your device (see the cookie and storage policy). The server that hosts the site sees your internet address, as every web server does.',
           ],
