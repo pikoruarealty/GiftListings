@@ -134,6 +134,13 @@
       "when": 1798280617416,
       "tag": "0018_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798281589460,
+      "tag": "0019_crm",
+      "breakpoints": true
     }
   ]
 }

@@ -43,6 +43,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - Translations (2026-12-26): `project.translations` and `developer.translations` (jsonb,
   `{ "<English text>": { hi, gu } }`). Keyed by the English, so an edited sentence loses its translation
   and shows in English. A project's go live with publish; a developer's at once.
+- CRM (2026-12-26): both lead tables keep `status` as the CRM reports it, with `crm_error`,
+  `crm_status_at` and `crm_advisor` (jsonb); `customer.crm_opt_out_at`; `privacy_request.crm_request_id`,
+  `crm_sent_at`, `crm_outcome` (erased, rejected); `crm_event` (ids of reports already applied).
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and

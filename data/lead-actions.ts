@@ -5,8 +5,10 @@
  * here and the project's name and unit come from the catalogue, not from the request.
  */
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from '@/lib/lead-input';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
+import { sendWaitingToCrm } from './crm';
 import { getLeadStore, getProjectRepository, getSession } from './index';
 import type { EnquiryInput, EnquiryRecord, SiteVisitInput, VerificationToken } from './types';
 
@@ -38,7 +40,13 @@ export async function storeEnquiryAction(input: EnquiryInput) {
   const store = getLeadStore();
   if (!store) return null;
   const context = await guard(input);
-  return store.saveEnquiry(checkEnquiry(input, await knownProject(input.projectSlug)), context);
+  const saved = await store.saveEnquiry(
+    checkEnquiry(input, await knownProject(input.projectSlug)),
+    context,
+  );
+  // After the visitor has their answer: the CRM being slow or down is not theirs to wait for.
+  after(sendWaitingToCrm);
+  return saved;
 }
 
 export async function storeSiteVisitAction(input: SiteVisitInput) {
@@ -46,7 +54,9 @@ export async function storeSiteVisitAction(input: SiteVisitInput) {
   if (!store) return null;
   const context = await guard(input);
   const checked = checkSiteVisit(input, await knownProject(input.projectSlug), new Date());
-  return store.saveSiteVisit(checked, context);
+  const saved = await store.saveSiteVisit(checked, context);
+  after(sendWaitingToCrm);
+  return saved;
 }
 
 /**

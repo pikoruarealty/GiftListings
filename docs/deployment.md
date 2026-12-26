@@ -122,6 +122,26 @@ Removes data whose time is up (`docs/privacy-operations.md`). Add to the deploy 
 
 With `--dry-run` it only counts.
 
+## CRM
+
+Enquiries and visits go to PIKORUA's CRM; their statuses come back to the Enquiries screen.
+
+1. In `.env.app`: `CRM_URL=https://crm.pikoruarealty.com/api/v1/gift-listings`, `CRM_API_SECRET` (the
+   production key) and `CRM_WEBHOOK_SECRET` (`openssl rand -hex 32`). Then
+   `docker compose -f compose.prod.yml up -d`.
+2. Give the CRM developer the webhook secret and the address `https://<domain>/api/webhooks/crm`.
+3. Check the key, then see what is waiting, before anything is sent:
+   `docker compose -f compose.prod.yml run --rm -T app bun run crm:sync --health`
+   `docker compose -f compose.prod.yml run --rm -T app bun run crm:sync --dry-run`
+   Everything already stored goes on the first real run: delete test enquiries first.
+4. **Every five minutes**, in the deploy user's crontab (retries, opt-outs, deletions, missed reports):
+
+```
+*/5 * * * * cd ~/giftcitydekho && docker compose -f compose.prod.yml run --rm -T app bun run crm:sync >> crm.log 2>&1
+```
+
+A new lead is also sent the moment it arrives.
+
 ## Alerts
 
 Visitors can ask to be told when a project newly matches their search. Each way of sending appears on

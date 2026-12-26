@@ -16,6 +16,7 @@ import { isValidMockToken, issueMockToken } from '../mock/token';
 import type { Mode, ProjectQuery } from '../types';
 import { getDb } from './client';
 import { createDbAlertStore } from './alerts';
+import { createDbCrmStore } from './crm';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
@@ -755,6 +756,83 @@ describe.skipIf(!process.env.DATABASE_URL)('alerts in the database', () => {
     const own = await store.saveWhatsApp({ ...request, phoneE164: phone, verified: true });
     await applyRetention({ now: monthsAfter(new Date(), 25) });
     expect(await store.get(own)).toBeNull();
+    await remove();
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('leads and the CRM', () => {
+  const phone = '+919999900002';
+  const remove = async () => {
+    await getDb().db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+  };
+
+  it('holds what is waiting, takes newer statuses only, and passes an opt-out once', async () => {
+    await remove();
+    const project = mockCatalog.projects[0]!;
+    const saved = await createDbLeadStore().saveEnquiry(
+      {
+        token: { value: 'x', phoneE164: phone, expiresAt: '2999-01-01T00:00:00Z' },
+        projectId: seedUuid(project.id),
+        projectSlug: project.slug,
+        projectName: project.name,
+        configurationIds: [],
+        configurationLabels: [],
+        kind: 'brochure',
+        name: null,
+        email: null,
+        message: null,
+        consent: {
+          purpose: 'enquiry',
+          consentTextVersion: 'crm-test',
+          language: 'en',
+          acceptedAt: '',
+          pageUrl: '/p',
+        },
+        attribution: {},
+      },
+      { userAgent: null, verified: true },
+    );
+    const store = createDbCrmStore();
+    const mine = async () => (await store.pendingLeads(1000)).find((l) => l.id === saved.id);
+    expect(await mine()).toMatchObject({
+      type: 'enquiry',
+      phone,
+      phoneVerified: true,
+      consent: { textVersion: 'crm-test', pageUrl: '/p' },
+    });
+
+    const sentAt = new Date('2026-12-23T12:00:00Z');
+    await store.markSent('enquiry', saved.id, 'crm-1', 'new', sentAt);
+    expect(await mine()).toBeUndefined();
+    const read = async () =>
+      (await getDb().db.select().from(t.enquiries).where(eq(t.enquiries.id, saved.id)))[0]!;
+    const state = { status: 'qualified' as const, advisor: null, scheduledAt: null };
+    await store.applyState('enquiry', saved.id, state, new Date('2026-12-23T13:00:00Z'));
+    // An older report arriving late changes nothing.
+    await store.applyState(
+      'enquiry',
+      saved.id,
+      { ...state, status: 'contacted' },
+      new Date('2026-12-23T12:30:00Z'),
+    );
+    expect((await read()).status).toBe('qualified');
+    expect((await store.toCheck(new Date(), 1000)).map((l) => l.id)).toContain(saved.id);
+
+    const found = (await store.findLead(saved.id))!;
+    const own = async () => (await store.optOutsToSend(1000)).filter((p) => p.phone === phone);
+    await getDb()
+      .db.update(t.customers)
+      .set({ doNotContactAt: new Date() })
+      .where(eq(t.customers.id, found.customerId));
+    const [due] = await own();
+    await store.optOutSent(due!.id, due!.at);
+    expect(await own()).toEqual([]);
+
+    const eventId = '00000000-0000-4000-8000-00000000c001';
+    await store.forget(eventId);
+    expect(await store.firstTime(eventId)).toBe(true);
+    expect(await store.firstTime(eventId)).toBe(false);
+    await store.forget(eventId);
     await remove();
   });
 });

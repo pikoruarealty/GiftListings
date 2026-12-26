@@ -3,6 +3,7 @@ import { Page } from '@/components/admin/page';
 import { listLeads } from '@/data/admin/enquiries';
 import { logAccess } from '@/data/admin/privacy';
 import { requireAdmin } from '@/data/auth/session';
+import { crmConfig } from '@/lib/crm/client';
 import { sendsRealCodes } from '@/lib/session';
 
 export const metadata = { title: 'Enquiries' };
@@ -14,8 +15,13 @@ export default async function EnquiriesPage({ searchParams }: Props) {
   const [{ lead }, { leads, total }] = await Promise.all([searchParams, listLeads()]);
   // Who looked at people's details is recorded (DPDP Rules, rule 6).
   if (leads.length) await logAccess(admin.email, 'viewed', lead ?? 'enquiries');
+  const crm = crmConfig() ? 'Statuses come from the CRM.' : 'The CRM is not connected yet.';
   return (
-    <Page title="Enquiries" lead="Brochure views and site visits, newest first." width="100%">
+    <Page
+      title="Enquiries"
+      lead={`Brochure views and site visits, newest first. ${crm}`}
+      width="100%"
+    >
       <EnquiriesView
         leads={leads}
         total={total}

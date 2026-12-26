@@ -732,6 +732,11 @@ export interface AdminLead {
   createdAt: IsoDateTime;
   followUp: FollowUp;
   crm: 'pending' | 'synced' | 'failed';
+  /** The CRM's status, once the lead is in it. */
+  status: EnquiryStatus | SiteVisitStatus;
+  advisor: { name: string; phone: string | null } | null;
+  /** Why the CRM refused it. */
+  crmError: string | null;
   attribution: Attribution;
   consents: {
     purpose: ConsentPurpose;

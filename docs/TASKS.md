@@ -13,8 +13,9 @@ sender; the daily cron (`docs/deployment.md`, "Alerts").
 
 **N2's last two items** are built on `feature/n2-names-text`, to review.
 
-**Next:** send leads to the CRM (3A-3), now that its endpoints are live. The spec is
-`GIFT_LISTINGS_API_CRM.md` in the project folder (kept out of git: the repository is public).
+**CRM (3A-3)** is built on `feature/crm-sync` (on top of N2), to review. To switch on: the three `CRM_*`
+values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
+"CRM"). Never run against the real CRM or its sandbox yet: tested with a stand-in.
 
 **To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
 be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
@@ -507,7 +508,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
         for numbers proved by a real code (test codes prove nothing)
   - [x] Brochure and price sheet served from a private folder (`private-files/`) by 10-minute signed links
   - [x] Section bar on the project page no longer collides with the content under it
-- [ ] 3A-3 Later: send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
+- [x] 3A-3 (built 2026-12-26 to `GIFT_LISTINGS_API_CRM.md`; "make sure the leads status stay synced in
+      our enquiries tab") Send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
       Send the stored "pending" leads first. Brief for the CRM developer given in chat 2026-12-23:
       POST leads, POST site visits, status webhook back, lead search, opt-out, erasure, health; later
       visit change, call/WhatsApp taps, visit slots, advisors, inventory and prices.

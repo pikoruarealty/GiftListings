@@ -109,6 +109,12 @@ public/placeholders/ clearly marked placeholder images
 - A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
   has its own wording and versions in `lib/config/consent.ts`.
 
+**CRM** (user, 2026-12-26)
+
+- Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).
+- A lead in the CRM shows the CRM's status and cannot be changed here (`data/crm/sync`). Outside the live
+  site only the sandbox address is accepted. Never log a payload.
+
 **Guide and assistant** (user, 2026-12-26)
 
 - Guide text lives in `lib/config/guide.ts`, three languages, each fact with its source and the day it was

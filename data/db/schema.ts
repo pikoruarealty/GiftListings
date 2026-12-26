@@ -528,6 +528,8 @@ export const customers = pgTable('customer', {
   email: text(),
   /** Set when the person opts out or asks to be deleted: no call, message or CRM feed after it. */
   doNotContactAt: time(),
+  /** The opt-out the CRM has been told of: a newer `doNotContactAt` is sent again. */
+  crmOptOutAt: time(),
   /** When name, number and leads were removed; the consent log stays as proof. */
   erasedAt: time(),
   createdAt: time().notNull().defaultNow(),
@@ -573,6 +575,11 @@ const leadColumns = () => ({
   crmLeadId: text(),
   crmSyncStatus: crmSyncStatus().notNull().default('pending'),
   crmSyncedAt: time(),
+  /** Why the CRM refused it, for the admin. Null while it is waiting or once it is in. */
+  crmError: text(),
+  /** When the CRM last said what the status is: an older report never overwrites a newer. */
+  crmStatusAt: time(),
+  crmAdvisor: jsonb().$type<{ name: string; phone: string | null }>(),
   followUp: followUp().notNull().default('new'),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
@@ -671,7 +678,17 @@ export const privacyRequests = pgTable('privacy_request', {
   response: text(),
   dueAt: time().notNull(),
   resolvedAt: time(),
+  /** An erasure passed to the CRM: its request id, when, and what its staff decided. */
+  crmRequestId: text(),
+  crmSentAt: time(),
+  crmOutcome: text().$type<'erased' | 'rejected'>(),
   createdAt: time().notNull().defaultNow(),
+});
+
+/** Reports from the CRM already applied: it may send one again. */
+export const crmEvents = pgTable('crm_event', {
+  id: uuid().primaryKey(),
+  receivedAt: time().notNull().defaultNow(),
 });
 
 /** Which admin saw, exported, changed or erased personal data. Kept at least a year. */
