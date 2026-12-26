@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -15,10 +15,11 @@ const NAV = [
 
 /** Desktop links, with the current section marked. */
 export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
+  const t = useT();
   const pathname = usePathname();
   const links = hasEvents ? [...NAV, { href: '/events', label: 'Events' }] : NAV;
   return (
-    <nav aria-label="Main" className="flex items-center gap-xs">
+    <nav aria-label={t('Main')} className="flex items-center gap-xs">
       {links.map((item) => {
         const current =
           item.href === '/' ? pathname === '/' : `${pathname}/`.startsWith(`${item.href}/`);
@@ -32,7 +33,7 @@ export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
               current ? 'bg-primary-tint text-primary' : 'text-on-surface',
             )}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

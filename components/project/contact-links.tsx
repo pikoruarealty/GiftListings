@@ -3,6 +3,7 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { buttonVariants } from '@/components/ui/button';
 import { telHref, whatsappHref } from '@/lib/config/site';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /** Call and WhatsApp go straight to PIKORUA: the advisor tier needs no form. */
 
@@ -19,14 +20,15 @@ export function CallLink({
   accessibleName?: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <a
       href={telHref()}
-      aria-label={accessibleName ?? (iconOnly && typeof label === 'string' ? label : undefined)}
+      aria-label={accessibleName ?? (iconOnly && typeof label === 'string' ? t(label) : undefined)}
       className={cn(buttonVariants({ variant, size: iconOnly ? 'icon' : 'md' }), className)}
     >
       <Phone className="size-4" aria-hidden="true" />
-      {iconOnly ? null : label}
+      {iconOnly ? null : typeof label === 'string' ? t(label) : label}
     </a>
   );
 }
@@ -46,12 +48,15 @@ export function WhatsAppLink({
   iconOnly?: boolean;
   className?: string;
 }) {
+  const t = useT();
   return (
     <a
       href={whatsappHref(message)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${label}${about ? ` about ${about}` : ''} on WhatsApp (opens in a new tab)`}
+      aria-label={`${
+        about ? t('{action} about {subject}', { action: t(label), subject: about }) : t(label)
+      } WhatsApp (${t('opens in a new tab')})`}
       className={cn(
         buttonVariants({ variant: 'secondary', size: iconOnly ? 'icon' : 'md' }),
         'gap-xs border-positive text-positive hover:bg-positive-container',
@@ -60,7 +65,7 @@ export function WhatsAppLink({
       )}
     >
       <WhatsAppIcon className="size-5" />
-      {iconOnly ? null : label}
+      {iconOnly ? null : t(label)}
     </a>
   );
 }

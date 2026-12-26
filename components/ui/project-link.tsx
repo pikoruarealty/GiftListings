@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import type { Mode } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 /**
  * Every link to a project or its gallery goes through here: it opens in a new tab so the
@@ -18,11 +19,12 @@ export function ProjectLink({
   /** Pass the list's mode: a mixed-use project page shows SEZ/DTA only when it came from Commercial. */
   mode?: Mode;
 }) {
+  const t = useT();
   const query = mode === 'commercial' ? `${path.includes('?') ? '&' : '?'}mode=commercial` : '';
   return (
     <Link href={`/projects/${slug}${path}${query}`} target="_blank" rel="noopener" {...props}>
       {children}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> ({t('opens in a new tab')})</span>
     </Link>
   );
 }

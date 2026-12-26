@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Search } from 'lucide-react';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
 import { Button } from '@/components/ui/button';
 import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { formatPhone } from '@/lib/phone';
+import { useT } from '@/i18n/t';
 
 /** Confirm a number to see what belongs to it. Nothing is sent to anyone. */
 export default function VerifyNumber({
@@ -19,12 +20,13 @@ export default function VerifyNumber({
   verify?: string;
   note?: string;
 } = {}) {
+  const t = useT();
   const lead = useVerifiedLead('my_enquiries');
   const phone = usePhone();
   const [tried, setTried] = useState(false);
 
   if (lead.step === 'code') {
-    return <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={verify} />;
+    return <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={t(verify)} />;
   }
   return (
     <form
@@ -38,15 +40,15 @@ export default function VerifyNumber({
     >
       <PhoneField phone={phone} tried={tried} />
       <p className="text-label-md text-on-surface-variant">
-        {note}{' '}
+        {t(note)}{' '}
         <Link href="/legal/privacy" className="text-primary underline">
-          Privacy policy
+          {t('Privacy policy')}
         </Link>
       </p>
       <LeadError message={lead.error} />
       <Button type="submit" fullWidth disabled={lead.busy}>
         <Search className="size-4" aria-hidden="true" />
-        {submit}
+        {t(submit)}
       </Button>
     </form>
   );

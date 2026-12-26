@@ -11,11 +11,13 @@ import { getPrivacyService } from '@/data/client';
 import type { PrivacyKind, PrivacyRequest, VerificationToken } from '@/data/types';
 import { PRIVACY } from '@/lib/config/privacy';
 import { KIND_LABEL } from './your-data';
+import { useT } from '@/i18n/t';
 
 const HELP: Record<PrivacyKind, string> = {
   access: 'We will send you what we hold.',
   correction: 'Tell us what is wrong and what it should be.',
-  erasure: `We stop using and contacting you at once. The law asks us to keep records for ${PRIVACY.minimumMonths} months from your last contact; then they are removed.`,
+  erasure:
+    'We stop using and contacting you at once. The law asks us to keep records for {months} months from your last contact; then they are removed.',
   withdraw: 'We stop contacting you. Ask again any time by sending a new enquiry.',
   nominee:
     'Someone who may use these rights for you if you die or cannot act: give their name, relation and number, with their permission.',
@@ -34,6 +36,7 @@ export default function RequestForm({
   data: { name: string | null; email: string | null } | null;
   onSent: (request: PrivacyRequest) => void;
 }) {
+  const t = useT();
   const [, setContact] = useContact();
   const [kind, setKind] = useState<PrivacyKind>('access');
   const [details, setDetails] = useState('');
@@ -80,21 +83,23 @@ export default function RequestForm({
   return (
     <form onSubmit={submit} noValidate className="flex max-w-[32rem] flex-col gap-md">
       <SelectField
-        label="I want to"
+        label={t('I want to')}
         value={kind}
         onChange={(v) => {
           setKind(v as PrivacyKind);
           setTried(false);
           setCorrected(false);
         }}
-        options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
+        options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label: t(label) }))}
       />
-      <p className="text-body-sm text-on-surface-variant">{HELP[kind]}</p>
+      <p className="text-body-sm text-on-surface-variant">
+        {t(HELP[kind], { months: PRIVACY.minimumMonths })}
+      </p>
       {direct ? (
         <>
-          <TextField label="Name" value={name} onChange={setName} autoComplete="name" />
+          <TextField label={t('Name')} value={name} onChange={setName} autoComplete="name" />
           <TextField
-            label="Email"
+            label={t('Email')}
             type="email"
             value={email}
             onChange={setEmail}
@@ -104,33 +109,33 @@ export default function RequestForm({
         </>
       ) : (
         <TextAreaField
-          label={needsWords ? 'Details' : 'Anything to add (optional)'}
+          label={t(needsWords ? 'Details' : 'Anything to add (optional)')}
           value={details}
           onChange={setDetails}
-          error={tried && needsWords && !details.trim() ? 'Please add a few words' : null}
+          error={tried && needsWords && !details.trim() ? t('Please add a few words') : null}
         />
       )}
       {kind === 'erasure' ? (
         <CheckboxField
-          label="Delete what you hold about me"
+          label={t('Delete what you hold about me')}
           checked={sure}
           onChange={setSure}
-          error={tried && !sure ? 'Please tick this box to continue' : null}
+          error={tried && !sure ? t('Please tick this box to continue') : null}
         />
       ) : null}
       {error ? (
         <p role="alert" className="text-body-sm text-danger">
-          {error}
+          {t(error)}
         </p>
       ) : null}
       {corrected ? (
         <p role="status" className="text-body-sm text-on-surface">
-          Saved.
+          {t('Saved.')}
         </p>
       ) : null}
       <Button type="submit" className="self-start" disabled={busy}>
         <Send className="size-4" aria-hidden="true" />
-        {direct ? 'Save' : 'Send request'}
+        {t(direct ? 'Save' : 'Send request')}
       </Button>
     </form>
   );

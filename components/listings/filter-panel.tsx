@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { Check, RotateCcw } from 'lucide-react';
 import { countListingsAction, searchPlacesAction } from '@/app/actions';
 import { useCurrency } from '@/components/providers/currency-provider';
@@ -16,7 +16,7 @@ import { Sheet } from '@/components/ui/sheet';
 import type { CommuteDestination, FilterOptions, Place, TravelMode } from '@/data/types';
 import { clearedParams } from '@/lib/active-filters';
 import { TRAVEL_MODE_LABEL } from '@/lib/commute-labels';
-import { formatArea, pluralise } from '@/lib/format';
+import { formatArea } from '@/lib/format';
 import {
   COMMUTE_LIMITS,
   TRAVEL_MODES,
@@ -26,6 +26,8 @@ import {
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
 import { AREA_STEPS_SQFT, budgetSteps, budgetSummary, orderedRange } from '@/lib/search-options';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localPlace, localWords } from '@/i18n/words';
 
 const CR = 10_000_000;
 const LAC = 100_000;
@@ -106,6 +108,7 @@ export default function FilterPanel({
   total: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const [unit] = useAreaUnit();
   const [d, setDraft] = useState(params);
@@ -116,13 +119,13 @@ export default function FilterPanel({
   const href = listingsHref(d, { page: undefined });
   useEffect(() => {
     let cancelled = false;
-    const t = window.setTimeout(async () => {
+    const timer = window.setTimeout(async () => {
       const n = await countListingsAction(href.split('?')[1] ?? '');
       if (!cancelled) setCount(n);
     }, 200);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
   }, [href]);
 
@@ -137,7 +140,9 @@ export default function FilterPanel({
   const { currency, money } = useCurrency();
   // The rupee wording is written by hand; other currencies are put together from the amounts.
   const presets = (renting ? MONTHLY_PRESETS[d.mode] : SALE_PRESETS).map((p) =>
-    currency === 'INR' ? p : { ...p, label: budgetSummary(p.min, p.max, money) },
+    currency === 'INR'
+      ? { ...p, label: localWords(t(p.label), t) }
+      : { ...p, label: budgetSummary(p.min, p.max, money, t) },
   );
   const priceOptions = budgetSteps(d.mode, d.offer).map((v) => ({
     value: String(v),
@@ -145,7 +150,7 @@ export default function FilterPanel({
   }));
   const areaOptions = AREA_STEPS_SQFT.map((v) => ({
     value: String(v),
-    label: formatArea(v, unit),
+    label: localWords(formatArea(v, unit), t),
   }));
 
   const rangeFields = (
@@ -156,18 +161,18 @@ export default function FilterPanel({
   ) => (
     <div className="grid gap-sm sm:grid-cols-2">
       <SelectField
-        label="Minimum"
+        label={t('Minimum')}
         value={min ? String(min) : ''}
         onChange={(v) => onChange(num(v), max)}
         options={choices}
-        anyLabel="No minimum"
+        anyLabel={t('No minimum')}
       />
       <SelectField
-        label="Maximum"
+        label={t('Maximum')}
         value={max ? String(max) : ''}
         onChange={(v) => onChange(min, num(v))}
         options={choices}
-        anyLabel="No maximum"
+        anyLabel={t('No maximum')}
       />
     </div>
   );
@@ -180,7 +185,7 @@ export default function FilterPanel({
       body: (
         <>
           {options.offerModes.length > 1 ? (
-            <Group title="I want to">
+            <Group title={t('I want to')}>
               <div className={CHOICES}>
                 {options.offerModes.map((o) => (
                   <Choice
@@ -196,13 +201,13 @@ export default function FilterPanel({
                       });
                     }}
                   >
-                    {OFFER_MODE_LABEL[o]}
+                    {t(OFFER_MODE_LABEL[o])}
                   </Choice>
                 ))}
               </div>
             </Group>
           ) : null}
-          <Group title="Construction status">
+          <Group title={t('Construction status')}>
             <div className={CHOICES}>
               {options.stages.map((s) => (
                 <Choice
@@ -210,13 +215,13 @@ export default function FilterPanel({
                   selected={d.stages.includes(s)}
                   onClick={() => set({ stages: toggle(d.stages, s) })}
                 >
-                  {STAGE_LABEL[s]}
+                  {t(STAGE_LABEL[s])}
                 </Choice>
               ))}
             </div>
           </Group>
           {options.possessionYears.length ? (
-            <Group title="Possession by">
+            <Group title={t('Possession by')}>
               <div className={CHOICES}>
                 {options.possessionYears.map((y) => (
                   <Choice
@@ -240,7 +245,7 @@ export default function FilterPanel({
       body: (
         <>
           {d.mode === 'residential' && options.bedrooms.length ? (
-            <Group title="Bedrooms">
+            <Group title={t('Bedrooms')}>
               <div className={CHOICES}>
                 {options.bedrooms.map((b) => (
                   <Choice
@@ -254,7 +259,7 @@ export default function FilterPanel({
               </div>
             </Group>
           ) : null}
-          <Group title="Type">
+          <Group title={t('Type')}>
             <div className={CHOICES}>
               {options.unitKinds.map((k) => (
                 <Choice
@@ -262,7 +267,7 @@ export default function FilterPanel({
                   selected={d.kinds.includes(k)}
                   onClick={() => set({ kinds: toggle(d.kinds, k) })}
                 >
-                  {UNIT_KIND_LABEL[k]}
+                  {t(UNIT_KIND_LABEL[k])}
                 </Choice>
               ))}
             </div>
@@ -277,7 +282,7 @@ export default function FilterPanel({
       hidden: renting ? !options.hasMonthlyPrices : !options.hasSalePrices,
       body: (
         <>
-          <Group title="Quick pick">
+          <Group title={t('Quick pick')}>
             <div className={CHOICES}>
               {presets.map((pr) => {
                 const on = d.minPriceInr === pr.min && d.maxPriceInr === pr.max;
@@ -298,7 +303,7 @@ export default function FilterPanel({
               })}
             </div>
           </Group>
-          <Group title={renting ? 'Or set a range, per month' : 'Or set a range'}>
+          <Group title={t(renting ? 'Or set a range, per month' : 'Or set a range')}>
             {rangeFields(d.minPriceInr, d.maxPriceInr, priceOptions, (min, max) =>
               set({ minPriceInr: min, maxPriceInr: max }),
             )}
@@ -311,7 +316,7 @@ export default function FilterPanel({
       label: 'Carpet area',
       picked: d.minAreaSqft || d.maxAreaSqft ? 1 : 0,
       body: (
-        <Group title="Carpet area">
+        <Group title={t('Carpet area')}>
           {rangeFields(d.minAreaSqft, d.maxAreaSqft, areaOptions, (min, max) =>
             set({ minAreaSqft: min, maxAreaSqft: max }),
           )}
@@ -324,17 +329,17 @@ export default function FilterPanel({
       picked: d.blockSlugs.length + (d.maxMetroKm ? 1 : 0) + (d.zone ? 1 : 0),
       body: (
         <>
-          <Group title="Block">
+          <Group title={t('Block')}>
             {options.blocks.map((b) => (
               <CheckboxField
                 key={b.slug}
-                label={b.name}
+                label={localPlace(b.name, t)}
                 checked={d.blockSlugs.includes(b.slug)}
                 onChange={() => set({ blockSlugs: toggle(d.blockSlugs, b.slug) })}
               />
             ))}
           </Group>
-          <Group title="Metro station">
+          <Group title={t('Metro station')}>
             <div className={CHOICES}>
               {[
                 { km: 0.5, label: 'Within 500 m' },
@@ -345,13 +350,13 @@ export default function FilterPanel({
                   selected={d.maxMetroKm === m.km}
                   onClick={() => set({ maxMetroKm: d.maxMetroKm === m.km ? undefined : m.km })}
                 >
-                  {m.label}
+                  {t(m.label)}
                 </Choice>
               ))}
             </div>
           </Group>
           {options.zones.length ? (
-            <Group title="Zone type">
+            <Group title={t('Zone type')}>
               <div className={CHOICES}>
                 {options.zones.map((z) => (
                   <Choice
@@ -359,7 +364,7 @@ export default function FilterPanel({
                     selected={d.zone === z}
                     onClick={() => set({ zone: d.zone === z ? undefined : z })}
                   >
-                    {ZONE_FULL_NAME[z]}
+                    {t(ZONE_FULL_NAME[z])}
                   </Choice>
                 ))}
               </div>
@@ -374,11 +379,11 @@ export default function FilterPanel({
       picked: d.amenityIds.length,
       hidden: !options.amenities.length,
       body: (
-        <Group title="Must have">
+        <Group title={t('Must have')}>
           {options.amenities.map((a) => (
             <CheckboxField
               key={a.id}
-              label={a.name}
+              label={t(a.name)}
               checked={d.amenityIds.includes(a.id)}
               onChange={() => set({ amenityIds: toggle(d.amenityIds, a.id) })}
             />
@@ -391,13 +396,13 @@ export default function FilterPanel({
       label: 'Developer',
       picked: d.developerSlug ? 1 : 0,
       body: (
-        <Group title="Built by">
+        <Group title={t('Built by')}>
           <SelectField
-            label="Developer"
+            label={t('Developer')}
             value={d.developerSlug ?? ''}
             onChange={(v) => set({ developerSlug: v || undefined })}
             options={options.developers.map((x) => ({ value: x.slug, label: x.name }))}
-            anyLabel="Any developer"
+            anyLabel={t('Any developer')}
           />
         </Group>
       ),
@@ -407,9 +412,9 @@ export default function FilterPanel({
       label: 'Commute time',
       picked: commute ? 1 : 0,
       body: (
-        <Group title="Commute time">
+        <Group title={t('Commute time')}>
           <PlaceField
-            label="Commute to"
+            label={t('Commute to')}
             places={destinations}
             value={commute?.to ?? null}
             search={searchPlacesAction}
@@ -417,29 +422,29 @@ export default function FilterPanel({
           />
           {commute ? (
             <>
-              <p className="text-label-md text-on-surface-variant">Travel by</p>
+              <p className="text-label-md text-on-surface-variant">{t('Travel by')}</p>
               <SegmentedControl<TravelMode>
-                label="Travel by"
+                label={t('Travel by')}
                 className="flex w-full"
                 value={commute.travelMode}
                 onChange={(v) => setCommute({ travelMode: v })}
-                options={TRAVEL_MODES.map((m) => ({ value: m, label: TRAVEL_MODE_LABEL[m] }))}
+                options={TRAVEL_MODES.map((m) => ({ value: m, label: t(TRAVEL_MODE_LABEL[m]) }))}
               />
-              <p className="text-label-md text-on-surface-variant">Maximum minutes</p>
+              <p className="text-label-md text-on-surface-variant">{t('Maximum minutes')}</p>
               <SegmentedControl<string>
-                label="Maximum travel time in minutes"
+                label={t('Maximum travel time in minutes')}
                 className="flex w-full [&_button]:px-xs"
                 value={commute.maxMinutes ? String(commute.maxMinutes) : 'any'}
                 onChange={(v) => setCommute({ maxMinutes: num(v) })}
                 options={[
-                  { value: 'any', label: 'Any' },
+                  { value: 'any', label: t('Any') },
                   ...COMMUTE_LIMITS.map((m) => ({ value: String(m), label: String(m) })),
                 ]}
               />
             </>
           ) : null}
           <p className="text-body-sm text-on-surface-variant">
-            Times are by road, without traffic. Places and roads from{' '}
+            {t('Times are by road, without traffic. Places and roads from')}{' '}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
@@ -458,14 +463,14 @@ export default function FilterPanel({
       label: 'More',
       picked: (d.reraOnly ? 1 : 0) + (d.withPhotos ? 1 : 0),
       body: (
-        <Group title="Show only">
+        <Group title={t('Show only')}>
           <CheckboxField
-            label="RERA registered"
+            label={t('RERA registered')}
             checked={d.reraOnly}
             onChange={(v) => set({ reraOnly: v })}
           />
           <CheckboxField
-            label="With photos"
+            label={t('With photos')}
             checked={d.withPhotos}
             onChange={(v) => set({ withPhotos: v })}
           />
@@ -507,12 +512,12 @@ export default function FilterPanel({
   };
 
   return (
-    <Sheet isOpen onOpenChange={(v) => !v && onClose()} title="Filters" width={760}>
+    <Sheet isOpen onOpenChange={(v) => !v && onClose()} title={t('Filters')} width={760}>
       <form onSubmit={apply} className="flex h-[72dvh] flex-col lg:h-[58dvh]">
         <div className="flex min-h-0 flex-1 overflow-hidden rounded-md border border-outline-variant">
           <div
             role="tablist"
-            aria-label="Filter sections"
+            aria-label={t('Filter sections')}
             aria-orientation="vertical"
             onKeyDown={onKeys}
             className="flex w-[108px] shrink-0 flex-col overflow-y-auto bg-surface-container-low min-[360px]:w-[124px] sm:w-[200px]"
@@ -536,11 +541,11 @@ export default function FilterPanel({
                       : 'border-transparent text-on-surface-variant hover:text-on-surface',
                   )}
                 >
-                  {s.label}
+                  {t(s.label)}
                   {s.picked ? (
                     <span className="inline-flex size-[20px] shrink-0 items-center justify-center rounded-full bg-primary text-label-md text-on-primary">
                       {s.picked}
-                      <span className="sr-only"> selected</span>
+                      <span className="sr-only"> {t('selected')}</span>
                     </span>
                   ) : null}
                 </button>
@@ -560,11 +565,11 @@ export default function FilterPanel({
         <div className="flex shrink-0 items-center justify-between gap-sm pt-md">
           <Button variant="tertiary" onClick={() => setDraft(clearedParams(d))} className="px-sm">
             <RotateCcw className="size-4" aria-hidden="true" />
-            Clear all
+            {t('Clear all')}
           </Button>
           <Button type="submit" aria-live="polite">
             <Check className="size-4" aria-hidden="true" />
-            Show {pluralise(count, 'project')}
+            {t(count === 1 ? 'Show {count} project' : 'Show {count} projects', { count })}
           </Button>
         </div>
       </form>

@@ -7,6 +7,8 @@ import type { RegZoneTag } from '@/lib/rules/reg-zone';
 import type { BlockSummary, Mode, ProjectSummary } from '@/data/types';
 import { BlockFacts } from './block-facts';
 import { BlockMap } from './block-map';
+import { useT } from '@/i18n/t';
+import { localPlace } from '@/i18n/words';
 
 export interface ExploredBlock {
   block: BlockSummary;
@@ -27,6 +29,7 @@ export function BlockExplorer({
   mode: Mode;
   initialSlug?: string;
 }) {
+  const t = useT();
   const [slug, setSlug] = useState(initialSlug);
   const open = blocks.filter((b) => b.block.projectCount > 0);
   const picked = open.find((b) => b.block.slug === slug) ?? open[0];
@@ -56,7 +59,7 @@ export function BlockExplorer({
         >
           <div>
             <h2 id="picked-block" className="text-headline-md text-on-surface">
-              {picked.block.name}
+              {localPlace(picked.block.name, t)}
             </h2>
             <BlockFacts block={picked.block} mode={mode} zone={picked.tag} />
           </div>
@@ -69,7 +72,12 @@ export function BlockExplorer({
           </ul>
         </section>
       ) : (
-        <EmptyState title={`No ${mode} projects yet`} className="mx-lg lg:mx-0" />
+        <EmptyState
+          title={t(
+            mode === 'commercial' ? 'No commercial projects yet' : 'No residential projects yet',
+          )}
+          className="mx-lg lg:mx-0"
+        />
       )}
     </div>
   );

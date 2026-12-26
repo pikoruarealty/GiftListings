@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import { PropertySearchBar } from '@/components/search/property-search-bar';
 import { OFFER_MODE_LABEL, offerModesForMode } from '@/lib/rules';
 import type { FilterOptions, Mode, OfferMode, PopularSearch } from '@/data/types';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /**
  * The overlapping search card: Residential / Commercial tabs (links, so the mode lives in
@@ -23,6 +24,7 @@ export function SearchCard({
   zones: FilterOptions['zones'];
   popular: PopularSearch[];
 }) {
+  const t = useT();
   const [offer, setOffer] = useState<OfferMode>('buy');
   const offers = offerModesForMode(mode);
 
@@ -39,7 +41,7 @@ export function SearchCard({
           : 'border-transparent text-on-surface-variant',
       )}
     >
-      {label}
+      {t(label)}
     </Link>
   );
 
@@ -47,7 +49,7 @@ export function SearchCard({
     <section className="relative z-20 -mt-16 px-lg pb-md lg:-mt-20 lg:px-8">
       <div className="mx-auto flex max-w-[1040px] flex-col gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md lg:rounded-xl lg:p-6 lg:shadow-sm">
         <nav
-          aria-label="Property type"
+          aria-label={t('Property type')}
           className="grid grid-cols-2 border-b border-outline-variant"
         >
           {tab('residential', 'Residential')}
@@ -61,7 +63,7 @@ export function SearchCard({
           zones={zones}
           popular={popular}
           lead={
-            <div className="flex items-center gap-sm" role="group" aria-label="Offer type">
+            <div className="flex items-center gap-sm" role="group" aria-label={t('Offer type')}>
               {offers.map((o) => (
                 <button
                   key={o}
@@ -75,7 +77,7 @@ export function SearchCard({
                       : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant',
                   )}
                 >
-                  {OFFER_MODE_LABEL[o]}
+                  {t(OFFER_MODE_LABEL[o])}
                 </button>
               ))}
             </div>

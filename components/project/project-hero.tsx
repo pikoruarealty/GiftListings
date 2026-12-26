@@ -7,6 +7,7 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { cn } from '@/lib/utils';
 import type { MediaItem, Mode } from '@/data/types';
 import { FadeImage } from './fade-image';
+import { useT } from '@/i18n/t';
 
 const ROUND =
   'absolute top-1/2 inline-flex size-[44px] -translate-y-1/2 items-center justify-center rounded-full bg-surface-container-lowest/90 text-on-surface shadow-sm hover:bg-surface-container-lowest';
@@ -28,12 +29,19 @@ export function ProjectHero({
   slug: string;
   mode: Mode;
 }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [swiped, setSwiped] = useState(0);
   const count = photos.length;
   if (!count) {
     return (
-      <ProjectImage media={null} alt="No photos uploaded" ratio="3 / 1" sizes="100vw" priority />
+      <ProjectImage
+        media={null}
+        alt={t('No photos uploaded')}
+        ratio="3 / 1"
+        sizes="100vw"
+        priority
+      />
     );
   }
 
@@ -44,21 +52,21 @@ export function ProjectHero({
   const viewAll = (className: string) => (
     <ProjectLink slug={slug} path="/gallery" mode={mode} className={className}>
       <Images className="size-4" aria-hidden="true" />
-      View all {count} photos
+      {t('View all {count} photos', { count })}
     </ProjectLink>
   );
 
   return (
-    <section aria-label="Photos">
+    <section aria-label={t('Photos')}>
       <div className="relative lg:hidden">
         <div
           onScroll={(e) => {
-            const t = e.currentTarget;
-            if (t.clientWidth) setSwiped(Math.round(t.scrollLeft / t.clientWidth));
+            const row = e.currentTarget;
+            if (row.clientWidth) setSwiped(Math.round(row.scrollLeft / row.clientWidth));
           }}
           tabIndex={0}
           role="group"
-          aria-label={`${count} photos, swipe to see more`}
+          aria-label={t('{count} photos, swipe to see more', { count })}
           className="relative no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
         >
           {photos.map((m, i) => (
@@ -92,7 +100,7 @@ export function ProjectHero({
               <button
                 type="button"
                 onClick={() => step(-1)}
-                aria-label="Previous photo"
+                aria-label={t('Previous photo')}
                 className={cn(ROUND, 'left-md')}
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
@@ -100,7 +108,7 @@ export function ProjectHero({
               <button
                 type="button"
                 onClick={() => step(1)}
-                aria-label="Next photo"
+                aria-label={t('Next photo')}
                 className={cn(ROUND, 'right-md')}
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
@@ -109,7 +117,7 @@ export function ProjectHero({
           ) : null}
           <p className={cn(CHIP, 'bottom-md left-md')} aria-live="polite">
             {index + 1} / {count}
-            {current.isArtistImpression ? ' · Artist impression' : ''}
+            {current.isArtistImpression ? ` · ${t('Artist impression')}` : ''}
           </p>
         </div>
 
@@ -118,7 +126,7 @@ export function ProjectHero({
             key={k}
             type="button"
             onClick={() => setIndex(photo)}
-            aria-label={`Show photo ${photo + 1} of ${count}: ${photos[photo].title}`}
+            aria-label={`${t('Show photo {number} of {total}', { number: photo + 1, total: count })}: ${photos[photo].title}`}
             className={cn(
               'relative overflow-hidden rounded-lg bg-surface-container-low hover:opacity-90',
               next.length === 1 && 'col-span-2 row-span-2',

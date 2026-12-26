@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /**
  * Sticky mobile header for screens without the tab bar: a back link and the page title.
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils';
 export function BackHeader({
   title,
   backHref,
-  backLabel = 'Back',
+  backLabel,
   actions,
   titleHidden = false,
   className,
@@ -24,6 +25,7 @@ export function BackHeader({
   titleHidden?: boolean;
   className?: string;
 }) {
+  const t = useT();
   return (
     <header
       className={cn(
@@ -33,7 +35,7 @@ export function BackHeader({
     >
       <Link
         href={backHref}
-        aria-label={backLabel}
+        aria-label={backLabel ?? t('Back')}
         className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low"
       >
         <ArrowLeft className="size-5" aria-hidden="true" />

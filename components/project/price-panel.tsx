@@ -14,6 +14,8 @@ import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /** The price summary (first card), the desktop side card with the actions, and the phone bar. */
 
@@ -27,6 +29,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function BrochureButton({ project }: { project: ProjectDetail }) {
+  const t = useT();
   return (
     <ViewFileLink
       project={{ id: project.id, slug: project.slug, name: project.name }}
@@ -35,12 +38,13 @@ function BrochureButton({ project }: { project: ProjectDetail }) {
       fullWidth
     >
       <FileText className="size-4" aria-hidden="true" />
-      Brochure
+      {t('Brochure')}
     </ViewFileLink>
   );
 }
 
 export function SummaryCard({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const units = project.configurations;
   const carpet = minMax(units.flatMap((u) => [u.carpetAreaSqft, u.carpetAreaMaxSqft]));
   const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
@@ -49,18 +53,18 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
   const near =
     project.nearbyPlaces.find((n) => n.category === 'landmark') ??
     project.nearbyPlaces.find((n) => n.category === 'metro');
-  const groups = [...new Set(units.map(unitGroup))];
+  const groups = [...new Set(units.map((u) => unitGroup(u, t)))];
   const hasHomes = units.some((u) => MODE_UNIT_KINDS.residential.includes(u.unitKind));
 
   return (
     <section
-      aria-label="Price and key facts"
+      aria-label={t('Price and key facts')}
       className="flex flex-col gap-md border-y border-outline-variant bg-surface-container-lowest p-lg lg:rounded-lg lg:border lg:p-xl"
     >
       <div className="flex flex-wrap items-start justify-between gap-md">
         <div>
           <p className="text-label-md text-on-surface-variant">
-            {project.priceMinInr == null ? 'Price' : 'Indicative price range'}
+            {t(project.priceMinInr == null ? 'Price' : 'Indicative price range')}
           </p>
           <p className="text-headline-lg text-on-surface tabular-nums">
             <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
@@ -68,7 +72,7 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           {project.priceAsOf &&
           (project.priceMinInr != null || notForSale.some((m) => project.monthly[m])) ? (
             <p className="text-label-md text-on-surface-variant">
-              As of {formatDate(project.priceAsOf)}
+              {t('as of {date}', { date: localWords(formatDate(project.priceAsOf), t) ?? '' })}
             </p>
           ) : null}
         </div>
@@ -79,7 +83,16 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
       </div>
       <RateNote />
 
-      <p className="text-title-sm text-on-surface">{projectHeadline(units, project.block.name)}</p>
+      <p className="text-title-sm text-on-surface">
+        {projectHeadline(
+          units,
+          t('Block {block}, Zone {zone}', {
+            block: project.block.blockNo,
+            zone: project.block.zoneNo,
+          }),
+          t,
+        )}
+      </p>
 
       <ul className="flex flex-wrap gap-x-xl gap-y-sm rounded-md bg-surface-container-low px-md py-md text-body-md text-on-surface">
         {groups.length ? (
@@ -91,52 +104,52 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
         {offers.length ? (
           <li className="flex items-center gap-sm">
             <Tag className="size-4 text-on-surface-variant" aria-hidden="true" />
-            {offers.map((m) => OFFER_MODE_LABEL[m]).join(' / ')}
+            {offers.map((m) => t(OFFER_MODE_LABEL[m])).join(' / ')}
           </li>
         ) : null}
         <li className="flex items-center gap-sm">
           <HardHat className="size-4 text-on-surface-variant" aria-hidden="true" />
-          {STAGE_LABEL[project.stage]}
+          {t(STAGE_LABEL[project.stage])}
         </li>
       </ul>
 
       <dl className="grid grid-cols-2 gap-lg border-t border-outline-variant pt-md lg:grid-cols-3">
         {carpet.min != null ? (
-          <Fact label={units.every((u) => u.areaIsCarpet) ? 'Carpet area' : 'Area'}>
+          <Fact label={t(units.every((u) => u.areaIsCarpet) ? 'Carpet area' : 'Area')}>
             <AreaRange min={carpet.min} max={carpet.max} />
           </Fact>
         ) : null}
         {superBuilt.min != null ? (
-          <Fact label="Super built-up area">
+          <Fact label={t('Super built-up area')}>
             <AreaRange min={superBuilt.min} max={superBuilt.max} />
           </Fact>
         ) : null}
-        <Fact label="Base rate">
+        <Fact label={t('Base rate')}>
           {project.ratePerSqftMinInr ? (
             <>
-              From <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
+              {t('From')} <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
             </>
           ) : (
-            PRICE_ON_REQUEST
+            t(PRICE_ON_REQUEST)
           )}
         </Fact>
-        <Fact label="Unit types">{units.length}</Fact>
+        <Fact label={t('Unit types')}>{units.length}</Fact>
         {hasHomes ? (
           <>
-            <Fact label="Tenure">{HOME_TENURE}</Fact>
-            <Fact label="Who can live here">{HOME_ELIGIBILITY}</Fact>
+            <Fact label={t('Tenure')}>{t(HOME_TENURE)}</Fact>
+            <Fact label={t('Who can live here')}>{t(HOME_ELIGIBILITY)}</Fact>
           </>
         ) : null}
         {notForSale.map((offer) => {
           const range = project.monthly[offer];
           return (
-            <Fact key={offer} label={`${OFFER_MODE_LABEL[offer]} per month`}>
+            <Fact key={offer} label={t('{offer} per month', { offer: t(OFFER_MODE_LABEL[offer]) })}>
               <MoneyRange min={range?.minInr ?? null} max={range?.maxInr ?? null} />
             </Fact>
           );
         })}
         {project.reraRegistrationNo ? (
-          <Fact label="RERA registration">
+          <Fact label={t('RERA registration')}>
             <span className="text-label-md">{project.reraRegistrationNo}</span>
           </Fact>
         ) : null}
@@ -145,7 +158,10 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
       {near ? (
         <p className="flex items-center gap-sm border-t border-outline-variant pt-md text-body-md text-on-surface">
           <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          {formatDistanceKm(near.distanceKm)} from {near.name}
+          {t('{distance} from {place}', {
+            distance: localWords(formatDistanceKm(near.distanceKm), t),
+            place: t(near.name),
+          })}
         </p>
       ) : null}
 
@@ -160,9 +176,10 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
 }
 
 export function SideCard({ project, message }: { project: ProjectDetail; message: string }) {
+  const t = useT();
   return (
     <aside
-      aria-label="Contact and enquiry"
+      aria-label={t('Contact and enquiry')}
       className="hidden lg:sticky lg:top-[76px] lg:flex lg:max-h-[calc(100dvh-100px)] lg:flex-col lg:gap-md lg:self-start lg:overflow-y-auto lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-xl"
     >
       <div className="flex items-center gap-md rounded-md border border-outline-variant bg-primary-tint p-md">
@@ -172,7 +189,7 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
         <div className="min-w-0">
           <p className="truncate text-title-sm text-on-surface">{ADVISOR.name}</p>
           <p className="text-label-md text-on-surface-variant">
-            Project advisor · {CONTACT.phoneDisplay}
+            {t('Project advisor')} · {CONTACT.phoneDisplay}
           </p>
         </div>
       </div>
@@ -180,7 +197,7 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
       <div className="flex flex-col gap-sm">
         <CallLink
           label="Call now"
-          accessibleName={`Call now on ${CONTACT.phoneDisplay}`}
+          accessibleName={`${t('Call now')} ${CONTACT.phoneDisplay}`}
           variant="primary"
           className="min-h-[52px] w-full"
         />
@@ -194,6 +211,7 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
 
 /** Phone bottom bar. Sticks while the page content is on screen, then scrolls away. */
 export function ActionBar({ message }: { message: string }) {
+  const t = useT();
   return (
     <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-md py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
       <WhatsAppLink message={message} />
@@ -202,7 +220,8 @@ export function ActionBar({ message }: { message: string }) {
       <CallLink
         label={
           <span>
-            Call<span className="max-[359px]:hidden"> now</span>
+            <span className="max-[359px]:hidden">{t('Call now')}</span>
+            <span className="min-[360px]:hidden">{t('Call')}</span>
           </span>
         }
         variant="primary"

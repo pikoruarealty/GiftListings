@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useState } from 'react';
 import {
   Home,
@@ -39,6 +38,8 @@ import {
   orderedRange,
 } from '@/lib/search-options';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localPlace } from '@/i18n/words';
 
 const toggle = <T,>(list: T[], v: T): T[] =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -71,6 +72,7 @@ export function PropertySearchBar({
   /** Sits first in the bar on wide screens, on its own row on phones (the Buy / Rent pills). */
   lead?: React.ReactNode;
 }) {
+  const t = useT();
   const router = useRouter();
   const { store } = useDevice();
   const [text, setText] = useState('');
@@ -92,13 +94,13 @@ export function PropertySearchBar({
   useEffect(() => {
     if (!q) return;
     let cancelled = false;
-    const t = window.setTimeout(async () => {
+    const timer = window.setTimeout(async () => {
       const r = await suggestAction(q);
       if (!cancelled) setResults(r.filter((s) => s.kind !== 'block'));
     }, 200);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
   }, [q]);
 
@@ -138,7 +140,7 @@ export function PropertySearchBar({
     value: String(v),
     label: money(v),
   }));
-  const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined, money);
+  const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined, money, t);
   const showSuggestions =
     focused &&
     (popularMatches.length > 0 || blockMatches.length > 0 || (!!q && results.length > 0));
@@ -164,8 +166,8 @@ export function PropertySearchBar({
       ) : null}
 
       <Dropdown
-        label={mode === 'residential' ? 'BHK and home type' : 'Space type'}
-        summary={configSummary(mode, kinds, bedrooms)}
+        label={t(mode === 'residential' ? 'BHK and home type' : 'Space type')}
+        summary={configSummary(mode, kinds, bedrooms, t)}
         icon={<Home className="size-5 shrink-0 text-primary" aria-hidden="true" />}
         className={cn('lg:flex-1', crowded && 'lg:min-w-[9rem]')}
       >
@@ -189,7 +191,7 @@ export function PropertySearchBar({
             ) : null}
             <fieldset>
               <legend className="mb-xs text-label-md text-on-surface-variant">
-                {mode === 'residential' ? 'Home type' : 'Space type'}
+                {t(mode === 'residential' ? 'Home type' : 'Space type')}
               </legend>
               <div className="flex flex-wrap gap-sm">
                 {MODE_UNIT_KINDS[mode].map((k) => (
@@ -198,7 +200,7 @@ export function PropertySearchBar({
                     selected={kinds.includes(k)}
                     onClick={() => setKinds((l) => toggle(l, k))}
                   >
-                    {UNIT_KIND_LABEL[k]}
+                    {t(UNIT_KIND_LABEL[k])}
                   </Chip>
                 ))}
               </div>
@@ -209,15 +211,21 @@ export function PropertySearchBar({
               className="inline-flex min-h-[44px] items-center gap-xs self-end px-md text-label-lg text-primary"
             >
               <Check className="size-4" aria-hidden="true" />
-              Done
+              {t('Done')}
             </button>
           </div>
         )}
       </Dropdown>
 
       <Dropdown
-        label={monthly ? `${OFFER_MODE_LABEL[offer]} budget per month` : 'Budget'}
-        summary={monthly && (min || max) ? `${budgetText} / month` : budgetText}
+        label={
+          monthly
+            ? t('{offer} budget per month', { offer: t(OFFER_MODE_LABEL[offer]) })
+            : t('Budget')
+        }
+        summary={
+          monthly && (min || max) ? t('{amount} / month', { amount: budgetText }) : budgetText
+        }
         icon={<IndianRupee className="size-5 shrink-0 text-primary" aria-hidden="true" />}
         className="lg:flex-1 lg:border-l lg:border-outline-variant"
       >
@@ -225,23 +233,23 @@ export function PropertySearchBar({
           <div className="flex flex-col gap-md">
             {monthly ? (
               <p className="text-label-md text-on-surface-variant">
-                {OFFER_MODE_LABEL[offer]} per month
+                {t('{offer} per month', { offer: t(OFFER_MODE_LABEL[offer]) })}
               </p>
             ) : null}
             <div className="grid grid-cols-2 gap-sm">
               <SelectField
-                label="Minimum"
+                label={t('Minimum')}
                 value={min}
                 onChange={setMin}
                 options={budgetOptions}
-                anyLabel="No minimum"
+                anyLabel={t('No minimum')}
               />
               <SelectField
-                label="Maximum"
+                label={t('Maximum')}
                 value={max}
                 onChange={setMax}
                 options={budgetOptions}
-                anyLabel="No maximum"
+                anyLabel={t('No maximum')}
               />
             </div>
             <div className="flex justify-between">
@@ -251,11 +259,11 @@ export function PropertySearchBar({
                 className={`${DONE_BUTTON} text-on-surface-variant`}
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
-                Clear
+                {t('Clear')}
               </button>
               <button type="button" onClick={close} className={`${DONE_BUTTON} text-primary`}>
                 <Check className="size-4" aria-hidden="true" />
-                Done
+                {t('Done')}
               </button>
             </div>
           </div>
@@ -264,17 +272,17 @@ export function PropertySearchBar({
 
       {zones.length ? (
         <Dropdown
-          label="Zone type"
-          summary={zone ? zone.toUpperCase() : 'Zone type'}
+          label={t('Zone type')}
+          summary={zone ? zone.toUpperCase() : t('Zone type')}
           icon={<Landmark className="size-5 shrink-0 text-primary" aria-hidden="true" />}
           className="lg:flex-1 lg:border-l lg:border-outline-variant"
         >
           {(close) => (
             <div className="flex flex-col gap-md">
-              <div role="group" aria-label="Zone type" className="flex flex-wrap gap-sm">
+              <div role="group" aria-label={t('Zone type')} className="flex flex-wrap gap-sm">
                 {zones.map((z) => (
                   <Chip key={z} selected={zone === z} onClick={() => setZone(zone === z ? '' : z)}>
-                    {ZONE_FULL_NAME[z]}
+                    {t(ZONE_FULL_NAME[z])}
                   </Chip>
                 ))}
               </div>
@@ -284,7 +292,7 @@ export function PropertySearchBar({
                 className={`${DONE_BUTTON} self-end text-primary`}
               >
                 <Check className="size-4" aria-hidden="true" />
-                Done
+                {t('Done')}
               </button>
             </div>
           )}
@@ -309,17 +317,17 @@ export function PropertySearchBar({
               <button
                 key={slug}
                 type="button"
-                aria-label={`Remove ${name}`}
+                aria-label={t('Remove {name}', { name: localPlace(name, t) })}
                 onClick={() => setPicked((p) => p.filter((x) => x !== slug))}
                 className="relative inline-flex min-h-[32px] items-center gap-xs rounded-full bg-primary-container pr-sm pl-md text-label-md text-on-primary-container after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-['']"
               >
-                {name}
+                {localPlace(name, t)}
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             );
           })}
           <label htmlFor="property-search" className="sr-only">
-            Block, project or developer
+            {t('Block, project or developer')}
           </label>
           <input
             id="property-search"
@@ -329,7 +337,7 @@ export function PropertySearchBar({
               setText(e.target.value);
               setFocused(true);
             }}
-            placeholder={picked.length ? 'Add more…' : 'Block, project or developer'}
+            placeholder={t(picked.length ? 'Add more…' : 'Block, project or developer')}
             onClick={() => setFocused(true)}
             autoComplete="off"
             enterKeyHint="search"
@@ -339,25 +347,27 @@ export function PropertySearchBar({
 
         {showSuggestions ? (
           <ul className="absolute inset-x-0 top-full z-40 mt-xs max-h-[22rem] min-w-[16rem] overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest py-xs shadow-lg">
-            {popularMatches.length ? <li className={HEADING}>Popular searches</li> : null}
+            {popularMatches.length ? <li className={HEADING}>{t('Popular searches')}</li> : null}
             {popularMatches.map((p) => (
               <li key={p.label}>
                 <button type="button" onClick={() => runSearch(p)} className={OPTION}>
                   <TrendingUp className="size-4 text-on-surface-variant" aria-hidden="true" />
-                  {p.label}
+                  {t(p.label)}
                 </button>
               </li>
             ))}
-            {blockMatches.length ? <li className={HEADING}>Blocks</li> : null}
+            {blockMatches.length ? <li className={HEADING}>{t('Blocks')}</li> : null}
             {blockMatches.map((b) => (
               <li key={b.slug}>
                 <button type="button" onClick={() => addBlock(b.slug)} className={OPTION}>
                   <MapPin className="size-4 text-on-surface-variant" aria-hidden="true" />
-                  {b.name}
+                  {localPlace(b.name, t)}
                 </button>
               </li>
             ))}
-            {q && results.length ? <li className={HEADING}>Projects and developers</li> : null}
+            {q && results.length ? (
+              <li className={HEADING}>{t('Projects and developers')}</li>
+            ) : null}
             {q
               ? results.map((r) => {
                   const cls = `${OPTION} justify-between gap-md`;
@@ -365,7 +375,7 @@ export function PropertySearchBar({
                     <>
                       <span className="truncate">{r.label}</span>
                       <span className="shrink-0 text-label-sm text-on-surface-variant">
-                        {r.sublabel}
+                        {localPlace(r.sublabel, t)}
                       </span>
                     </>
                   );
@@ -393,7 +403,7 @@ export function PropertySearchBar({
         className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-sm rounded-lg bg-primary px-xl text-label-lg text-on-primary hover:bg-[#0b4d5b] lg:rounded-xl"
       >
         <Search className="size-5" aria-hidden="true" />
-        Search
+        {t('Search')}
       </button>
     </form>
   );

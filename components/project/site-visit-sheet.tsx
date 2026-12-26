@@ -24,6 +24,8 @@ import type { ConsentRecord, VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { formatPhone } from '@/lib/phone';
 import { visitDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 const PASSED = 'That time is now too close. Please pick another.';
 
@@ -39,6 +41,7 @@ export default function SiteVisitSheet({
   initialUnitId?: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const now = useNow();
   const days = now ? visitDays(now) : [];
   const lead = useVerifiedLead('site_visit');
@@ -91,7 +94,7 @@ export default function SiteVisitSheet({
     setContact(given);
     setBooked({
       reference: result.reference,
-      when: `${choice.day.label}, ${choice.slot.label}`,
+      when: `${localWords(t(choice.day.label), t)}, ${choice.slot.label}`,
     });
     return null;
   }
@@ -117,7 +120,7 @@ export default function SiteVisitSheet({
     <Sheet
       isOpen
       onOpenChange={(open) => (open ? null : onClose())}
-      title={lead.step === 'done' ? 'Visit requested' : 'Book a site visit'}
+      title={t(lead.step === 'done' ? 'Visit requested' : 'Book a site visit')}
       subtitle={project.name}
     >
       {lead.step === 'details' ? (
@@ -125,16 +128,19 @@ export default function SiteVisitSheet({
           {day && slot ? (
             <div className="grid grid-cols-2 gap-sm">
               <SelectField
-                label="Date"
+                label={t('Date')}
                 value={day.date}
                 onChange={(v) => {
                   setDate(v);
                   lead.setError(null);
                 }}
-                options={days.map((d) => ({ value: d.date, label: d.label }))}
+                options={days.map((d) => ({
+                  value: d.date,
+                  label: localWords(t(d.label), t),
+                }))}
               />
               <SelectField
-                label="Time (India)"
+                label={t('Time (India)')}
                 value={slot.time}
                 onChange={(v) => {
                   setTime(v);
@@ -146,27 +152,27 @@ export default function SiteVisitSheet({
           ) : null}
           {units.length ? (
             <SelectField
-              label="Unit you want to see"
+              label={t('Unit you want to see')}
               value={unitId}
               onChange={setUnitId}
-              anyLabel="Not sure yet"
+              anyLabel={t('Not sure yet')}
               options={units.map((u) => ({ value: u.id, label: u.label }))}
             />
           ) : null}
           {askName ? (
             <TextField
-              label="Your name"
+              label={t('Your name')}
               value={name}
               onChange={setName}
               autoComplete="name"
               isRequired
-              error={tried && name.trim().length < 2 ? 'Enter your name' : null}
+              error={tried && name.trim().length < 2 ? t('Enter your name') : null}
             />
           ) : null}
           {known ? (
             <>
               <p className="text-body-md text-on-surface">
-                Booking as {known.contact.name ? `${known.contact.name}, ` : ''}
+                {t('Booking as')} {known.contact.name ? `${known.contact.name}, ` : ''}
                 <span className="whitespace-nowrap">
                   {formatPhone(known.verification.phoneE164)}
                 </span>
@@ -188,24 +194,28 @@ export default function SiteVisitSheet({
           <LeadError message={lead.error} />
           <Button type="submit" size="lg" fullWidth disabled={lead.busy || !slot}>
             <Send className="size-4" aria-hidden="true" />
-            Confirm visit
+            {t('Confirm visit')}
           </Button>
         </form>
       ) : null}
 
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and book" />
+        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={t('Verify and book')} />
       ) : null}
 
       {lead.step === 'done' && booked ? (
         <div className="flex flex-col gap-md">
           <p className="text-body-md text-on-surface">
-            You asked to visit on <strong>{booked.when}</strong>. Our advisor will call to confirm.
+            {t('You asked to visit on {when}. Our advisor will call to confirm.', {
+              when: booked.when,
+            })}
           </p>
-          <p className="text-body-sm text-on-surface-variant">Reference {booked.reference}</p>
+          <p className="text-body-sm text-on-surface-variant">
+            {t('Reference {code}', { code: booked.reference })}
+          </p>
           <Button size="lg" fullWidth onClick={onClose}>
             <Check className="size-4" aria-hidden="true" />
-            Done
+            {t('Done')}
           </Button>
         </div>
       ) : null}

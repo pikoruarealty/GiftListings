@@ -16,6 +16,8 @@ import { useHydrated } from '@/hooks/use-hydrated';
 import { PRIVACY } from '@/lib/config/privacy';
 import { formatDate } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 const loading = () => <Skeleton className="h-[134px] max-w-[24rem]" />;
 // The form library loads only where a form is shown.
@@ -50,13 +52,14 @@ function save(data: Data) {
 }
 
 function Held({ data }: { data: Data }) {
+  const t = useT();
   const rows = [
-    ['Name', data.name ?? 'Not given'],
-    ['Phone', formatPhone(data.phone)],
-    ['Email', data.email ?? 'Not given'],
-    ['Brochure requests', String(data.enquiries.length)],
-    ['Site visits', String(data.visits.length)],
-    ['Last contact', formatDate(data.lastContact.slice(0, 10))],
+    [t('Name'), data.name ?? t('Not given')],
+    [t('Phone'), formatPhone(data.phone)],
+    [t('Email'), data.email ?? t('Not given')],
+    [t('Brochure requests'), String(data.enquiries.length)],
+    [t('Site visits'), String(data.visits.length)],
+    [t('Last contact'), localWords(formatDate(data.lastContact.slice(0, 10)), t)],
   ];
   return (
     <div className="flex flex-col gap-sm">
@@ -70,7 +73,7 @@ function Held({ data }: { data: Data }) {
       </dl>
       <Button variant="secondary" className="self-start" onClick={() => save(data)}>
         <Download className="size-4" aria-hidden="true" />
-        Download all of it
+        {t('Download all of it')}
       </Button>
     </div>
   );
@@ -85,6 +88,7 @@ function Signed({
   onForget: () => void;
   onExpired: () => void;
 }) {
+  const t = useT();
   // undefined while it loads; null when this number is not proven.
   const [data, setData] = useState<Data | null | undefined>(undefined);
   const [round, setRound] = useState(0);
@@ -111,16 +115,18 @@ function Signed({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <p className="text-body-md text-on-surface-variant">For {formatPhone(token.phoneE164)}</p>
+        <p className="text-body-md text-on-surface-variant">
+          {t('For {phone}', { phone: formatPhone(token.phoneE164) })}
+        </p>
         <Button variant="tertiary" className="px-sm" onClick={onForget}>
           <UserX className="size-4" aria-hidden="true" />
-          Use another number
+          {t('Use another number')}
         </Button>
       </div>
 
       <section aria-labelledby="held" className="flex flex-col gap-md">
         <h2 id="held" className="text-headline-md text-on-surface">
-          What we hold
+          {t('What we hold')}
         </h2>
         {data === undefined ? (
           <Skeleton className="h-[134px]" />
@@ -128,22 +134,25 @@ function Signed({
           <Held data={data} />
         ) : (
           <p className="text-body-md text-on-surface-variant">
-            We cannot show data here for this number: either nothing is held, or codes are still in
-            test mode. Send “See my data” below and we will confirm it is you and reply.
+            {t(
+              'We cannot show data here for this number: either nothing is held, or codes are still in test mode. Send “See my data” below and we will confirm it is you and reply.',
+            )}
           </p>
         )}
       </section>
 
       <section aria-labelledby="ask" className="flex flex-col gap-md">
         <h2 id="ask" className="text-headline-md text-on-surface">
-          Ask for something
+          {t('Ask for something')}
         </h2>
         {sent ? (
           <p role="status" className="text-body-md text-on-surface">
             {sent.status === 'done'
-              ? 'Done: we will not contact you again.'
-              : `Received. We answer by ${formatDate(sent.dueAt.slice(0, 10))}.`}{' '}
-            Reference {sent.reference}
+              ? t('Done: we will not contact you again.')
+              : t('Received. We answer by {date}.', {
+                  date: localWords(formatDate(sent.dueAt.slice(0, 10)), t) ?? '',
+                })}{' '}
+            {t('Reference {code}', { code: sent.reference })}
           </p>
         ) : null}
         <RequestForm
@@ -159,17 +168,22 @@ function Signed({
       {data?.requests.length ? (
         <section aria-labelledby="asked" className="flex flex-col gap-sm">
           <h2 id="asked" className="text-headline-md text-on-surface">
-            Your requests
+            {t('Your requests')}
           </h2>
           <ul className="divide-y divide-outline-variant border-y border-outline-variant">
             {data.requests.map((r) => (
               <li key={r.id} className="py-sm">
                 <p className="text-title-sm text-on-surface">
-                  {KIND_LABEL[r.kind]}: {STATUS[r.status]}
+                  {t(KIND_LABEL[r.kind])}: {t(STATUS[r.status])}
                 </p>
                 <p className="text-label-md text-on-surface-variant">
-                  {r.reference}, asked {formatDate(r.createdAt.slice(0, 10))}
-                  {r.status === 'open' ? `, due ${formatDate(r.dueAt.slice(0, 10))}` : ''}
+                  {r.reference},{' '}
+                  {t('asked {date}', {
+                    date: localWords(formatDate(r.createdAt.slice(0, 10)), t) ?? '',
+                  })}
+                  {r.status === 'open'
+                    ? `, ${t('due {date}', { date: localWords(formatDate(r.dueAt.slice(0, 10)), t) ?? '' })}`
+                    : ''}
                 </p>
                 {r.response ? <p className="text-body-sm text-on-surface">{r.response}</p> : null}
               </li>
@@ -182,6 +196,7 @@ function Signed({
 }
 
 export function YourData() {
+  const t = useT();
   const hydrated = useHydrated();
   const [verification, setVerification] = useVerification();
   const [, setContact] = useContact();
@@ -191,8 +206,10 @@ export function YourData() {
     return (
       <div className="flex flex-col gap-md">
         <p className="text-body-md text-on-surface">
-          Confirm your mobile number to see, correct or delete your data, withdraw consent or
-          complain. We answer within {PRIVACY.responseDays} days.
+          {t(
+            'Confirm your mobile number to see, correct or delete your data, withdraw consent or complain. We answer within {days} days.',
+            { days: PRIVACY.responseDays },
+          )}
         </p>
         <VerifyNumber
           submit="Continue"

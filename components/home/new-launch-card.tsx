@@ -10,10 +10,13 @@ import { unitTypesText } from '@/lib/project';
 import { MoneyRange } from '@/components/ui/money';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /** Photo card with the details overlaid on a dark scrim, as in the design. */
 export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
-  const possession = formatMonthYear(project.possessionDate);
+  const t = useT();
+  const possession = localWords(formatMonthYear(project.possessionDate), t);
   return (
     <article
       className={cn(
@@ -22,7 +25,7 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
       )}
     >
       <span className="absolute top-sm left-sm z-10 rounded-sm bg-primary px-sm py-0.5 text-label-sm text-on-primary">
-        New launch
+        {t('New launch')}
       </span>
       <SaveButton
         projectId={project.id}
@@ -54,14 +57,20 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
             <h3 className="truncate text-title-lg">{project.name}</h3>
             <ReraBadge registrationNo={project.reraRegistrationNo} />
           </div>
-          <p className="truncate text-body-sm opacity-90">by {project.developer.name}</p>
           <p className="truncate text-body-sm opacity-90">
-            {unitTypesText(project.unitTypes)} · {project.block.name}
+            {t('by {name}', { name: project.developer.name })}
+          </p>
+          <p className="truncate text-body-sm opacity-90">
+            {unitTypesText(project.unitTypes, t)} ·{' '}
+            {t('Block {block}, Zone {zone}', {
+              block: project.block.blockNo,
+              zone: project.block.zoneNo,
+            })}
             {possession ? ` · ${possession}` : ''}
           </p>
           <div className="pointer-events-auto pt-xs">
             <CallLink
-              accessibleName={`Call about ${project.name}`}
+              accessibleName={t('Call about {name}', { name: project.name })}
               className="border-transparent"
             />
           </div>

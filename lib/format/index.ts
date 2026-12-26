@@ -1,4 +1,5 @@
 import type { AreaUnit } from '@/data/types';
+import { english, type Values } from '@/i18n/key';
 
 /**
  * Every number, price, area and date shown to a visitor goes through here.
@@ -156,16 +157,17 @@ export function formatDateRange(from: string, to: string): string {
 export function formatUpdatedAgo(
   iso: string | null | undefined,
   now: Date = new Date(),
+  t: (text: string, values?: Values) => string = english,
 ): string | null {
   if (!iso) return null;
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return null;
   const days = Math.floor((now.getTime() - then) / 86_400_000);
-  if (days <= 0) return 'Updated today';
-  if (days < 7) return `Updated ${days}d ago`;
-  if (days < 30) return `Updated ${Math.floor(days / 7)}w ago`;
-  if (days < 365) return `Updated ${Math.floor(days / 30)}mo ago`;
-  return `Updated ${Math.floor(days / 365)}y ago`;
+  if (days <= 0) return t('Updated today');
+  if (days < 7) return t('Updated {count}d ago', { count: days });
+  if (days < 30) return t('Updated {count}w ago', { count: Math.floor(days / 7) });
+  if (days < 365) return t('Updated {count}mo ago', { count: Math.floor(days / 30) });
+  return t('Updated {count}y ago', { count: Math.floor(days / 365) });
 }
 
 // ------------------------------------------------------------------ misc

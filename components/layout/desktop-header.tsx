@@ -1,10 +1,11 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Phone } from 'lucide-react';
 import { getEventRepository } from '@/data';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { CONTACT, SITE, telHref } from '@/lib/config/site';
 import { MainNav } from './main-nav';
+import { LanguageSelect } from '@/components/ui/language-select';
 
 /** Desktop navigation (from `lg`). Mobile uses the tab bar and per-screen headers. */
 export async function DesktopHeader() {
@@ -22,6 +23,7 @@ export async function DesktopHeader() {
         </Link>
         <MainNav hasEvents={events.length > 0} />
         <div className="flex items-center gap-sm justify-self-end">
+          <LanguageSelect />
           <CurrencySelect />
           <a
             href={telHref()}

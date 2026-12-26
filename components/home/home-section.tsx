@@ -1,12 +1,13 @@
 import { ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /** A full-width home section: title row, then content. Rows scroll sideways on mobile. */
 export function HomeSection({
   title,
   href,
-  hrefLabel = 'View all',
+  hrefLabel,
   hrefDesktopOnly = false,
   tone = 'white',
   badge,
@@ -23,6 +24,7 @@ export function HomeSection({
   padContent?: boolean;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const bg =
     tone === 'tint'
       ? 'bg-primary-tint'
@@ -45,7 +47,7 @@ export function HomeSection({
                 hrefDesktopOnly && 'hidden lg:inline-flex',
               )}
             >
-              {hrefLabel}
+              {hrefLabel ?? t('View all')}
               <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
           ) : null}

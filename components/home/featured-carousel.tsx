@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { cn } from '@/lib/utils';
 import type { Mode } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 export interface HeroSlide {
   slug: string;
@@ -24,6 +25,7 @@ export interface HeroSlide {
  * prefer reduced motion. No pause button (user decision). Only the first slide is eager-loaded.
  */
 export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: Mode }) {
+  const t = useT();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -45,7 +47,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
 
   return (
     <section
-      aria-label="Featured projects"
+      aria-label={t('Featured projects')}
       aria-roledescription="carousel"
       className="on-dark relative h-[350px] w-full overflow-hidden lg:h-[460px]"
       onMouseEnter={() => setPaused(true)}
@@ -57,8 +59,8 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
       <div
         ref={trackRef}
         onScroll={(e) => {
-          const t = e.currentTarget;
-          if (t.clientWidth) setIndex(Math.round(t.scrollLeft / t.clientWidth));
+          const track = e.currentTarget;
+          if (track.clientWidth) setIndex(Math.round(track.scrollLeft / track.clientWidth));
         }}
         className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
       >
@@ -68,7 +70,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
             slug={s.slug}
             mode={mode}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${slides.length}: ${s.name} (opens in a new tab)`}
+            aria-label={`${t('{number} of {total}', { number: i + 1, total: slides.length })}: ${s.name} (${t('opens in a new tab')})`}
             className="relative block h-full w-full shrink-0 snap-start focus-visible:outline-offset-[-4px]"
           >
             <Image
@@ -111,7 +113,7 @@ export function FeaturedCarousel({ slides, mode }: { slides: HeroSlide[]; mode: 
                 <button
                   key={s.slug}
                   type="button"
-                  aria-label={`Show slide ${i + 1}: ${s.name}`}
+                  aria-label={`${t('Show slide {number}', { number: i + 1 })}: ${s.name}`}
                   aria-current={i === index}
                   onClick={() => goTo(i)}
                   className="inline-flex h-[44px] min-w-6 items-center justify-center rounded-full"

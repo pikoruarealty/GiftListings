@@ -2,6 +2,7 @@ import { AreaRange } from '@/components/ui/area-text';
 import { unitTypesText } from '@/lib/project';
 import { cn } from '@/lib/utils';
 import type { ProjectSummary } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 /**
  * A card's summary of its units as label and value rows (Astryx's MetadataList pattern, without
@@ -15,6 +16,7 @@ export function SizeLine({
   project: Pick<ProjectSummary, 'areaMinSqft' | 'areaMaxSqft' | 'unitTypes' | 'areaIsCarpet'>;
   className?: string;
 }) {
+  const t = useT();
   if (project.areaMinSqft == null) return null;
   return (
     <dl
@@ -23,12 +25,14 @@ export function SizeLine({
         className,
       )}
     >
-      <dt className="text-on-surface-variant">{project.areaIsCarpet ? 'Carpet area' : 'Area'}</dt>
+      <dt className="text-on-surface-variant">
+        {t(project.areaIsCarpet ? 'Carpet area' : 'Area')}
+      </dt>
       <dd className="truncate text-on-surface tabular-nums">
         <AreaRange min={project.areaMinSqft} max={project.areaMaxSqft} />
       </dd>
-      <dt className="text-on-surface-variant">Unit types</dt>
-      <dd className="truncate text-on-surface">{unitTypesText(project.unitTypes)}</dd>
+      <dt className="text-on-surface-variant">{t('Unit types')}</dt>
+      <dd className="truncate text-on-surface">{unitTypesText(project.unitTypes, t)}</dd>
     </dl>
   );
 }

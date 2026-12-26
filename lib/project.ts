@@ -6,9 +6,10 @@ import type {
   UnitKind,
   UnitType,
 } from '@/data/types';
-import { PRICE_ON_REQUEST, formatInrRange } from '@/lib/format';
+import { formatInrRange } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
+import { english, type Values } from '@/i18n/key';
 
 /** Wording derived from a project's unit types, for the project page. */
 
@@ -30,9 +31,12 @@ const SHORT: Partial<Record<UnitKind, string>> = {
 
 type Unit = Pick<Configuration, 'unitKind' | 'label' | 'bedrooms' | 'offerModes'>;
 
-function joinWords(words: string[]): string {
+/** A translator; code with no visitor's language writes English. */
+type T = (text: string, values?: Values) => string;
+
+function joinWords(words: string[], t: T = english): string {
   if (words.length < 2) return words.join('');
-  return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+  return t('{list} and {last}', { list: words.slice(0, -1).join(', '), last: words.at(-1)! });
 }
 
 const TYPE_WORD: Record<UnitKind, string> = {
@@ -56,27 +60,27 @@ export function unitTypesOf(units: UnitType[]): UnitType[] {
 }
 
 /** "2, 3 BHK" or "Shops, Offices": a project's unit types in one short line. */
-export function unitTypesText(types: UnitType[]): string {
+export function unitTypesText(types: UnitType[], t: T = english): string {
   const beds = types
     .flatMap((t) => (t.unitKind === 'apartment' && t.bedrooms != null ? [t.bedrooms] : []))
     .sort((a, b) => a - b);
   const words = types
     .filter((t) => t.unitKind !== 'apartment' || t.bedrooms == null)
-    .map((t) => TYPE_WORD[t.unitKind]);
+    .map((type) => t(TYPE_WORD[type.unitKind]));
   return [...(beds.length ? [`${beds.join(', ')} BHK`] : []), ...words].join(', ');
 }
 
 /** The chip a unit type belongs under: "2 BHK", "Retail", "Office". */
-export function unitGroup(unit: Unit): string {
+export function unitGroup(unit: Unit, t: T = english): string {
   if (unit.unitKind === 'apartment' && unit.bedrooms != null) return `${unit.bedrooms} BHK`;
-  return SHORT[unit.unitKind] ?? UNIT_KIND_LABEL[unit.unitKind];
+  return t(SHORT[unit.unitKind] ?? UNIT_KIND_LABEL[unit.unitKind]);
 }
 
 /** Card title: a bare "2 BHK" gains its kind; descriptive labels are kept. */
-export function unitTitle(unit: Unit): string {
+export function unitTitle(unit: Unit, t: T = english): string {
   return /^\d+ BHK$/.test(unit.label)
-    ? `${unit.label} ${UNIT_KIND_LABEL[unit.unitKind]}`
-    : unit.label;
+    ? `${unit.label} ${t(UNIT_KIND_LABEL[unit.unitKind])}`
+    : t(unit.label);
 }
 
 export function offerModesOf(units: Unit[]): OfferMode[] {
@@ -87,10 +91,10 @@ export function offerModesOf(units: Unit[]): OfferMode[] {
 const FOR_WORD: Record<OfferMode, string> = { buy: 'sale', rent: 'rent', lease: 'lease' };
 
 /** "2 and 3 BHK apartments for sale or rent in Block 41, Zone 4" */
-export function projectHeadline(units: Unit[], blockName: string): string {
+export function projectHeadline(units: Unit[], blockName: string, t: T = english): string {
   const kinds = [...new Set(units.map((u) => u.unitKind))];
   const names = kinds.map((kind) => {
-    if (kind !== 'apartment') return PLURAL[kind];
+    if (kind !== 'apartment') return t(PLURAL[kind]);
     const beds = [
       ...new Set(
         units
@@ -98,12 +102,19 @@ export function projectHeadline(units: Unit[], blockName: string): string {
           .map((u) => u.bedrooms as number),
       ),
     ].sort((a, b) => a - b);
-    return beds.length ? `${joinWords(beds.map(String))} BHK ${PLURAL[kind]}` : PLURAL[kind];
+    return beds.length
+      ? `${joinWords(beds.map(String), t)} BHK ${t(PLURAL[kind])}`
+      : t(PLURAL[kind]);
   });
-  const subject = joinWords(names) || 'Units';
-  const offers = offerModesOf(units).map((m) => FOR_WORD[m]);
-  const forPart = offers.length ? ` for ${offers.join(' or ')}` : '';
-  const text = `${subject}${forPart} in ${blockName}`;
+  const subject = joinWords(names, t) || t('Units');
+  const offers = offerModesOf(units).map((m) => t(FOR_WORD[m]));
+  const list = offers.reduce(
+    (all, last) => (all ? t('{list} or {last}', { list: all, last }) : last),
+    '',
+  );
+  const text = offers.length
+    ? t('{subject} for {offers} in {place}', { subject, offers: list, place: blockName })
+    : t('{subject} in {place}', { subject, place: blockName });
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -123,12 +134,13 @@ export function monthlyLine(
   project: Pick<ProjectSummary, 'offerModes' | 'monthly'>,
   mode: Mode,
   amounts: (minInr: number, maxInr: number) => string = formatInrRange,
+  t: T = english,
 ): string | null {
   const offer = mode === 'residential' ? 'rent' : 'lease';
   if (!project.offerModes.includes(offer)) return null;
   const range = project.monthly[offer];
-  const text = range
-    ? `${amounts(range.minInr, range.maxInr)} / month`
-    : PRICE_ON_REQUEST.toLowerCase();
-  return `${OFFER_MODE_LABEL[offer]} ${text}`;
+  const name = t(OFFER_MODE_LABEL[offer]);
+  return range
+    ? t('{offer} {amount} / month', { offer: name, amount: amounts(range.minInr, range.maxInr) })
+    : t('{offer} on request', { offer: name });
 }

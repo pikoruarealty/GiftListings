@@ -37,7 +37,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Structure
 
 ```
-app/                 routes only (server components by default)
+app/[locale]/        public routes (server components by default); English has no prefix
   (tabs)/            screens WITH the bottom tab bar: Home, Search, Blocks, Saved, Menu
   (plain)/           screens WITHOUT it: Listings, Project detail, Gallery, Developer(s), My space, Legal
   admin/             staff only: sign-in, projects, developers, GujRERA import, brochure pages
@@ -108,6 +108,9 @@ public/placeholders/ clearly marked placeholder images
 
 **Content**
 
+- Screens are in English, Hindi and Gujarati (user, 2026-12-26). Write text as `t('English line')`
+  (`i18n/t`, `i18n/server`) and add it to `i18n/lines.ts` with both translations; link with
+  `i18n/navigation`, not `next/link`. The admin is English only.
 - Images only; use placeholders in `public/placeholders/` that are visibly marked "Placeholder image". No hot-linked third-party photos or hosts.
 - Indian number format everywhere (₹ Lac / Cr, `en-IN` grouping). Use `lib/format`, never hand-built strings. Money is rupees, area is stored in sq ft.
 - Public prices also show in AED or US$ (user, 2026-12-25): India ₹, UAE AED, everyone else US$, chosen by

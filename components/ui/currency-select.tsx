@@ -4,9 +4,10 @@
 import { useCurrency } from '@/components/providers/currency-provider';
 import { CURRENCIES, CURRENCY_LABEL, type Currency } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 export function CurrencySelect({
-  label = 'Currency',
+  label,
   showLabel = false,
   className,
 }: {
@@ -14,11 +15,14 @@ export function CurrencySelect({
   showLabel?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const { currency, rates, setCurrency } = useCurrency();
   if (!rates) return null;
   return (
     <label className={cn('flex min-w-0 items-center gap-sm text-label-lg', className)}>
-      <span className={showLabel ? 'text-on-surface-variant' : 'sr-only'}>{label}</span>
+      <span className={showLabel ? 'text-on-surface-variant' : 'sr-only'}>
+        {label ? t(label) : t('Currency')}
+      </span>
       <select
         value={currency}
         onChange={(e) => setCurrency(e.target.value as Currency)}

@@ -12,6 +12,8 @@ import { ProjectLink } from './project-link';
 import { SaveButton } from './save-button';
 import { SizeLine } from './size-line';
 import { CARD_HOVER } from '@/components/ui/card-hover';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /**
  * The one project card. `vertical` for carousels and grids, `row` for dense lists
@@ -31,12 +33,16 @@ export function ProjectCard({
   priority?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   const row = variant === 'row';
-  const possession = formatMonthYear(project.possessionDate);
-  const monthly = monthlyLine(project, mode);
+  const possession = localWords(formatMonthYear(project.possessionDate), t);
+  const monthly = monthlyLine(project, mode, undefined, t);
   // The date of whatever price the card shows.
-  const asOf = monthly || project.priceMinInr != null ? formatMonthYear(project.priceAsOf) : null;
+  const asOf =
+    monthly || project.priceMinInr != null
+      ? localWords(formatMonthYear(project.priceAsOf), t)
+      : null;
 
   return (
     <article
@@ -57,7 +63,7 @@ export function ProjectCard({
           className="h-full w-full"
         />
         <Badge tone="overlay" className="absolute top-sm left-sm">
-          {STAGE_LABEL[project.stage]}
+          {t(STAGE_LABEL[project.stage])}
         </Badge>
         {project.certified ? (
           <Stamp
@@ -93,14 +99,16 @@ export function ProjectCard({
             <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
           </p>
           {possession ? (
-            <p className="text-label-md text-on-surface-variant">Possession {possession}</p>
+            <p className="text-label-md text-on-surface-variant">
+              {t('Possession {date}', { date: possession })}
+            </p>
           ) : null}
         </div>
         {monthly || asOf ? (
           <p className="text-label-md text-on-surface-variant tabular-nums">
             {monthly ? <Monthly project={project} mode={mode} /> : null}
             {monthly && asOf ? ' · ' : null}
-            {asOf ? `as of ${asOf}` : null}
+            {asOf ? t('as of {date}', { date: asOf }) : null}
           </p>
         ) : null}
       </div>

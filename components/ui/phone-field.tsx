@@ -21,6 +21,7 @@ import {
   type PhoneValue,
 } from '@/lib/phone';
 import { CurrencySelect } from './currency-select';
+import { useT } from '@/i18n/t';
 
 const OPTIONS = COUNTRIES.map((c) => ({ value: c.iso, label: `${c.name} +${c.dial}` }));
 
@@ -58,9 +59,11 @@ export function PhoneField({
   tried: boolean;
   label?: string;
 }) {
+  const t = useT();
   const { setCurrency } = useCurrency();
   const { value, setValue } = phone;
-  const error = phone.error(tried);
+  const problem = phone.error(tried);
+  const error = problem && t(problem);
   const choose = (next: PhoneValue) => {
     if (next.iso !== value.iso) setCurrency(currencyForCountry(next.iso));
     setValue(next);
@@ -69,19 +72,19 @@ export function PhoneField({
     <div className="flex flex-col gap-sm">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-sm">
         <Selector
-          label="Country code"
+          label={t('Country code')}
           options={OPTIONS}
           value={value.iso}
           onChange={(iso) => iso && choose({ iso, national: value.national })}
           renderValue={() => `+${countryByIso(value.iso).dial}`}
           hasSearch
-          searchPlaceholder="Country or code"
+          searchPlaceholder={t('Country or code')}
           presentation="adaptive"
           size="lg"
           width="100%"
         />
         <TextInput
-          label={label}
+          label={t(label)}
           value={value.national}
           onChange={(text) => choose(readTyped(text, value.iso))}
           type="tel"

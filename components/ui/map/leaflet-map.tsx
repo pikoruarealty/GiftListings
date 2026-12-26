@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import './map.css';
 import { MAP_TILES } from '@/lib/config/maps';
 import type { MapPin, MapViewProps } from './types';
+import { useT } from '@/i18n/t';
 
 const bounds = (points: { lat: number; lng: number }[]) =>
   L.latLngBounds(points.map((p) => [p.lat, p.lng]));
@@ -69,6 +70,9 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
   const drawn = useRef<{ ids: string[]; element: () => Element | undefined }[]>([]);
   const pick = useRef(onPick);
   const pickable = !!onPick;
+  // Kept in a ref: the map is drawn once, and the page is one language until it is reloaded.
+  const t = useT();
+  const words = useRef(t);
 
   useEffect(() => {
     pick.current = onPick;
@@ -76,7 +80,9 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const say = words.current;
     const m = L.map(box.current!, {
+      zoomControl: false,
       // The page keeps the scroll wheel, and on phones one finger: two move and zoom the map.
       scrollWheelZoom: false,
       dragging: !L.Browser.mobile,
@@ -85,6 +91,7 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
       markerZoomAnimation: !still,
     });
     m.attributionControl.setPrefix(false);
+    L.control.zoom({ zoomInTitle: say('Zoom in'), zoomOutTitle: say('Zoom out') }).addTo(m);
     L.tileLayer(MAP_TILES.url, {
       maxZoom: MAP_TILES.maxZoom,
       attribution: MAP_TILES.attribution,
@@ -145,8 +152,12 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
       const items = groups.map((members) => {
         const [first] = members as [MapPin, ...MapPin[]];
         const many = members.length > 1;
+        const count = words.current('{count} blocks', { count: members.length });
         const title = many
-          ? `Zoom in on ${members.map((p) => p.text).join(', ')}: ${members.length} blocks`
+          ? words.current('Zoom in on {names}: {count}', {
+              names: members.map((p) => p.text).join(', '),
+              count,
+            })
           : first.title;
         // Built as an element so a project's name is never read as HTML.
         const tag = document.createElement('span');
@@ -158,7 +169,7 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
           tag.append(name);
           tag.insertAdjacentHTML('beforeend', LOCATION_PIN);
         } else {
-          tag.textContent = many ? `${members.length} blocks` : first.text;
+          tag.textContent = many ? count : first.text;
         }
         const marker = L.marker(many ? middle(members) : [first.lat, first.lng], {
           icon: L.divIcon({ html: tag, className: 'map-anchor', iconSize: [0, 0] }),

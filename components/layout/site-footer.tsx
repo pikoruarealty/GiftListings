@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ArrowUp, ChevronDown, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
 import {
   getBlockRepository,
@@ -19,6 +19,10 @@ import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
 import type { ProjectSummary, Stage } from '@/data/types';
 import { FooterLinkTabs } from './footer-link-tabs';
 import { COMMERCIAL_LINKS, RESIDENTIAL_LINKS, SEARCH_TABS, type FooterLink } from './footer-links';
+import { LanguageSelect } from '@/components/ui/language-select';
+import { getT } from '@/i18n/server';
+import { useT, type T } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 const LINK =
   'inline-flex min-h-[44px] items-center text-body-sm text-on-surface-variant hover:text-primary lg:min-h-[28px]';
@@ -83,7 +87,7 @@ async function withResults(links: FooterLink[]): Promise<FooterLink[]> {
   return links.filter((_, i) => counts[i] > 0);
 }
 
-async function footerData() {
+async function footerData(t: T) {
   const projects = getProjectRepository();
   const blocks = getBlockRepository();
   const [
@@ -121,7 +125,7 @@ async function footerData() {
       links: usedBlocks.length
         ? [
             ...usedBlocks.slice(0, 4).map((b) => ({
-              label: `Block ${b.blockNo} · Zone ${b.zoneNo}`,
+              label: t('Block {block} · Zone {zone}', { block: b.blockNo, zone: b.zoneNo }),
               href: `/blocks/${b.slug}`,
             })),
             { label: 'View all blocks', href: '/blocks' },
@@ -157,12 +161,13 @@ async function footerData() {
 }
 
 function Links({ links, className }: { links: FooterLink[]; className?: string }) {
+  const t = useT();
   return (
     <ul className={className ?? 'flex flex-col'}>
       {links.map((l) => (
         <li key={l.label}>
           <Link href={l.href} className={LINK}>
-            {l.label}
+            {t(l.label)}
           </Link>
         </li>
       ))}
@@ -171,6 +176,7 @@ function Links({ links, className }: { links: FooterLink[]; className?: string }
 }
 
 function ProjectList({ heading, items }: { heading: string; items: ProjectSummary[] }) {
+  const t = useT();
   const row = (p: ProjectSummary) => (
     <li key={p.id}>
       <ProjectLink slug={p.slug} className={LINK}>
@@ -180,12 +186,12 @@ function ProjectList({ heading, items }: { heading: string; items: ProjectSummar
   );
   return (
     <div>
-      <p className={HEADING}>{heading}</p>
+      <p className={HEADING}>{t(heading)}</p>
       <ul className="mt-xs">{items.slice(0, 3).map(row)}</ul>
       {items.length > 3 ? (
         <details className="group">
           <summary className="cursor-pointer list-none text-body-sm text-primary group-open:hidden">
-            View {items.length - 3} more
+            {t('View {count} more', { count: items.length - 3 })}
           </summary>
           <ul>{items.slice(3).map(row)}</ul>
         </details>
@@ -196,7 +202,8 @@ function ProjectList({ heading, items }: { heading: string; items: ProjectSummar
 
 /** Site footer: advisor strip, search links, then company, explore and follow. */
 export async function SiteFooter() {
-  const data = await footerData();
+  const t = await getT();
+  const data = await footerData(t);
   const { columns } = data;
   const social = FOLLOW.flatMap(({ key, name, Icon }) => {
     const href = SOCIAL[key];
@@ -208,7 +215,7 @@ export async function SiteFooter() {
       <div className="border-b border-outline-variant bg-primary-tint">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-sm px-lg py-md lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <p className="flex flex-wrap items-baseline justify-between gap-md">
-            <span className={HEADING}>Talk to an advisor</span>
+            <span className={HEADING}>{t('Talk to an advisor')}</span>
             <span className="text-body-md text-on-surface-variant">{CONTACT.phoneDisplay}</span>
           </p>
           <div className="grid grid-cols-2 gap-sm lg:flex">
@@ -217,17 +224,17 @@ export async function SiteFooter() {
               className={`${BUTTON} bg-primary text-on-primary hover:bg-[#0b4d5b]`}
             >
               <Phone className="size-4" aria-hidden="true" />
-              Call
+              {t('Call')}
             </a>
             <a
-              href={whatsappHref(`Hi, I am looking at projects on ${SITE.name}.`)}
+              href={whatsappHref(t('Hi, I am looking at projects on {site}.', { site: SITE.name }))}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with us on WhatsApp (opens in a new tab)"
+              aria-label={`${t('Chat with us')} WhatsApp (${t('opens in a new tab')})`}
               className={`${BUTTON} border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-positive`}
             >
               <WhatsAppIcon className="size-5 text-positive" />
-              Chat with us
+              {t('Chat with us')}
             </a>
           </div>
         </div>
@@ -241,7 +248,7 @@ export async function SiteFooter() {
               <summary
                 className={`flex min-h-[48px] cursor-pointer list-none items-center justify-between ${HEADING}`}
               >
-                {c.heading}
+                {t(c.heading)}
                 <ChevronDown
                   className="size-4 transition-transform group-open:rotate-180"
                   aria-hidden="true"
@@ -255,8 +262,8 @@ export async function SiteFooter() {
         {/* Desktop: everything open. */}
         <div className="hidden grid-cols-4 gap-xl lg:grid">
           {columns.map((c) => (
-            <nav key={c.heading} aria-label={c.heading}>
-              <p className={HEADING}>{c.heading}</p>
+            <nav key={c.heading} aria-label={t(c.heading)}>
+              <p className={HEADING}>{t(c.heading)}</p>
               <Links links={c.links} className="mt-xs flex flex-col" />
             </nav>
           ))}
@@ -271,6 +278,7 @@ export async function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-xs">
+          <LanguageSelect showLabel className="self-start" />
           <CurrencySelect label="Show prices in" showLabel className="self-start" />
           <RateNote />
         </div>
@@ -278,18 +286,18 @@ export async function SiteFooter() {
         <div
           className={`grid gap-md lg:grid-cols-3 lg:gap-xl lg:pt-lg ${RULE} border-t-0 lg:border-t`}
         >
-          <nav aria-label="Company">
-            <p className={HEADING}>Company</p>
+          <nav aria-label={t('Company')}>
+            <p className={HEADING}>{t('Company')}</p>
             <ul className="flex flex-wrap gap-x-md">
               <li>
                 <a href={telHref()} className={LINK}>
-                  Contact
+                  {t('Contact')}
                 </a>
               </li>
               {COMPANY.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={LINK}>
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
@@ -298,13 +306,13 @@ export async function SiteFooter() {
               </li>
             </ul>
           </nav>
-          <nav aria-label="Explore">
-            <p className={HEADING}>Explore</p>
+          <nav aria-label={t('Explore')}>
+            <p className={HEADING}>{t('Explore')}</p>
             <Links links={data.explore} className="flex flex-wrap gap-x-md" />
           </nav>
           {social.length ? (
             <div>
-              <p className={HEADING}>Follow</p>
+              <p className={HEADING}>{t('Follow')}</p>
               <ul className="mt-sm flex gap-sm">
                 {social.map(({ key, name, Icon, href }) => (
                   <li key={key}>
@@ -312,7 +320,7 @@ export async function SiteFooter() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${name} (opens in a new tab)`}
+                      aria-label={`${name} (${t('opens in a new tab')})`}
                       className="inline-flex size-[44px] items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary"
                     >
                       <Icon className="size-4" />
@@ -326,22 +334,24 @@ export async function SiteFooter() {
 
         <div className={`flex flex-col gap-sm pt-md text-label-md text-on-surface-variant ${RULE}`}>
           <p>
-            {FOOTER_DISCLAIMER}{' '}
+            {t(FOOTER_DISCLAIMER)}{' '}
             <Link href="/legal/disclaimer" className="text-primary underline">
-              Read more
+              {t('Read more')}
             </Link>
-            {data.updated ? ` · Data last updated ${data.updated}` : ''}
+            {data.updated
+              ? ` · ${t('Data last updated {date}', { date: localWords(data.updated, t) ?? '' })}`
+              : ''}
           </p>
           <div className="flex items-end justify-between gap-md">
             <div className="flex flex-col gap-xs lg:flex-1 lg:flex-row lg:justify-between">
               {SUPPORT_EMAIL ? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> : null}
               <p className="lg:ml-auto">
-                © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+                © {new Date().getFullYear()} {SITE.name}. {t('All rights reserved.')}
               </p>
             </div>
             <a
               href="#top"
-              aria-label="Back to top"
+              aria-label={t('Back to top')}
               className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary lg:hidden"
             >
               <ArrowUp className="size-4" aria-hidden="true" />

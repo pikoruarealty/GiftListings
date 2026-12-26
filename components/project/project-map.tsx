@@ -1,6 +1,7 @@
 import { SiteMap } from '@/components/ui/map/site-map';
 import type { MapPin } from '@/components/ui/map/types';
 import type { ProjectDetail } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 /** Further than this, by road, a place is in the list only: its pin would shrink the map. */
 const PIN_WITHIN_KM = 5;
@@ -10,6 +11,7 @@ const PIN_WITHIN_KM = 5;
  * do not match the registered land.
  */
 export function ProjectMap({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const { lat, lng } = project;
   // Not on the map yet: the address above says where it is.
   if (lat == null || lng == null) return null;
@@ -29,15 +31,15 @@ export function ProjectMap({ project }: { project: ProjectDetail }) {
       id: place.id,
       lat: place.lat,
       lng: place.lng,
-      text: place.category === 'metro' ? 'Metro' : place.name,
-      title: place.name,
+      text: t(place.category === 'metro' ? 'Metro' : place.name),
+      title: t(place.name),
       kind: 'place',
     });
   }
 
   return (
     <SiteMap
-      label={`Map showing ${project.name}`}
+      label={t('Map showing {name}', { name: project.name })}
       pins={pins}
       fit={pins}
       className="aspect-square sm:aspect-[16/9]"

@@ -7,8 +7,10 @@ import { regZoneTag } from '@/lib/rules';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 export function CommercialTowerCard({ project, mode }: { project: ProjectSummary; mode: Mode }) {
+  const t = useT();
   const tag = regZoneTag(project.regZone, project.projectType, mode);
   return (
     <ProjectLink
@@ -33,7 +35,9 @@ export function CommercialTowerCard({ project, mode }: { project: ProjectSummary
             <ReraBadge registrationNo={project.reraRegistrationNo} />
           </div>
           <h3 className="text-title-lg text-on-surface">{project.name}</h3>
-          <p className="text-body-sm text-on-surface-variant">by {project.developer.name}</p>
+          <p className="text-body-sm text-on-surface-variant">
+            {t('by {name}', { name: project.developer.name })}
+          </p>
         </div>
         <div className="flex items-baseline justify-between gap-xs border-t border-outline-variant pt-sm">
           <p className="text-body-sm text-on-surface-variant tabular-nums">

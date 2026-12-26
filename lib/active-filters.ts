@@ -2,6 +2,8 @@ import type { AreaUnit, FilterOptions } from '@/data/types';
 import { formatArea, formatInr } from '@/lib/format';
 import { listingsHref, type ListingsParams } from '@/lib/listings-params';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
+import { english, type Values } from '@/i18n/key';
+import { localPlace, localWords } from '@/i18n/words';
 
 /** The filters in force, each with the /listings URL that removes just that one. */
 
@@ -13,13 +15,19 @@ export interface ActiveFilter {
 
 export type FilterNames = Pick<FilterOptions, 'blocks' | 'developers' | 'amenities'> & {};
 
+/** A translator; code with no visitor's language writes English. */
+type T = (text: string, values?: Values) => string;
+
 function range(
   min: number | undefined,
   max: number | undefined,
   format: (v: number) => string,
+  t: T,
 ): string {
   if (min && max) return `${format(min)} – ${format(max)}`;
-  return min ? `From ${format(min)}` : `Up to ${format(max!)}`;
+  return min
+    ? t('From {amount}', { amount: format(min) })
+    : t('Up to {amount}', { amount: format(max!) });
 }
 
 export function activeFilters(
@@ -27,6 +35,7 @@ export function activeFilters(
   names: FilterNames,
   unit: AreaUnit = 'sqft',
   money: (amountInr: number) => string = formatInr,
+  t: T = english,
 ): ActiveFilter[] {
   const out: ActiveFilter[] = [];
   const add = (key: string, label: string, patch: Record<string, string | undefined>) =>
@@ -42,13 +51,13 @@ export function activeFilters(
   const monthly = p.offer === 'rent' || p.offer === 'lease';
   // A monthly budget means nothing as a sale budget, so it goes with the offer.
   const dropBudget = monthly ? { minPrice: undefined, maxPrice: undefined } : {};
-  if (p.offer) add('offer', OFFER_MODE_LABEL[p.offer], { offer: undefined, ...dropBudget });
-  each('stage', p.stages, (s) => STAGE_LABEL[s]);
+  if (p.offer) add('offer', t(OFFER_MODE_LABEL[p.offer]), { offer: undefined, ...dropBudget });
+  each('stage', p.stages, (s) => t(STAGE_LABEL[s]));
   each('bedrooms', p.bedrooms, (b) => `${b} BHK`);
-  each('kind', p.kinds, (k) => UNIT_KIND_LABEL[k]);
+  each('kind', p.kinds, (k) => t(UNIT_KIND_LABEL[k]));
   if (p.minPriceInr || p.maxPriceInr) {
-    const amounts = range(p.minPriceInr, p.maxPriceInr, money);
-    add('price', monthly ? `${amounts} / month` : amounts, {
+    const amounts = range(p.minPriceInr, p.maxPriceInr, money, t);
+    add('price', monthly ? t('{amount} / month', { amount: amounts }) : amounts, {
       minPrice: undefined,
       maxPrice: undefined,
     });
@@ -56,18 +65,25 @@ export function activeFilters(
   if (p.minAreaSqft || p.maxAreaSqft) {
     add(
       'area',
-      range(p.minAreaSqft, p.maxAreaSqft, (v) => formatArea(v, unit)),
+      range(p.minAreaSqft, p.maxAreaSqft, (v) => localWords(formatArea(v, unit), t), t),
       {
         minArea: undefined,
         maxArea: undefined,
       },
     );
   }
-  each('block', p.blockSlugs, (slug) => names.blocks.find((b) => b.slug === slug)?.name ?? slug);
+  each('block', p.blockSlugs, (slug) =>
+    localPlace(names.blocks.find((b) => b.slug === slug)?.name ?? slug, t),
+  );
   if (p.maxMetroKm) {
     add(
       'metro',
-      `Metro within ${p.maxMetroKm < 1 ? `${p.maxMetroKm * 1000} m` : `${p.maxMetroKm} km`}`,
+      t('Metro within {distance}', {
+        distance: localWords(
+          p.maxMetroKm < 1 ? `${p.maxMetroKm * 1000} m` : `${p.maxMetroKm} km`,
+          t,
+        ),
+      }),
       {
         metro: undefined,
       },
@@ -75,9 +91,11 @@ export function activeFilters(
   }
   if (p.zone) add('zone', p.zone.toUpperCase(), { zone: undefined });
   if (p.possessionYear) {
-    add('possession', `Possession by ${p.possessionYear}`, { possession: undefined });
+    add('possession', t('Possession by {year}', { year: p.possessionYear }), {
+      possession: undefined,
+    });
   }
-  each('amenity', p.amenityIds, (id) => names.amenities.find((a) => a.id === id)?.name ?? id);
+  each('amenity', p.amenityIds, (id) => t(names.amenities.find((a) => a.id === id)?.name ?? id));
   if (p.developerSlug) {
     const name = names.developers.find((d) => d.slug === p.developerSlug)?.name;
     add('developer', name ?? p.developerSlug, { developer: undefined });
@@ -85,8 +103,8 @@ export function activeFilters(
   if (p.commute) {
     const place = p.commute.to.name;
     const label = p.commute.maxMinutes
-      ? `Under ${p.commute.maxMinutes} min to ${place}`
-      : `Commute to ${place}`;
+      ? t('Under {minutes} min to {place}', { minutes: p.commute.maxMinutes, place: t(place) })
+      : t('Commute to {place}', { place: t(place) });
     add('commute', label, {
       commuteTo: undefined,
       commuteName: undefined,
@@ -94,8 +112,8 @@ export function activeFilters(
       commuteMax: undefined,
     });
   }
-  if (p.reraOnly) add('rera', 'RERA registered', { rera: undefined });
-  if (p.withPhotos) add('photos', 'With photos', { photos: undefined });
+  if (p.reraOnly) add('rera', t('RERA registered'), { rera: undefined });
+  if (p.withPhotos) add('photos', t('With photos'), { photos: undefined });
   return out;
 }
 

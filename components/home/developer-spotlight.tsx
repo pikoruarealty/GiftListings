@@ -3,12 +3,12 @@
 import { ChevronRight } from 'lucide-react';
 import { Money } from '@/components/ui/money';
 import { PRICE_ON_REQUEST } from '@/lib/format';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import { ProjectLink } from '@/components/ui/project-link';
-import { pluralise } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Mode } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 export interface SpotlightDeveloper {
   id: string;
@@ -27,6 +27,7 @@ export function DeveloperSpotlight({
   developers: SpotlightDeveloper[];
   mode: Mode;
 }) {
+  const t = useT();
   const [activeId, setActiveId] = useState(developers[0]?.id);
   const active = developers.find((d) => d.id === activeId) ?? developers[0];
   if (!active) return null;
@@ -35,7 +36,7 @@ export function DeveloperSpotlight({
     <div>
       <div
         role="radiogroup"
-        aria-label="Developer"
+        aria-label={t('Developer')}
         className="relative no-scrollbar flex items-stretch gap-sm overflow-x-auto pb-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible"
       >
         {developers.map((d) => {
@@ -64,7 +65,9 @@ export function DeveloperSpotlight({
               </span>
               <span className="line-clamp-2 text-title-lg text-on-surface">{d.name}</span>
               <span className="text-body-sm text-on-surface-variant tabular-nums">
-                {pluralise(d.projectCount, 'project')}
+                {t(d.projectCount === 1 ? '{count} project' : '{count} projects', {
+                  count: d.projectCount,
+                })}
               </span>
             </button>
           );
@@ -86,7 +89,7 @@ export function DeveloperSpotlight({
               <span className="text-title-sm text-on-surface lg:text-title-lg">{p.name}</span>
               <span className="text-title-sm text-primary tabular-nums">
                 {p.priceMinInr == null ? (
-                  PRICE_ON_REQUEST
+                  t(PRICE_ON_REQUEST)
                 ) : (
                   <>
                     <Money inr={p.priceMinInr} />+
@@ -100,7 +103,7 @@ export function DeveloperSpotlight({
           href={`/developers/${active.slug}`}
           className="mt-sm inline-flex min-h-[44px] items-center text-label-md text-primary hover:underline"
         >
-          All projects by {active.name}
+          {t('All projects by {name}', { name: active.name })}
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>

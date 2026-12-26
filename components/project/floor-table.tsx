@@ -4,6 +4,7 @@ import { floorRangeLabel } from '@/lib/floors';
 import { unitGroup } from '@/lib/project';
 import { cn } from '@/lib/utils';
 import type { FloorGroup, MediaItem } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 const HEAD = 'py-sm pr-sm text-left align-bottom text-label-md font-normal text-on-surface-variant';
 const CELL = 'py-sm pr-sm align-middle';
@@ -21,32 +22,33 @@ export function FloorTable({
   plans: MediaItem[];
   onOpenPlan: (plan: MediaItem, title: string) => void;
 }) {
+  const t = useT();
   const planOf = (g: FloorGroup) => plans.find((m) => m.id === g.floorPlanMediaId);
   const hasPlans = groups.some(planOf);
 
   return (
     <div className="flex flex-col gap-xs">
       <h3 id="floor-table" className="text-title-lg text-on-surface">
-        Floor by floor
+        {t('Floor by floor')}
       </h3>
       <table aria-labelledby="floor-table" className="w-full text-body-md text-on-surface">
         <thead>
           <tr className="border-b border-outline">
             <th scope="col" className={HEAD}>
-              Floors
+              {t('Floors')}
             </th>
             <th scope="col" className={HEAD}>
-              Use
+              {t('Use')}
             </th>
             <th scope="col" className={cn(HEAD, 'text-right')}>
-              Units per floor
+              {t('Units per floor')}
             </th>
             <th scope="col" className={cn(HEAD, 'pl-sm')}>
-              Carpet area
+              {t('Carpet area')}
             </th>
             {hasPlans ? (
               <th scope="col" className="w-[44px]">
-                <span className="sr-only">Floor plan</span>
+                <span className="sr-only">{t('Floor plan')}</span>
               </th>
             ) : null}
           </tr>
@@ -62,7 +64,10 @@ export function FloorTable({
                 </th>
                 {/* The same short names as the chips above. */}
                 <td className={CELL}>
-                  {unitGroup({ unitKind: g.unitKind, bedrooms: null, label: '', offerModes: [] })}
+                  {unitGroup(
+                    { unitKind: g.unitKind, bedrooms: null, label: '', offerModes: [] },
+                    t,
+                  )}
                 </td>
                 <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor}</td>
                 <td className={cn(CELL, 'pl-sm tabular-nums')}>
@@ -73,9 +78,9 @@ export function FloorTable({
                     {plan ? (
                       <button
                         type="button"
-                        onClick={() => onOpenPlan(plan, `Floors ${floors}`)}
-                        aria-label={`Floor plan, floors ${floors}`}
-                        title="Floor plan"
+                        onClick={() => onOpenPlan(plan, `${t('Floors')} ${floors}`)}
+                        aria-label={`${t('Floor plan')}, ${t('Floors')} ${floors}`}
+                        title={t('Floor plan')}
                         className="inline-flex size-[44px] items-center justify-center rounded-full text-primary hover:bg-primary-tint"
                       >
                         <LayoutPanelTop className="size-5" aria-hidden="true" />
@@ -89,7 +94,7 @@ export function FloorTable({
         </tbody>
       </table>
       <p className="text-label-md text-on-surface-variant">
-        Unit counts and carpet areas as registered with GujRERA.
+        {t('Unit counts and carpet areas as registered with GujRERA.')}
       </p>
     </div>
   );

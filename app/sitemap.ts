@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import { localePath, routing } from '@/i18n/routing';
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { absoluteUrl } from '@/lib/seo/site-url';
 
@@ -23,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map((p) => ({
     url: absoluteUrl(p),
   }));
-  return [
+  const pages: MetadataRoute.Sitemap = [
     ...fixed,
     ...projects.map((p) => ({
       url: absoluteUrl(`/projects/${p.slug}`),
@@ -36,4 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...blocks.map((slug) => ({ url: absoluteUrl(`/blocks/${slug}`) })),
     ...LEGAL_PAGES.map((l) => ({ url: absoluteUrl(`/legal/${l.slug}`) })),
   ];
+  // Each page is listed once, with its Hindi and Gujarati addresses beside it.
+  return pages.map((page) => {
+    const path = new URL(page.url).pathname;
+    const languages = Object.fromEntries(
+      routing.locales.map((l) => [l, absoluteUrl(localePath(l, path))]),
+    );
+    return { ...page, alternates: { languages } };
+  });
 }

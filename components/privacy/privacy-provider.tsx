@@ -3,7 +3,7 @@
 /** The cookie banner, and the way back to its settings from anywhere on the site. */
 import { createContext, useCallback, useContext, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { rawChoice, parseChoice, saveChoice, subscribeChoice } from '@/lib/privacy-choice';
 import { ConsentBanner } from './consent-banner';
 

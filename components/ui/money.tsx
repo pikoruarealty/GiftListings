@@ -6,6 +6,8 @@ import { formatDate } from '@/lib/format';
 import { monthlyLine } from '@/lib/project';
 import type { Mode, ProjectSummary } from '@/data/types';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 export function Money({ inr }: { inr: number }) {
   const { money } = useCurrency();
@@ -27,16 +29,20 @@ export function Monthly({
   mode: Mode;
 }) {
   const { range } = useCurrency();
-  return <>{monthlyLine(project, mode, range)}</>;
+  const t = useT();
+  return <>{monthlyLine(project, mode, range, t)}</>;
 }
 
 /** Says a converted price is only a guide. Nothing while prices show in rupees. */
 export function RateNote({ className }: { className?: string }) {
   const { currency, rates } = useCurrency();
+  const t = useT();
   if (currency === 'INR' || !rates) return null;
   return (
     <p className={cn('text-label-md text-on-surface-variant', className)}>
-      Approximate, converted from ₹ at rates of {formatDate(rates.asOf)}. The price is set in ₹.{' '}
+      {t('Approximate, converted from ₹ at rates of {date}. The price is set in ₹.', {
+        date: localWords(formatDate(rates.asOf), t) ?? '',
+      })}{' '}
       <a
         href="https://www.exchangerate-api.com"
         target="_blank"

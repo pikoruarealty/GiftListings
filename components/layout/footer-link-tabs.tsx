@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { FooterLink } from './footer-links';
+import { useT } from '@/i18n/t';
 
 export interface FooterTab {
   label: string;
@@ -18,6 +19,7 @@ const LINK =
 
 /** "For buyers / For tenants / Commercial" search links (desktop). All panels stay in the page. */
 export function FooterLinkTabs({ tabs }: { tabs: FooterTab[] }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   const [showAll, setShowAll] = useState(false);
 
@@ -40,7 +42,7 @@ export function FooterLinkTabs({ tabs }: { tabs: FooterTab[] }) {
                 : 'border-transparent text-on-surface-variant hover:text-primary',
             )}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -50,12 +52,12 @@ export function FooterLinkTabs({ tabs }: { tabs: FooterTab[] }) {
           hidden={i !== active}
           className="border-t border-outline-variant pt-md"
         >
-          <p className="text-title-lg text-on-surface">{tab.heading}</p>
+          <p className="text-title-lg text-on-surface">{t(tab.heading)}</p>
           <ul className="mt-xs grid grid-cols-3 gap-x-xl">
             {tab.links.map((link, n) => (
               <li key={link.label} hidden={!showAll && n >= SHOWN}>
                 <Link href={link.href} className={LINK}>
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               </li>
             ))}
@@ -66,7 +68,7 @@ export function FooterLinkTabs({ tabs }: { tabs: FooterTab[] }) {
                   onClick={() => setShowAll(true)}
                   className="inline-flex min-h-[28px] items-center gap-xs text-body-sm text-primary underline"
                 >
-                  Show all links
+                  {t('Show all links')}
                   <ChevronRight className="size-3.5" aria-hidden="true" />
                 </button>
               </li>

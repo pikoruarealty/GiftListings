@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { HardHat, KeyRound, Map, Sparkles, TrainFront, type LucideIcon } from 'lucide-react';
 import type { Mode, Stage } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 interface Tile {
   href: string;
@@ -31,9 +32,10 @@ export function QuickTiles({
   stages: Stage[];
   nearMetro: boolean;
 }) {
+  const t = useT();
   const listings = `/listings?mode=${mode}`;
   const filters: Tile[] = [
-    ...STAGE_TILES.filter((t) => stages.includes(t.stage)).map(({ stage, label, Icon }) => ({
+    ...STAGE_TILES.filter((tile) => stages.includes(tile.stage)).map(({ stage, label, Icon }) => ({
       href: `${listings}&stage=${stage}`,
       label,
       Icon,
@@ -56,7 +58,7 @@ export function QuickTiles({
 
   return (
     <section
-      aria-label="Quick categories"
+      aria-label={t('Quick categories')}
       className="bg-surface-container-lowest px-lg py-md lg:px-8 lg:py-8"
     >
       <div className="mx-auto grid max-w-[880px] auto-cols-fr grid-flow-col gap-sm text-center">
@@ -69,7 +71,7 @@ export function QuickTiles({
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-tint text-primary">
               <Icon className="size-[22px]" aria-hidden="true" />
             </span>
-            <span className="text-label-sm text-on-surface">{label}</span>
+            <span className="text-label-sm text-on-surface">{t(label)}</span>
           </Link>
         ))}
       </div>

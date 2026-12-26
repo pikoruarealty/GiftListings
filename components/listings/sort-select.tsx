@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
+import { useT } from '@/i18n/t';
 
 const OPTIONS = [
   { value: 'relevance', label: 'Relevance' },
@@ -12,10 +13,11 @@ const OPTIONS = [
 
 /** Sort dropdown. `hrefs` are prebuilt on the server so the URL stays the source of truth. */
 export function SortSelect({ value, hrefs }: { value: string; hrefs: Record<string, string> }) {
+  const t = useT();
   const router = useRouter();
   return (
     <label className="flex items-center gap-sm text-label-md text-on-surface-variant">
-      Sort
+      {t('Sort')}
       <select
         value={value}
         onChange={(e) => router.push(hrefs[e.target.value])}
@@ -23,7 +25,7 @@ export function SortSelect({ value, hrefs }: { value: string; hrefs: Record<stri
       >
         {OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>

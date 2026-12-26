@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 export interface SectionLink {
   id: string;
@@ -12,13 +13,8 @@ export interface SectionLink {
  * Jump bar that sticks under the header once reached and marks the section in view. It fades
  * out once the last listed section has scrolled past, and returns on the way back up.
  */
-export function SectionNav({
-  sections,
-  label = 'Project sections',
-}: {
-  sections: SectionLink[];
-  label?: string;
-}) {
+export function SectionNav({ sections, label }: { sections: SectionLink[]; label?: string }) {
+  const t = useT();
   const [active, setActive] = useState(sections[0]?.id);
   const [past, setPast] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
@@ -56,7 +52,7 @@ export function SectionNav({
   return (
     <nav
       ref={navRef}
-      aria-label={label}
+      aria-label={label ?? t('Project sections')}
       // Page colour above and below the box: without it, the section scrolling underneath shows
       // its border and tint through the rounded corners.
       className={cn(
@@ -91,7 +87,7 @@ export function SectionNav({
                   : 'text-on-surface hover:bg-primary-tint',
               )}
             >
-              {s.label}
+              {t(s.label)}
             </a>
           ))}
         </div>

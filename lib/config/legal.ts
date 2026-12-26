@@ -126,7 +126,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
   cookies: [
     {
       text: [
-        'GiftCityDekho sets no cookies for visitors. It keeps the items below in your browser’s own storage, on your device. Staff who sign in to the admin get sign-in cookies.',
+        'GiftCityDekho sets no tracking cookies. It keeps the items below in your browser’s own storage, on your device, and one cookie only if you pick a language. Staff who sign in to the admin get sign-in cookies.',
       ],
     },
     {
@@ -134,6 +134,11 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       table: {
         head: ['Item', 'What it is for', 'How long'],
         rows: [
+          [
+            'lang (cookie)',
+            'The language you picked, so pages open in it. Set only when you use the language list.',
+            'One year.',
+          ],
           [
             'giftcitydekho_device_v1',
             'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language.',

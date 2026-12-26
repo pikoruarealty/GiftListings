@@ -12,6 +12,7 @@ import type { EnquiryRecord, VerificationToken } from '@/data/types';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { enquirySummary } from '@/lib/enquiry';
 import { formatPhone } from '@/lib/phone';
+import { useT } from '@/i18n/t';
 
 // The form library only loads for someone who still has to confirm a number.
 const VerifyNumber = dynamic(() => import('./verify-number'), {
@@ -29,6 +30,7 @@ function EnquiryList({
   onForget: () => void;
   onExpired: () => void;
 }) {
+  const t = useT();
   const [records, setRecords] = useState<EnquiryRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -53,15 +55,17 @@ function EnquiryList({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <p className="text-body-md text-on-surface-variant">For {formatPhone(token.phoneE164)}</p>
+        <p className="text-body-md text-on-surface-variant">
+          {t('For {phone}', { phone: formatPhone(token.phoneE164) })}
+        </p>
         <Button variant="tertiary" className="px-sm" onClick={onForget}>
           <UserX className="size-4" aria-hidden="true" />
-          Forget this number
+          {t('Forget this number')}
         </Button>
       </div>
       {failed ? (
         <p className="text-body-md text-on-surface-variant">
-          These could not load. Reload to retry.
+          {t('These could not load. Reload to retry.')}
         </p>
       ) : !records ? (
         <Skeleton className="h-[72px]" />
@@ -75,14 +79,16 @@ function EnquiryList({
               >
                 {r.projectName}
               </ProjectLink>
-              <p className="text-body-md text-on-surface">{enquirySummary(r)}</p>
-              <p className="text-label-md text-on-surface-variant">Reference {r.reference}</p>
+              <p className="text-body-md text-on-surface">{enquirySummary(r, t)}</p>
+              <p className="text-label-md text-on-surface-variant">
+                {t('Reference {code}', { code: r.reference })}
+              </p>
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-body-md text-on-surface-variant">
-          Nothing asked for with this number yet.
+          {t('Nothing asked for with this number yet.')}
         </p>
       )}
     </>
@@ -91,6 +97,7 @@ function EnquiryList({
 
 /** Keyed to the confirmed phone number, not to the device. */
 export function MyEnquiries() {
+  const t = useT();
   const hydrated = useHydrated();
   const [verification, setVerification] = useVerification();
   const [, setContact] = useContact();
@@ -98,7 +105,7 @@ export function MyEnquiries() {
   return (
     <section aria-labelledby="enquiries-title" className="flex flex-col gap-md">
       <h2 id="enquiries-title" className="text-headline-md">
-        My enquiries
+        {t('My enquiries')}
       </h2>
       {!hydrated ? (
         <Skeleton className="h-[72px]" />
@@ -117,7 +124,7 @@ export function MyEnquiries() {
         <>
           {/* Here, not in the form, so it does not wait for the form library. */}
           <p className="text-body-md text-on-surface-variant">
-            Enter your mobile number to see your brochures and site visits.
+            {t('Enter your mobile number to see your brochures and site visits.')}
           </p>
           <VerifyNumber />
         </>

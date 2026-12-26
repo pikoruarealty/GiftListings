@@ -1,17 +1,19 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useEffect, useState } from 'react';
 import { User } from 'lucide-react';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { SITE } from '@/lib/config/site';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /**
  * Mobile header for Home: transparent over the banner, solid once the page scrolls.
  * (Desktop uses DesktopHeader.) Fixed inside the phone column.
  */
 export function HomeHeader() {
+  const t = useT();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -38,7 +40,7 @@ export function HomeHeader() {
       </Link>
       <Link
         href="/my-space"
-        aria-label="My space"
+        aria-label={t('My space')}
         className={cn(
           'inline-flex size-[44px] shrink-0 items-center justify-center rounded-full',
           scrolled ? 'bg-surface-container-low text-on-surface' : 'bg-scrim/35 text-on-primary',

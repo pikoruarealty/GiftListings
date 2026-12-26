@@ -8,6 +8,8 @@ import type { LeadProject, LeadUnit } from '@/components/lead/lead-record';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { earliestVisitText } from '@/lib/visit-slots';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 // The sheet (and the form library behind it) loads the first time it is opened.
 const SiteVisitSheet = dynamic(() => import('./site-visit-sheet'), { ssr: false });
@@ -66,9 +68,20 @@ export function VisitButton({
   compact?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const now = useNow();
-  const earliest = now ? earliestVisitText(now) : null;
-  const short = earliest?.replace(' at ', ', ');
+  const slot = now ? earliestVisitText(now) : null;
+  // "today at 1:00 pm" read in the visitor's language.
+  const earliest = slot
+    ? localWords(
+        slot
+          .replace(/^today/, t('today'))
+          .replace(/^tomorrow/, t('tomorrow'))
+          .replace(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)/, (day) => t(day))
+          .replace(' at ', ', '),
+        t,
+      )
+    : null;
 
   return (
     <LeadButton
@@ -83,14 +96,14 @@ export function VisitButton({
       {/* The icon sits with the main line only; the time line is centred under both. */}
       <span className="flex items-center gap-xs text-label-lg">
         <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-        {compact ? 'Book visit' : 'Book a site visit'}
+        {t(compact ? 'Book visit' : 'Book a site visit')}
       </span>
       <span className="text-[11px] leading-[14px] font-normal first-letter:uppercase">
         {compact
-          ? (short ?? 'Pick a time')
+          ? (earliest ?? t('Pick a time'))
           : earliest
-            ? `As early as ${earliest}`
-            : 'Pick your date and time'}
+            ? t('As early as {time}', { time: earliest })
+            : t('Pick your date and time')}
       </span>
     </LeadButton>
   );

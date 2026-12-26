@@ -9,10 +9,12 @@ import { RegZoneBadge } from '@/components/ui/reg-zone-badge';
 import { SaveButton } from '@/components/ui/save-button';
 import { projectPageMode, regZoneTag } from '@/lib/rules';
 import type { ProjectType, RegZoneInfo } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 /** Small client pieces of the project page. */
 
 export function ShareButton({ title }: { title: string }) {
+  const t = useT();
   const { showToast } = useToast();
   const share = async () => {
     const url = window.location.href;
@@ -23,16 +25,16 @@ export function ShareButton({ title }: { title: string }) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      showToast('Project link copied');
+      showToast(t('Project link copied'));
     } catch {
-      showToast('Could not copy the link');
+      showToast(t('Could not copy the link'));
     }
   };
   return (
     <button
       type="button"
       onClick={share}
-      aria-label={`Share ${title}`}
+      aria-label={t('Share {name}', { name: title })}
       className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low"
     >
       <Share2 className="size-5" aria-hidden="true" />

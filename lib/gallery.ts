@@ -1,5 +1,6 @@
 import type { MediaItem } from '@/data/types';
 import { formatDate } from '@/lib/format';
+import { english, type Values } from '@/i18n/key';
 
 /**
  * How a project's pictures are grouped, on the gallery page and in the admin alike. Plans are
@@ -74,11 +75,14 @@ export function galleryGroups<T extends Pick<MediaItem, 'kind' | 'category' | 'u
 }
 
 /** The line under a picture in the full-screen viewer. */
-export function galleryCaption(item: MediaItem): string {
+export function galleryCaption(
+  item: MediaItem,
+  t: (text: string, values?: Values) => string = english,
+): string {
   return [
     item.title,
     item.capturedOn ? formatDate(item.capturedOn) : null,
-    item.isArtistImpression ? 'Artist impression' : null,
+    item.isArtistImpression ? t('Artist impression') : null,
   ]
     .filter(Boolean)
     .join(' · ');

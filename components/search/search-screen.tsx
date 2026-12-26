@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { suggestAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
@@ -10,6 +9,8 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { Building2, History, Search, User2, ArrowUpLeft, Map, X } from 'lucide-react';
 import type { PopularSearch, SearchSuggestion } from '@/data/types';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localPlace } from '@/i18n/words';
 
 export interface SearchBrowseItem {
   label: string;
@@ -39,10 +40,11 @@ function Group({
   title: string;
   items: { label: string; sublabel: string | null; href: string }[];
 }) {
+  const t = useT();
   if (!items.length) return null;
   return (
     <section className="border-t-8 border-surface-container bg-surface-container-lowest px-lg py-md">
-      <h2 className="text-title-sm text-on-surface-variant">{title}</h2>
+      <h2 className="text-title-sm text-on-surface-variant">{t(title)}</h2>
       <ul className="mt-xs">
         {items.map((i) => (
           <li key={i.href} className="border-b border-outline-variant last:border-b-0">
@@ -81,6 +83,7 @@ export function SearchScreen({
   developers: SearchBrowseItem[];
   blocks: SearchBrowseItem[];
 }) {
+  const t = useT();
   const router = useRouter();
   const { recentSearches, store } = useDevice();
   const [query, setQuery] = useState('');
@@ -91,13 +94,13 @@ export function SearchScreen({
     const q = query.trim();
     if (!q) return;
     let cancelled = false;
-    const t = window.setTimeout(async () => {
+    const timer = window.setTimeout(async () => {
       const r = await suggestAction(q);
       if (!cancelled) setResults(r);
     }, 200);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
   }, [query]);
 
@@ -124,7 +127,7 @@ export function SearchScreen({
         >
           <Search className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
           <label htmlFor="search-input" className="sr-only">
-            Search projects, developers and blocks
+            {t('Search projects, developers and blocks')}
           </label>
           <input
             id="search-input"
@@ -132,7 +135,7 @@ export function SearchScreen({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder='Search "2 BHK in Block 41"'
+            placeholder={t('Search "2 BHK in Block 41"')}
             enterKeyHint="search"
             autoComplete="off"
             className="min-h-[48px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
@@ -145,16 +148,16 @@ export function SearchScreen({
           className="border-t-8 border-surface-container bg-surface-container-lowest px-lg py-md"
           aria-live="polite"
         >
-          <h2 className="text-title-sm text-on-surface-variant">Results</h2>
+          <h2 className="text-title-sm text-on-surface-variant">{t('Results')}</h2>
           {results.length === 0 ? (
             <p className="py-md text-body-md text-on-surface-variant">
-              No matches yet.{' '}
+              {t('No matches yet.')}{' '}
               <button
                 type="button"
                 onClick={() => go(query)}
                 className="min-h-[44px] text-primary underline"
               >
-                Search listings for &ldquo;{query.trim()}&rdquo;
+                {t('Search listings for “{text}”', { text: query.trim() })}
               </button>
             </p>
           ) : (
@@ -175,7 +178,7 @@ export function SearchScreen({
                         </span>
                         {r.sublabel ? (
                           <span className="block truncate text-body-sm text-on-surface-variant">
-                            {r.sublabel}
+                            {localPlace(r.sublabel, t)}
                           </span>
                         ) : null}
                       </span>
@@ -189,14 +192,14 @@ export function SearchScreen({
       ) : (
         <>
           <section className="bg-surface-container-lowest px-lg pb-md">
-            <h2 className="text-title-sm text-on-surface-variant">Popular searches</h2>
+            <h2 className="text-title-sm text-on-surface-variant">{t('Popular searches')}</h2>
             <ChipRow className="mt-sm lg:flex-wrap">
               {popular.map((p) => (
                 <Chip
                   key={p.label}
                   onClick={() => router.push(`/listings?${new URLSearchParams(p.params)}`)}
                 >
-                  {p.label}
+                  {t(p.label)}
                 </Chip>
               ))}
             </ChipRow>
@@ -205,14 +208,14 @@ export function SearchScreen({
           {recentSearches.length > 0 ? (
             <section className="border-t border-outline-variant bg-surface-container-lowest px-lg py-md">
               <div className="flex items-center justify-between">
-                <h2 className="text-title-sm text-on-surface-variant">Recent searches</h2>
+                <h2 className="text-title-sm text-on-surface-variant">{t('Recent searches')}</h2>
                 <button
                   type="button"
                   onClick={() => store.clearRecentSearches()}
                   className="-mr-sm inline-flex min-h-[44px] items-center gap-xs px-sm text-label-md text-primary"
                 >
                   <X className="size-4" aria-hidden="true" />
-                  Clear
+                  {t('Clear')}
                 </button>
               </div>
               <ul>
@@ -234,7 +237,7 @@ export function SearchScreen({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Use "${s}" in the search box`}
+                      aria-label={t('Use “{text}” in the search box', { text: s })}
                       onClick={() => {
                         setQuery(s);
                         inputRef.current?.focus();

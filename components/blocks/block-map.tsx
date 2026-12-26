@@ -1,14 +1,15 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { ChipLink, ChipRow } from '@/components/ui/chip';
 import { SiteMap } from '@/components/ui/map/site-map';
 import type { MapPin, MapShape } from '@/components/ui/map/types';
-import { pluralise } from '@/lib/format';
 import { SEZ_OUTLINE } from '@/lib/geo/sez';
 import { cn } from '@/lib/utils';
 import type { BlockSummary, Mode } from '@/data/types';
+import { useT } from '@/i18n/t';
+import { localPlace } from '@/i18n/words';
 
 export interface MapBlock {
   block: BlockSummary;
@@ -38,6 +39,7 @@ export function BlockMap({
   /** Shape of the map's box. */
   className?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const open = useMemo(() => blocks.filter((b) => b.block.projectCount > 0), [blocks]);
 
@@ -49,14 +51,14 @@ export function BlockMap({
               ...block.centre,
               id: block.slug,
               text: String(block.blockNo),
-              title: `${block.name}, ${pluralise(block.projectCount, 'project')}`,
+              title: `${localPlace(block.name, t)}, ${t(block.projectCount === 1 ? '{count} project' : '{count} projects', { count: block.projectCount })}`,
               kind: 'block' as const,
             },
           ]
         : [],
     );
     return { pins, fit: [...SEZ_OUTLINE, ...pins] };
-  }, [open]);
+  }, [open, t]);
 
   const choose = (slug: string) => {
     const found = open.find((b) => b.block.slug === slug);
@@ -68,7 +70,7 @@ export function BlockMap({
   return (
     <figure className="flex flex-col gap-sm px-lg lg:px-0">
       <SiteMap
-        label="Map of GIFT City blocks"
+        label={t('Map of GIFT City blocks')}
         pins={pins}
         shapes={SHAPES}
         fit={fit}
@@ -82,8 +84,10 @@ export function BlockMap({
           className="mt-[2px] size-3 shrink-0 rounded-sm border border-primary bg-primary-container"
         />
         <span>
-          {mode === 'commercial' ? 'SEZ. The rest of GIFT City is DTA.' : 'GIFT SEZ.'} The line is
-          traced from the city’s master plan and is approximate. Numbers are blocks.
+          {t(mode === 'commercial' ? 'SEZ. The rest of GIFT City is DTA.' : 'GIFT SEZ.')}{' '}
+          {t(
+            'The line is traced from the city’s master plan and is approximate. Numbers are blocks.',
+          )}
         </span>
       </figcaption>
       <ChipRow>
@@ -103,8 +107,8 @@ export function BlockMap({
                 }
               : {})}
           >
-            {block.name.replace(/,.*$/, '')} · {block.projectCount}
-            <span className="sr-only"> {block.projectCount === 1 ? 'project' : 'projects'}</span>
+            {localPlace(block.name, t).replace(/,.*$/, '')} · {block.projectCount}
+            <span className="sr-only"> {t(block.projectCount === 1 ? 'project' : 'projects')}</span>
           </ChipLink>
         ))}
       </ChipRow>

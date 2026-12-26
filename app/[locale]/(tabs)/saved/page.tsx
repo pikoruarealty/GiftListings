@@ -1,0 +1,22 @@
+import type { Metadata } from 'next';
+import { TabHeader } from '@/components/layout/tab-header';
+import { SavedList } from '@/components/saved/saved-list';
+import { getT } from '@/i18n/server';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t('Saved projects'), robots: { index: false, follow: false } };
+}
+
+export default async function SavedPage() {
+  const t = await getT();
+  return (
+    <>
+      <TabHeader title={t('Saved')} />
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-md px-lg py-lg lg:px-8 lg:py-xl">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{t('Saved')}</h1>
+        <SavedList />
+      </div>
+    </>
+  );
+}

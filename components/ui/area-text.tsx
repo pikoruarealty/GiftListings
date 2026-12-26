@@ -3,6 +3,8 @@
 import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { formatArea, formatAreaRange } from '@/lib/format';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /**
  * Areas are stored in sq ft. These read the visitor's saved sq ft / sq m choice from the
@@ -10,12 +12,14 @@ import { formatArea, formatAreaRange } from '@/lib/format';
  */
 export function Area({ sqft }: { sqft: number }) {
   const [unit] = useAreaUnit();
-  return <>{formatArea(sqft, unit)}</>;
+  const t = useT();
+  return <>{localWords(formatArea(sqft, unit), t)}</>;
 }
 
 export function AreaRange({ min, max }: { min: number | null; max: number | null }) {
   const [unit] = useAreaUnit();
-  return <>{formatAreaRange(min, max, unit)}</>;
+  const t = useT();
+  return <>{localWords(formatAreaRange(min, max, unit), t)}</>;
 }
 
 export function Rate({ ratePerSqftInr }: { ratePerSqftInr: number }) {

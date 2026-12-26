@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { useDevice } from '@/components/providers/device-provider';
 import { useToast } from '@/components/providers/toast-provider';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /** Save to this device (no login). 44px tap target. */
 export function SaveButton({
@@ -18,6 +19,7 @@ export function SaveButton({
   tone?: 'overlay' | 'plain';
   className?: string;
 }) {
+  const t = useT();
   const { savedIds, store } = useDevice();
   const { showToast } = useToast();
   const saved = savedIds.includes(projectId);
@@ -26,10 +28,18 @@ export function SaveButton({
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${projectName} from saved` : `Save ${projectName}`}
+      aria-label={
+        saved
+          ? t('Remove {name} from saved', { name: projectName })
+          : t('Save {name}', { name: projectName })
+      }
       onClick={() => {
         const nowSaved = store.toggleSaved(projectId);
-        showToast(nowSaved ? `Saved ${projectName}` : `Removed ${projectName} from saved`);
+        showToast(
+          nowSaved
+            ? t('Saved {name}', { name: projectName })
+            : t('Removed {name} from saved', { name: projectName }),
+        );
       }}
       className={cn(
         'inline-flex size-[44px] items-center justify-center rounded-full',

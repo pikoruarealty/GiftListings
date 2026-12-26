@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import { LayoutPanelTop, CalendarDays } from 'lucide-react';
 import { Area, AreaRange, Rate } from '@/components/ui/area-text';
 import { Chip, ChipRow } from '@/components/ui/chip';
-import { PRICE_ON_REQUEST, formatDate, pluralise } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatDate, formatInteger } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
@@ -14,6 +14,8 @@ import { CallLink, WhatsAppLink } from './contact-links';
 import { FloorTable } from './floor-table';
 import { LeadButton } from './lead-button';
 import { ProjectSection } from './project-section';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 const FloorPlanSheet = dynamic(() => import('./floor-plan-sheet'), { ssr: false });
 
@@ -38,10 +40,11 @@ export function UnitsSection({
   sizesAsOf: string | null;
   priceAsOf: string | null;
 }) {
+  const t = useT();
   const { range } = useCurrency();
   const [group, setGroup] = useState('All');
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
-  const groups = ['All', ...new Set(units.map(unitGroup))];
+  const groups = ['All', ...new Set(units.map((u) => unitGroup(u)))];
   const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
   const visibleFloors = floorGroups.filter((f) => visible.some((u) => u.unitKind === f.unitKind));
   const hasPlans = [...units, ...floorGroups].some((x) =>
@@ -51,15 +54,25 @@ export function UnitsSection({
   return (
     <ProjectSection
       id="units"
-      title={hasPlans ? 'Units and floor plans' : 'Units'}
+      title={t(hasPlans ? 'Units and floor plans' : 'Units')}
       tone="plain"
-      aside={totalUnits ? pluralise(totalUnits, 'unit') : null}
+      aside={
+        totalUnits
+          ? t(totalUnits === 1 ? '{count} unit' : '{count} units', {
+              count: formatInteger(totalUnits),
+            })
+          : null
+      }
     >
       {sizesAsOf || priceAsOf ? (
         <p className="text-label-md text-on-surface-variant">
           {[
-            sizesAsOf ? `Sizes as of ${formatDate(sizesAsOf)}` : null,
-            priceAsOf ? `Prices as of ${formatDate(priceAsOf)}` : null,
+            sizesAsOf
+              ? t('Sizes as of {date}', { date: localWords(formatDate(sizesAsOf), t) ?? '' })
+              : null,
+            priceAsOf
+              ? t('Prices as of {date}', { date: localWords(formatDate(priceAsOf), t) ?? '' })
+              : null,
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -69,7 +82,7 @@ export function UnitsSection({
         <ChipRow>
           {groups.map((g) => (
             <Chip key={g} selected={group === g} onClick={() => setGroup(g)}>
-              {g}
+              {t(g)}
             </Chip>
           ))}
         </ChipRow>
@@ -77,31 +90,36 @@ export function UnitsSection({
 
       <ul className="relative -mx-lg no-scrollbar flex snap-x snap-mandatory scroll-px-lg gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3">
         {visible.map((unit) => {
-          const title = unitTitle(unit);
+          const title = unitTitle(unit, t);
           const plan = floorPlans.find((m) => m.id === unit.floorPlanMediaId);
           const forSale = unit.offerModes.includes('buy') && unit.priceMinInr != null;
           const others = unit.offerModes.filter((m) => m !== 'buy');
-          const otherNames = others.map((m) => OFFER_MODE_LABEL[m]).join(' / ');
+          const otherNames = others.map((m) => t(OFFER_MODE_LABEL[m])).join(' / ');
           const monthly =
             unit.rentMinInr != null && unit.rentMaxInr != null
               ? { minInr: unit.rentMinInr, maxInr: unit.rentMaxInr }
               : null;
           const sold = unit.offerModes.includes('buy');
           // The band says what the price is for, so no separate Buy / Lease tag is needed.
-          const priceLabel = sold ? 'Sale price' : `${otherNames} per month`;
+          const priceLabel = sold ? t('Sale price') : t('{offer} per month', { offer: otherNames });
           const price = sold
             ? forSale
               ? range(unit.priceMinInr, unit.priceMaxInr)
-              : PRICE_ON_REQUEST
+              : t(PRICE_ON_REQUEST)
             : monthly
               ? range(monthly.minInr, monthly.maxInr)
-              : PRICE_ON_REQUEST;
+              : t(PRICE_ON_REQUEST);
           const details = [
             forSale && unit.ratePerSqftInr ? (
               <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
             ) : null,
             sold && others.length
-              ? `${otherNames} ${monthly ? `${range(monthly.minInr, monthly.maxInr)} / month` : 'on request'}`
+              ? monthly
+                ? t('{offer} {amount} / month', {
+                    offer: otherNames,
+                    amount: range(monthly.minInr, monthly.maxInr),
+                  })
+                : t('{offer} on request', { offer: otherNames })
               : null,
           ].filter(Boolean);
           return (
@@ -115,8 +133,8 @@ export function UnitsSection({
                   <button
                     type="button"
                     onClick={() => setOpen({ plan, title })}
-                    aria-label={`Floor plan of ${title}`}
-                    title="Floor plan"
+                    aria-label={t('Floor plan of {name}', { name: title })}
+                    title={t('Floor plan')}
                     className="-my-[11px] -mr-md inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-tint"
                   >
                     <LayoutPanelTop className="size-5" aria-hidden="true" />
@@ -127,7 +145,7 @@ export function UnitsSection({
               <dl className="grid grid-cols-2 divide-x divide-outline-variant">
                 <div className={unit.superBuiltUpAreaSqft ? 'pr-sm' : 'col-span-2'}>
                   <dt className="text-label-md text-on-surface-variant">
-                    {unit.areaIsCarpet ? 'Carpet' : 'Area'}
+                    {t(unit.areaIsCarpet ? 'Carpet' : 'Area')}
                   </dt>
                   <dd className="text-title-sm text-on-surface tabular-nums">
                     <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
@@ -135,7 +153,7 @@ export function UnitsSection({
                 </div>
                 {unit.superBuiltUpAreaSqft ? (
                   <div className="pl-md">
-                    <dt className="text-label-md text-on-surface-variant">Super built-up</dt>
+                    <dt className="text-label-md text-on-surface-variant">{t('Super built-up')}</dt>
                     <dd className="text-title-sm text-on-surface tabular-nums">
                       <Area sqft={unit.superBuiltUpAreaSqft} />
                     </dd>
@@ -162,16 +180,24 @@ export function UnitsSection({
                 <WhatsAppLink
                   iconOnly
                   about={title}
-                  message={`Hi, I am interested in the ${title} at ${projectName}.`}
+                  message={t('Hi, I am interested in the {unit} at {name}.', {
+                    unit: title,
+                    name: projectName,
+                  })}
                 />
-                <CallLink iconOnly variant="primary" label={`Call about ${title}`} />
+                <CallLink
+                  iconOnly
+                  variant="primary"
+                  label={t('Call about {name}', { name: title })}
+                />
                 <LeadButton
                   variant="secondary"
                   configurationId={unit.id}
                   className="flex-1 gap-xs px-xs"
                 >
                   <CalendarDays className="size-4" aria-hidden="true" />
-                  Book visit<span className="sr-only"> for {title}</span>
+                  {t('Book visit')}
+                  <span className="sr-only"> {title}</span>
                 </LeadButton>
               </div>
             </li>

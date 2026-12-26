@@ -17,6 +17,8 @@ import {
 } from '@/lib/money';
 import type { AreaUnit } from '@/data/types';
 import { useDevice } from './device-provider';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 export const deviceCountry = () =>
   countryForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -49,16 +51,17 @@ export function CurrencyProvider({
     () => 'INR' as Currency,
   );
   const currency = usable(chosen ?? guessed, rates);
+  const t = useT();
   const value = useMemo<CurrencyValue>(
     () => ({
       currency,
       rates,
       setCurrency: (next) => store.setCurrency(next),
-      money: (amount) => formatMoney(amount, currency, rates),
-      range: (min, max) => formatMoneyRange(min, max, currency, rates),
-      rate: (perSqft, unit) => formatMoneyRate(perSqft, unit, currency, rates),
+      money: (amount) => localWords(formatMoney(amount, currency, rates), t),
+      range: (min, max) => localWords(formatMoneyRange(min, max, currency, rates), t),
+      rate: (perSqft, unit) => localWords(formatMoneyRate(perSqft, unit, currency, rates), t),
     }),
-    [currency, rates, store],
+    [currency, rates, store, t],
   );
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 }

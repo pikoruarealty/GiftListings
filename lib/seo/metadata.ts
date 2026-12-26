@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
+import { localePath, routing, type Locale } from '@/i18n/routing';
+import { getT } from '@/i18n/server';
 import { SITE } from '@/lib/config/site';
 
 /**
  * One place that turns a page's title, description and path into the full head:
- * canonical, Open Graph and Twitter. `metadataBase` is set once in the root layout.
+ * canonical, the same page in the other languages, Open Graph and Twitter. `metadataBase` is set once in the root layout.
  * Pattern ported from PropCompare (src/lib/seo/metadata.ts).
  */
 export interface PageMetaInput {
@@ -19,25 +22,36 @@ export interface PageMetaInput {
   follow?: boolean;
 }
 
-export function pageMetadata({
+export async function pageMetadata({
   title,
   description,
   path,
   image,
   noindex = false,
   follow = false,
-}: PageMetaInput): Metadata {
+}: PageMetaInput): Promise<Metadata> {
+  const [locale, t] = await Promise.all([getLocale() as Promise<Locale>, getT()]);
+  // A title or description with no translation (a project's own) stays in English.
+  title = t(title);
+  description = t(description);
+  const here = localePath(locale, path);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: here,
+      languages: {
+        ...Object.fromEntries(routing.locales.map((l) => [l, localePath(l, path)])),
+        'x-default': path,
+      },
+    },
     ...(noindex ? { robots: { index: false, follow } } : {}),
     openGraph: {
       title,
       description,
-      url: path,
+      url: here,
       siteName: SITE.name,
-      locale: 'en_IN',
+      locale: `${locale}_IN`,
       type: 'website',
       ...(image ? { images: [image] } : {}),
     },

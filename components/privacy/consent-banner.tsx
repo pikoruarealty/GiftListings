@@ -1,11 +1,11 @@
 'use client';
 
 /** Accept, Reject and Choose, drawn alike: saying no is as easy as saying yes. */
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { Check, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 /** The screens with the bottom tab bar (app/(tabs)). */
 const TAB_SCREENS = ['/', '/search', '/blocks', '/saved', '/menu'];
@@ -29,10 +29,11 @@ export function ConsentBanner({
   onAnswer: (campaign: boolean) => void;
   onChoose: () => void;
 }) {
+  const t = useT();
   const path = usePathname();
   return (
     <section
-      aria-label="Cookies and storage"
+      aria-label={t('Cookies and storage')}
       className={cn(
         'fixed inset-x-0 z-50 border-t border-outline-variant bg-surface-container-lowest shadow-lg',
         lift(path),
@@ -40,24 +41,25 @@ export function ConsentBanner({
     >
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-sm px-lg py-md lg:flex-row lg:items-center lg:gap-xl lg:px-8">
         <p className="min-w-0 flex-1 text-body-sm text-on-surface">
-          This site keeps what you save on your device. May it also note which advert or website
-          brought you here?{' '}
+          {t(
+            'This site keeps what you save on your device. May it also note which advert or website brought you here?',
+          )}{' '}
           <Link href="/legal/cookies" className="text-primary underline">
-            Cookie policy
+            {t('Cookie policy')}
           </Link>
         </p>
         <div className="grid grid-cols-3 gap-sm lg:flex">
           <Button variant="secondary" className="px-sm" onClick={() => onAnswer(true)}>
             <Check className="size-4" aria-hidden="true" />
-            Accept
+            {t('Accept')}
           </Button>
           <Button variant="secondary" className="px-sm" onClick={() => onAnswer(false)}>
             <X className="size-4" aria-hidden="true" />
-            Reject
+            {t('Reject')}
           </Button>
           <Button variant="secondary" className="px-sm" onClick={onChoose}>
             <SlidersHorizontal className="size-4" aria-hidden="true" />
-            Choose
+            {t('Choose')}
           </Button>
         </div>
       </div>

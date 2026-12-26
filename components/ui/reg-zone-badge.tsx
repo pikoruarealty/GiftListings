@@ -1,5 +1,6 @@
 import type { RegZoneTag } from '@/lib/rules/reg-zone';
 import { Badge } from './badge';
+import { useT } from '@/i18n/t';
 
 /**
  * Renders a tag produced by `regZoneTag()`. That function is the gate: it returns null
@@ -7,6 +8,7 @@ import { Badge } from './badge';
  * in and render nothing when it is null. The confidence level is always shown.
  */
 export function RegZoneBadge({ tag }: { tag: RegZoneTag | null }) {
+  const t = useT();
   if (!tag) return null;
   const tone =
     tag.confidence === 'confirmed'
@@ -15,8 +17,8 @@ export function RegZoneBadge({ tag }: { tag: RegZoneTag | null }) {
         ? 'caution'
         : 'neutral';
   return (
-    <Badge tone={tone} title={tag.subtypeLabel ?? undefined}>
-      {tag.text}
+    <Badge tone={tone} title={tag.subtypeLabel ? t(tag.subtypeLabel) : undefined}>
+      {t(tag.text)}
     </Badge>
   );
 }

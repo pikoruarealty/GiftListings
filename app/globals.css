@@ -74,7 +74,9 @@
   --color-scrim: #000000;
 
   /* ---- Type */
-  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans:
+    'Open Sans Variable', 'Noto Sans Devanagari Variable', 'Noto Sans Gujarati Variable',
+    ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --text-headline-lg: 22px;
   --text-headline-lg--line-height: 28px;

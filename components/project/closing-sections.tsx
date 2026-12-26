@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ChevronRight, ExternalLink, FileText, Eye } from 'lucide-react';
 import { ViewFileLink } from '@/components/lead/view-file-link';
 import { LockedFileRow } from '@/components/lead/locked-file-row';
@@ -10,12 +10,15 @@ import { cn } from '@/lib/utils';
 import type { Developer, Mode, ProjectDetail, ProjectSummary } from '@/data/types';
 import { VisitButton } from './lead-button';
 import { ProjectSection } from './project-section';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /** Payment and documents, developer, FAQs, similar projects and the closing call to action. */
 
 const ROW = 'flex items-center gap-md rounded-md border border-outline-variant p-md';
 
 export function PaymentSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const hasPlan = project.paymentPlans.length > 0;
   const lead = { id: project.id, slug: project.slug, name: project.name };
   const files = project.media.flatMap((m) =>
@@ -26,7 +29,7 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
   return (
     <ProjectSection
       id="payment"
-      title={hasPlan ? 'Payment plan and documents' : 'Documents'}
+      title={t(hasPlan ? 'Payment plan and documents' : 'Documents')}
       tone="tint"
     >
       {project.paymentPlans.map((plan) => (
@@ -36,7 +39,12 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
         >
           <h3 className="text-title-lg text-on-surface">{plan.name}</h3>
           <p className="text-body-sm text-on-surface-variant">
-            {[plan.asOf ? `As of ${formatDate(plan.asOf)}` : null, plan.notes]
+            {[
+              plan.asOf
+                ? t('as of {date}', { date: localWords(formatDate(plan.asOf), t) ?? '' })
+                : null,
+              plan.notes,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -64,14 +72,23 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
             <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
               <p className="text-title-sm text-on-surface">
-                RERA registration{r.phaseLabel ? `, ${r.phaseLabel}` : ''}
+                {t('RERA registration')}
+                {r.phaseLabel ? `, ${r.phaseLabel}` : ''}
               </p>
               <p className="text-label-md break-all text-on-surface-variant">{r.registrationNo}</p>
               <p className="text-label-md text-on-surface-variant">
                 {[
                   r.approvingAuthority,
-                  r.registeredOn ? `Registered ${formatDate(r.registeredOn)}` : null,
-                  r.lastSyncedAt ? `Read from GujRERA ${formatDate(r.lastSyncedAt)}` : null,
+                  r.registeredOn
+                    ? t('Registered {date}', {
+                        date: localWords(formatDate(r.registeredOn), t) ?? '',
+                      })
+                    : null,
+                  r.lastSyncedAt
+                    ? t('Read from GujRERA {date}', {
+                        date: localWords(formatDate(r.lastSyncedAt), t) ?? '',
+                      })
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -84,7 +101,8 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                   className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline"
                 >
                   <ExternalLink className="size-4" aria-hidden="true" />
-                  View on GujRERA<span className="sr-only"> (opens in a new tab)</span>
+                  {t('View on GujRERA')}
+                  <span className="sr-only"> ({t('opens in a new tab')})</span>
                 </a>
               ) : null}
             </div>
@@ -100,8 +118,12 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
               key={file.kind}
               project={lead}
               want={file}
-              name={file.name}
-              note={file.kind === 'brochure' && date ? `As of ${formatDate(date)}` : undefined}
+              name={t(file.name)}
+              note={
+                file.kind === 'brochure' && date
+                  ? t('as of {date}', { date: localWords(formatDate(date), t) ?? '' })
+                  : undefined
+              }
             />
           );
         })}
@@ -122,7 +144,9 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                 className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-tint"
               >
                 <Eye className="size-5" aria-hidden="true" />
-                <span className="sr-only">View {doc.name} (opens in a new tab)</span>
+                <span className="sr-only">
+                  {t('View')} {doc.name} ({t('opens in a new tab')})
+                </span>
               </a>
             </li>
           ) : (
@@ -140,8 +164,9 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
 }
 
 export function DeveloperSection({ developer }: { developer: Developer }) {
+  const t = useT();
   return (
-    <ProjectSection id="developer" title="Developer">
+    <ProjectSection id="developer" title={t('Developer')}>
       <div className="flex items-start gap-md">
         <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-title-sm text-primary">
           {monogram(developer.name)}
@@ -155,7 +180,7 @@ export function DeveloperSection({ developer }: { developer: Developer }) {
             href={`/developers/${developer.slug}`}
             className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline"
           >
-            View developer profile
+            {t('View developer profile')}
             <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -165,8 +190,9 @@ export function DeveloperSection({ developer }: { developer: Developer }) {
 }
 
 export function FaqSection({ faqs }: { faqs: ProjectDetail['faqs'] }) {
+  const t = useT();
   return (
-    <ProjectSection id="faqs" title="Frequently asked questions">
+    <ProjectSection id="faqs" title={t('Frequently asked questions')}>
       <div className="divide-y divide-outline-variant border-y border-outline-variant">
         {faqs.map((faq, i) => (
           <details key={faq.id} open={i === 0} className="group">
@@ -186,8 +212,9 @@ export function FaqSection({ faqs }: { faqs: ProjectDetail['faqs'] }) {
 }
 
 export function SimilarSection({ projects, mode }: { projects: ProjectSummary[]; mode: Mode }) {
+  const t = useT();
   return (
-    <ProjectSection id="similar" title="Similar projects" tone="plain">
+    <ProjectSection id="similar" title={t('Similar projects')} tone="plain">
       <div className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 xl:grid-cols-3">
         {projects.map((p) => (
           <ProjectCard
@@ -206,6 +233,7 @@ const ON_TEAL = 'border-on-primary bg-transparent text-on-primary hover:bg-[#0b4
 
 /** Closing action: see it, or take the brochure. */
 export function ClosingSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const { id, slug, name, hasBrochure } = project;
   return (
     <section
@@ -215,12 +243,12 @@ export function ClosingSection({ project }: { project: ProjectDetail }) {
     >
       <div>
         <h2 id="enquire-title" className="text-headline-md">
-          {hasBrochure ? 'Brochure and site visit' : 'Site visit'}
+          {t(hasBrochure ? 'Brochure and site visit' : 'Site visit')}
         </h2>
         <p className="text-body-md">
           {hasBrochure
-            ? `Read the brochure for ${name}, or pick a time to see it.`
-            : `Pick a time to see ${name}.`}
+            ? t('Read the brochure for {name}, or pick a time to see it.', { name })
+            : t('Pick a time to see {name}.', { name })}
         </p>
       </div>
       <div className="grid gap-sm sm:auto-cols-fr sm:grid-flow-col">
@@ -233,7 +261,7 @@ export function ClosingSection({ project }: { project: ProjectDetail }) {
             className={cn(ON_TEAL, 'min-h-[52px]')}
           >
             <FileText className="size-4" aria-hidden="true" />
-            Brochure
+            {t('Brochure')}
           </ViewFileLink>
         ) : null}
       </div>

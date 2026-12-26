@@ -4,13 +4,15 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/fields';
 import type { VerifiedLead } from './use-verified-lead';
+import { useT } from '@/i18n/t';
 
 /** The parts of a lead form that look the same everywhere. */
 
 export function LeadError({ message }: { message: string | null }) {
+  const t = useT();
   return message ? (
     <p role="alert" className="text-body-sm text-danger">
-      {message}
+      {t(message)}
     </p>
   ) : null;
 }
@@ -24,6 +26,7 @@ export function CodeStep({
   phone: string;
   submitLabel: string;
 }) {
+  const t = useT();
   return (
     <form
       onSubmit={(e) => {
@@ -34,10 +37,12 @@ export function CodeStep({
       className="flex flex-col gap-md"
     >
       <p className="text-body-md text-on-surface">
-        Enter the 6-digit code for {phone}. PIKORUA Realty sends it by WhatsApp or SMS.
+        {t('Enter the 6-digit code for {phone}. PIKORUA Realty sends it by WhatsApp or SMS.', {
+          phone,
+        })}
       </p>
       <TextField
-        label="Code"
+        label={t('Code')}
         value={lead.code}
         onChange={(v) => lead.setCode(v.replace(/\D/g, '').slice(0, 6))}
         autoComplete="one-time-code"
@@ -50,7 +55,7 @@ export function CodeStep({
       </Button>
       <Button variant="tertiary" onClick={lead.back}>
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Change details
+        {t('Change details')}
       </Button>
     </form>
   );

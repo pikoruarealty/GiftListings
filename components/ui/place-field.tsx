@@ -5,6 +5,7 @@ import { Typeahead } from '@astryxdesign/core/Typeahead';
 import type { SearchableItem, SearchSource } from '@astryxdesign/core/Typeahead';
 import './astryx-styles';
 import type { Place, PlaceSuggestion } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 type Item = SearchableItem<Place & { detail: string | null }>;
 
@@ -33,6 +34,7 @@ export function PlaceField({
   search: (text: string) => Promise<PlaceSuggestion[] | null>;
   onChange: (place: Place | null) => void;
 }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   const source = useMemo<SearchSource<Item>>(() => {
     const fixed = places.map(toItem);
@@ -59,8 +61,8 @@ export function PlaceField({
   return (
     <Typeahead<Item>
       label={label}
-      placeholder="Type a place, or pick one"
-      description="What you type is sent to OpenStreetMap services to find the place."
+      placeholder={t('Type a place, or pick one')}
+      description={t('What you type is sent to OpenStreetMap services to find the place.')}
       searchSource={source}
       value={value ? toItem({ ...value, id: 'chosen' }) : null}
       onChange={(item) => {
@@ -80,13 +82,16 @@ export function PlaceField({
       hasEntriesOnFocus
       maxMenuItems={12}
       debounceMs={500}
-      emptySearchText="No place found"
+      emptySearchText={t('No place found')}
       startIcon="search"
       size="lg"
       width="100%"
       status={
         failed
-          ? { type: 'warning', message: 'Search is not answering. Pick one of the listed places.' }
+          ? {
+              type: 'warning',
+              message: t('Search is not answering. Pick one of the listed places.'),
+            }
           : undefined
       }
     />

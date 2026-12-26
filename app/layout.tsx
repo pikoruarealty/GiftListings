@@ -2,8 +2,13 @@
 // Tailwind utilities and Astryx components coexist (see the note at the top of that file).
 import './globals.css';
 import '@fontsource-variable/open-sans';
+import '@fontsource-variable/noto-sans-devanagari';
+import '@fontsource-variable/noto-sans-gujarati';
 import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale } from 'next-intl/server';
 import { AppProviders } from '@/components/providers/app-providers';
+import { getT } from '@/i18n/server';
 import { SITE } from '@/lib/config/site';
 import { getRates } from '@/lib/rates';
 
@@ -45,18 +50,20 @@ const PICKER_SCROLLBAR = `
 }`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const rates = await getRates();
+  const [rates, locale, t] = await Promise.all([getRates(), getLocale(), getT()]);
   return (
-    <html lang="en-IN">
+    <html lang={`${locale}-IN`}>
       <body>
         <style>{PICKER_SCROLLBAR}</style>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-sm focus:left-sm focus:z-[100] focus:rounded-md focus:bg-primary focus:px-lg focus:py-sm focus:text-on-primary"
         >
-          Skip to content
+          {t('Skip to content')}
         </a>
-        <AppProviders rates={rates}>{children}</AppProviders>
+        <NextIntlClientProvider>
+          <AppProviders rates={rates}>{children}</AppProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

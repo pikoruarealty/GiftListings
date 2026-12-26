@@ -7,6 +7,7 @@ import { ProjectSection } from '@/components/project/project-section';
 import { ProjectImage } from '@/components/ui/project-image';
 import { galleryCaption, type GalleryGroup } from '@/lib/gallery';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
 
 const PhotoViewer = dynamic(() => import('@/components/ui/photo-viewer'), { ssr: false });
 
@@ -15,6 +16,7 @@ const PhotoViewer = dynamic(() => import('@/components/ui/photo-viewer'), { ssr:
  * or through the plans only.
  */
 export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
+  const t = useT();
   const [open, setOpen] = useState<{ plans: boolean; at: number } | null>(null);
   const inViewer = (plans: boolean) =>
     groups.filter((g) => g.isPlan === plans).flatMap((g) => g.items);
@@ -23,7 +25,7 @@ export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
     <div className="flex flex-col lg:gap-lg">
       {groups.length > 1 ? (
         <SectionNav
-          label="Gallery sections"
+          label={t('Gallery sections')}
           sections={groups.map(({ id, label }) => ({ id, label }))}
         />
       ) : null}
@@ -32,7 +34,7 @@ export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
         <ProjectSection
           key={group.id}
           id={group.id}
-          title={group.label}
+          title={t(group.label)}
           aside={group.items.length}
           // The five-item bar stays on one row from lg up, unlike the project page's.
           className="lg:scroll-mt-[82px]"
@@ -66,7 +68,7 @@ export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
                     className={group.isPlan ? 'bg-surface-container-lowest' : undefined}
                     imageClassName={group.isPlan ? 'object-contain' : undefined}
                   />
-                  <span className="sr-only">View full screen</span>
+                  <span className="sr-only">{t('View full screen')}</span>
                 </button>
                 {group.isPlan ? (
                   <p className="pt-xs text-label-md text-on-surface">{item.title}</p>
@@ -82,7 +84,7 @@ export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
           images={inViewer(open.plans).map((m) => ({
             src: m.url!,
             alt: m.altText,
-            caption: galleryCaption(m),
+            caption: galleryCaption(m, t),
           }))}
           startAt={open.at}
           onClose={() => setOpen(null)}

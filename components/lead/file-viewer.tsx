@@ -14,6 +14,7 @@ import { newContact, type LeadProject } from './lead-record';
 import { CodeStep, LeadError } from './lead-steps';
 import { openFile, type FileWant } from './open-file';
 import { useVerifiedLead } from './use-verified-lead';
+import { useT } from '@/i18n/t';
 
 const never = () => () => {};
 /** False while the page is still the server's: the device's memory is not read yet. */
@@ -29,6 +30,7 @@ const useOnDevice = () =>
  * pages show at once. Only pictures of the pages are loaded: there is no file to save.
  */
 export function FileViewer({ project, want }: { project: LeadProject; want: FileWant }) {
+  const t = useT();
   const onDevice = useOnDevice();
   const [verification, setVerification] = useVerification();
   const [contact] = useContact();
@@ -67,9 +69,10 @@ export function FileViewer({ project, want }: { project: LeadProject; want: File
   }
 
   if (!onDevice) return null;
-  if (failed) return <p className="text-body-md text-on-surface">{failed}</p>;
+  if (failed) return <p className="text-body-md text-on-surface">{t(failed)}</p>;
   if (file) return <Pages file={file} onExpired={renew} />;
-  if (known && !asking) return <p className="text-body-md text-on-surface-variant">Opening…</p>;
+  if (known && !asking)
+    return <p className="text-body-md text-on-surface-variant">{t('Opening…')}</p>;
   return (
     <Gate
       project={project}
@@ -96,6 +99,7 @@ function Gate({
   onStart: () => void;
   onOpened: (file: ViewableFile | null) => void;
 }) {
+  const t = useT();
   const [verification] = useVerification();
   const [contact, setContact] = useContact();
   const lead = useVerifiedLead('enquiry');
@@ -126,7 +130,7 @@ function Gate({
   return (
     <div className="mx-auto w-full max-w-[28rem] rounded-lg border border-outline-variant bg-surface-container-lowest p-lg">
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel="Verify and view" />
+        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={t('Verify and view')} />
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-md">
           <PhoneField phone={phone} tried={tried} />
@@ -144,7 +148,7 @@ function Gate({
           <LeadError message={lead.error} />
           <Button type="submit" size="lg" fullWidth disabled={lead.busy}>
             <Eye className="size-4" aria-hidden="true" />
-            {lead.busy ? 'Please wait' : 'View'}
+            {t(lead.busy ? 'Please wait' : 'View')}
           </Button>
         </form>
       )}
@@ -154,10 +158,11 @@ function Gate({
 
 /** The pages, one under another. Saving and printing are switched off as far as a page can. */
 function Pages({ file, onExpired }: { file: ViewableFile; onExpired: () => void }) {
+  const t = useT();
   return (
     <>
       <ol
-        aria-label={`${file.name}, ${file.pages.length} pages`}
+        aria-label={`${t(file.name)}, ${t('{count} pages', { count: file.pages.length })}`}
         onContextMenu={(e) => e.preventDefault()}
         className="flex flex-col gap-md select-none [-webkit-touch-callout:none] print:hidden"
       >
@@ -172,7 +177,7 @@ function Pages({ file, onExpired }: { file: ViewableFile; onExpired: () => void 
               src={page.url}
               width={page.width}
               height={page.height}
-              alt={`${file.name}, page ${i + 1} of ${file.pages.length}`}
+              alt={`${t(file.name)}, ${t('Page {page} of {pages}', { page: i + 1, pages: file.pages.length })}`}
               loading={i < 2 ? 'eager' : 'lazy'}
               draggable={false}
               onError={onExpired}
@@ -181,7 +186,7 @@ function Pages({ file, onExpired }: { file: ViewableFile; onExpired: () => void 
           </li>
         ))}
       </ol>
-      <p className="hidden print:block">This document can be viewed on the website only.</p>
+      <p className="hidden print:block">{t('This document can be viewed on the website only.')}</p>
     </>
   );
 }

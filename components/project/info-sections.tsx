@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Check, ChevronRight } from 'lucide-react';
 import {
   formatAcres,
@@ -6,7 +6,6 @@ import {
   formatDistanceKm,
   formatInteger,
   formatMonthYear,
-  pluralise,
 } from '@/lib/format';
 import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/rules';
 import { factRows } from '@/lib/config/project-facts';
@@ -16,33 +15,39 @@ import type { ProjectDetail } from '@/data/types';
 import { ProjectZoneBadge } from './project-actions';
 import { ProjectMap } from './project-map';
 import { ProjectSection } from './project-section';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /** Read-only sections that describe the project from the outside in. */
 
 export function OverviewSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const floors = project.towers.flatMap((t) => (t.floors == null ? [] : [t.floors]));
   const tiles: [string, React.ReactNode][] = [
-    ['Project area', project.landAreaAcres ? formatAcres(project.landAreaAcres) : null],
-    ['Total units', project.totalUnits ? formatInteger(project.totalUnits) : null],
-    ['Towers', project.towers.length || project.facts.towers || null],
-    ['Floors', floors.length ? Math.max(...floors) : (project.facts.floors ?? null)],
+    [
+      t('Project area'),
+      project.landAreaAcres ? localWords(formatAcres(project.landAreaAcres), t) : null,
+    ],
+    [t('Total units'), project.totalUnits ? formatInteger(project.totalUnits) : null],
+    [t('Towers'), project.towers.length || project.facts.towers || null],
+    [t('Floors'), floors.length ? Math.max(...floors) : (project.facts.floors ?? null)],
     ...factRows(project.facts, project.projectType)
       .filter((f) => f.key !== 'towers' && f.key !== 'floors')
-      .map((f): [string, React.ReactNode] => [f.label, f.value]),
-    ['Launch date', formatMonthYear(project.launchDate)],
-    ['Possession', formatMonthYear(project.possessionDate)],
-    ['Property type', PROJECT_TYPE_LABEL[project.projectType]],
+      .map((f): [string, React.ReactNode] => [t(f.label), t(f.value)]),
+    [t('Launch date'), localWords(formatMonthYear(project.launchDate), t)],
+    [t('Possession'), localWords(formatMonthYear(project.possessionDate), t)],
+    [t('Property type'), t(PROJECT_TYPE_LABEL[project.projectType])],
     [
-      'Zone',
+      t('Zone'),
       <span key="zone" className="flex flex-wrap items-center gap-xs">
-        Zone {project.block.zoneNo}
+        {t('Zone {zone}', { zone: project.block.zoneNo })}
         <ProjectZoneBadge regZone={project.regZone} projectType={project.projectType} />
       </span>,
     ],
   ];
 
   return (
-    <ProjectSection id="overview" title="Project overview">
+    <ProjectSection id="overview" title={t('Project overview')}>
       <dl className="grid grid-cols-2 gap-sm xl:grid-cols-4">
         {tiles
           .filter(([, value]) => value != null)
@@ -59,8 +64,9 @@ export function OverviewSection({ project }: { project: ProjectDetail }) {
 }
 
 export function HighlightsSection({ highlights }: { highlights: string[] }) {
+  const t = useT();
   return (
-    <ProjectSection id="highlights" title="Highlights" tone="tint">
+    <ProjectSection id="highlights" title={t('Highlights')} tone="tint">
       <ul className="grid gap-sm lg:grid-cols-2">
         {highlights.map((item) => (
           <li key={item} className="flex items-start gap-sm text-body-md text-on-surface">
@@ -80,14 +86,19 @@ const byCar = (place: ProjectDetail['nearbyPlaces'][number]) =>
   place.category !== 'landmark';
 
 export function LocationSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   // The oldest of them: every distance shown is at least this fresh.
   const measured = project.nearbyPlaces.every((p) => p.measuredOn)
     ? project.nearbyPlaces.map((p) => p.measuredOn!).sort()[0]
     : undefined;
   return (
-    <ProjectSection id="location" title="Location">
+    <ProjectSection id="location" title={t('Location')}>
       <p className="text-body-md text-on-surface">
-        {project.addressText ?? `${project.block.name}, GIFT City, Gandhinagar`}
+        {project.addressText ??
+          `${t('Block {block}, Zone {zone}', {
+            block: project.block.blockNo,
+            zone: project.block.zoneNo,
+          })}, ${t('GIFT City')}, ${t('Gandhinagar')}`}
         {project.footprint ? ` · ${project.footprint}` : ''}
       </p>
       <ProjectMap project={project} />
@@ -96,16 +107,18 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
           {project.nearbyPlaces.map((place) => (
             <li key={place.id} className="flex items-center justify-between gap-md px-md py-sm">
               <div className="min-w-0">
-                <p className="text-title-sm text-on-surface">{place.name}</p>
+                <p className="text-title-sm text-on-surface">{t(place.name)}</p>
                 <p className="text-label-md text-on-surface-variant">
-                  {NEARBY_LABEL[place.category]}
+                  {t(NEARBY_LABEL[place.category])}
                 </p>
               </div>
               <p className="shrink-0 text-right text-title-sm text-primary tabular-nums">
-                {formatDistanceKm(place.distanceKm)}
+                {localWords(formatDistanceKm(place.distanceKm), t)}
                 {place.travelTimeMin ? (
                   <span className="block text-label-md text-on-surface-variant">
-                    about {place.travelTimeMin} min{byCar(place) ? ' by car' : ''}
+                    {t(byCar(place) ? 'about {minutes} min by car' : 'about {minutes} min', {
+                      minutes: place.travelTimeMin,
+                    })}
                   </span>
                 ) : null}
               </p>
@@ -115,11 +128,15 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
       ) : null}
       {project.nearbyPlaces.some((p) => p.distanceSource === 'openstreetmap') ? (
         <p className="text-label-md text-on-surface-variant">
-          {project.nearbyPlaces.some(byCar)
-            ? 'Distances are routes along roads from the middle of the plot: on foot unless marked by car.'
-            : 'Metro distance is a walking route along roads, from the middle of the plot.'}{' '}
-          {measured ? `Measured as of ${formatDate(measured)}. ` : ''}
-          Map data{' '}
+          {t(
+            project.nearbyPlaces.some(byCar)
+              ? 'Distances are routes along roads from the middle of the plot: on foot unless marked by car.'
+              : 'Metro distance is a walking route along roads, from the middle of the plot.',
+          )}{' '}
+          {measured
+            ? `${t('Measured as of {date}.', { date: localWords(formatDate(measured), t) ?? '' })} `
+            : ''}
+          {t('Map data')}{' '}
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -135,7 +152,12 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
         href={`/blocks/${project.block.slug}`}
         className="inline-flex min-h-[44px] items-center gap-xs self-start text-label-lg text-primary hover:underline"
       >
-        More in {project.block.name}
+        {t('More in {place}', {
+          place: t('Block {block}, Zone {zone}', {
+            block: project.block.blockNo,
+            zone: project.block.zoneNo,
+          }),
+        })}
         <ChevronRight className="size-4" aria-hidden="true" />
       </Link>
     </ProjectSection>
@@ -143,18 +165,21 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
 }
 
 export function TowersSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   const progressDate = asOf(project.sources, 'construction');
   return (
     <ProjectSection
       id="towers"
-      title="Towers"
+      title={t('Towers')}
       tone="warm"
-      aside={pluralise(project.towers.length, 'tower')}
+      aside={t(project.towers.length === 1 ? '{count} tower' : '{count} towers', {
+        count: project.towers.length,
+      })}
     >
       {/* Focusable so a keyboard can scroll the row on narrow screens. */}
       <ul
         tabIndex={0}
-        aria-label="Towers"
+        aria-label={t('Towers')}
         className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3"
       >
         {project.towers.map((tower) => (
@@ -164,12 +189,16 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
           >
             <p className="text-title-lg text-on-surface">{tower.name}</p>
             <p className="text-label-md text-primary">
-              {CONSTRUCTION_LABEL[tower.constructionStatus]}
+              {t(CONSTRUCTION_LABEL[tower.constructionStatus])}
             </p>
             <p className="text-body-sm text-on-surface-variant">
               {[
-                tower.floors ? `${tower.floors} floors` : null,
-                tower.unitsTotal ? pluralise(tower.unitsTotal, 'unit') : null,
+                tower.floors ? t('{count} floors', { count: tower.floors }) : null,
+                tower.unitsTotal
+                  ? t(tower.unitsTotal === 1 ? '{count} unit' : '{count} units', {
+                      count: formatInteger(tower.unitsTotal),
+                    })
+                  : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -177,11 +206,11 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
             {tower.progressPct != null ? (
               <div>
                 <p className="flex justify-between text-label-md text-on-surface-variant">
-                  Progress <span className="tabular-nums">{tower.progressPct}%</span>
+                  {t('Progress')} <span className="tabular-nums">{tower.progressPct}%</span>
                 </p>
                 <div
                   role="progressbar"
-                  aria-label={`${tower.name} construction progress`}
+                  aria-label={t('{name} construction progress', { name: tower.name })}
                   aria-valuenow={tower.progressPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -193,8 +222,8 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
             ) : null}
             {tower.expectedCompletion ? (
               <p className="mt-auto text-label-md text-on-surface-variant">
-                {tower.constructionStatus === 'completed' ? 'Completed' : 'Expected'}{' '}
-                {formatMonthYear(tower.expectedCompletion)}
+                {t(tower.constructionStatus === 'completed' ? 'Completed' : 'Expected')}{' '}
+                {localWords(formatMonthYear(tower.expectedCompletion), t)}
               </p>
             ) : null}
           </li>
@@ -202,7 +231,7 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
       </ul>
       {progressDate ? (
         <p className="text-label-md text-on-surface-variant">
-          Progress as of {formatDate(progressDate)}
+          {t('Progress as of {date}', { date: localWords(formatDate(progressDate), t) ?? '' })}
         </p>
       ) : null}
     </ProjectSection>
@@ -210,8 +239,9 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
 }
 
 export function AmenitiesSection({ project }: { project: ProjectDetail }) {
+  const t = useT();
   return (
-    <ProjectSection id="amenities" title="Amenities and specifications">
+    <ProjectSection id="amenities" title={t('Amenities and specifications')}>
       <ul className="grid grid-cols-2 gap-sm xl:grid-cols-3">
         {project.amenities.map((a) => (
           <li
@@ -221,7 +251,7 @@ export function AmenitiesSection({ project }: { project: ProjectDetail }) {
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
               <AmenityIcon label={a.label} className="size-4" />
             </span>
-            {a.label}
+            {t(a.label)}
           </li>
         ))}
       </ul>

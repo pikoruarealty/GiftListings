@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { activeFilters } from '@/lib/active-filters';
 import type { CommuteDestination, FilterOptions } from '@/data/types';
 import type { ListingsParams } from '@/lib/listings-params';
+import { useT } from '@/i18n/t';
 
 // The panel (and the dialog library behind it) loads the first time it is opened.
 const FilterPanel = dynamic(() => import('./filter-panel'), { ssr: false });
@@ -23,6 +24,7 @@ export function FiltersButton({
   destinations: CommuteDestination[];
   total: number;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // The search text is shown as its own token, not counted as a filter.
   const count = activeFilters(params, options).filter((f) => f.key !== 'q').length;
@@ -31,7 +33,8 @@ export function FiltersButton({
     <>
       <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <SlidersHorizontal className="size-4" aria-hidden="true" />
-        Filters{count ? ` (${count})` : ''}
+        {t('Filters')}
+        {count ? ` (${count})` : ''}
       </Button>
       {open ? (
         <FilterPanel

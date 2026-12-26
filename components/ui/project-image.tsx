@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import type { MediaItem } from '@/data/types';
+import { useT } from '@/i18n/t';
 
 export const FALLBACK_IMAGE = '/placeholders/project-fallback.svg';
 
@@ -34,6 +35,7 @@ export function ProjectImage({
   className?: string;
   imageClassName?: string;
 }) {
+  const t = useT();
   const src = media?.url ?? FALLBACK_IMAGE;
   return (
     <div
@@ -55,7 +57,7 @@ export function ProjectImage({
       />
       {showImpressionLabel && media?.isArtistImpression ? (
         <span className="absolute bottom-sm left-sm rounded-sm bg-scrim/70 px-sm py-[2px] text-label-sm text-white">
-          Artist impression
+          {t('Artist impression')}
         </span>
       ) : null}
     </div>

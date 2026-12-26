@@ -5,6 +5,7 @@ import { useContact, useVerification } from '@/components/providers/device-provi
 import { ViewFileLink } from './view-file-link';
 import type { FileWant } from './open-file';
 import type { LeadProject } from './lead-record';
+import { useT } from '@/i18n/t';
 
 /** A gated file in the Documents list. */
 export function LockedFileRow({
@@ -19,6 +20,7 @@ export function LockedFileRow({
   /** Such as the date it is as of. */
   note?: string;
 }) {
+  const t = useT();
   const [verification] = useVerification();
   const [contact] = useContact();
   const ready = !!(verification && contact);
@@ -33,14 +35,15 @@ export function LockedFileRow({
       <div className="min-w-0 flex-1">
         <p className="text-title-sm text-on-surface">{name}</p>
         <p className="text-label-md text-on-surface-variant">
-          {[ready ? 'Ready to view' : 'Needs your mobile number once', note]
+          {[t(ready ? 'Ready to view' : 'Needs your mobile number once'), note]
             .filter(Boolean)
             .join(' · ')}
         </p>
       </div>
       <ViewFileLink project={project} want={want} variant="tertiary" className="px-sm">
         <Eye className="size-4" aria-hidden="true" />
-        View<span className="sr-only"> {name}</span>
+        {t('View')}
+        <span className="sr-only"> {name}</span>
       </ViewFileLink>
     </li>
   );

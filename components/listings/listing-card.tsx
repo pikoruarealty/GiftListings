@@ -17,6 +17,8 @@ import { Monthly, MoneyRange } from '@/components/ui/money';
 import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
 import { CARD_HOVER } from '@/components/ui/card-hover';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/t';
+import { localWords } from '@/i18n/words';
 
 /** The full listing card: photo, developer, headline facts, sizes, actions. */
 export function ListingCard({
@@ -34,9 +36,10 @@ export function ListingCard({
   /** "About 12 min by car to …" when the list was filtered by commute. */
   commuteNote?: string | null;
 }) {
+  const t = useT();
   const tag = regZoneTag(project.regZone, project.projectType, mode);
-  const possession = formatMonthYear(project.possessionDate);
-  const updated = formatUpdatedAgo(project.updatedAt);
+  const possession = localWords(formatMonthYear(project.possessionDate), t);
+  const updated = formatUpdatedAgo(project.updatedAt, undefined, t);
   const sale =
     project.priceMinInr == null ? null : (
       <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
@@ -50,7 +53,9 @@ export function ListingCard({
   );
   const also = renting ? (
     sale ? (
-      <>Buy {sale}</>
+      <>
+        {t('Buy')} {sale}
+      </>
     ) : null
   ) : monthlyLine(project, mode) ? (
     <Monthly project={project} mode={mode} />
@@ -73,7 +78,7 @@ export function ListingCard({
           showImpressionLabel
         />
         <Badge tone="overlay" className="absolute top-sm left-sm">
-          {STAGE_LABEL[project.stage]}
+          {t(STAGE_LABEL[project.stage])}
         </Badge>
         {project.certified ? (
           <Stamp kind="certified" className="absolute bottom-[34px] left-xs size-[64px]" />
@@ -85,11 +90,13 @@ export function ListingCard({
         />
         {project.photoCount > 0 ? (
           <span className="absolute right-sm bottom-sm rounded-sm bg-scrim/70 px-sm py-0.5 text-label-sm text-white">
-            {project.photoCount} photos
+            {t(project.photoCount === 1 ? '{count} photo' : '{count} photos', {
+              count: project.photoCount,
+            })}
           </span>
         ) : (
           <span className="absolute right-sm bottom-sm rounded-sm bg-surface-container-lowest px-sm py-0.5 text-label-sm text-on-surface-variant">
-            No photos uploaded
+            {t('No photos uploaded')}
           </span>
         )}
       </div>
@@ -120,7 +127,7 @@ export function ListingCard({
         {commuteNote ? (
           <p className="flex items-start gap-xs text-label-md text-primary">
             <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-            {commuteNote} (estimate)
+            {t('{journey} (estimate)', { journey: commuteNote })}
           </p>
         ) : null}
 
@@ -128,9 +135,11 @@ export function ListingCard({
           {/* Room for the second price line, so a sale-only card is no shorter than the rest. */}
           <div className="min-h-[56px] min-w-0">
             <dt className="text-label-sm text-on-surface-variant">
-              {renting ? `${OFFER_MODE_LABEL[renting]} per month` : 'Price'}
+              {renting
+                ? t('{offer} per month', { offer: t(OFFER_MODE_LABEL[renting]) })
+                : t('Price')}
               {project.priceAsOf && (renting || project.priceMinInr != null)
-                ? `, as of ${formatMonthYear(project.priceAsOf)}`
+                ? `, ${t('as of {date}', { date: localWords(formatMonthYear(project.priceAsOf), t) ?? '' })}`
                 : null}
             </dt>
             <dd className="text-title-md text-on-surface tabular-nums">{headline}</dd>
@@ -140,10 +149,10 @@ export function ListingCard({
           </div>
           <div className="shrink-0 text-right">
             <dt className="text-label-sm text-on-surface-variant">
-              {possession ? 'Possession' : 'Status'}
+              {t(possession ? 'Possession' : 'Status')}
             </dt>
             <dd className="text-title-sm text-on-surface">
-              {possession ?? STAGE_LABEL[project.stage]}
+              {possession ?? t(STAGE_LABEL[project.stage])}
             </dd>
           </div>
         </dl>
@@ -159,12 +168,13 @@ export function ListingCard({
               className="px-sm"
             >
               <FileText className="size-4" aria-hidden="true" />
-              Brochure<span className="sr-only"> of {project.name}</span>
+              {t('Brochure')}
+              <span className="sr-only"> {project.name}</span>
             </ViewFileLink>
           ) : null}
           <CallLink
             variant="primary"
-            accessibleName={`Call about ${project.name}`}
+            accessibleName={t('Call about {name}', { name: project.name })}
             className={project.hasBrochure ? undefined : 'col-span-2'}
           />
         </div>
