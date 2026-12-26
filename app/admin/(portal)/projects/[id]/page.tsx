@@ -3,6 +3,7 @@ import { RefreshCw, Trash2 } from 'lucide-react';
 import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
 import { FaqTab } from '@/components/admin/faq-tab';
+import { SourceTab } from '@/components/admin/source-tab';
 import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
   CONFIDENCE_OPTIONS,
@@ -53,6 +54,9 @@ import {
 } from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { specificationsText } from '@/lib/admin-input';
+import { todayInIndia } from '@/lib/dates';
+import { certification, certificationFacts, CERTIFIED_NAME, CRITERIA } from '@/lib/rules/certified';
+import { asOf, projectSources } from '@/lib/rules/sources';
 import { factsFor } from '@/lib/config/project-facts';
 import { floorRangeLabel } from '@/lib/floors';
 import { pluralise } from '@/lib/format';
@@ -87,6 +91,18 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const pictures = media.filter((m) => !documents.includes(m));
   const brochure = documents.find((m) => m.kind === 'brochure' && m.url?.endsWith('.pdf'));
   const metro = found.nearby.find((n) => n.category === 'metro');
+  // Worked out as the site will: nothing here is ticked by hand.
+  const stamp = certification(
+    certificationFacts(
+      p,
+      rera,
+      configurations,
+      media,
+      asOf(projectSources(p.sources, []), 'price'),
+    ),
+    todayInIndia(),
+  );
+  const unmet = stamp.filter((c) => !c.met);
 
   const tabs = [
     { value: 'basics', label: 'Basics' },
@@ -103,6 +119,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
     { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
+    { value: 'sources', label: 'Sources', count: p.sources.length },
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
   // Marked: a tab with something still to add.
@@ -144,7 +161,22 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         />
       ) : null}
 
-      <WithAside aside={<Checklist base={`/admin/projects/${p.id}`} items={review.items} />}>
+      <WithAside
+        aside={
+          <Stack gap={4}>
+            <Checklist base={`/admin/projects/${p.id}`} items={review.items} />
+            <Block title={CERTIFIED_NAME}>
+              <Words>
+                {unmet.length
+                  ? `Not yet. It still needs: ${unmet
+                      .map((c) => CRITERIA.find((k) => k.key === c.key)!.title.toLowerCase())
+                      .join(', ')}.`
+                  : 'This listing meets every criterion.'}
+              </Words>
+            </Block>
+          </Stack>
+        }
+      >
         <SectionTabs base={`/admin/projects/${p.id}`} current={tab} tabs={marked} />
 
         {tab === 'basics' ? (
@@ -401,6 +433,8 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         ) : null}
 
         {tab === 'files' ? <FilesTab projectId={p.id} files={documents} /> : null}
+
+        {tab === 'sources' ? <SourceTab projectId={p.id} sources={p.sources} /> : null}
 
         {tab === 'floors' ? (
           <Block title="Plan of each floor group">

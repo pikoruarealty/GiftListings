@@ -1,7 +1,10 @@
 /** Builds the UI's read models from catalogue rows. */
 import { ADVISOR } from '@/lib/config/site';
+import { todayInIndia } from '@/lib/dates';
 import { unitTypesOf } from '@/lib/project';
+import { certification, certificationFacts, isCertified } from '@/lib/rules/certified';
 import { isProjectInMode, projectPageMode } from '@/lib/rules/mode';
+import { asOf, projectSources } from '@/lib/rules/sources';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type {
   Advisor,
@@ -121,6 +124,27 @@ const landmarkOf = (c: Catalog, projectId: string) => {
   return found ? { name: found.name, distanceKm: found.distanceKm } : null;
 };
 
+const sourcesOf = (c: Catalog, p: ProjectRow) =>
+  projectSources(
+    p.sources ?? [],
+    c.rera.filter((r) => r.projectId === p.id),
+  );
+
+const priceAsOf = (c: Catalog, p: ProjectRow) => asOf(sourcesOf(c, p), 'price');
+
+/** The stamp is for the whole project: every unit type, whichever side is being shown. */
+const criteriaOf = (c: Catalog, p: ProjectRow) =>
+  certification(
+    certificationFacts(
+      p,
+      c.rera.filter((r) => r.projectId === p.id),
+      configsOf(c, p.id),
+      c.media.filter((m) => m.projectId === p.id),
+      priceAsOf(c, p),
+    ),
+    todayInIndia(),
+  );
+
 /**
  * A project's card figures, worked out from the units of one side. Callers without a side (saved
  * lists, developer pages) get the side the project's own page opens in; 'all' is the whole project.
@@ -183,6 +207,8 @@ export function toSummary(
     heroImage: photos[0] ?? null,
     photoCount: photos.length,
     hasBrochure: c.media.some((m) => m.projectId === p.id && m.kind === 'brochure'),
+    certified: isCertified(criteriaOf(c, p)),
+    priceAsOf: priceAsOf(c, p),
     lastVerifiedAt: p.lastVerifiedAt,
     updatedAt: p.updatedAt,
   };
@@ -240,7 +266,8 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     amenities,
     nearbyPlaces: c.nearby
       .filter((n) => n.projectId === p.id)
-      .sort((a, b) => a.distanceKm - b.distanceKm),
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+      .map((n) => ({ ...n, measuredOn: n.measuredOn ?? null })),
     faqs: c.faqs.filter((f) => f.projectId === p.id).sort((a, b) => a.sort - b.sort),
     media: openMediaOf(c, p.id),
     documents: c.documents.filter((d) => d.projectId === p.id).map((d) => toDocument(d, false)),
@@ -249,6 +276,8 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
     regZoneEvidence: p.regZoneEvidence,
+    sources: sourcesOf(c, p),
+    criteria: criteriaOf(c, p),
   };
 }
 

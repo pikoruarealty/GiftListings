@@ -3,8 +3,9 @@
  * reads and writes. Callers check the admin and the values first.
  */
 import { and, asc, eq, inArray, notInArray } from 'drizzle-orm';
-import type { Mode, NearbyCategory } from '../types';
+import type { Mode, NearbyCategory, ProjectSource, SourceCover, SourceKind } from '../types';
 import type { PaymentStep } from '@/lib/payment-steps';
+import { todayInIndia } from '@/lib/dates';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -228,6 +229,63 @@ export async function deletePlan(projectId: string, planId: string) {
   await touch(projectId);
 }
 
+// ---------------------------------------------------------------- where the details came from
+
+const sourcesOf = async (projectId: string) =>
+  (
+    await db()
+      .select({ sources: t.projects.sources })
+      .from(t.projects)
+      .where(eq(t.projects.id, projectId))
+  )[0]?.sources ?? [];
+
+const setSources = (projectId: string, sources: ProjectSource[]) =>
+  db()
+    .update(t.projects)
+    .set({ sources, updatedAt: new Date() })
+    .where(eq(t.projects.id, projectId));
+
+/** Notes that a source was used today: one entry per kind, keeping what it was already used for. */
+export async function recordSource(
+  projectId: string,
+  kind: SourceKind,
+  covers: SourceCover[],
+  url: string | null = null,
+) {
+  const held = await sourcesOf(projectId);
+  const old = held.find((s) => s.kind === kind);
+  await setSources(projectId, [
+    ...held.filter((s) => s.kind !== kind),
+    {
+      kind,
+      covers: [...new Set([...(old?.covers ?? []), ...covers])],
+      asOf: todayInIndia(),
+      url: url ?? old?.url ?? null,
+    },
+  ]);
+}
+
+export async function hasSource(projectId: string, kind: SourceKind) {
+  return (await sourcesOf(projectId)).some((s) => s.kind === kind);
+}
+
+/** Adds or changes the entry of one kind, as typed in the admin. */
+export async function saveSource(projectId: string, source: ProjectSource, was: SourceKind | null) {
+  const held = await sourcesOf(projectId);
+  await setSources(projectId, [
+    ...held.filter((s) => s.kind !== source.kind && s.kind !== was),
+    source,
+  ]);
+}
+
+export async function deleteSource(projectId: string, kind: string) {
+  const held = await sourcesOf(projectId);
+  await setSources(
+    projectId,
+    held.filter((s) => s.kind !== kind),
+  );
+}
+
 // ---------------------------------------------------------------- places added by hand
 
 /** Metro and landmark are measured automatically and never edited. */
@@ -259,14 +317,14 @@ export async function addPlace(
 ) {
   await db()
     .insert(t.nearbyPlaces)
-    .values({ ...place, projectId, distanceSource: 'openstreetmap' });
+    .values({ ...place, projectId, distanceSource: 'openstreetmap', measuredOn: todayInIndia() });
   await touch(projectId);
 }
 
 export async function setPlaceJourney(id: string, distanceKm: number, travelTimeMin: number) {
   await db()
     .update(t.nearbyPlaces)
-    .set({ distanceKm, travelTimeMin, distanceSource: 'openstreetmap' })
+    .set({ distanceKm, travelTimeMin, distanceSource: 'openstreetmap', measuredOn: todayInIndia() })
     .where(eq(t.nearbyPlaces.id, id));
 }
 

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { User } from 'lucide-react';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { SITE } from '@/lib/config/site';
 import { cn } from '@/lib/utils';
 
@@ -30,8 +31,9 @@ export function HomeHeader() {
     >
       <Link
         href="/"
-        className="inline-flex min-h-[44px] items-center text-headline-md tracking-tight whitespace-nowrap"
+        className="inline-flex min-h-[44px] items-center gap-sm text-headline-md tracking-tight whitespace-nowrap"
       >
+        <BrandMark />
         {SITE.name}
       </Link>
       <Link

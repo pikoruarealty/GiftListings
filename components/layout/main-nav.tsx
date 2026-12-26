@@ -14,11 +14,12 @@ const NAV = [
 ] as const;
 
 /** Desktop links, with the current section marked. */
-export function MainNav() {
+export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
   const pathname = usePathname();
+  const links = hasEvents ? [...NAV, { href: '/events', label: 'Events' }] : NAV;
   return (
     <nav aria-label="Main" className="flex items-center gap-xs">
-      {NAV.map((item) => {
+      {links.map((item) => {
         const current =
           item.href === '/' ? pathname === '/' : `${pathname}/`.startsWith(`${item.href}/`);
         return (

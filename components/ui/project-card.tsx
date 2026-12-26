@@ -1,4 +1,5 @@
 import { formatMonthYear } from '@/lib/format';
+import { Stamp } from './stamp';
 import { monthlyLine } from '@/lib/project';
 import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,8 @@ export function ProjectCard({
   const row = variant === 'row';
   const possession = formatMonthYear(project.possessionDate);
   const monthly = monthlyLine(project, mode);
+  // The date of whatever price the card shows.
+  const asOf = monthly || project.priceMinInr != null ? formatMonthYear(project.priceAsOf) : null;
 
   return (
     <article
@@ -56,6 +59,15 @@ export function ProjectCard({
         <Badge tone="overlay" className="absolute top-sm left-sm">
           {STAGE_LABEL[project.stage]}
         </Badge>
+        {project.certified ? (
+          <Stamp
+            kind="certified"
+            className={cn(
+              'absolute left-xs',
+              row ? 'bottom-xs size-[48px]' : 'bottom-[34px] size-[64px]',
+            )}
+          />
+        ) : null}
         <SaveButton
           projectId={project.id}
           projectName={project.name}
@@ -84,9 +96,11 @@ export function ProjectCard({
             <p className="text-label-md text-on-surface-variant">Possession {possession}</p>
           ) : null}
         </div>
-        {monthly ? (
+        {monthly || asOf ? (
           <p className="text-label-md text-on-surface-variant tabular-nums">
-            <Monthly project={project} mode={mode} />
+            {monthly ? <Monthly project={project} mode={mode} /> : null}
+            {monthly && asOf ? ' · ' : null}
+            {asOf ? `as of ${asOf}` : null}
           </p>
         ) : null}
       </div>

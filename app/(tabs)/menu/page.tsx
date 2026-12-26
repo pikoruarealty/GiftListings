@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { getEventRepository } from '@/data';
 import {
+  BadgeCheck,
   Building2,
   Briefcase,
+  CalendarDays,
   FileText,
   LayoutGrid,
   Phone,
@@ -31,7 +34,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const events = await getEventRepository().listUpcoming();
   return (
     <>
       <TabHeader title="Menu" />
@@ -57,6 +61,19 @@ export default function MenuPage() {
             href="/developers"
             icon={<Users className={ICON} aria-hidden="true" />}
             title="Developers"
+          />
+          {events.length ? (
+            <LinkRow
+              href="/events"
+              icon={<CalendarDays className={ICON} aria-hidden="true" />}
+              title="Events in GIFT City"
+            />
+          ) : null}
+          <LinkRow
+            href="/certified"
+            icon={<BadgeCheck className={ICON} aria-hidden="true" />}
+            title="GCD Certified"
+            detail="What the stamp stands for"
           />
         </Group>
         <Group title="You">

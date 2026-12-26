@@ -54,7 +54,7 @@ function Held({ data }: { data: Data }) {
     ['Name', data.name ?? 'Not given'],
     ['Phone', formatPhone(data.phone)],
     ['Email', data.email ?? 'Not given'],
-    ['Downloads', String(data.enquiries.length)],
+    ['Brochure requests', String(data.enquiries.length)],
     ['Site visits', String(data.visits.length)],
     ['Last contact', formatDate(data.lastContact.slice(0, 10))],
   ];

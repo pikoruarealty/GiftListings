@@ -117,7 +117,7 @@ export function MyEnquiries() {
         <>
           {/* Here, not in the form, so it does not wait for the form library. */}
           <p className="text-body-md text-on-surface-variant">
-            Enter your mobile number to see your downloads and site visits.
+            Enter your mobile number to see your brochures and site visits.
           </p>
           <VerifyNumber />
         </>

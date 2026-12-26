@@ -9,6 +9,7 @@ import { plotOf, type OfficialBuilding } from '@/lib/gift-city/occupancy';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
 import { describeDraft } from './describe';
+import { recordSource } from '../db/project-parts';
 import { createProject, saveConfiguration, saveDeveloper, setDistances } from './projects';
 
 const db = () => getDb().db;
@@ -113,6 +114,12 @@ export async function importOfficial(
       reraExemption: b.operating ? 'completed_building' : null,
       ...zoneOf(b.zone),
     });
+    await recordSource(
+      id,
+      'giftcity',
+      b.units.length ? ['details', 'sizes'] : ['details'],
+      'https://giftgujarat.in/occupancy-details',
+    );
     // The city lists no units for a building still going up.
     if (b.units.length) {
       const sizes = b.units.map((u) => u.areaSqft);

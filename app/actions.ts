@@ -7,7 +7,8 @@ import {
   getDeveloperRepository,
   getProjectRepository,
 } from '@/data';
-import { fileLink } from '@/lib/files';
+import { pageLink, privateName } from '@/lib/files';
+import { pageSizes } from '@/lib/page-images';
 import { parseListingsParams, toProjectQuery } from '@/lib/listings-params';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sessionSecret } from '@/lib/session';
@@ -55,44 +56,41 @@ export async function countListingsAction(query: string): Promise<number> {
   return total;
 }
 
-export interface UnlockedFile {
-  kind: 'price' | 'brochure' | 'document';
-  /** Tells documents apart; price sheet and brochure use their kind. */
-  id: string;
+export interface ViewableFile {
   name: string;
-  url: string;
+  /** A picture of each page, in order. */
+  pages: { url: string; width: number; height: number }[];
 }
 
-/** The gated files for a verified number. The repository checks the token. */
-export async function unlockedFilesAction(
+/**
+ * A gated file for a verified number, as pictures of its pages: the file is never sent. `file` is
+ * "brochure", "price" or a document's id. The repository checks the token.
+ */
+export async function viewFileAction(
   projectId: Id,
+  file: string,
   token: VerificationToken,
-): Promise<UnlockedFile[]> {
+): Promise<ViewableFile | null> {
   const unlocked = await getProjectRepository().getUnlocked(projectId, token);
-  const link = (url: string) => fileLink(url, sessionSecret());
-  const files: UnlockedFile[] = [];
-  if (unlocked.priceSheetUrl) {
-    files.push({
-      kind: 'price',
-      id: 'price',
-      name: 'Price sheet',
-      url: link(unlocked.priceSheetUrl),
-    });
-  }
-  if (unlocked.brochureUrl) {
-    files.push({
-      kind: 'brochure',
-      id: 'brochure',
-      name: 'Brochure',
-      url: link(unlocked.brochureUrl),
-    });
-  }
-  for (const doc of unlocked.documents) {
-    if (doc.accessTier === 'otp' && doc.url) {
-      files.push({ kind: 'document', id: doc.id, name: doc.name, url: link(doc.url) });
-    }
-  }
-  return files;
+  const document = unlocked.documents.find((d) => d.id === file && d.accessTier === 'otp');
+  const [name, url] =
+    file === 'brochure'
+      ? ['Brochure', unlocked.brochureUrl]
+      : file === 'price'
+        ? ['Price sheet', unlocked.priceSheetUrl]
+        : [document?.name ?? '', document?.url ?? null];
+  if (!url) return null;
+
+  const stored = privateName(url);
+  // A public placeholder has nothing to protect: it is its own one page.
+  if (!stored) return { name, pages: [{ url, width: 595, height: 842 }] };
+  const sizes = await pageSizes(stored);
+  if (!sizes) return null;
+  const secret = sessionSecret();
+  return {
+    name,
+    pages: sizes.map((size, i) => ({ ...size, url: pageLink(stored, i + 1, secret) })),
+  };
 }
 
 /** A generous limit for one person typing; the place search itself is a shared server. */

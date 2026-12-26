@@ -12,7 +12,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getDeveloperRepository().listAllSlugs(),
     getBlockRepository().listAllSlugs(),
   ]);
-  const fixed = ['/', '/listings', '/blocks', '/developers', '/search'].map((p) => ({
+  const fixed = [
+    '/',
+    '/listings',
+    '/blocks',
+    '/developers',
+    '/search',
+    '/certified',
+    '/events',
+  ].map((p) => ({
     url: absoluteUrl(p),
   }));
   return [

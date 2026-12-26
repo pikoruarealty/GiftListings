@@ -15,8 +15,8 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_TELEMETRY_DISABLED=1
 
 # The address points nowhere on purpose: a page that reads data during the build fails it.
 RUN DATABASE_URL=postgres://build:build@127.0.0.1:1/build bun run build \
-  && mkdir -p uploads private-files .next/cache \
-  && chown -R node:node uploads private-files .next
+  && mkdir -p uploads private-files .next/cache .cache \
+  && chown -R node:node uploads private-files .next .cache
 
 ENV NODE_ENV=production
 USER node

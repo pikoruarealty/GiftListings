@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
-import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import {
+  getBlockRepository,
+  getDeveloperRepository,
+  getEventRepository,
+  getProjectRepository,
+} from '@/data';
 import { BlockCard } from '@/components/home/block-card';
 import { CommercialTowerCard } from '@/components/home/commercial-tower-card';
 import { DeveloperSpotlight } from '@/components/home/developer-spotlight';
@@ -11,11 +16,13 @@ import { NEAR_METRO_KM, QuickTiles } from '@/components/home/quick-tiles';
 import { SearchCard } from '@/components/home/search-card';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
+import { EventCard } from '@/components/ui/event-card';
 import { FALLBACK_IMAGE } from '@/components/ui/project-image';
 import { ProjectRow } from '@/components/ui/project-row';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { monogram } from '@/lib/placeholders';
 import { blockZoneTag } from '@/lib/blocks';
+import { todayInIndia } from '@/lib/dates';
 import { parseMode } from '@/lib/rules';
 import { siteJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -51,6 +58,9 @@ export default async function HomePage({
   const banner = featured.length
     ? featured.map((f) => f.project)
     : (await projects.list({ mode, pageSize: 4 })).items;
+
+  const today = todayInIndia();
+  const events = (await getEventRepository().listUpcoming(today)).slice(0, 3);
 
   const slides: HeroSlide[] = banner.map((p) => ({
     slug: p.slug,
@@ -148,6 +158,19 @@ export default async function HomePage({
             <div className="flex flex-col gap-md lg:grid lg:grid-cols-2 lg:gap-6">
               {ready.items.map((p) => (
                 <ProjectRow key={p.id} project={p} mode={mode} />
+              ))}
+            </div>
+          </HomeSection>
+          <SectionDivider />
+        </>
+      ) : null}
+
+      {events.length ? (
+        <>
+          <HomeSection title="Events in GIFT City" href="/events" padContent>
+            <div className="grid gap-md lg:grid-cols-3">
+              {events.map((event) => (
+                <EventCard key={event.id} event={event} today={today} compact />
               ))}
             </div>
           </HomeSection>

@@ -1,0 +1,48 @@
+import type { Metadata } from 'next';
+import { getEventRepository } from '@/data';
+import { BackHeader } from '@/components/layout/back-header';
+import { Breadcrumbs } from '@/components/seo/breadcrumbs';
+import { JsonLd } from '@/components/seo/json-ld';
+import { EmptyState } from '@/components/ui/empty-state';
+import { EventCard } from '@/components/ui/event-card';
+import { todayInIndia } from '@/lib/dates';
+import { eventsJsonLd } from '@/lib/seo/jsonld';
+import { pageMetadata } from '@/lib/seo/metadata';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Events and conferences in GIFT City',
+  description: 'Ongoing and upcoming events and conferences in GIFT City, Gandhinagar.',
+  path: '/events',
+});
+
+export default async function EventsPage() {
+  const today = todayInIndia();
+  const events = await getEventRepository().listUpcoming(today);
+  return (
+    <>
+      <BackHeader title="Events" backHref="/menu" />
+      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-md px-lg py-lg lg:px-8 lg:py-xl">
+        <Breadcrumbs crumbs={[{ name: 'Home', path: '/' }, { name: 'Events' }]} />
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
+          Events in GIFT City
+        </h1>
+        {events.length ? (
+          <>
+            <p className="text-body-md text-on-surface-variant">
+              Dates and venues can change: check the event&apos;s own page before you go.
+            </p>
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} today={today} />
+            ))}
+            <JsonLd data={eventsJsonLd(events)} />
+          </>
+        ) : (
+          <EmptyState
+            title="No upcoming events listed"
+            description="We add events here as their dates are announced."
+          />
+        )}
+      </div>
+    </>
+  );
+}

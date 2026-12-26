@@ -23,7 +23,7 @@ export interface LegalSection {
 }
 
 /** The day the wording below was last changed. */
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-26';
 
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
@@ -56,7 +56,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         head: ['When', 'What'],
         rows: [
           [
-            'You download a brochure or price sheet',
+            'You open a brochure or price sheet',
             'Mobile number with its country code; the project; your ticks, the wording and its language, the time, the page and your browser’s name.',
           ],
           ['You book a site visit', 'The same, with your name, the time you chose and the unit.'],
@@ -177,7 +177,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
     {
       text: [
         'We ask before we take your details, and never tick a box for you.',
-        'A request (a download or a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; a download or visit never depends on it.',
+        'A request (opening a brochure or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; a brochure or visit never depends on it.',
       ],
     },
     {

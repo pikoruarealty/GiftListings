@@ -3,7 +3,7 @@
  * so one copy of the filtering and assembly rules serves both. Right for hundreds of projects;
  * move filtering into SQL if it ever reaches thousands.
  */
-import type { CommuteDestination, PopularSearch } from '../types';
+import type { CommuteDestination, GiftEvent, PopularSearch } from '../types';
 import type {
   AmenityRow,
   BlockRow,
@@ -51,6 +51,8 @@ export interface CatalogTables {
   /** Gated availability, kept apart from the open rows. */
   unlocked: UnlockedSeed;
   destinations: CommuteDestination[];
+  /** Published events only. */
+  events: GiftEvent[];
 }
 
 const byId = <T extends { id: string }>(rows: T[]): Map<string, T> =>

@@ -7,6 +7,7 @@ import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
 import { checklistOf } from '@/lib/admin-checklist';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
+import { todayInIndia } from '@/lib/dates';
 import { nearestLandmark, toKm, walkToMetroMetres } from '@/lib/geo/walking';
 import { isProjectInMode } from '@/lib/rules/mode';
 import { publishProblems, type ReraFacts } from '@/lib/rules/publish';
@@ -396,6 +397,7 @@ export async function setDistances(projectId: string, lat: number, lng: number) 
         lat: row.lat,
         lng: row.lng,
         distanceSource: 'openstreetmap',
+        measuredOn: todayInIndia(),
       });
   }
 }

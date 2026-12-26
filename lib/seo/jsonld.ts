@@ -71,3 +71,26 @@ export function faqJsonLd(items: FaqItem[]): Record<string, unknown> {
     })),
   };
 }
+
+/** Only what the events page shows: no price or offer. */
+export function eventsJsonLd(
+  events: {
+    title: string;
+    startsOn: string;
+    endsOn: string;
+    venue: string | null;
+    organiser: string | null;
+    url: string | null;
+  }[],
+): Record<string, unknown>[] {
+  return events.map((e) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: e.title,
+    startDate: e.startsOn,
+    endDate: e.endsOn,
+    ...(e.venue ? { location: { '@type': 'Place', name: e.venue, address: e.venue } } : {}),
+    ...(e.organiser ? { organizer: { '@type': 'Organization', name: e.organiser } } : {}),
+    ...(e.url ? { url: e.url } : {}),
+  }));
+}

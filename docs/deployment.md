@@ -25,6 +25,8 @@ restore the backup taken before it.
 
 `compose.prod.yml`: the app on `127.0.0.1:3100` and its own Postgres 17, which publishes no port. Uploaded
 files stay on the server in `~/giftcitydekho/uploads` and `private-files`. Run **one copy** of the app.
+Pictures of brochure pages are drawn when first viewed and kept in the container's `.cache/`: they need no
+backup and are drawn again after a deploy.
 
 ## Set up once
 

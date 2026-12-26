@@ -143,6 +143,15 @@ export function formatDate(iso: string | null | undefined): string | null {
   return `${p.d} ${MONTHS[p.m - 1]} ${p.y}`;
 }
 
+/** "10 – 12 Jan 2027", "30 Dec 2026 – 2 Jan 2027", or one date for a single day. */
+export function formatDateRange(from: string, to: string): string {
+  const [a, b] = [parts(from), parts(to)];
+  if (!a || !b || from === to) return formatDate(from) ?? '';
+  if (a.y === b.y && a.m === b.m) return `${a.d} – ${formatDate(to)}`;
+  if (a.y === b.y) return `${a.d} ${MONTHS[a.m - 1]} – ${formatDate(to)}`;
+  return `${formatDate(from)} – ${formatDate(to)}`;
+}
+
 /** Derived "Updated 2d ago" (not stored). */
 export function formatUpdatedAgo(
   iso: string | null | undefined,

@@ -2,7 +2,14 @@
 
 ## Resume here
 
-**Start here next session:** waiting for the user to review the drafts and publish (all built 2026-12-25).
+**Now:** N1 of "New features (asked 2026-12-26)" is built and waiting for review; N2 (languages) is next.
+N1 is on the local branch `feature/n1-trust-events`, not pushed: a merge to `main` deploys (see
+"CI/CD to the VPS"). The container build was not tried with N1; try brochure viewing on the server.
+
+**To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
+be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
+
+**Also open:** waiting for the user to review the drafts and publish (all built 2026-12-25).
 Dream Heights and Regalia have pictures waiting to be published. 41 of the 42 listings have photos (not
 Bakeri Scintilla); 36 pass the publishing rules. After that: "What is left". The user parked the step 1
 questions (2026-12-23): don't raise them again for now.
@@ -41,6 +48,113 @@ Needed from the user (before launch):
       restart, health check, back to the old image). Written and rehearsed locally; not yet run on GitHub.
 - [ ] 4. Deploy on the VPS (`docs/deployment.md`, "Set up once"): deploy user, secrets, server files,
       tunnel hostname, merge to `main`.
+
+### New features (asked 2026-12-26; approved 2026-12-26, N1 being built)
+
+**Decided** (user, 2026-12-26): this phase order, N1 first; WhatsApp through Meta directly; web app
+skipped for now; price sheet view-only too; `next-intl` and Hindi and Gujarati fonts allowed; no logo
+exists, make the stamps and an icon that look like stamps.
+
+**The user's words**
+
+- "Alerts of new similar properties: ... let user set alerts of their requirements ... a popup to get user
+  requirements after user spends some time on our website, they can search by requirements and those
+  requirements changes the filters and nudges the user to set an alert, on email and whatsapp both, for
+  email, we can use brevo, and for whatsapp we will do something, bcz we need to do it for otps too"
+- "Gift city knowledge base kinda page so that user can read and understand all the terminologies, rules etc
+  - ai bot to understand it and ask questions, and we can use some cheap chinese model from openrouter in
+    that chatbot for it and recommend properties"
+- "Smart property matching: some vague inputs from user in the search box should match the properties
+  according to its features"
+- "Multi lingual support: add hindi and gujarati support, not literal translation of everything but just
+  transcribe the names and translate smartly what should be translated"
+- "Verified badge (some stamp like verified badge to show that we use rera verified data, and we can also add
+  some GCD (giftcitydekho) certified properties and some criterias to keep properties in it)"
+- "Add "as of" in relevant places, like prices, details from rera or brochure or anything like that"
+- "Brochure open in tab and auth required to view it, not downloadable so dont show it in a pdf viewer"
+- "Source mention per property (... a small trust icon ... on hover its tooltip should show that the details
+  are from rera, official brochure and developer website and prices are also taken from them, write all this
+  in some good words)"
+- "Gift city events and conferences: ... a section to show the upcoming and ongoing events or conferences in
+  gift city, need to find sources for it"
+- "Web app"
+
+**Shared idea:** one "requirement" (buy, rent or lease; type; BHK; budget; area; stage; place; amenities)
+and one matcher. The popup, the search box, the filters, alerts and the assistant all use it.
+
+**N1. Dates, sources, stamps, brochure, events** (built 2026-12-26, to review)
+
+- [x] "As of" beside price, sizes, RERA details, brochure, construction progress, payment plan,
+      distances, exchange rate and events. Only recorded dates show.
+- [x] Source mark on the project page (hover or tap). Sources are recorded as data comes in; the admin's
+      Sources tab corrects them. A saved price is credited to PIKORUA Realty and dated that day.
+- [x] "RERA registered" stamp, and "GCD Certified", worked out from the listing with no manual ticks
+      (user, 2026-12-26: "dont keep any criteria for the admin to check"): RERA read within 90 days (or
+      needs none); carpet area on every unit type; floor plans; developer's brochure; 3 or more pictures;
+      price on every unit type, dated within 90 days; on the map with zone confirmed; completion date not
+      missed. Public page `/certified`.
+- [x] Brochure and price sheet: new tab, number and code, pictures of the pages only.
+- [x] Events: admin screen, `/events`, a strip on Home; links show only while there is something listed.
+- [x] A stamp-like logo and favicon.
+- [ ] From the user: confirm the eight criteria. No project can be certified until prices are entered.
+- [ ] Enter the real events in the admin (none are in the database).
+
+**N2. Hindi and Gujarati** (before the big new screens, so they are built translated)
+
+- [ ] `/hi` and `/gu` addresses beside English, a language switch, choice remembered, search engine links.
+- [ ] Screen text translated naturally; common terms kept (BHK, RERA, SEZ). Project, developer and place
+      names transliterated. Lac and Cr as लाख, करोड़ / લાખ, કરોડ.
+- [ ] Project text (overview, highlights, FAQs, amenities): AI drafts, a person approves, goes live with
+      publish. Missing translation shows English. Admin and brochures stay as they are.
+- [ ] Needs a yes: `next-intl`, Noto Sans Devanagari and Gujarati (self-hosted). Needs a native reader.
+
+**N3. Smart search and matching**
+
+- [ ] Search box understands sentences in English, Hindi, Gujarati and Hindi/Gujarati in English letters
+      ("3 bhk near metro under 1.5 cr with pool"). Fixed rules first (free, testable); the cheap AI model
+      only when they fail, and it returns filters only. What was understood shows as removable chips.
+- [ ] Ranked matches with the reason ("3 BHK, 900 m from metro, pool"); if none, the closest and what
+      differs. "Price on request" stays in results, marked.
+- [ ] Requirement popup: a small non-blocking sheet after about 60 seconds of use or 3 projects viewed,
+      never over the cookie banner or a form, not again for 30 days; also reachable from a button. Three
+      short steps, then filtered listings and "Get alerts for these".
+
+**N4. Alerts**
+
+- [ ] Email (Brevo) and WhatsApp. Email confirmed by a link, number by a code. New consent wording version
+      in three languages, unticked; stop link in every email and "STOP" on WhatsApp.
+- [ ] Sent when a newly published project or published change matches; at most one message a day; never the
+      same project twice.
+- [ ] Admin screen of alerts (what buyers are asking for); daily job on the server; retention rules apply.
+- [ ] WhatsApp (recommended: Meta's Cloud API directly, the code for codes is already written). Alerts are
+      "Marketing" templates (Meta's page), about ₹0.86 each; codes about ₹0.12, abroad about ₹2.50, plus 18%
+      GST (third-party figures, check Meta's rate card). Unofficial WhatsApp libraries: no, numbers get
+      banned.
+- [ ] Brevo free: 300 emails a day, shared; needs our own domain verified.
+
+**N5. Knowledge base and assistant**
+
+- [ ] Guide pages: terms and rules (SEZ, DTA, IFSC, RERA, carpet area, 99-year lease, services and
+      charges), each with source and "as of", from `docs/gift-city.md`; three languages.
+- [ ] Assistant: answers only from the guide and published listings, shows where an answer came from,
+      recommends with project cards through the same matcher, hands over to an advisor.
+- [ ] Limits: same wording bans as the site (no freehold, stamp duty, GST, yield, appreciation, "anyone can
+      buy and live"); no name or number sent to the model; providers that keep or train on data refused
+      (`data_collection: deny`, `zdr`); limit per visitor and a daily spend cap; chats not stored.
+- [ ] Model picked by testing cheap DeepSeek, Qwen and GLM on the same questions in three languages.
+      Estimate about ₹0.05 to 0.10 an answer (OpenRouter list prices, check live).
+
+**N6. Web app:** skipped for now (user, 2026-12-26).
+
+**With each phase:** privacy and cookie pages updated (email, alerts, Brevo, AI provider), schema doc and
+migration, checks, browser at 390 and 1440, then stop for review. On approval, `CLAUDE.md` changes: AI
+assistant, verified and certified stamps and installing are no longer ruled out.
+
+**Start now, they take time (user):** a domain; a Meta business account, verification and a number for
+sending; a Brevo account; an OpenRouter key; prices and publishing the drafts (per this list only 2 projects
+are published and prices are not filled in, so budget matching and alerts have little to work on).
+
+**Still to confirm:** popup timing.
 
 ### Published projects keep their live version while edited (asked 2026-12-25)
 
@@ -431,6 +545,15 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-26
+
+- Planned and approved the new features.
+- Project pages show where their details come from and as of when, a "RERA registered" stamp, and
+  "GCD Certified" when a listing is complete and current.
+- Brochures and price sheets open in a new tab as page pictures after a number and code; no file to save.
+- There is an events page, fed from a new admin screen.
+- The site has a stamp-like logo.
 
 ### 2026-12-25
 

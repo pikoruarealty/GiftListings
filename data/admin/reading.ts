@@ -5,6 +5,7 @@ import { InputError } from '@/lib/admin-input';
 import { readBrochure, type Reading } from '@/lib/ai/brochure-reading';
 import { outranked, sameUnit } from '@/lib/units/match';
 import { getDb } from '../db/client';
+import { recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { getBrochure } from './brochure';
 import {
@@ -112,4 +113,9 @@ export async function applyReading(projectId: string, picks: Picks) {
       sort: listed.length + i + 1,
     });
   }
+  await recordSource(
+    projectId,
+    'brochure',
+    picks.units.length ? ['details', 'sizes'] : ['details'],
+  );
 }

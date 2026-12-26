@@ -23,7 +23,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { OtpPurpose, SpecificationGroup } from '../types';
+import type { OtpPurpose, ProjectSource, SpecificationGroup } from '../types';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -205,6 +205,8 @@ export const projects = pgTable('project', {
   reraExemption: reraExemption(),
   publishStatus: publishStatus().notNull().default('draft'),
   lastVerifiedAt: time(),
+  /** Where the details came from (lib/rules/sources). */
+  sources: jsonb().$type<ProjectSource[]>().notNull().default([]),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
 });
@@ -334,6 +336,8 @@ export const nearbyPlaces = pgTable('nearby_place', {
   lng: doublePrecision(),
   /** 'openstreetmap' when the distance was routed on its roads; it then needs a credit. */
   distanceSource: text().$type<'openstreetmap'>(),
+  /** The day the distance was measured. */
+  measuredOn: date(),
 });
 
 export const faqs = pgTable('faq', {
@@ -435,6 +439,28 @@ export const commuteDestinations = pgTable('commute_destination', {
   name: text().notNull(),
   lat: doublePrecision().notNull(),
   lng: doublePrecision().notNull(),
+});
+
+/** Events and conferences in GIFT City. Like developers, they are on the site as soon as published. */
+export const events = pgTable('event', {
+  id: id(),
+  seq: seq(),
+  title: text().notNull(),
+  summary: text().notNull().default(''),
+  startsOn: date().notNull(),
+  /** The same day as `startsOn` for a one-day event. */
+  endsOn: date().notNull(),
+  venue: text(),
+  organiser: text(),
+  /** The event's own page. */
+  url: text(),
+  /** Where we learned of it, and the day it was last checked. */
+  sourceName: text().notNull(),
+  sourceUrl: text(),
+  checkedOn: date().notNull(),
+  publishStatus: publishStatus().notNull().default('draft'),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
 });
 
 // ---------------------------------------------------------------- people and leads

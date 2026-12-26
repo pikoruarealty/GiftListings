@@ -1,6 +1,7 @@
 import { formatMonthYear } from '@/lib/format';
 import { CallLink } from '@/components/project/contact-links';
 import { ReraBadge } from '@/components/ui/rera-badge';
+import { Stamp } from '@/components/ui/stamp';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { SaveButton } from '@/components/ui/save-button';
@@ -39,6 +40,12 @@ export function NewLaunchCard({ project, mode }: { project: ProjectSummary; mode
           <div className="absolute inset-0 bg-gradient-to-t from-scrim/90 via-scrim/45 to-transparent" />
           <span className="sr-only">{project.name}</span>
         </ProjectLink>
+        {project.certified ? (
+          <Stamp
+            kind="certified"
+            className="pointer-events-none absolute top-[52px] right-sm size-[64px]"
+          />
+        ) : null}
         <div className="on-dark pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-xs p-md text-on-primary">
           <p className="text-title-md tabular-nums">
             <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />

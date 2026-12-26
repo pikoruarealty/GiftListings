@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Check, ChevronRight } from 'lucide-react';
 import {
   formatAcres,
+  formatDate,
   formatDistanceKm,
   formatInteger,
   formatMonthYear,
@@ -9,6 +10,7 @@ import {
 } from '@/lib/format';
 import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/rules';
 import { factRows } from '@/lib/config/project-facts';
+import { asOf } from '@/lib/rules/sources';
 import { AmenityIcon } from '@/components/ui/amenity-icon';
 import type { ProjectDetail } from '@/data/types';
 import { ProjectZoneBadge } from './project-actions';
@@ -78,6 +80,10 @@ const byCar = (place: ProjectDetail['nearbyPlaces'][number]) =>
   place.category !== 'landmark';
 
 export function LocationSection({ project }: { project: ProjectDetail }) {
+  // The oldest of them: every distance shown is at least this fresh.
+  const measured = project.nearbyPlaces.every((p) => p.measuredOn)
+    ? project.nearbyPlaces.map((p) => p.measuredOn!).sort()[0]
+    : undefined;
   return (
     <ProjectSection id="location" title="Location">
       <p className="text-body-md text-on-surface">
@@ -112,6 +118,7 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
           {project.nearbyPlaces.some(byCar)
             ? 'Distances are routes along roads from the middle of the plot: on foot unless marked by car.'
             : 'Metro distance is a walking route along roads, from the middle of the plot.'}{' '}
+          {measured ? `Measured as of ${formatDate(measured)}. ` : ''}
           Map data{' '}
           <a
             href="https://www.openstreetmap.org/copyright"
@@ -136,6 +143,7 @@ export function LocationSection({ project }: { project: ProjectDetail }) {
 }
 
 export function TowersSection({ project }: { project: ProjectDetail }) {
+  const progressDate = asOf(project.sources, 'construction');
   return (
     <ProjectSection
       id="towers"
@@ -192,6 +200,11 @@ export function TowersSection({ project }: { project: ProjectDetail }) {
           </li>
         ))}
       </ul>
+      {progressDate ? (
+        <p className="text-label-md text-on-surface-variant">
+          Progress as of {formatDate(progressDate)}
+        </p>
+      ) : null}
     </ProjectSection>
   );
 }

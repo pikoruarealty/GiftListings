@@ -1,11 +1,11 @@
-import { BedDouble, HardHat, MapPin, Tag, FileDown } from 'lucide-react';
-import { DownloadButton } from '@/components/lead/download-button';
+import { BedDouble, HardHat, MapPin, Tag, FileText } from 'lucide-react';
+import { ViewFileLink } from '@/components/lead/view-file-link';
 import { AreaRange, Rate } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { MoneyRange, RateNote } from '@/components/ui/money';
 import { ADVISOR, CONTACT } from '@/lib/config/site';
-import { PRICE_ON_REQUEST, formatDistanceKm } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatDate, formatDistanceKm } from '@/lib/format';
 import { monogram } from '@/lib/placeholders';
 import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
 import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
@@ -28,15 +28,15 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function BrochureButton({ project }: { project: ProjectDetail }) {
   return (
-    <DownloadButton
+    <ViewFileLink
       project={{ id: project.id, slug: project.slug, name: project.name }}
       want={{ kind: 'brochure' }}
       variant="secondary"
       fullWidth
     >
-      <FileDown className="size-4" aria-hidden="true" />
+      <FileText className="size-4" aria-hidden="true" />
       Brochure
-    </DownloadButton>
+    </ViewFileLink>
   );
 }
 
@@ -65,6 +65,12 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           <p className="text-headline-lg text-on-surface tabular-nums">
             <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
           </p>
+          {project.priceAsOf &&
+          (project.priceMinInr != null || notForSale.some((m) => project.monthly[m])) ? (
+            <p className="text-label-md text-on-surface-variant">
+              As of {formatDate(project.priceAsOf)}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-sm">
           <CurrencySelect />

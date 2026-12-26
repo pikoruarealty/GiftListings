@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { ArrowUp, ChevronDown, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
-import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import {
+  getBlockRepository,
+  getDeveloperRepository,
+  getEventRepository,
+  getProjectRepository,
+} from '@/data';
 import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { RateNote } from '@/components/ui/money';
@@ -35,6 +40,7 @@ const EXPLORE: FooterLink[] = [
   { label: 'All projects', href: '/listings' },
   { label: 'Block map', href: '/blocks' },
   { label: 'Developers', href: '/developers' },
+  { label: 'GCD Certified', href: '/certified' },
   { label: 'Saved', href: '/saved' },
   { label: 'My space', href: '/my-space' },
 ];
@@ -135,7 +141,11 @@ async function footerData() {
     },
   ];
 
+  const events = await getEventRepository().listUpcoming();
+
   return {
+    // Linked only while there is something to show.
+    explore: events.length ? [...EXPLORE, { label: 'Events', href: '/events' }] : EXPLORE,
     columns: columns.filter((c) => c.links.length),
     tabs: tabs.filter((t) => t.links.length),
     lists: [
@@ -290,7 +300,7 @@ export async function SiteFooter() {
           </nav>
           <nav aria-label="Explore">
             <p className={HEADING}>Explore</p>
-            <Links links={EXPLORE} className="flex flex-wrap gap-x-md" />
+            <Links links={data.explore} className="flex flex-wrap gap-x-md" />
           </nav>
           {social.length ? (
             <div>

@@ -1,9 +1,9 @@
 'use client';
 
-import { FileDown, FileText, Lock } from 'lucide-react';
+import { Eye, FileText, Lock } from 'lucide-react';
 import { useContact, useVerification } from '@/components/providers/device-provider';
-import { DownloadButton } from './download-button';
-import type { FileWant } from './download';
+import { ViewFileLink } from './view-file-link';
+import type { FileWant } from './open-file';
 import type { LeadProject } from './lead-record';
 
 /** A gated file in the Documents list. */
@@ -11,10 +11,13 @@ export function LockedFileRow({
   project,
   want,
   name,
+  note,
 }: {
   project: LeadProject;
   want: FileWant;
   name: string;
+  /** Such as the date it is as of. */
+  note?: string;
 }) {
   const [verification] = useVerification();
   const [contact] = useContact();
@@ -30,13 +33,15 @@ export function LockedFileRow({
       <div className="min-w-0 flex-1">
         <p className="text-title-sm text-on-surface">{name}</p>
         <p className="text-label-md text-on-surface-variant">
-          {ready ? 'Ready to download' : 'Needs your mobile number once'}
+          {[ready ? 'Ready to view' : 'Needs your mobile number once', note]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       </div>
-      <DownloadButton project={project} want={want} variant="tertiary" className="px-sm">
-        <FileDown className="size-4" aria-hidden="true" />
-        Download<span className="sr-only"> {name}</span>
-      </DownloadButton>
+      <ViewFileLink project={project} want={want} variant="tertiary" className="px-sm">
+        <Eye className="size-4" aria-hidden="true" />
+        View<span className="sr-only"> {name}</span>
+      </ViewFileLink>
     </li>
   );
 }

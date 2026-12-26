@@ -20,7 +20,7 @@ The catalogue tables were built on 2026-12-23 with rents, picture sizes and the 
 | Unit type on a site visit                                                    | "Book visit" on a unit             | `site_visit` has no `configuration_id`                                                     |
 | Residential `rent` offer mode                                                | Search, Listings, project page     | `offer_modes` has only `buy` and `lease`                                                   |
 | Monthly rent and lease range per unit type (`rentMinInr`, `rentMaxInr`)      | Search, Listings, project page     | Schema has none, and its rule 6 says not to store rents until verified. Needs real figures |
-| Commute destinations (name, lat, lng)                                        | Listings filters                   | Offered before typing; any other place is searched (Photon). Google Places later.   |
+| Commute destinations (name, lat, lng)                                        | Listings filters                   | Offered before typing; any other place is searched (Photon). Google Places later.          |
 | Search activity                                                              | "Popular searches" on Search       | Listed as derived, but nothing records searches. Made up today                             |
 | Advisor per project                                                          | Side card, footer                  | No link. One advisor comes from `lib/config/site.ts`                                       |
 | Furnishing, bathrooms, balconies, parking, facing, floor, new or resale, age | Wanted in filters and unit cards   | Not in the schema, so not shown                                                            |
@@ -45,6 +45,9 @@ The catalogue tables were built on 2026-12-23 with rents, picture sizes and the 
 - One consent tick covers downloads and visits for every project. Each lead still records a
   `consent_log` row with the time and page of the original tick.
 - One-time codes are also used for `my_enquiries`, which is not a consent purpose.
+- `project.sources`, `nearby_place.measured_on` and `event` were added for the site (2026-12-26).
+  `project.last_verified_at` is still shown nowhere: the stamps do not use it.
+- Distances measured before 2026-12-26 have no date, so none is shown until they are measured again.
 
 ## Shared shapes
 
@@ -69,36 +72,36 @@ Worked out from other tables, not stored on the project:
 
 ## What each screen reads
 
-| Screen                 | Reads                                                                                                                                         | Shows                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Home                   | `listFeatured`, `listNewLaunches`, `list` (ready to move, commercial), `listBlocks`, developer `list` and `listProjects`, `listFilterOptions` | Banner, new launches, block cards, commercial towers, ready to move, developers                 |
-| Search                 | `listPopularSearches`, `list`, developer `list`, `listBlocks`, `suggest`                                                                      | Suggestions: kind, label, sublabel, address. Recent searches from the device                    |
-| Listings and filters   | `list`, `listFilterOptions`, `listDestinations`, block and developer `getBySlug`                                                              | Project summaries. Only filter values that some project has                                     |
-| Project page           | `getBySlug` (`ProjectDetail`), developer `getBySlug`, `listRelated`                                                                           | See below                                                                                       |
-| Gallery                | `getBySlug`                                                                                                                                   | `media` with a URL: kind, category, title, alt text, size, artist impression, date taken        |
+| Screen                 | Reads                                                                                                                                         | Shows                                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Home                   | `listFeatured`, `listNewLaunches`, `list` (ready to move, commercial), `listBlocks`, developer `list` and `listProjects`, `listFilterOptions` | Banner, new launches, block cards, commercial towers, ready to move, developers                                        |
+| Search                 | `listPopularSearches`, `list`, developer `list`, `listBlocks`, `suggest`                                                                      | Suggestions: kind, label, sublabel, address. Recent searches from the device                                           |
+| Listings and filters   | `list`, `listFilterOptions`, `listDestinations`, block and developer `getBySlug`                                                              | Project summaries. Only filter values that some project has                                                            |
+| Project page           | `getBySlug` (`ProjectDetail`), developer `getBySlug`, `listRelated`                                                                           | See below                                                                                                              |
+| Gallery                | `getBySlug`                                                                                                                                   | `media` with a URL: kind, category, title, alt text, size, artist impression, date taken                               |
 | Blocks                 | `listBlocks`, `listProjects` per block                                                                                                        | Block number, name, map position (mean of its projects), project count, average sale rate, zone agreed by its projects |
-| Block page             | `getBySlug` (both modes), `listProjects`, `listBlocks`                                                                                        | The same, plus project cards                                                                    |
-| Developers             | `list`, `listProjects`                                                                                                                        | Name, project count, project names                                                              |
-| Developer page         | `getBySlug`, `listProjects`                                                                                                                   | Name, about, website, project cards grouped by type                                             |
-| Saved, Recently viewed | `getSummariesByIds`                                                                                                                           | Project summaries, ids from the device                                                          |
-| My enquiries           | `listEnquiriesByPhone` (needs a verified number)                                                                                              | Project name and link, what was asked, date or visit time, reference                            |
-| Sitemap                | the three `listAllSlugs`                                                                                                                      | `slug`, `updatedAt`                                                                             |
+| Block page             | `getBySlug` (both modes), `listProjects`, `listBlocks`                                                                                        | The same, plus project cards                                                                                           |
+| Developers             | `list`, `listProjects`                                                                                                                        | Name, project count, project names                                                                                     |
+| Developer page         | `getBySlug`, `listProjects`                                                                                                                   | Name, about, website, project cards grouped by type                                                                    |
+| Saved, Recently viewed | `getSummariesByIds`                                                                                                                           | Project summaries, ids from the device                                                                                 |
+| My enquiries           | `listEnquiriesByPhone` (needs a verified number)                                                                                              | Project name and link, what was asked, date or visit time, reference                                                   |
+| Sitemap                | the three `listAllSlugs`                                                                                                                      | `slug`, `updatedAt`                                                                                                    |
 
 ### Project page detail
 
-| Section               | Fields                                                                                                                                  |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Price card            | price range, offer modes, stage, carpet and super built-up range, base rate, unit count, RERA number, nearest metro (name, distance)    |
-| Overview              | `overview`, `landAreaAcres`, `totalUnits`, towers and floors, launch and possession, type, zone                                         |
-| Highlights            | `highlights[]`                                                                                                                          |
+| Section               | Fields                                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Price card            | price range, offer modes, stage, carpet and super built-up range, base rate, unit count, RERA number, nearest metro (name, distance)               |
+| Overview              | `overview`, `landAreaAcres`, `totalUnits`, towers and floors, launch and possession, type, zone                                                    |
+| Highlights            | `highlights[]`                                                                                                                                     |
 | Location              | `addressText`, `footprint`, nearby places (name, category, distance, travel time). The map places `lat`, `lng`. `boundary` is stored but not drawn |
-| Towers                | name, construction status, floors, units, progress, expected completion                                                                 |
-| Amenities             | label, category, icon key; `specifications[]` (title, lines)                                                                            |
-| Units                 | label, kind, bedrooms, carpet (or its range) and super built-up area, sale price, rate, offer modes, floor plan                         |
-| Floor table           | `floorGroups`: floors, use, units per floor, carpet range, plan                                                                         |
-| Payment and documents | plans (name, date, notes, milestones with percent and due note), RERA rows, documents (name, issuer, open or gated)                     |
-| Developer             | name, about                                                                                                                             |
-| FAQs                  | question, answer                                                                                                                        |
+| Towers                | name, construction status, floors, units, progress, expected completion                                                                            |
+| Amenities             | label, category, icon key; `specifications[]` (title, lines)                                                                                       |
+| Units                 | label, kind, bedrooms, carpet (or its range) and super built-up area, sale price, rate, offer modes, floor plan                                    |
+| Floor table           | `floorGroups`: floors, use, units per floor, carpet range, plan                                                                                    |
+| Payment and documents | plans (name, date, notes, milestones with percent and due note), RERA rows, documents (name, issuer, open or gated)                                |
+| Developer             | name, about                                                                                                                                        |
+| FAQs                  | question, answer                                                                                                                                   |
 
 **Gated** (`getUnlocked`, needs a verified number): price sheet URL, brochure URL, gated document
 URLs, units available per unit type and tower. Availability is returned but no screen shows it yet.
@@ -149,10 +152,10 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 | `data/otp/service.ts`, `lib/session.ts`                 | Test mode: nothing sent, code 123456, a fixed signing key, sessions that prove no number                                          | `SMS_PROVIDER` and `SESSION_SECRET` on the server. Needed before launch |
 | `private-files/`                                        | A placeholder brochure and price sheet                                                                                            | The real files                                                          |
 | `data/index.ts`, `data/client.ts`                       | Sample files without `DATABASE_URL`; mock codes and leads either way                                                              | Database everywhere; real OTP and lead services                         |
-| `data/mock/`                                            | The sample files as a catalogue                                                              | Real data in the database                                               |
+| `data/mock/`                                            | The sample files as a catalogue                                                                                                   | Real data in the database                                               |
 | `data/mock/`                                            | The visitor's list of enquiries (kept in the browser); unsigned token used by tests                                               | Lead delivery to the CRM. Needed before launch                          |
 | `data/seed/`                                            | Test fixtures only since 2026-12-24: every project, developer, price, RERA number, amenity, FAQ and payment plan; metro distances | Real data (started in `data/real/`), then delete the folder             |
-| `public/placeholders/`                                  | All pictures, floor plans, brochure and price sheet                                                                           | Real media                                                              |
+| `public/placeholders/`                                  | All pictures, floor plans, brochure and price sheet                                                                               | Real media                                                              |
 | `lib/config/visits.ts`                                  | Site visit hours (assumed 10 am to 6 pm, every day)                                                                               | PIKORUA's real visiting hours                                           |
 | `lib/placeholders.ts`, `components/home/block-card.tsx` | Block pictures                                                                                                                    | Real block images                                                       |
 | `components/ui/project-image.tsx`                       | Artwork for a missing photo                                                                                                       | Final "no photo" artwork                                                |

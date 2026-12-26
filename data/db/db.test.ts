@@ -18,6 +18,7 @@ import { getDb } from './client';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import { saveEvent } from './events';
 import { keepLive } from './live';
 import {
   applyRetention,
@@ -31,10 +32,12 @@ import {
   addPlace,
   deleteFaq,
   deletePlan,
+  deleteSource,
   deleteTower,
   listAddedPlaces,
   listParts,
   moveFaq,
+  recordSource,
   removePlace,
   saveFaq,
   savePlan,
@@ -636,5 +639,39 @@ describe.skipIf(!process.env.DATABASE_URL)('copying a brochure reading into a pr
     } finally {
       await db.delete(t.sourceRecords).where(eq(t.sourceRecords.id, record!.id));
     }
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('events and sources', () => {
+  it('shows a published event and never a draft', async () => {
+    const { db } = getDb();
+    const base = {
+      summary: '',
+      startsOn: '2999-01-01',
+      endsOn: '2999-01-02',
+      sourceName: 'test',
+      checkedOn: '2026-12-26',
+    };
+    await saveEvent(null, { ...base, title: 'Shown', publishStatus: 'published' });
+    await saveEvent(null, { ...base, title: 'Held back', publishStatus: 'draft' });
+    try {
+      const titles = (await loadDbCatalog()).events.map((e) => e.title);
+      expect(titles).toContain('Shown');
+      expect(titles).not.toContain('Held back');
+    } finally {
+      await db.delete(t.events).where(eq(t.events.sourceName, 'test'));
+    }
+  });
+
+  it('keeps one entry per kind of source, adding what it was used for', async () => {
+    const { db } = getDb();
+    const id = seedUuid('prj-skyline');
+    const sources = async () =>
+      (await db.select().from(t.projects).where(eq(t.projects.id, id)))[0]!.sources;
+    await recordSource(id, 'brochure', ['details']);
+    await recordSource(id, 'brochure', ['sizes']);
+    expect(await sources()).toMatchObject([{ kind: 'brochure', covers: ['details', 'sizes'] }]);
+    await deleteSource(id, 'brochure');
+    expect(await sources()).toEqual([]);
   });
 });

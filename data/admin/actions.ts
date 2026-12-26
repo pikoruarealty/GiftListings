@@ -21,6 +21,7 @@ import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
 import { act, type ActionState } from './act';
 import type { ProjectType } from '../types';
+import { hasSource, recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
 import { bringIn, findGiftCandidates, importFromRera, refreshFromRera } from './import';
@@ -175,6 +176,8 @@ export async function saveUnitAction(
       unitsAvailable: int(form, 'unitsAvailable', 'Units available'),
       sort: int(form, 'sort', 'Order') ?? 0,
     });
+    // Saving a price is confirming it: it is dated today and credited to PIKORUA.
+    if (priceMin != null || rentMin != null) await recordSource(projectId, 'pikorua', ['price']);
   });
 }
 
@@ -231,6 +234,9 @@ async function addFile(
   const data = Buffer.from(await file.arrayBuffer());
   const stem = `${found.project.slug}-${kind.replace('_', '-')}`;
   const saved = gated ? await savePrivatePdf(data, stem) : await savePicture(data, stem);
+  if (kind === 'brochure' && !(await hasSource(projectId, 'brochure'))) {
+    await recordSource(projectId, 'brochure', ['details']);
+  }
   const title =
     text(form, 'title', 80) ??
     { brochure: 'Brochure', price_sheet: 'Price sheet', floor_plan: 'Floor plan' }[

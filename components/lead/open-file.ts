@@ -1,10 +1,10 @@
-import { unlockedFilesAction, type UnlockedFile } from '@/app/actions';
+import { viewFileAction, type ViewableFile } from '@/app/actions';
 import type { Contact } from '@/data/repositories/device-store';
 import { getLeadService } from '@/data/client';
 import type { ConsentRecord, EnquiryKind, VerificationToken } from '@/data/types';
 import { attribution, consentRecord, type LeadProject } from './lead-record';
 
-/** Which gated file a button hands over. `id` is only needed for documents. */
+/** Which gated file is wanted. `id` is only needed for documents. */
 export type FileWant = { kind: 'price' | 'brochure' } | { kind: 'document'; id: string };
 
 const ENQUIRY_KIND: Record<FileWant['kind'], EnquiryKind> = {
@@ -13,28 +13,23 @@ const ENQUIRY_KIND: Record<FileWant['kind'], EnquiryKind> = {
   document: 'general',
 };
 
-export function saveFile(url: string, name: string): void {
-  // A signed link carries a query after the file name.
-  const extension = /\.\w+$/.exec(url.split('?')[0]!)?.[0] ?? '';
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${name}${extension}`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-}
+/** The part of the address, and of the server call, that names the file. */
+export const fileKey = (want: FileWant): string => (want.kind === 'document' ? want.id : want.kind);
 
-/** Records who took the file (once per project and kind), then saves it. */
-export async function downloadFile(
+/** Where a gated file is read: its own tab, pictures of the pages only. */
+export const viewHref = (slug: string, want: FileWant): string =>
+  `/projects/${slug}/view/${fileKey(want)}`;
+
+/** Records who opened the file (once per project and kind), then returns its pages. */
+export async function openFile(
   project: LeadProject,
   want: FileWant,
   token: VerificationToken,
   contact: Contact,
   /** The optional tick, when it was given or taken back just now. */
   marketing?: ConsentRecord['marketing'],
-): Promise<UnlockedFile | null> {
-  const files = await unlockedFilesAction(project.id, token);
-  const file = files.find((f) => f.id === (want.kind === 'document' ? want.id : want.kind));
+): Promise<ViewableFile | null> {
+  const file = await viewFileAction(project.id, fileKey(want), token);
   if (!file) return null;
 
   const leads = getLeadService();
@@ -56,6 +51,5 @@ export async function downloadFile(
       attribution: attribution(),
     });
   }
-  saveFile(file.url, `${project.slug}-${want.kind}`);
   return file;
 }

@@ -5,12 +5,14 @@ import { InputError, date, int, need, num, oneOf, text } from '@/lib/admin-input
 import { SEARCH_AREA } from '@/lib/config/maps';
 import { searchPlaces } from '@/lib/geo/places';
 import { readSteps } from '@/lib/payment-steps';
+import { todayInIndia } from '@/lib/dates';
+import { SOURCE_COVERS, SOURCE_KINDS } from '@/lib/rules/sources';
 import { isProjectInMode } from '@/lib/rules/mode';
 import { bannedWord } from '@/lib/rules/wording';
 import { requireAdmin } from '../auth/session';
 import * as t from '../db/schema';
 import * as parts from '../db/project-parts';
-import type { Mode, PlaceSuggestion } from '../types';
+import type { Mode, PlaceSuggestion, SourceKind } from '../types';
 import { act, type ActionState } from './act';
 import { driveTo } from './places';
 import { getProject, listProjects } from './projects';
@@ -183,4 +185,27 @@ export async function setFeaturedAction(mode: Mode, projectIds: string[]) {
     }
     await parts.setFeatured(mode, ids);
   });
+}
+
+export async function saveSourceAction(
+  projectId: string,
+  was: SourceKind | null,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    const kind = oneOf(form, 'kind', SOURCE_KINDS, 'source');
+    const covers = SOURCE_COVERS.filter((c) => form.get(`cover-${c}`) === 'on');
+    if (!covers.length) throw new InputError('Tick what it was used for.');
+    const asOf = date(form, 'asOf', 'Date');
+    if (!asOf) throw new InputError('The date is needed.');
+    if (asOf > todayInIndia()) throw new InputError('The date cannot be in the future.');
+    const url = text(form, 'url', 300);
+    if (url && !/^https:\/\//.test(url)) throw new InputError('The address starts with https://.');
+    await parts.saveSource(projectId, { kind, covers, asOf, url }, was);
+  });
+}
+
+export async function deleteSourceAction(projectId: string, kind: string) {
+  return act(() => parts.deleteSource(projectId, kind));
 }

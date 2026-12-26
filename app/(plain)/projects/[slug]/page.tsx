@@ -25,15 +25,18 @@ import {
   ShareButton,
   TrackRecent,
 } from '@/components/project/project-actions';
+import { SourceMark } from '@/components/project/source-mark';
 import { ProjectHero } from '@/components/project/project-hero';
 import { SectionNav, type SectionLink } from '@/components/project/section-nav';
 import { UnitsSection } from '@/components/project/units-section';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
-import { ReraBadge } from '@/components/ui/rera-badge';
 import { SaveButton } from '@/components/ui/save-button';
+import { Stamp } from '@/components/ui/stamp';
 import { projectPageMode, STAGE_LABEL } from '@/lib/rules';
+import { CERTIFIED_NAME } from '@/lib/rules/certified';
+import { asOf } from '@/lib/rules/sources';
 import { faqJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
 
@@ -106,8 +109,8 @@ export default async function ProjectPage({ params }: Props) {
             <div className="flex min-w-0 flex-col gap-xs">
               <div className="flex flex-wrap items-center gap-xs">
                 <Badge tone="primary">{STAGE_LABEL[project.stage]}</Badge>
-                <ReraBadge registrationNo={project.reraRegistrationNo} />
                 <ProjectZoneBadge regZone={project.regZone} projectType={project.projectType} />
+                <SourceMark project={project} />
               </div>
               <h1 id="project-name" className="text-headline-lg text-on-surface">
                 {project.name}
@@ -126,9 +129,23 @@ export default async function ProjectPage({ params }: Props) {
                 </Link>
               </div>
             </div>
-            <div className="hidden shrink-0 lg:flex">
-              <ShareButton title={project.name} />
-              <SaveButton projectId={project.id} projectName={project.name} tone="plain" />
+            <div className="flex shrink-0 flex-col items-end gap-sm lg:flex-row lg:items-center">
+              {project.certified ? (
+                <Link
+                  href="/certified"
+                  aria-label={`${CERTIFIED_NAME}: what it means`}
+                  className="rounded-full"
+                >
+                  <Stamp kind="certified" className="size-[72px] lg:size-[88px]" />
+                </Link>
+              ) : null}
+              {project.reraRegistrationNo ? (
+                <Stamp kind="rera" className="size-[72px] lg:size-[88px]" />
+              ) : null}
+              <div className="hidden lg:flex">
+                <ShareButton title={project.name} />
+                <SaveButton projectId={project.id} projectName={project.name} tone="plain" />
+              </div>
             </div>
           </div>
           <ProjectHero photos={photos} slug={project.slug} mode={mode} />
@@ -152,6 +169,8 @@ export default async function ProjectPage({ params }: Props) {
                 floorPlans={floorPlans}
                 totalUnits={project.totalUnits}
                 projectName={project.name}
+                sizesAsOf={asOf(project.sources, 'sizes')}
+                priceAsOf={project.priceAsOf}
               />
             ) : null}
             {hasDocuments ? <PaymentSection project={project} /> : null}

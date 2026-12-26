@@ -1,5 +1,6 @@
 export type { ProjectRepository } from './project-repository';
 export type { DeveloperRepository } from './developer-repository';
+export type { EventRepository } from './event-repository';
 export type { BlockRepository } from './block-repository';
 export type { CommuteService } from './commute-service';
 export type { LeadService } from './lead-service';

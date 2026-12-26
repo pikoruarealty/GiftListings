@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { ChevronRight, ExternalLink, FileText, Eye, FileDown } from 'lucide-react';
-import { DownloadButton } from '@/components/lead/download-button';
+import { ChevronRight, ExternalLink, FileText, Eye } from 'lucide-react';
+import { ViewFileLink } from '@/components/lead/view-file-link';
 import { LockedFileRow } from '@/components/lead/locked-file-row';
 import { ProjectCard } from '@/components/ui/project-card';
 import { formatDate } from '@/lib/format';
+import { asOf } from '@/lib/rules/sources';
 import { monogram } from '@/lib/placeholders';
 import { cn } from '@/lib/utils';
 import type { Developer, Mode, ProjectDetail, ProjectSummary } from '@/data/types';
@@ -70,6 +71,7 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                 {[
                   r.approvingAuthority,
                   r.registeredOn ? `Registered ${formatDate(r.registeredOn)}` : null,
+                  r.lastSyncedAt ? `Read from GujRERA ${formatDate(r.lastSyncedAt)}` : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -88,9 +90,21 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
             </div>
           </li>
         ))}
-        {files.map((file) => (
-          <LockedFileRow key={file.kind} project={lead} want={file} name={file.name} />
-        ))}
+        {files.map((file) => {
+          const date = asOf(
+            project.sources.filter((s) => s.kind === 'brochure'),
+            'details',
+          );
+          return (
+            <LockedFileRow
+              key={file.kind}
+              project={lead}
+              want={file}
+              name={file.name}
+              note={file.kind === 'brochure' && date ? `As of ${formatDate(date)}` : undefined}
+            />
+          );
+        })}
         {project.documents.map((doc) =>
           doc.url ? (
             <li key={doc.id} className={`${ROW} bg-surface-container-lowest`}>
@@ -205,22 +219,22 @@ export function ClosingSection({ project }: { project: ProjectDetail }) {
         </h2>
         <p className="text-body-md">
           {hasBrochure
-            ? `Download the brochure for ${name}, or pick a time to see it.`
+            ? `Read the brochure for ${name}, or pick a time to see it.`
             : `Pick a time to see ${name}.`}
         </p>
       </div>
       <div className="grid gap-sm sm:auto-cols-fr sm:grid-flow-col">
         <VisitButton />
         {hasBrochure ? (
-          <DownloadButton
+          <ViewFileLink
             project={{ id, slug, name }}
             want={{ kind: 'brochure' }}
             variant="secondary"
             className={cn(ON_TEAL, 'min-h-[52px]')}
           >
-            <FileDown className="size-4" aria-hidden="true" />
+            <FileText className="size-4" aria-hidden="true" />
             Brochure
-          </DownloadButton>
+          </ViewFileLink>
         ) : null}
       </div>
     </section>

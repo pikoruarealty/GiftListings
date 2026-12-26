@@ -28,6 +28,7 @@ export async function loadDbCatalog(): Promise<Catalog> {
     popular,
     destinations,
     copies,
+    events,
   ] = await Promise.all([
     db.select().from(t.zones).orderBy(asc(t.zones.seq)),
     db.select().from(t.blocks).orderBy(asc(t.blocks.seq)),
@@ -43,6 +44,7 @@ export async function loadDbCatalog(): Promise<Catalog> {
     db.select().from(t.popularSearches).orderBy(asc(t.popularSearches.seq)),
     db.select().from(t.commuteDestinations).orderBy(asc(t.commuteDestinations.seq)),
     liveCopies(),
+    db.select().from(t.events).where(eq(t.events.publishStatus, 'published')),
   ]);
 
   // Published without a copy should not happen; the working rows are shown rather than nothing.
@@ -86,5 +88,6 @@ export async function loadDbCatalog(): Promise<Catalog> {
       projects: Object.fromEntries(shown.map((c) => [c.project.id, c.availability])),
     },
     destinations: destinations.map((r) => omit(r, 'seq')),
+    events: events.map((r) => omit(r, 'seq', 'publishStatus', 'createdAt', 'updatedAt')),
   });
 }

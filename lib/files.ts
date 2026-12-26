@@ -1,6 +1,7 @@
 /**
- * Gated files live outside `public/` and are handed out by signed links that stop working, so an
- * address passed around is soon useless. Server only.
+ * Gated files live outside `public/` and are never handed out as files. A verified visitor gets
+ * signed links to pictures of their pages, which stop working, so an address passed around is
+ * soon useless. Server only.
  *
  * In the catalogue a gated file's address is "/private/<name>"; nothing is served at that path.
  */
@@ -9,29 +10,35 @@ import { hmac, sameText } from '@/lib/session';
 
 const PREFIX = '/private/';
 const NAME = /^[\w-]+(\.[\w-]+)+$/;
-const LINK_MS = 10 * 60_000;
+const LINK_MS = 30 * 60_000;
 
 export const PRIVATE_DIR = join(process.cwd(), 'private-files');
 
-const sign = (name: string, expires: number, secret: string) =>
-  hmac(`file:${name}:${expires}`, secret);
+const sign = (name: string, page: number, expires: number, secret: string) =>
+  hmac(`page:${name}:${page}:${expires}`, secret);
 
-/** The address to give a verified visitor for a catalogue address. Public ones pass unchanged. */
-export function fileLink(url: string, secret: string, now = Date.now()): string {
-  if (!url.startsWith(PREFIX)) return url;
-  const name = url.slice(PREFIX.length);
+/** The stored file's name behind a catalogue address; null for a public address. */
+export const privateName = (url: string): string | null => {
+  const name = url.startsWith(PREFIX) ? url.slice(PREFIX.length) : null;
+  return name && NAME.test(name) ? name : null;
+};
+
+/** The address of one page's picture, good for a short while. Pages count from 1. */
+export function pageLink(name: string, page: number, secret: string, now = Date.now()): string {
   const expires = now + LINK_MS;
-  return `/files/${name}?e=${expires}&s=${sign(name, expires, secret)}`;
+  return `/files/${name}/${page}?e=${expires}&s=${sign(name, page, expires, secret)}`;
 }
 
-export function isGoodFileLink(
+export function isGoodPageLink(
   name: string,
+  page: number,
   expires: string | null,
   signature: string | null,
   secret: string,
   now = Date.now(),
 ): boolean {
   const until = Number(expires);
-  if (!NAME.test(name) || !signature || !Number.isFinite(until) || until <= now) return false;
-  return sameText(signature, sign(name, until, secret));
+  if (!NAME.test(name) || !Number.isInteger(page) || page < 1) return false;
+  if (!signature || !Number.isFinite(until) || until <= now) return false;
+  return sameText(signature, sign(name, page, until, secret));
 }

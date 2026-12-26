@@ -69,6 +69,47 @@ export type OtpPurpose = ConsentPurpose | 'my_enquiries';
 
 export type AreaUnit = 'sqft' | 'sqm';
 
+// ---------------------------------------------------------------- sources and checks
+
+export type SourceKind = 'gujrera' | 'giftcity' | 'developer' | 'brochure' | 'pikorua';
+/** What a source was used for. */
+export type SourceCover = 'details' | 'sizes' | 'price' | 'construction';
+
+export interface ProjectSource {
+  kind: SourceKind;
+  covers: SourceCover[];
+  /** The day it was read or given. */
+  asOf: IsoDate;
+  url: string | null;
+}
+
+/** One line of the certification: whether it holds, and the date it rests on. */
+export interface CriterionResult {
+  key: string;
+  title: string;
+  met: boolean;
+  asOf: IsoDate | null;
+}
+
+// ---------------------------------------------------------------- events
+
+export interface GiftEvent {
+  id: Id;
+  title: string;
+  summary: string;
+  startsOn: IsoDate;
+  /** The same day as `startsOn` for a one-day event. */
+  endsOn: IsoDate;
+  venue: string | null;
+  organiser: string | null;
+  /** The event's own page. */
+  url: string | null;
+  /** Where we learned of it, and the day it was last checked. */
+  sourceName: string;
+  sourceUrl: string | null;
+  checkedOn: IsoDate;
+}
+
 // ---------------------------------------------------------------- places
 
 export interface Zone {
@@ -243,6 +284,8 @@ export interface NearbyPlace {
   lng: number | null;
   /** Set when the distance was routed along roads on map data, which has to be credited. */
   distanceSource: 'openstreetmap' | null;
+  /** The day the distance was measured; null when it was not noted. */
+  measuredOn: IsoDate | null;
 }
 
 export interface Faq {
@@ -355,6 +398,10 @@ export interface ProjectSummary {
   hasBrochure: boolean;
   lastVerifiedAt: IsoDateTime | null;
   updatedAt: IsoDateTime;
+  /** Meets every criterion of the certified stamp today (lib/rules/certified). */
+  certified: boolean;
+  /** The day the price or monthly amounts were entered or last saved. */
+  priceAsOf: IsoDate | null;
   /** Only set when the list was queried with a commute destination. */
   journey?: Journey | null;
 }
@@ -383,6 +430,8 @@ export interface ProjectDetail extends ProjectSummary {
   seoTitle: string | null;
   seoDescription: string | null;
   regZoneEvidence: string | null;
+  sources: ProjectSource[];
+  criteria: CriterionResult[];
 }
 
 export interface SpecificationGroup {

@@ -15,7 +15,7 @@ export default async function EnquiriesPage({ searchParams }: Props) {
   // Who looked at people's details is recorded (DPDP Rules, rule 6).
   if (leads.length) await logAccess(admin.email, 'viewed', lead ?? 'enquiries');
   return (
-    <Page title="Enquiries" lead="Downloads and site visits, newest first." width="100%">
+    <Page title="Enquiries" lead="Brochure views and site visits, newest first." width="100%">
       <EnquiriesView
         leads={leads}
         total={total}

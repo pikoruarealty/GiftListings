@@ -34,3 +34,6 @@ handover/
 
 # Local database copies taken before bulk changes
 backups/
+
+# Pictures of gated pages, drawn when first viewed
+.cache/

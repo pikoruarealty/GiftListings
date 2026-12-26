@@ -226,18 +226,26 @@ const PARTS: [string, (copy: LiveCopy) => unknown[]][] = [
   ['Nearby', (c) => c.nearby],
   ['FAQs', (c) => c.faqs],
   ['Payment', (c) => [...c.paymentPlans, ...c.installments]],
+  ['Sources', (c) => [c.project.sources ?? []]],
 ];
 
 const isDocument = (m: row.MediaRow) => m.kind === 'brochure' || m.kind === 'price_sheet';
 const fields = (c: LiveCopy, ...keys: (keyof row.ProjectRow)[]) => keys.map((k) => c.project[k]);
 
-/** The same content in any order of rows or keys reads as the same text. */
+/**
+ * The same content in any order of rows or keys reads as the same text, and an empty value the
+ * same as none: copies published before a column existed do not have its key.
+ */
 const text = (values: unknown[]) =>
   values
     .map((v) =>
       JSON.stringify(v, (_, inner: unknown) =>
         inner && typeof inner === 'object' && !Array.isArray(inner)
-          ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => a.localeCompare(b)))
+          ? Object.fromEntries(
+              Object.entries(inner)
+                .filter(([, value]) => value !== null)
+                .sort(([a], [b]) => a.localeCompare(b)),
+            )
           : inner,
       ),
     )

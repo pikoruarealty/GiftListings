@@ -1,19 +1,26 @@
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
+import { getEventRepository } from '@/data';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { CONTACT, SITE, telHref } from '@/lib/config/site';
 import { MainNav } from './main-nav';
 
 /** Desktop navigation (from `lg`). Mobile uses the tab bar and per-screen headers. */
-export function DesktopHeader() {
+export async function DesktopHeader() {
+  const events = await getEventRepository().listUpcoming();
   return (
     <header className="sticky top-0 z-40 hidden border-b border-outline-variant bg-surface-container-lowest lg:block">
       {/* Equal side columns keep the links in the true centre of the bar. */}
       <div className="mx-auto grid h-[68px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-lg px-8">
-        <Link href="/" className="justify-self-start text-title-md text-primary">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center gap-sm justify-self-start text-title-md text-primary"
+        >
+          <BrandMark />
           {SITE.name}
         </Link>
-        <MainNav />
+        <MainNav hasEvents={events.length > 0} />
         <div className="flex items-center gap-sm justify-self-end">
           <CurrencySelect />
           <a

@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import { LayoutPanelTop, CalendarDays } from 'lucide-react';
 import { Area, AreaRange, Rate } from '@/components/ui/area-text';
 import { Chip, ChipRow } from '@/components/ui/chip';
-import { PRICE_ON_REQUEST, pluralise } from '@/lib/format';
+import { PRICE_ON_REQUEST, formatDate, pluralise } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
@@ -27,12 +27,16 @@ export function UnitsSection({
   floorPlans,
   totalUnits,
   projectName,
+  sizesAsOf,
+  priceAsOf,
 }: {
   units: Configuration[];
   floorGroups: FloorGroup[];
   floorPlans: MediaItem[];
   totalUnits: number | null;
   projectName: string;
+  sizesAsOf: string | null;
+  priceAsOf: string | null;
 }) {
   const { range } = useCurrency();
   const [group, setGroup] = useState('All');
@@ -51,6 +55,16 @@ export function UnitsSection({
       tone="plain"
       aside={totalUnits ? pluralise(totalUnits, 'unit') : null}
     >
+      {sizesAsOf || priceAsOf ? (
+        <p className="text-label-md text-on-surface-variant">
+          {[
+            sizesAsOf ? `Sizes as of ${formatDate(sizesAsOf)}` : null,
+            priceAsOf ? `Prices as of ${formatDate(priceAsOf)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      ) : null}
       {groups.length > 2 ? (
         <ChipRow>
           {groups.map((g) => (

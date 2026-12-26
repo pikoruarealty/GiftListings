@@ -42,6 +42,11 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - `access_log` (actor, action, subject, created_at): which admin saw or changed personal data.
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
+- New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,
+  giftcity, developer, brochure or pikorua; GujRERA's is worked out from the registration),
+  `nearby_place.measured_on`, and the table `event` (title, summary, starts_on, ends_on, venue,
+  organiser, url, source_name, source_url, checked_on, publish_status). The "GCD Certified" stamp is
+  worked out (`lib/rules/certified`), never stored.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

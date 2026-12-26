@@ -12,6 +12,7 @@ import type {
   OfferMode,
   PaymentPlan,
   ProjectDocument,
+  ProjectSource,
   ProjectType,
   RegZone,
   RegZoneConfidence,
@@ -73,6 +74,10 @@ export interface ProjectRow {
   seoDescription: string | null;
   publishStatus: 'draft' | 'in_review' | 'published' | 'archived';
   lastVerifiedAt: IsoDateTime | null;
+  /** Absent in the sample files and in copies published before they were kept. */
+  sources?: ProjectSource[];
+  /** Why it may be published with no RERA registration. */
+  reraExemption?: 'completed_building' | 'lease_only' | null;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 }
@@ -145,6 +150,7 @@ export interface NearbyRow {
   lat: number | null;
   lng: number | null;
   distanceSource: 'openstreetmap' | null;
+  measuredOn?: IsoDate | null;
 }
 export type FloorGroupRow = FloorGroup;
 export interface FaqRow {

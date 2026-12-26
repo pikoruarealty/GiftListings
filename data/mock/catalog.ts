@@ -50,6 +50,7 @@ export const mockCatalog: Catalog = buildCatalog({
   popularSearches: homeSeed.popularSearches,
   unlocked: { projects: { ...unlockedSeed.projects, ...realUnlocked } },
   destinations: commuteSeed.destinations,
+  events: [],
   // JSON imports widen the enums to string; the seed integrity tests check the values.
 } as unknown as CatalogTables);
 

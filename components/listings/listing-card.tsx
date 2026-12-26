@@ -1,11 +1,12 @@
-import { Clock, FileDown } from 'lucide-react';
-import { DownloadButton } from '@/components/lead/download-button';
+import { Clock, FileText } from 'lucide-react';
+import { ViewFileLink } from '@/components/lead/view-file-link';
 import { CallLink } from '@/components/project/contact-links';
 import { Badge } from '@/components/ui/badge';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
 import { LocationLine } from '@/components/ui/location-line';
 import { ReraBadge } from '@/components/ui/rera-badge';
+import { Stamp } from '@/components/ui/stamp';
 import { SaveButton } from '@/components/ui/save-button';
 import { SizeLine } from '@/components/ui/size-line';
 import { formatMonthYear, formatUpdatedAgo } from '@/lib/format';
@@ -74,6 +75,9 @@ export function ListingCard({
         <Badge tone="overlay" className="absolute top-sm left-sm">
           {STAGE_LABEL[project.stage]}
         </Badge>
+        {project.certified ? (
+          <Stamp kind="certified" className="absolute bottom-[34px] left-xs size-[64px]" />
+        ) : null}
         <SaveButton
           projectId={project.id}
           projectName={project.name}
@@ -125,6 +129,9 @@ export function ListingCard({
           <div className="min-h-[56px] min-w-0">
             <dt className="text-label-sm text-on-surface-variant">
               {renting ? `${OFFER_MODE_LABEL[renting]} per month` : 'Price'}
+              {project.priceAsOf && (renting || project.priceMinInr != null)
+                ? `, as of ${formatMonthYear(project.priceAsOf)}`
+                : null}
             </dt>
             <dd className="text-title-md text-on-surface tabular-nums">{headline}</dd>
             {also ? (
@@ -145,15 +152,15 @@ export function ListingCard({
 
         <div className="relative z-10 mt-auto grid grid-cols-2 gap-sm pt-xs">
           {project.hasBrochure ? (
-            <DownloadButton
+            <ViewFileLink
               project={{ id: project.id, slug: project.slug, name: project.name }}
               want={{ kind: 'brochure' }}
               variant="secondary"
               className="px-sm"
             >
-              <FileDown className="size-4" aria-hidden="true" />
+              <FileText className="size-4" aria-hidden="true" />
               Brochure<span className="sr-only"> of {project.name}</span>
-            </DownloadButton>
+            </ViewFileLink>
           ) : null}
           <CallLink
             variant="primary"

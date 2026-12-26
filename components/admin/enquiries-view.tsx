@@ -222,7 +222,7 @@ export function EnquiriesView({
     return (
       <EmptyState
         title="No enquiries yet"
-        description="Brochure downloads and site visits from the site appear here."
+        description="Brochure views and site visits from the site appear here."
       />
     );
   }
@@ -348,7 +348,7 @@ export function EnquiriesView({
         <SegmentedControl label="Kind" value={type} onChange={setType}>
           <SegmentedControlItem value="all" label="Everything" />
           <SegmentedControlItem value="site_visit" label="Visits" />
-          <SegmentedControlItem value="enquiry" label="Downloads" />
+          <SegmentedControlItem value="enquiry" label="Brochures" />
         </SegmentedControl>
         <StackItem size="fill">
           <Text color="secondary">

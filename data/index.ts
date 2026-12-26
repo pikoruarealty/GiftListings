@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { createBlockRepository } from './catalog/block-repository';
 import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
+import { createEventRepository } from './catalog/event-repository';
 import { createProjectRepository } from './catalog/project-repository';
 import { createDbLeadStore } from './db/leads';
 import { createDbChallengeStore } from './db/otp';
@@ -14,6 +15,7 @@ import { loadMockCatalog } from './mock/catalog';
 import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
+import type { EventRepository } from './repositories/event-repository';
 import type { ProjectRepository } from './repositories/project-repository';
 import type { VerificationToken } from './types';
 import { sendBuyerOtp } from '@/lib/sms';
@@ -51,6 +53,7 @@ const projects = createProjectRepository(load, (token) => !!getSession(token));
 const developers = createDeveloperRepository(load);
 const blocks = createBlockRepository(load);
 const commute = createCommuteService(load);
+const events = createEventRepository(load);
 
 /** Null without a database: there is nowhere lasting to keep a lead. */
 const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
@@ -69,6 +72,10 @@ export function getDeveloperRepository(): DeveloperRepository {
 
 export function getBlockRepository(): BlockRepository {
   return blocks;
+}
+
+export function getEventRepository(): EventRepository {
+  return events;
 }
 
 export function getCommuteService(): CommuteService {

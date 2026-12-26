@@ -2,7 +2,7 @@
 
 GIFT City (Gandhinagar) property listing and discovery site, residential and commercial. Lead generation for PIKORUA Realty (Ahmedabad). The site brand is "GiftCityDekho" (user, 2026-12-25). PIKORUA is the contact behind it: every call, WhatsApp and callback lead goes to PIKORUA.
 
-Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording.
+Mobile first, then desktop. Not an "authority verified" or "trusted" site: no taglines, trust claims, stats, testimonials or "verified" wording. The two stamps (RERA registered, GCD Certified; user, 2026-12-26) say only what is checked: see Rules.
 
 ## Start here
 
@@ -19,7 +19,9 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, AI assistant, calculators (no EMI), reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
+- Out of v1: compare, video/reels, calculators (no EMI), reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners.
+- New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
+  Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
 
 ## Stack
@@ -80,7 +82,7 @@ public/placeholders/ clearly marked placeholder images
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
   GIFT City's list carries occupant names and developer contacts: same rule (`lib/gift-city`).
 - Building facts by property type live once, in `lib/config/project-facts.ts`.
-- A downloadable brochure carries no developer phone or email, and no tax, return or "upcoming" claims.
+- A brochure shown to visitors carries no developer phone or email, and no tax, return or "upcoming" claims.
 - `bun run db:seed` refuses to wipe projects added in the admin. `test:db` uses its own `_test` database.
 
 **Data layer**
@@ -88,10 +90,21 @@ public/placeholders/ clearly marked placeholder images
 - No component, page or hook imports `data/mock`, `data/seed`, `data/real` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
 - One-time codes are checked on the server (`data/otp`, signed session in `lib/session`). Without `SMS_PROVIDER` they are in test mode: nothing sent, sessions prove no number, "My enquiries" stays on the device. `LeadService` stores leads in the database. No CRM calls yet.
-- Gated files live in `private-files/` and are served only by signed links (`lib/files`), never from `public/`. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
+- Gated files live in `private-files/` and never leave the server (user, 2026-12-26): a verified visitor
+  reads them at `/projects/<slug>/view/<file>` as pictures of the pages, through short-lived signed
+  links (`lib/files`, `lib/page-images`). No route serves the file, and there is no download button. "My enquiries" is read by verified phone number (`LeadService.listEnquiriesByPhone`), not by device.
 - Each side counts only its own units (user, 2026-12-23): a card's price, area, unit types and rent or lease, and every filter and sort, ignore a mixed project's other side. The project page shows the whole project.
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
+
+**Sources, dates and stamps** (user, 2026-12-26)
+
+- A date is shown only when it was recorded: never today's by default. Sources live in
+  `project.sources`; readings, imports, uploads and saved prices add their own (`recordSource`).
+- A price is credited only to whoever gave it. GujRERA's prices are never copied, so never credit it.
+- "RERA registered" is our mark, never "RERA verified", and carries no government emblem.
+- "GCD Certified" is worked out from the listing alone, in `lib/rules/certified`: no manual ticks,
+  nobody can buy it, and it says the listing is complete and current, not that the building is good.
 
 **Content**
 
@@ -154,15 +167,15 @@ public/placeholders/ clearly marked placeholder images
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).
 - Named spacing tokens (`--spacing-xs..2xl`) collide with Tailwind's named sizes: `max-w-sm`, `w-lg`, `size-md` etc. resolve to 4-32px, not container widths. Never use named sizes for width/height; use `max-w-[24rem]` or a number. A test (`lib/tailwind-names.test.ts`) enforces it.
 - Scrollbars: the usual grey (not teal), no track or arrows, thin until hovered, then full width. Dropdown lists are drawn by the site, not the operating system. Both are styled once, in `app/globals.css` (the list's own bar in `app/layout.tsx`, because the CSS optimiser drops that selector). Don't set `scrollbar-width` or `scrollbar-color` on an element: it brings back the system bar.
-- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / Download (no form: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
+- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / View (opens the file's page in a new tab: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
 - No pause/play button on the Home banner (user, 2026-12-22). It still pauses on hover, touch and focus, and stays still for reduced motion.
 - Cards stay one size (user, 2026-12-23): units are two fixed label and value rows (`components/ui/size-line`), one monthly line (rent in Residential, lease in Commercial; the project page shows both), two location rows (`components/ui/location-line`: block, zone and tag, then distance to the nearest landmark). Tables go on the project page, never on a card.
-- Brochures offered for download carry no developer phone or email (user, 2026-12-23, "for now").
+- Brochures shown to visitors carry no developer phone or email (user, 2026-12-23, "for now").
 - Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
   metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.
-- Developer brochures are read, never attached for download as received.
+- Developer brochures are read, never attached for visitors as received.
 - The admin looks like a working tool (user, 2026-12-24: "too childish", "too subtle"): no multicolour
   cards or pill badges. States are a small dot and a word (`Status`), counts on tabs are round marks
   (`TabMarks`), something missing is an amber icon, lists are numbered ("Sr. no."), the side menu is
