@@ -1,14 +1,16 @@
-import { FileText } from 'lucide-react';
+import { FileText, ReceiptText, Scale } from 'lucide-react';
 import { ViewFileLink } from '@/components/lead/view-file-link';
 import { Rate } from '@/components/ui/area-text';
 import { CurrencySelect } from '@/components/ui/currency-select';
+import { LinkButton } from '@/components/ui/button';
 import { MoneyRange, RateNote } from '@/components/ui/money';
-import { ADVISOR, CONTACT } from '@/lib/config/site';
+import { CONTACT } from '@/lib/config/site';
 import { formatDate } from '@/lib/format';
+import { formatPhone } from '@/lib/phone';
 import { offerModesOf, projectHeadline } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
-import type { MonthlyOffer, ProjectDetail } from '@/data/types';
+import type { Advisor, MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
 import { useT } from '@/i18n/t';
@@ -79,6 +81,33 @@ function Price({ project }: { project: ProjectDetail }) {
   );
 }
 
+/** The calculators this project can fill in. */
+function WorkItOut({ project }: { project: ProjectDetail }) {
+  const t = useT();
+  return (
+    <div className="-ml-sm flex flex-col items-start">
+      <LinkButton
+        href={`/calculators/price-sheet?project=${project.slug}`}
+        variant="tertiary"
+        className="px-sm"
+      >
+        <ReceiptText className="size-4" aria-hidden="true" />
+        {t('Work out the full price')}
+      </LinkButton>
+      {project.priceMinInr != null && project.monthly.rent ? (
+        <LinkButton
+          href={`/calculators/buy-or-rent?project=${project.slug}`}
+          variant="tertiary"
+          className="px-sm"
+        >
+          <Scale className="size-4" aria-hidden="true" />
+          {t('Buy or rent?')}
+        </LinkButton>
+      ) : null}
+    </div>
+  );
+}
+
 /** Phones: the price and the brochure, under the name. Call, chat and visit are in the bar. */
 export function PricePanel({ project }: { project: ProjectDetail }) {
   const t = useT();
@@ -88,14 +117,25 @@ export function PricePanel({ project }: { project: ProjectDetail }) {
       className="flex flex-col gap-lg border-t border-outline-variant py-xl lg:hidden"
     >
       <Price project={project} />
+      <WorkItOut project={project} />
       {project.hasBrochure ? <BrochureButton project={project} /> : null}
     </section>
   );
 }
 
 /** Desktop: the price and every way to reach us, beside the page as it scrolls. */
-export function SideCard({ project, message }: { project: ProjectDetail; message: string }) {
+export function SideCard({
+  project,
+  message,
+  advisor,
+}: {
+  project: ProjectDetail;
+  message: string;
+  advisor: Advisor;
+}) {
   const t = useT();
+  const phone =
+    advisor.phoneE164 === CONTACT.phoneE164 ? CONTACT.phoneDisplay : formatPhone(advisor.phoneE164);
   return (
     <aside
       aria-label={t('Contact and enquiry')}
@@ -105,33 +145,39 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
       )}
     >
       <Price project={project} />
+      <WorkItOut project={project} />
       <div className="grid grid-cols-2 gap-sm">
         <CallLink
           label="Call now"
-          accessibleName={`${t('Call now')} ${CONTACT.phoneDisplay}`}
+          accessibleName={`${t('Call now')} ${phone}`}
+          to={advisor}
           variant="primary"
           className="col-span-2 min-h-[52px]"
         />
         <div className="col-span-2">
           <VisitButton />
         </div>
-        <WhatsAppLink message={message} className={project.hasBrochure ? '' : 'col-span-2'} />
+        <WhatsAppLink
+          message={message}
+          to={advisor}
+          className={project.hasBrochure ? '' : 'col-span-2'}
+        />
         {project.hasBrochure ? <BrochureButton project={project} /> : null}
       </div>
       <p className="text-body-sm text-on-surface-variant">
-        {ADVISOR.name}, {t('Project advisor')}
-        <span className="block text-on-surface tabular-nums">{CONTACT.phoneDisplay}</span>
+        {advisor.name}, {t('Project advisor')}
+        <span className="block text-on-surface tabular-nums">{phone}</span>
       </p>
     </aside>
   );
 }
 
 /** Phone bottom bar. Sticks while the page content is on screen, then scrolls away. */
-export function ActionBar({ message }: { message: string }) {
+export function ActionBar({ message, advisor }: { message: string; advisor: Advisor }) {
   const t = useT();
   return (
     <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-lg py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
-      <WhatsAppLink message={message} />
+      <WhatsAppLink message={message} to={advisor} />
       <VisitButton compact className="flex-1" />
       {/* Shorter on 320px phones, to leave room for the visit time. */}
       <CallLink
@@ -143,6 +189,7 @@ export function ActionBar({ message }: { message: string }) {
         }
         variant="primary"
         className="min-h-[52px] px-md"
+        to={advisor}
       />
     </div>
   );

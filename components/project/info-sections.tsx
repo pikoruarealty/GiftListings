@@ -272,7 +272,7 @@ export function AmenitiesSection({ project }: { project: ProjectDetail }) {
             className="flex min-h-[32px] items-center gap-md text-body-md text-on-surface"
           >
             <AmenityIcon label={a.label} className="size-5 shrink-0 text-on-surface-variant" />
-            {t(a.label)}
+            {a.shown ?? t(a.label)}
           </li>
         ))}
       </ul>

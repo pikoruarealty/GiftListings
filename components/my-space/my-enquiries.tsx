@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { UserX } from 'lucide-react';
+import { CalendarClock, CalendarX, UserX } from 'lucide-react';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -10,9 +10,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getLeadService, getOtpService } from '@/data/client';
 import type { EnquiryRecord, VerificationToken } from '@/data/types';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useNow } from '@/hooks/use-now';
 import { enquirySummary } from '@/lib/enquiry';
 import { formatPhone } from '@/lib/phone';
 import { useT } from '@/i18n/t';
+
+const VisitChangeSheet = dynamic(() => import('./visit-change-sheet'), { ssr: false });
+
+/** Only a visit still to happen can be moved or cancelled. */
+function canChange(r: EnquiryRecord, now: Date | null): boolean {
+  return (
+    r.type === 'site_visit' &&
+    (r.status === 'requested' || r.status === 'confirmed') &&
+    !!now &&
+    !!r.scheduledAt &&
+    Date.parse(r.scheduledAt) > now.getTime()
+  );
+}
 
 // The form library only loads for someone who still has to confirm a number.
 const VerifyNumber = dynamic(() => import('./verify-number'), {
@@ -33,6 +47,12 @@ function EnquiryList({
   const t = useT();
   const [records, setRecords] = useState<EnquiryRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [changing, setChanging] = useState<{
+    visit: EnquiryRecord;
+    want: 'move' | 'cancel';
+  } | null>(null);
+  const [changes, setChanges] = useState(0);
+  const now = useNow();
 
   useEffect(() => {
     let live = true;
@@ -50,7 +70,7 @@ function EnquiryList({
     };
     // `onExpired` only clears the session, which unmounts this list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, changes]);
 
   return (
     <>
@@ -81,8 +101,33 @@ function EnquiryList({
               </ProjectLink>
               <p className="text-body-md text-on-surface">{enquirySummary(r, t)}</p>
               <p className="text-label-md text-on-surface-variant">
-                {t('Reference {code}', { code: r.reference })}
+                {[
+                  r.status === 'cancelled' ? t('Cancelled') : null,
+                  t('Reference {code}', { code: r.reference }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
+              {canChange(r, now) ? (
+                <div className="flex flex-wrap gap-sm">
+                  <Button
+                    variant="tertiary"
+                    className="px-sm"
+                    onClick={() => setChanging({ visit: r, want: 'move' })}
+                  >
+                    <CalendarClock className="size-4" aria-hidden="true" />
+                    {t('Change time')}
+                  </Button>
+                  <Button
+                    variant="tertiary"
+                    className="px-sm"
+                    onClick={() => setChanging({ visit: r, want: 'cancel' })}
+                  >
+                    <CalendarX className="size-4" aria-hidden="true" />
+                    {t('Cancel visit')}
+                  </Button>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -91,6 +136,17 @@ function EnquiryList({
           {t('Nothing asked for with this number yet.')}
         </p>
       )}
+      {changing ? (
+        <VisitChangeSheet
+          {...changing}
+          token={token}
+          onClose={() => setChanging(null)}
+          onChanged={() => {
+            setChanging(null);
+            setChanges((n) => n + 1);
+          }}
+        />
+      ) : null}
     </>
   );
 }

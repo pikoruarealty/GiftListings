@@ -10,7 +10,7 @@ import { Chip, ChipRow } from '@/components/ui/chip';
 import { PRICE_ON_REQUEST, formatDate, formatInteger } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
-import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
+import type { Advisor, Configuration, FloorGroup, MediaItem } from '@/data/types';
 import { WhatsAppLink } from './contact-links';
 import { FloorTable } from './floor-table';
 import { LeadButton } from './lead-button';
@@ -34,7 +34,9 @@ export function UnitsSection({
   projectName,
   sizesAsOf,
   priceAsOf,
+  advisor,
 }: {
+  advisor: Advisor;
   units: Configuration[];
   floorGroups: FloorGroup[];
   floorPlans: MediaItem[];
@@ -181,6 +183,7 @@ export function UnitsSection({
                   </Button>
                 ) : null}
                 <WhatsAppLink
+                  to={advisor}
                   iconOnly
                   about={title}
                   message={t('Hi, I am interested in the {unit} at {name}.', {

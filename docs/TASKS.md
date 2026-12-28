@@ -2,20 +2,20 @@
 
 ## Resume here
 
-**UI redesign** (on `ui/refresh`, not committed): every public screen is rebuilt. Second round 2026-12-27:
-new font (Figtree), new Home hero, spacing. Waiting for the user to review. Then rebase onto `main`
-(CRM and translations came in after the branch) and run the checks again.
+**UI redesign** (on `ui/refresh`, local commits, not pushed; the design is not final, so nothing goes to
+`main` yet): every public screen is rebuilt. `main` was merged in on 2026-12-28 and its new screens
+(calculators, guide topics, visit change) put in the new design. Waiting for the user to review.
 
-**Now:** N1 to N5 are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in
-detail. N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
+**Calculators, CRM phase 2 and the fuller guide** were merged to `main` on 2026-12-28 (migrations `0020` to
+`0022`). To review on the live site. The calculator rates have not been checked by an accountant or lawyer,
+and CRM phase 2 has never run against the real CRM.
 
-**To switch the assistant on:** set `OPENROUTER_ASSISTANT_MODEL=deepseek/deepseek-v4.1-flash-1214` with
-`OPENROUTER_API_KEY`, and set a spending limit on the key.
+**N1 to N5** are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in detail.
+N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
 
-**To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
-sender; the daily cron (`docs/deployment.md`, "Alerts").
-
-**Still open from N2** (user started N3 instead, 2026-12-26): names transliterated, project text.
+**CRM (3A-3)** is built and merged. To switch on: the three `CRM_*`
+values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
+"CRM"). Never run against the real CRM or its sandbox yet: tested with a stand-in.
 
 **To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
 be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
@@ -67,6 +67,63 @@ Needed from the user (before launch):
 
 Kept from the rules although the mockups differ: distance to the nearest landmark (not always the
 metro), every legal link in the footer, the OpenStreetMap credit.
+
+### A fuller GIFT City guide (asked 2026-12-28; approved 2026-12-28, built, to review)
+
+"change the guide to include all this info too ... and increase the content in each of them, not a single
+paragraph"
+
+Decided: a page per topic; all three languages; tax explainers hidden on the live site until reviewed.
+
+- [x] 101 to 115, and the old topics made longer: 27 pages in `lib/config/guide/`, listed at `/guide`.
+- [ ] From the user: a chartered accountant or lawyer reads the two tax pages; then put their name and the
+      date in `review` (`lib/config/guide/tax.ts`) so they go live (item 111).
+- [ ] A native reader checks the Hindi and Gujarati.
+- [ ] Re-read before launch: MCA pages refused automated reading, so the SPICe+ points rest on a 2020 press
+      release and the LLP ones on a search excerpt of MCA's FiLLiP kit; the RBI property FAQ is dated April
+      2023; the city's booklet June 2022.
+- [ ] The assistant now reads the longer guide (about 39,000 characters): try a few questions and watch
+      the cost per answer.
+
+### CRM phase 2 (asked 2026-12-26: "i updated the @GIFT_LISTINGS_API_CRM.md with the new phase 2 apis, so integrate those")
+
+- [x] 1. A visitor changes or cancels a visit from "My enquiries" (`PATCH /site-visits`).
+- [x] 2. Call and WhatsApp taps are reported, with no personal data (`POST /events/contact-click`).
+- [x] 3. Visit times come from the CRM (`GET /visit-slots`), our own hours when it has none.
+- [x] 4. The project page's advisor comes from the CRM (`GET /advisors`), `lib/config/site.ts` otherwise.
+- [ ] Try all four against the real sandbox (needs its key). Tested with a stand-in only.
+- [x] Merged to `main` on 2026-12-28.
+- [ ] From the user: may taps be counted without the cookie "Accept"? They name no one (built that way).
+
+Health was already built. Lead search is not used: our database holds every submission and its status.
+
+### Calculators (asked 2026-12-26; "figure out how many ... and then start making them, quick")
+
+"we can provide all the kinds of calculator required for these kinda journeys ... even the whole price sheet
+calculator with all kinds of taxes like PLC and all that, but we need to find accurate data and make it
+editable in admin panel, so that if a customer enters their base price per sqft and size, they can get the
+final price of the property with mentioned taxes which are going to be fixed in all propperties and mention
+clear inclusions and whats counted and whats not with exact figures"
+
+- [x] 1. Price sheet: base rate x size, developer charges, GST, stamp duty, registration; counted and not.
+- [x] 2. Taxes on buying. 3. Home loan EMI. 4. Loan prepayment. 5. What can I afford.
+- [x] 6. Buy or rent. 7. Rent or lease cost. 8. Rental return. 9. Payment schedule. 10. Area converter.
+- [x] 11. Government rates, with source and date, editable in the admin.
+- [x] 12. A project's own charges in the admin, filling the price sheet from its page.
+- [x] "instead of everything as text fields, we can put different input controls whichever applicable as
+      per the field": side-by-side choices, switches, sliders with a number box, minus and plus for months.
+- [ ] From the user: check the rates (below) with an accountant or lawyer before this goes live.
+- [ ] Enter each project's basic rate and charges, then publish.
+- [ ] A native reader checks the calculators' Hindi and Gujarati.
+
+Rates were read on 2026-12-26: duty and registration from a Gujarat State Law Commission report of 2021 (not
+the Act); GST from the CBIC FAQ of May 2019 (the October 2026 Council release names no real-estate change);
+lending limits from an RBI circular of 2015 (the 2025 directions could not be opened); TDS and rent GST from
+official pages as a web search quoted them. Built on branch `feature/calculators`, on top of
+`feature/crm-phase2`; merged to `main` on 2026-12-28.
+
+Left out: capital gains and home loan tax savings (depend on the person's tax position), balance transfer
+(a lender's product).
 
 ### CI/CD to the VPS (asked 2026-12-25)
 
@@ -137,9 +194,12 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Screen text translated naturally; common terms kept (BHK, RERA, SEZ). Lac and Cr as लाख, करोड़ /
       લાખ, કરોડ. Lines live in `i18n/lines.ts`; a test fails on a line with no translation. Legal policy
       bodies stay English until a lawyer has settled them.
-- [ ] Project, developer and place names transliterated (next).
-- [ ] Project text (overview, highlights, FAQs, amenities): AI drafts, a person approves, goes live with
-      publish. Missing translation shows English. Admin and brochures stay as they are.
+- [x] Project, developer and place names in Hindi and Gujarati (built 2026-12-26): admin "Names" screen for
+      project and developer names; places on each project's "Languages" tab.
+- [x] Project text (overview, highlights, specifications, FAQs, amenities): AI drafts, a person saves, goes
+      live with publish. Missing translation shows English. Admin and brochures stay as they are.
+- [ ] Nothing is translated yet: draft, check and publish in the admin. Needs `OPENROUTER_TRANSLATE_MODEL`
+      (tested with a stand-in only; no model has been tried for quality).
 - [x] `next-intl` and Noto Sans Devanagari and Gujarati added.
 - [ ] A native reader checks `i18n/lines.ts`.
 
@@ -525,7 +585,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
         for numbers proved by a real code (test codes prove nothing)
   - [x] Brochure and price sheet served from a private folder (`private-files/`) by 10-minute signed links
   - [x] Section bar on the project page no longer collides with the content under it
-- [ ] 3A-3 Later: send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
+- [x] 3A-3 (built 2026-12-26 to `GIFT_LISTINGS_API_CRM.md`; "make sure the leads status stay synced in
+      our enquiries tab") Send leads to a CRM endpoint (user, 2026-12-23: "crm would be preferrable"). No Adflow.
       Send the stored "pending" leads first. Brief for the CRM developer given in chat 2026-12-23:
       POST leads, POST site visits, status webhook back, lead search, opt-out, erasure, health; later
       visit change, call/WhatsApp taps, visit slots, advisors, inventory and prices.
@@ -595,8 +656,18 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ## Session log
 
+### 2026-12-28
+
+- The guide has a page for each of 27 topics, much longer, in three languages, with sources and official
+  links. Two tax pages wait for a professional before they show on the live site.
+- The calculators, visit changes and the CRM's visit times and advisors, and the new guide were sent live.
+
 ### 2026-12-26
 
+- Ten calculators, with a full price sheet, rates editable in the admin and charges per project (on a
+  branch).
+- A visitor can move or cancel a booked visit; visit times and the project's advisor come from the CRM,
+  and Call and WhatsApp taps are counted there (on a branch).
 - Planned and approved the new features.
 - Project pages show where their details come from and as of when, a "RERA registered" stamp, and
   "GCD Certified" when a listing is complete and current.

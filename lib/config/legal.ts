@@ -74,6 +74,10 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
+            'You tap Call or WhatsApp',
+            'That a tap happened: which of the two, the project, the page and the time, with no name, number or identifier. If you accepted campaign tracking, also which advert brought you.',
+          ],
+          [
             'You use the site',
             'Nothing that names you. What you save stays on your device (see the cookie and storage policy). The server that hosts the site sees your internet address, as every web server does.',
           ],
@@ -98,7 +102,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
         'WhatsApp alerts go through Meta, which receives your number and the message. Email alerts go through Brevo, which receives your address and the message.',
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
-        `${PRIVACY.controller}’s customer management system, once connected, to follow up your request.`,
+        `${PRIVACY.controller}’s customer management system, which receives your enquiry or visit request with your number, name and what you agreed to, to follow it up. If you withdraw or ask us to delete, we tell it too.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
         'An AI service reached through OpenRouter, only when switched on: a search the site cannot read on its own, and the questions you ask the assistant, with phone numbers and email addresses taken out. We allow only providers that do not keep or train on them, and we do not store your conversation. Do not type personal details into the search box or the assistant.',
         'We do not sell personal data, and do not give it to developers or advertisers without asking you.',

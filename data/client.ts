@@ -1,7 +1,13 @@
 // MOCK-DATA: browser-side swap point. Codes and leads are handled on the server; the visitor's
 // own list of enquiries is still kept on the device.
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
-import { listEnquiriesAction, storeEnquiryAction, storeSiteVisitAction } from './lead-actions';
+import {
+  changeVisitAction,
+  listEnquiriesAction,
+  storeEnquiryAction,
+  storeSiteVisitAction,
+  visitSlotsAction,
+} from './lead-actions';
 import { createMockLeadService } from './mock/lead-service';
 import { checkSessionAction, requestOtpAction, verifyOtpAction } from './otp-actions';
 import { correctMyDataAction, fileRequestAction, myDataAction } from './privacy-actions';
@@ -27,12 +33,22 @@ export function getOtpService(): OtpService {
 }
 
 const leadService = createMockLeadService(
-  { enquiry: storeEnquiryAction, siteVisit: storeSiteVisitAction, list: listEnquiriesAction },
+  {
+    enquiry: storeEnquiryAction,
+    siteVisit: storeSiteVisitAction,
+    list: listEnquiriesAction,
+    change: changeVisitAction,
+  },
   (token) => new Date(token.expiresAt).getTime() > Date.now(),
 );
 
 export function getLeadService(): LeadService {
   return leadService;
+}
+
+/** The CRM's visit times; null when our own hours apply. */
+export function getVisitSlots(): Promise<string[] | null> {
+  return visitSlotsAction();
 }
 
 let deviceStore: DeviceStore | null = null;

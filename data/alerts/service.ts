@@ -31,7 +31,8 @@ export interface AlertSenders {
 
 export interface AlertDeps {
   store: AlertStore;
-  search(query: string): Promise<Found>;
+  /** With project and developer names in `language`, where translated. */
+  search(query: string, language?: Language): Promise<Found>;
   senders: AlertSenders;
   /** On the live site a number must have been proved by a real code. */
   requireProof: boolean;
@@ -104,14 +105,20 @@ export async function confirmAlert({ store, search }: AlertDeps, id: string): Pr
   return store.confirm(id);
 }
 
+/** The language a message goes out in: their own, unless its WhatsApp template is not approved. */
+function writtenIn({ senders }: AlertDeps, alert: AlertRecord): Language {
+  const own = language(alert.language);
+  return alert.channel === 'email' || senders.languages.includes(own) ? own : 'en';
+}
+
 async function send(
-  { senders }: AlertDeps,
+  deps: AlertDeps,
   alert: AlertRecord,
   found: Found,
   fresh: ProjectSummary[],
 ): Promise<void> {
-  const own = language(alert.language);
-  const lang = alert.channel === 'email' || senders.languages.includes(own) ? own : 'en';
+  const { senders } = deps;
+  const lang = writtenIn(deps, alert);
   const t = translatorFor(lang);
   const search = describeSearch(found.params, found.names, t);
   const lines = fresh.map((p) => ({ slug: p.slug, lines: projectLines(p, found.params.offer, t) }));
@@ -156,7 +163,7 @@ export async function runAlerts(
     if (alert.channel === 'email' && emails >= EMAILS_PER_RUN) continue;
     if (alert.lastSentAt && now.getTime() - alert.lastSentAt.getTime() < BETWEEN_MS) continue;
     try {
-      const found = await deps.search(alert.query);
+      const found = await deps.search(alert.query, writtenIn(deps, alert));
       const known = await deps.store.knownProjects(alert.id);
       const fresh = found.projects.filter((p) => !known.has(p.id));
       if (!fresh.length) continue;

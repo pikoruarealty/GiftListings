@@ -40,7 +40,16 @@ function matchesText(c: Catalog, p: ProjectRow, text: string, mode: Mode): boole
   const block = c.index.block.get(p.blockId);
   const dev = c.index.developer.get(p.developerId);
   const labels = configsOf(c, p.id, mode).map((u) => u.label);
-  const haystack = [p.name, dev?.name, block?.name, p.footprint, p.addressText, ...labels]
+  const haystack = [
+    p.name,
+    p.nameEn,
+    dev?.name,
+    dev?.nameEn,
+    block?.name,
+    p.footprint,
+    p.addressText,
+    ...labels,
+  ]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
@@ -256,7 +265,7 @@ export function createProjectRepository(
           href: `/projects/${p.slug}`,
         }));
       const developers = c.developers
-        .filter((d) => d.name.toLowerCase().includes(q))
+        .filter((d) => [d.name, d.nameEn].some((name) => name?.toLowerCase().includes(q)))
         .map<SearchSuggestion>((d) => ({
           kind: 'developer',
           label: d.name,

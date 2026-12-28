@@ -48,7 +48,10 @@ export type Asked = { answer: Answer } | { problem: 'busy' | 'failed' | 'withhel
 
 const LANGUAGE: Record<Language, string> = { en: 'English', hi: 'Hindi', gu: 'Gujarati' };
 
-const guideText = () => GUIDE.map((e) => `[${e.id}] ${e.term.en}: ${e.text.en}`).join('\n');
+/** Tax explainers are left out: the assistant may not talk about tax at all. */
+const KNOWN = GUIDE.filter((e) => e.group !== 'tax');
+
+const guideText = () => KNOWN.map((e) => `[${e.id}] ${e.term.en}\n${e.body.en}`).join('\n\n');
 
 export function systemPrompt(knowledge: Knowledge, language: Language): string {
   return `You are the assistant on GiftCityDekho, a property listing site for GIFT City, Gandhinagar, India. PIKORUA Realty is the advisor behind it.
@@ -122,7 +125,7 @@ export function readAnswer(content: string, knowledge: Knowledge): Answer | null
   if (!text) return null;
   return {
     text,
-    guide: strings(data.guide, new Set(GUIDE.map((e) => e.id))),
+    guide: strings(data.guide, new Set(KNOWN.map((e) => e.id))),
     projects: strings(data.projects, new Set(knowledge.slugs)),
     search: cleanSearch(data.search, knowledge.vocabulary),
     advisor: data.advisor === true,

@@ -19,7 +19,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, calculators (no EMI), reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners.
+- Out of v1: compare, video/reels, reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26 (user).
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -109,12 +109,36 @@ public/placeholders/ clearly marked placeholder images
 - A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
   has its own wording and versions in `lib/config/consent.ts`.
 
+**CRM** (user, 2026-12-26)
+
+- Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).
+- A lead in the CRM shows the CRM's status and cannot be changed here (`data/crm/sync`). Outside the live
+  site only the sandbox address is accepted. Never log a payload.
+- A visitor moves or cancels their own visit in "My enquiries"; it is stored, then passed on, and if the
+  CRM refuses, the CRM's record wins.
+- Visit times and the project page's advisor (name and numbers) come from the CRM (`data/crm/reads`); our
+  own hours and `lib/config/site.ts` when it has none. Everywhere else calls go to the main number.
+- A Call or WhatsApp tap is reported with no personal data (`components/layout/contact-clicks`). A link on
+  a card names its project (`project` on `CallLink`).
+
 **Guide and assistant** (user, 2026-12-26)
 
-- Guide text lives in `lib/config/guide.ts`, three languages, each fact with its source and the day it was
-  read. It is what the assistant knows, with the published listings; never add a fact without a source.
+- Guide text lives in `lib/config/guide/`, a page per topic, three languages alike (a test compares them),
+  each with its sources and the day they were read. It is what the assistant knows (tax pages excepted),
+  with the published listings; never add a fact without a source.
+- Tax and regulatory explainers carry `review` and stay off the live site until a qualified professional
+  is named there (user, 2026-12-28). They name no rate, amount or exemption.
 - The assistant's answers are checked before they show (`lib/ai/assistant` `unsafe`). Conversations are not
   stored. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
+
+**Calculators** (user, 2026-12-26)
+
+- Sums live in `lib/calc` (pure, tested); a calculator is a definition there, drawn by one screen
+  (`components/calculators`). Government rates come from `lib/config/calc-rates.ts`, changed in the admin
+  ("Calculator rates"); never add one without a source and the day it was checked.
+- Developer charges are per project (admin "Charges" tab), go live with publish and fill the price sheet.
+- An answer says what it leaves out. Never forecast a price rise: buy or rent finds the rise needed, and
+  any growth or return figure is the visitor's own.
 
 **Sources, dates and stamps** (user, 2026-12-26)
 
@@ -127,6 +151,9 @@ public/placeholders/ clearly marked placeholder images
 
 **Content**
 
+- A project's and developer's own words are translated in the admin (Names screen, project Languages tab),
+  keyed by the English text. AI only fills boxes; a person saves. `data/catalog/localize` applies them;
+  anything stored or matched uses the English repositories (`getProjectRepository({ english: true })`).
 - Screens are in English, Hindi and Gujarati (user, 2026-12-26). Write text as `t('English line')`
   (`i18n/t`, `i18n/server`) and add it to `i18n/lines.ts` with both translations; link with
   `i18n/navigation`, not `next/link`. The admin is English only.
@@ -141,7 +168,7 @@ public/placeholders/ clearly marked placeholder images
 - SEZ/DTA wording appears in Commercial mode on commercial projects. Homes say one thing only, "GIFT SEZ" when they are in it, never DTA (user, 2026-12-23). A Confirmed zone reads just "SEZ", "DTA" or "GIFT SEZ"; Likely and Unverified always say so (`lib/rules`).
 - Project pages with homes say "99-year leasehold" and "Who can live here: Ask us" (`lib/config/gift-city`). Never say "freehold", or that anyone can buy and live in a home: see `docs/TASKS.md` data findings.
 - Locations are block and zone numbers plus the distance to GIFT City Metro, measured along the roads, never in a straight line (user, 2026-12-23). Don't store Google Maps distances (its terms restrict it): route on OpenStreetMap. No invented area names (none are official).
-- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, GST rate, yield or appreciation figure. Show "Price on request" (user, 2026-12-26) or omit.
+- Monthly rent and lease amounts are shown and can be filtered (user, 2026-12-22; sample figures until real ones exist). Never publish a stamp-duty exemption, a yield or an appreciation figure. GST, stamp duty, registration and TDS rates show in the calculators only (user, 2026-12-26). Show "Price on request" (user, 2026-12-26) or omit.
 - Information tiers: open (all property details), OTP-gated (price sheet, brochure PDF, exact tower/unit availability), advisor (call or WhatsApp).
 - Consent checkbox is never pre-ticked. Consent and data-use copy lives only in `lib/config/consent.ts` (legal wording will be reviewed and edited there). Never edit an old wording version: add a new one.
 - Privacy (user, 2026-12-25; stricter of DPDP and GDPR): two ticks (contact for this request, required;

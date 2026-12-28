@@ -22,6 +22,9 @@ export type Id = string;
 export type IsoDate = string;
 export type IsoDateTime = string;
 
+/** Hindi and Gujarati for a record's own words, keyed by the English text. */
+export type Translations = Record<string, { hi?: string; gu?: string }>;
+
 // ---------------------------------------------------------------- enums
 
 /** The Home / Listings toggle. Not a DB column: it selects which project types show. */
@@ -75,6 +78,19 @@ export type AreaUnit = 'sqft' | 'sqm';
 export type SourceKind = 'gujrera' | 'giftcity' | 'developer' | 'brochure' | 'pikorua';
 /** What a source was used for. */
 export type SourceCover = 'details' | 'sizes' | 'price' | 'construction';
+
+/** A developer's charge over the basic rate, e.g. parking. Entered in the admin. */
+export interface ProjectCharge {
+  id: Id;
+  label: string;
+  basis: 'sqft' | 'percent' | 'fixed';
+  /** Null: charged, but the figure is not known. */
+  amount: number | null;
+  /** Whether GST is as on the unit, at the service rate, or none. */
+  tax: 'unit' | 'service' | 'none';
+  /** Part of the sale agreement's price, which duty and TDS are charged on. */
+  inAgreement: boolean;
+}
 
 export interface ProjectSource {
   kind: SourceKind;
@@ -270,7 +286,10 @@ export interface FloorGroup {
 export interface ProjectAmenity {
   /** Catalogue id, or null for a free-text "additional amenity". */
   amenityId: Id | null;
+  /** In English: the icon and the amenity filters are worked out from it. */
   label: string;
+  /** In the page's language, when it has been translated. */
+  shown?: string;
   category: AmenityCategory;
   iconKey: string | null;
 }
@@ -450,6 +469,7 @@ export interface ProjectDetail extends ProjectSummary {
   media: MediaItem[];
   documents: ProjectDocument[];
   paymentPlans: PaymentPlan[];
+  charges: ProjectCharge[];
   /** The advisor shown on the lead sheet. (No project-advisor link exists in the schema: mismatch.) */
   advisor: Advisor;
   seoTitle: string | null;
@@ -688,6 +708,9 @@ export interface SiteVisitInput {
   attribution: Attribution;
 }
 
+/** A visitor's new time for a visit, or calling it off. */
+export type VisitChange = { scheduledAt: IsoDateTime } | { cancel: true };
+
 export interface EnquiryRecord {
   id: Id;
   /** Human reference shown to the visitor, e.g. "GL-4108". */
@@ -726,6 +749,11 @@ export interface AdminLead {
   createdAt: IsoDateTime;
   followUp: FollowUp;
   crm: 'pending' | 'synced' | 'failed';
+  /** The CRM's status, once the lead is in it. */
+  status: EnquiryStatus | SiteVisitStatus;
+  advisor: { name: string; phone: string | null } | null;
+  /** Why the CRM refused it. */
+  crmError: string | null;
   attribution: Attribution;
   consents: {
     purpose: ConsentPurpose;

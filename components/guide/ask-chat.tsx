@@ -39,7 +39,7 @@ function Answered({ reply, terms }: { reply: Reply; terms: Record<string, string
           {reply.guide.map((id, i) => (
             <span key={id}>
               {i ? ', ' : ''}
-              <Link href={`/guide#${id}`} target="_blank" className={NEW_TAB}>
+              <Link href={`/guide/${id}`} target="_blank" className={NEW_TAB}>
                 {terms[id]}
               </Link>
             </span>

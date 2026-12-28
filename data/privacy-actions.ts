@@ -5,7 +5,9 @@
  * comes from the signed session, and only a number a real code proved may see or change data.
  */
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
+import { sendWaitingToCrm } from './crm';
 import * as privacy from './db/privacy';
 import { getSession } from './index';
 import type { PrivacyKind, VerificationToken } from './types';
@@ -42,12 +44,15 @@ export async function fileRequestAction(
   const session = await sessionOf(token);
   if (!session) return null;
   if (!KINDS.includes(kind)) throw new Error('Invalid request.');
-  return privacy.fileRequest({
+  const filed = await privacy.fileRequest({
     phoneE164: session.phoneE164,
     kind,
     details: clip(details, 2000),
     verified: session.verified,
   });
+  // A withdrawal or deletion reaches the CRM at once.
+  after(sendWaitingToCrm);
+  return filed;
 }
 
 /** Null for a number no real code has proved. */

@@ -231,11 +231,18 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     .map((a) => {
       if (a.amenityId) {
         const am = c.index.amenity.get(a.amenityId)!;
-        return { amenityId: am.id, label: am.name, category: am.category, iconKey: am.iconKey };
+        return {
+          amenityId: am.id,
+          label: am.name,
+          shown: a.shownLabel,
+          category: am.category,
+          iconKey: am.iconKey,
+        };
       }
       return {
         amenityId: null,
         label: a.customLabel ?? '',
+        shown: a.shownLabel,
         category: 'other' as const,
         iconKey: null,
       };
@@ -272,6 +279,7 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     media: openMediaOf(c, p.id),
     documents: c.documents.filter((d) => d.projectId === p.id).map((d) => toDocument(d, false)),
     paymentPlans: plans,
+    charges: p.charges ?? [],
     advisor: toAdvisor(),
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,

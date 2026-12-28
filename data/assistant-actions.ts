@@ -73,7 +73,11 @@ export async function askAssistantAction(
     .filter((t) => typeof t?.question === 'string' && typeof t?.answer === 'string')
     .slice(-4);
   const projects = getProjectRepository();
-  const knowledge = await readKnowledge(projects, getDeveloperRepository());
+  // The model is given the English facts; the cards are in the visitor's language.
+  const knowledge = await readKnowledge(
+    getProjectRepository({ english: true }),
+    getDeveloperRepository({ english: true }),
+  );
   const asked = await ask(String(question), past, knowledge, language);
 
   if ('problem' in asked) {

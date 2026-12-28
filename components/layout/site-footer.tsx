@@ -31,6 +31,7 @@ const EXPLORE: FooterLink[] = [
   { label: 'City map', href: '/blocks' },
   { label: 'Developers', href: '/developers' },
   { label: 'GIFT City guide', href: '/guide' },
+  { label: 'Calculators', href: '/calculators' },
   { label: 'GCD Certified', href: '/certified' },
 ];
 const YOURS: FooterLink[] = [

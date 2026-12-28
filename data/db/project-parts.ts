@@ -3,7 +3,14 @@
  * reads and writes. Callers check the admin and the values first.
  */
 import { and, asc, eq, inArray, notInArray } from 'drizzle-orm';
-import type { Mode, NearbyCategory, ProjectSource, SourceCover, SourceKind } from '../types';
+import type {
+  Mode,
+  NearbyCategory,
+  ProjectCharge,
+  ProjectSource,
+  SourceCover,
+  SourceKind,
+} from '../types';
 import type { PaymentStep } from '@/lib/payment-steps';
 import { todayInIndia } from '@/lib/dates';
 import { getDb } from './client';
@@ -283,6 +290,40 @@ export async function deleteSource(projectId: string, kind: string) {
   await setSources(
     projectId,
     held.filter((s) => s.kind !== kind),
+  );
+}
+
+// ---------------------------------------------------------------- developer charges
+
+const chargesOf = async (projectId: string) =>
+  (
+    await db()
+      .select({ charges: t.projects.charges })
+      .from(t.projects)
+      .where(eq(t.projects.id, projectId))
+  )[0]?.charges ?? [];
+
+const setCharges = (projectId: string, charges: ProjectCharge[]) =>
+  db()
+    .update(t.projects)
+    .set({ charges, updatedAt: new Date() })
+    .where(eq(t.projects.id, projectId));
+
+export async function saveCharge(projectId: string, charge: ProjectCharge) {
+  const held = await chargesOf(projectId);
+  await setCharges(
+    projectId,
+    held.some((c) => c.id === charge.id)
+      ? held.map((c) => (c.id === charge.id ? charge : c))
+      : [...held, charge],
+  );
+}
+
+export async function deleteCharge(projectId: string, chargeId: string) {
+  const held = await chargesOf(projectId);
+  await setCharges(
+    projectId,
+    held.filter((c) => c.id !== chargeId),
   );
 }
 

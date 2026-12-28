@@ -27,6 +27,7 @@ import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
 import { formatIndiaDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
+import { stageOf, type LeadStage } from '@/lib/crm/status';
 import { TabMarks } from './marks';
 import { Status } from './page';
 
@@ -42,6 +43,32 @@ const FOLLOW = {
   contacted: { label: 'Contacted', variant: 'warning' },
   closed: { label: 'Closed', variant: 'neutral' },
 } as const;
+/** The CRM's statuses, as staff read them. */
+const CRM_STATUS = {
+  new: { label: 'New', variant: 'accent' },
+  requested: { label: 'Requested', variant: 'accent' },
+  contacted: { label: 'Contacted', variant: 'warning' },
+  qualified: { label: 'Qualified', variant: 'warning' },
+  visit_scheduled: { label: 'Visit scheduled', variant: 'warning' },
+  confirmed: { label: 'Visit confirmed', variant: 'warning' },
+  closed_won: { label: 'Won', variant: 'success' },
+  completed: { label: 'Visited', variant: 'success' },
+  closed_lost: { label: 'Lost', variant: 'neutral' },
+  cancelled: { label: 'Cancelled', variant: 'neutral' },
+  no_show: { label: 'Did not come', variant: 'error' },
+  spam: { label: 'Wrong number', variant: 'neutral' },
+} as const;
+const STAGE: Record<LeadStage, string> = { new: 'New', open: 'In progress', closed: 'Closed' };
+
+/** Where a lead stands: the CRM's word once it is there, the staff's own tick until then. */
+const stage = (lead: AdminLead): LeadStage =>
+  lead.crm === 'synced'
+    ? stageOf(lead.status)
+    : lead.followUp === 'contacted'
+      ? 'open'
+      : lead.followUp;
+const state = (lead: AdminLead) =>
+  lead.crm === 'synced' ? CRM_STATUS[lead.status] : FOLLOW[lead.followUp];
 const CRM = {
   pending: { label: 'Not sent', variant: 'neutral' },
   synced: { label: 'In CRM', variant: 'success' },
@@ -123,15 +150,34 @@ function Detail({ lead }: { lead: AdminLead }) {
         </HStack>
       )}
 
-      <VStack gap={2}>
-        <Text weight="semibold">Follow-up</Text>
-        <SegmentedControl label="Follow-up" value={followUp} onChange={save}>
-          {Object.entries(FOLLOW).map(([value, f]) => (
-            <SegmentedControlItem key={value} value={value} label={f.label} />
-          ))}
-        </SegmentedControl>
-        {error ? <Banner status="error" title={error} /> : null}
-      </VStack>
+      {lead.crm === 'synced' ? (
+        <VStack gap={1}>
+          <Text weight="semibold">Status, from the CRM</Text>
+          <Status of={CRM_STATUS[lead.status]} />
+          <Text type="supporting">
+            {lead.advisor
+              ? `With ${lead.advisor.name}${lead.advisor.phone ? `, ${formatPhone(lead.advisor.phone)}` : ''}`
+              : 'No advisor yet'}
+            . Change it in the CRM.
+          </Text>
+        </VStack>
+      ) : (
+        <VStack gap={2}>
+          <Text weight="semibold">Follow-up</Text>
+          <SegmentedControl label="Follow-up" value={followUp} onChange={save}>
+            {Object.entries(FOLLOW).map(([value, f]) => (
+              <SegmentedControlItem key={value} value={value} label={f.label} />
+            ))}
+          </SegmentedControl>
+          {error ? <Banner status="error" title={error} /> : null}
+        </VStack>
+      )}
+      {lead.crm === 'failed' ? (
+        <Banner
+          status="error"
+          title={`The CRM did not take this lead (${lead.crmError ?? 'no reason given'}). Add it there by hand.`}
+        />
+      ) : null}
 
       <MetadataList>
         <MetadataListItem label="Asked for">{asked(lead)}</MetadataListItem>
@@ -210,13 +256,13 @@ export function EnquiriesView({
   const digits = /^[+\d\s]+$/.test(q) ? q.replace(/\D/g, '') : '';
   const rows = leads.filter(
     (l) =>
-      (follow === 'all' || l.followUp === follow) &&
+      (follow === 'all' || stage(l) === follow) &&
       (type === 'all' || l.type === type) &&
       (!q ||
         `${l.name ?? ''} ${l.projectName} ${l.reference}`.toLowerCase().includes(q) ||
         (!!digits && l.phone.includes(digits))),
   ) as Row[];
-  const count = (value: FollowUp) => leads.filter((l) => l.followUp === value).length;
+  const count = (value: LeadStage) => leads.filter((l) => stage(l) === value).length;
 
   if (!leads.length) {
     return (
@@ -240,7 +286,7 @@ export function EnquiriesView({
                 label={who(l)}
                 description={`${asked(l)} · ${l.projectName} · ${formatIndiaDateTime(l.createdAt)}`}
                 onClick={() => open(l.reference)}
-                endContent={<Status of={FOLLOW[l.followUp]} />}
+                endContent={<Status of={state(l)} />}
               />
             ))}
           </List>
@@ -302,8 +348,8 @@ export function EnquiriesView({
             },
             {
               key: 'followUp',
-              header: 'Follow-up',
-              renderCell: (l: Row) => <Status of={FOLLOW[l.followUp]} />,
+              header: 'Status',
+              renderCell: (l: Row) => <Status of={state(l)} />,
             },
             {
               key: 'crm',
@@ -329,7 +375,7 @@ export function EnquiriesView({
       <TabList value={follow} onChange={setFollow} hasDivider>
         {[
           ['all', 'All'] as const,
-          ...(Object.keys(FOLLOW) as FollowUp[]).map((v) => [v, FOLLOW[v].label] as const),
+          ...(Object.keys(STAGE) as LeadStage[]).map((v) => [v, STAGE[v]] as const),
         ].map(([value, label]) => (
           <Tab
             key={value}

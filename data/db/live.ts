@@ -226,7 +226,10 @@ const PARTS: [string, (copy: LiveCopy) => unknown[]][] = [
   ['Nearby', (c) => c.nearby],
   ['FAQs', (c) => c.faqs],
   ['Payment', (c) => [...c.paymentPlans, ...c.installments]],
+  ['Charges', (c) => c.project.charges ?? []],
   ['Sources', (c) => [c.project.sources ?? []]],
+  // Copies from before translations existed have none, which is the same as empty.
+  ['Translations', (c) => [c.project.translations ?? {}]],
 ];
 
 const isDocument = (m: row.MediaRow) => m.kind === 'brochure' || m.kind === 'price_sheet';

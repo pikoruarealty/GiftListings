@@ -68,6 +68,9 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
     createdAt: r.createdAt.toISOString(),
     followUp: r.followUp,
     crm: r.crmSyncStatus,
+    status: r.status,
+    advisor: r.crmAdvisor,
+    crmError: r.crmError,
     attribution: {
       utmSource: r.utmSource ?? undefined,
       utmMedium: r.utmMedium ?? undefined,

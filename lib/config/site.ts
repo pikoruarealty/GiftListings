@@ -38,13 +38,19 @@ export const ADVISOR = {
   ...{ phoneE164: CONTACT.phoneE164, whatsappE164: CONTACT.whatsappE164 },
 } as const;
 
-export function telHref(): string {
-  return `tel:${CONTACT.phoneE164}`;
+/** Who a project page's Call and WhatsApp reach: PIKORUA, or the CRM's advisor for it. */
+export interface Reach {
+  phoneE164: string;
+  whatsappE164: string;
+}
+
+export function telHref(phoneE164: string = CONTACT.phoneE164): string {
+  return `tel:${phoneE164}`;
 }
 
 /** wa.me link with a prefilled message. The number has no "+" or spaces there. */
-export function whatsappHref(message?: string): string {
-  const digits = CONTACT.whatsappE164.replace(/\D/g, '');
+export function whatsappHref(message?: string, number: string = CONTACT.whatsappE164): string {
+  const digits = number.replace(/\D/g, '');
   const base = `https://wa.me/${digits}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }

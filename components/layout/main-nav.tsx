@@ -9,6 +9,7 @@ const NAV = [
   { href: '/blocks', label: 'City map' },
   { href: '/developers', label: 'Developers' },
   { href: '/guide', label: 'GIFT City guide' },
+  { href: '/calculators', label: 'Calculators' },
 ] as const;
 
 /** Desktop links, with the current section marked. */

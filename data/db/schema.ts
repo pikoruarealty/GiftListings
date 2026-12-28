@@ -23,7 +23,13 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { OtpPurpose, ProjectSource, SpecificationGroup } from '../types';
+import type {
+  OtpPurpose,
+  ProjectCharge,
+  ProjectSource,
+  SpecificationGroup,
+  Translations,
+} from '../types';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -155,6 +161,8 @@ export const developers = pgTable('developer', {
   logoUrl: text(),
   about: text(),
   website: text(),
+  /** Hindi and Gujarati for the name and the description, keyed by the English. */
+  translations: jsonb().$type<Translations>().notNull().default({}),
 });
 
 export const promoterEntities = pgTable('promoter_entity', {
@@ -203,10 +211,17 @@ export const projects = pgTable('project', {
   seoTitle: text(),
   seoDescription: text(),
   reraExemption: reraExemption(),
+  /**
+   * Hindi and Gujarati for the project's own words, keyed by the English sentence: edit the
+   * English and the old translation no longer matches, so English shows.
+   */
+  translations: jsonb().$type<Translations>().notNull().default({}),
   publishStatus: publishStatus().notNull().default('draft'),
   lastVerifiedAt: time(),
   /** Where the details came from (lib/rules/sources). */
   sources: jsonb().$type<ProjectSource[]>().notNull().default([]),
+  /** The developer's charges over the basic rate, for the price sheet calculator. */
+  charges: jsonb().$type<ProjectCharge[]>().notNull().default([]),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
 });
@@ -521,6 +536,8 @@ export const customers = pgTable('customer', {
   email: text(),
   /** Set when the person opts out or asks to be deleted: no call, message or CRM feed after it. */
   doNotContactAt: time(),
+  /** The opt-out the CRM has been told of: a newer `doNotContactAt` is sent again. */
+  crmOptOutAt: time(),
   /** When name, number and leads were removed; the consent log stays as proof. */
   erasedAt: time(),
   createdAt: time().notNull().defaultNow(),
@@ -566,6 +583,11 @@ const leadColumns = () => ({
   crmLeadId: text(),
   crmSyncStatus: crmSyncStatus().notNull().default('pending'),
   crmSyncedAt: time(),
+  /** Why the CRM refused it, for the admin. Null while it is waiting or once it is in. */
+  crmError: text(),
+  /** When the CRM last said what the status is: an older report never overwrites a newer. */
+  crmStatusAt: time(),
+  crmAdvisor: jsonb().$type<{ name: string; phone: string | null }>(),
   followUp: followUp().notNull().default('new'),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
@@ -580,6 +602,8 @@ export const enquiries = pgTable('enquiry', {
   status: enquiryStatus().notNull().default('new'),
 });
 
+export type PendingVisitChange = { at: string; scheduledAt?: string; cancel?: boolean };
+
 export const siteVisits = pgTable('site_visit', {
   ...leadColumns(),
   /** "SV-1001". */
@@ -587,6 +611,8 @@ export const siteVisits = pgTable('site_visit', {
   scheduledAt: time().notNull(),
   status: siteVisitStatus().notNull().default('requested'),
   notes: text(),
+  /** The visitor's change still to be passed to the CRM. `at` tells one change from the next. */
+  crmChange: jsonb().$type<PendingVisitChange>(),
 });
 
 /** A one-time code waiting to be typed. Only a keyed hash of the code is kept. */
@@ -664,7 +690,17 @@ export const privacyRequests = pgTable('privacy_request', {
   response: text(),
   dueAt: time().notNull(),
   resolvedAt: time(),
+  /** An erasure passed to the CRM: its request id, when, and what its staff decided. */
+  crmRequestId: text(),
+  crmSentAt: time(),
+  crmOutcome: text().$type<'erased' | 'rejected'>(),
   createdAt: time().notNull().defaultNow(),
+});
+
+/** Reports from the CRM already applied: it may send one again. */
+export const crmEvents = pgTable('crm_event', {
+  id: uuid().primaryKey(),
+  receivedAt: time().notNull().defaultNow(),
 });
 
 /** Which admin saw, exported, changed or erased personal data. Kept at least a year. */
@@ -684,4 +720,11 @@ export const sourceRecords = pgTable('source_record', {
   source: text().notNull(),
   data: jsonb().notNull(),
   createdAt: time().notNull().defaultNow(),
+});
+
+/** Site-wide settings the admin edits, one row each: today only the calculators' rates. */
+export const siteSettings = pgTable('site_setting', {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  updatedAt: time().notNull().defaultNow(),
 });

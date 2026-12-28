@@ -187,6 +187,28 @@ export async function setFeaturedAction(mode: Mode, projectIds: string[]) {
   });
 }
 
+export async function saveChargeAction(
+  projectId: string,
+  chargeId: string | null,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    await parts.saveCharge(projectId, {
+      id: chargeId ?? crypto.randomUUID(),
+      label: need(form, 'label', 'Charge', 80),
+      basis: oneOf(form, 'basis', ['sqft', 'fixed', 'percent'] as const, 'way it is charged'),
+      amount: num(form, 'amount', 'Amount'),
+      tax: oneOf(form, 'tax', ['unit', 'service', 'none'] as const, 'GST treatment'),
+      inAgreement: form.get('inAgreement') === 'on',
+    });
+  });
+}
+
+export async function deleteChargeAction(projectId: string, chargeId: string) {
+  return act(() => parts.deleteCharge(projectId, chargeId));
+}
+
 export async function saveSourceAction(
   projectId: string,
   was: SourceKind | null,

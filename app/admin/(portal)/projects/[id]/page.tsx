@@ -2,7 +2,11 @@ import { notFound } from 'next/navigation';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { ActionForm, Area, DateField, Field, Pick, Tick } from '@/components/admin/form';
 import { Checklist } from '@/components/admin/checklist';
+import { ChargesTab } from '@/components/admin/charges-tab';
 import { FaqTab } from '@/components/admin/faq-tab';
+import { LanguagesTab } from '@/components/admin/languages-tab';
+import { projectLanguages } from '@/data/admin/translations';
+import { translationOn } from '@/lib/ai/translate';
 import { SourceTab } from '@/components/admin/source-tab';
 import { NearbyTab } from '@/components/admin/nearby-tab';
 import {
@@ -116,12 +120,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'rera', label: 'RERA' },
     { value: 'amenities', label: 'Amenities' },
     { value: 'payment', label: 'Payment', count: parts.plans.length },
+    { value: 'charges', label: 'Charges', count: p.charges.length },
     { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
     { value: 'files', label: 'Files', count: documents.length },
     ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
     { value: 'sources', label: 'Sources', count: p.sources.length },
+    { value: 'languages', label: 'Languages' },
   ];
   const tab = tabs.some((t) => t.value === query.tab) ? query.tab! : 'basics';
+  const languages = tab === 'languages' ? await projectLanguages(id) : null;
   // Marked: a tab with something still to add.
   const marked = tabs.map((t) => ({ ...t, missing: missing.has(t.value) }));
 
@@ -243,6 +250,10 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
           </>
         ) : null}
 
+        {languages ? (
+          <LanguagesTab projectId={p.id} canDraft={translationOn()} {...languages} />
+        ) : null}
+
         {tab === 'description' ? (
           <Block>
             <ActionForm action={saveTextAction.bind(null, p.id)} submit="Save description">
@@ -332,6 +343,8 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         {tab === 'towers' ? <TowerTab projectId={p.id} towers={parts.towers} /> : null}
 
         {tab === 'payment' ? <PlanTab projectId={p.id} plans={parts.plans} /> : null}
+
+        {tab === 'charges' ? <ChargesTab projectId={p.id} charges={p.charges} /> : null}
 
         {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
 
