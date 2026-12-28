@@ -39,7 +39,7 @@ export function ConsentBanner({
         lift(path),
       )}
     >
-      <div className="mx-auto flex w-full flex-col gap-md px-lg py-md lg:p-lg">
+      <div className="mx-auto flex w-full flex-col gap-sm px-5 py-md lg:p-lg">
         <p className="text-body-sm text-on-surface">
           {t(
             'This site keeps what you save on your device. May it also note which advert or website brought you here?',

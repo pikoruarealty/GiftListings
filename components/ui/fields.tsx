@@ -35,21 +35,23 @@ export function TextField({
   placeholder?: string;
 }) {
   return (
-    <TextInput
-      label={label}
-      value={value}
-      onChange={(v) => onChange(v)}
-      type={type}
-      description={description}
-      autoComplete={autoComplete}
-      isRequired={isRequired}
-      isOptional={isOptional}
-      htmlName={name}
-      placeholder={placeholder}
-      width="100%"
-      size="lg"
-      status={error ? { type: 'error', message: error } : undefined}
-    />
+    <div className="site-field">
+      <TextInput
+        label={label}
+        value={value}
+        onChange={(v) => onChange(v)}
+        type={type}
+        description={description}
+        autoComplete={autoComplete}
+        isRequired={isRequired}
+        isOptional={isOptional}
+        htmlName={name}
+        placeholder={placeholder}
+        width="100%"
+        size="lg"
+        status={error ? { type: 'error', message: error } : undefined}
+      />
+    </div>
   );
 }
 
@@ -97,14 +99,16 @@ export function TextAreaField({
   rows?: number;
 }) {
   return (
-    <TextArea
-      label={label}
-      description={description}
-      rows={rows}
-      value={value}
-      onChange={(v) => onChange(v)}
-      width="100%"
-      status={error ? { type: 'error', message: error } : undefined}
-    />
+    <div className="site-field">
+      <TextArea
+        label={label}
+        description={description}
+        rows={rows}
+        value={value}
+        onChange={(v) => onChange(v)}
+        width="100%"
+        status={error ? { type: 'error', message: error } : undefined}
+      />
+    </div>
   );
 }

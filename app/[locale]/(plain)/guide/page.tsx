@@ -29,9 +29,9 @@ export default async function GuidePage() {
   return (
     <>
       <BackHeader title={t('GIFT City guide')} backHref="/" />
-      <div className="mx-auto w-full max-w-[760px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 *:max-w-[720px] lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('GIFT City guide') }]} />
-        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-md">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-lg">
           {t('GIFT City guide')}
         </h1>
         <p className="text-body-lg mt-sm text-on-surface">

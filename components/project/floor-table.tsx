@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { FloorGroup, MediaItem } from '@/data/types';
 import { useT } from '@/i18n/t';
 
-const HEAD = 'py-sm pr-sm text-left align-bottom text-label-md font-normal text-on-surface-variant';
+const HEAD = 'py-sm pr-sm text-left align-bottom text-body-sm font-normal text-on-surface-variant';
 const CELL = 'py-sm pr-sm align-middle';
 
 /**
@@ -27,7 +27,7 @@ export function FloorTable({
   const hasPlans = groups.some(planOf);
 
   return (
-    <div className="flex flex-col gap-xs">
+    <div className="mt-lg flex flex-col gap-sm">
       <h3 id="floor-table" className="text-title-lg text-on-surface">
         {t('Floor by floor')}
       </h3>
@@ -81,7 +81,7 @@ export function FloorTable({
                         onClick={() => onOpenPlan(plan, `${t('Floors')} ${floors}`)}
                         aria-label={`${t('Floor plan')}, ${t('Floors')} ${floors}`}
                         title={t('Floor plan')}
-                        className="inline-flex size-[44px] items-center justify-center rounded-full text-primary hover:bg-primary-tint"
+                        className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:text-primary"
                       >
                         <LayoutPanelTop className="size-5" aria-hidden="true" />
                       </button>
@@ -93,7 +93,7 @@ export function FloorTable({
           })}
         </tbody>
       </table>
-      <p className="text-label-md text-on-surface-variant">
+      <p className="text-body-sm text-on-surface-variant">
         {t('Unit counts and carpet areas as registered with GujRERA.')}
       </p>
     </div>

@@ -12,7 +12,7 @@ export default function NotFound() {
       <DesktopHeader />
       <main
         id="main"
-        className="flex flex-1 flex-col items-center justify-center gap-md px-lg py-2xl text-center"
+        className="flex flex-1 flex-col items-center justify-center gap-md px-5 py-24 text-center"
       >
         <h1 className="text-headline-lg text-on-surface">{t('Page not found')}</h1>
         <p className="max-w-[24rem] text-body-md text-on-surface-variant">

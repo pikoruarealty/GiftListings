@@ -6,14 +6,14 @@ import { useT } from '@/i18n/t';
 export function TabHeader({ title }: { title: string }) {
   const t = useT();
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-outline-variant bg-surface-container-lowest px-lg lg:hidden">
-      <p aria-hidden="true" className="text-headline-md text-on-surface">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-outline-variant bg-surface-container-lowest pr-sm pl-5 lg:hidden">
+      <p aria-hidden="true" className="text-title-md text-on-surface">
         {title}
       </p>
       <Link
         href="/my-space"
         aria-label={t('My space')}
-        className="inline-flex size-[44px] items-center justify-center rounded-full bg-surface-container-low text-on-surface"
+        className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low"
       >
         <User className="size-5" aria-hidden="true" />
       </Link>

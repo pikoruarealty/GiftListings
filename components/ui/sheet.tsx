@@ -8,7 +8,7 @@ import { useIsDesktop } from '@/hooks/use-media-query';
 /**
  * One responsive sheet for every form-like overlay (lead sheet, site visit, filters):
  * a bottom sheet on phones, a centred dialog on desktop. Backed by Astryx for focus
- * trapping, Escape, scrim and drag-to-dismiss, and themed to our teal.
+ * trapping, Escape, scrim and drag-to-dismiss, and themed to our cobalt.
  *
  * Sheets live outside the tab bar: they never render it.
  * `purpose="form"` keeps a half-filled form from closing on a stray backdrop tap.
@@ -43,9 +43,7 @@ export function Sheet({
         padding={4}
       >
         <DialogHeader title={title} subtitle={subtitle} onOpenChange={onOpenChange} hasDivider />
-        <div className="max-h-[70dvh] overflow-y-auto pt-lg pr-md pb-[2px] pl-[2px]">
-          {children}
-        </div>
+        <div className="max-h-[70dvh] overflow-y-auto px-lg pt-lg pb-[2px]">{children}</div>
       </Dialog>
     );
   }

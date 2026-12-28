@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
-import { Building2, MapPin } from 'lucide-react';
 import { getDeveloperRepository, getProjectRepository } from '@/data';
 import {
-  ClosingSection,
   DeveloperSection,
   FaqSection,
   PaymentSection,
@@ -18,7 +16,7 @@ import {
   TowersSection,
 } from '@/components/project/info-sections';
 import { LeadProvider } from '@/components/project/lead-button';
-import { ActionBar, SideCard, SummaryCard } from '@/components/project/price-panel';
+import { ActionBar, PricePanel, SideCard } from '@/components/project/price-panel';
 import {
   ProjectHeader,
   ProjectZoneBadge,
@@ -62,7 +60,7 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
   const [developer, similar] = await Promise.all([
     getDeveloperRepository().getBySlug(project.developer.slug),
-    getProjectRepository().listRelated(project.id, 3),
+    getProjectRepository().listRelated(project.id, 4),
   ]);
 
   const t = await getT();
@@ -83,10 +81,10 @@ export default async function ProjectPage({ params }: Props) {
   const sections: (SectionLink | false)[] = [
     { id: 'overview', label: 'Overview' },
     project.highlights.length > 0 && { id: 'highlights', label: 'Highlights' },
-    { id: 'location', label: 'Location' },
-    project.towers.length > 0 && { id: 'towers', label: 'Towers' },
-    project.amenities.length > 0 && { id: 'amenities', label: 'Amenities' },
     project.configurations.length > 0 && { id: 'units', label: 'Units' },
+    { id: 'location', label: 'Location' },
+    project.amenities.length > 0 && { id: 'amenities', label: 'Amenities' },
+    project.towers.length > 0 && { id: 'towers', label: 'Towers' },
     hasDocuments && {
       id: 'payment',
       label: project.paymentPlans.length ? 'Payment' : 'Documents',
@@ -103,7 +101,7 @@ export default async function ProjectPage({ params }: Props) {
       <TrackRecent projectId={project.id} />
       <ProjectHeader projectId={project.id} name={project.name} />
 
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col lg:gap-lg lg:px-8 lg:py-lg">
+      <div className="mx-auto w-full max-w-[1280px] lg:px-8 lg:pt-6">
         <Breadcrumbs
           crumbs={[
             { name: t('Home'), path: '/' },
@@ -113,45 +111,41 @@ export default async function ProjectPage({ params }: Props) {
         />
 
         {/* Desktop: name above the photos. Phones: photos first, full width. */}
-        <div className="flex flex-col-reverse lg:flex-col lg:gap-lg">
-          <div className="flex items-start justify-between gap-md px-lg py-lg lg:p-0">
-            <div className="flex min-w-0 flex-col gap-xs">
-              <div className="flex flex-wrap items-center gap-xs">
-                <Badge tone="primary">{t(STAGE_LABEL[project.stage])}</Badge>
-                <ProjectZoneBadge regZone={project.regZone} projectType={project.projectType} />
-                <SourceMark project={project} />
-              </div>
+        <div className="flex flex-col-reverse lg:mt-lg lg:flex-col lg:gap-xl">
+          <div className="flex items-start justify-between gap-lg px-5 pt-xl pb-lg lg:items-center lg:p-0">
+            <div className="min-w-0">
               <h1 id="project-name" className="text-headline-lg text-on-surface">
                 {project.name}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-lg text-body-md text-on-surface-variant">
-                <p className="flex items-center gap-xs">
-                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                  {blockName}, {t('GIFT City')}, {t('Gandhinagar')}
-                </p>
+              <p className="mt-sm text-body-md text-on-surface-variant">
                 <Link
                   href={`/developers/${project.developer.slug}`}
-                  className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline"
+                  className="text-on-surface underline decoration-control underline-offset-4 hover:text-primary hover:decoration-primary"
                 >
-                  <Building2 className="size-4 shrink-0" aria-hidden="true" />
                   {project.developer.name}
                 </Link>
+                <span className="block lg:mt-xs">
+                  {blockName}, {t('GIFT City')}, {t('Gandhinagar')}
+                </span>
+              </p>
+              <div className="mt-md flex flex-wrap items-center gap-sm">
+                <Badge>{t(STAGE_LABEL[project.stage])}</Badge>
+                <ProjectZoneBadge regZone={project.regZone} projectType={project.projectType} />
+                <SourceMark project={project} />
               </div>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-sm lg:flex-row lg:items-center">
+            <div className="flex shrink-0 items-center gap-sm max-lg:flex-col">
               {project.certified ? (
                 <Link
                   href="/certified"
                   aria-label={t('What {name} means', { name: t(CERTIFIED_NAME) })}
                   className="rounded-full"
                 >
-                  <Stamp kind="certified" className="size-[72px] lg:size-[88px]" />
+                  <Stamp kind="certified" className="size-[64px]" />
                 </Link>
               ) : null}
-              {project.reraRegistrationNo ? (
-                <Stamp kind="rera" className="size-[72px] lg:size-[88px]" />
-              ) : null}
-              <div className="hidden lg:flex">
+              {project.reraRegistrationNo ? <Stamp kind="rera" className="size-[64px]" /> : null}
+              <div className="hidden lg:-mr-md lg:ml-sm lg:flex">
                 <ShareButton title={project.name} />
                 <SaveButton projectId={project.id} projectName={project.name} tone="plain" />
               </div>
@@ -160,36 +154,44 @@ export default async function ProjectPage({ params }: Props) {
           <ProjectHero photos={photos} slug={project.slug} mode={mode} />
         </div>
 
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-xl">
-          <div className="flex min-w-0 flex-col lg:gap-lg">
-            <SummaryCard project={project} />
+        <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+          <div className="min-w-0">
+            <div className="px-5 lg:px-0">
+              <PricePanel project={project} />
+            </div>
             <SectionNav sections={sections.filter((s): s is SectionLink => !!s)} />
-            <OverviewSection project={project} />
-            {project.highlights.length ? (
-              <HighlightsSection highlights={project.highlights} />
-            ) : null}
-            <LocationSection project={project} />
-            {project.towers.length ? <TowersSection project={project} /> : null}
-            {project.amenities.length ? <AmenitiesSection project={project} /> : null}
-            {project.configurations.length ? (
-              <UnitsSection
-                units={project.configurations}
-                floorGroups={project.floorGroups}
-                floorPlans={floorPlans}
-                totalUnits={project.totalUnits}
-                projectName={project.name}
-                sizesAsOf={asOf(project.sources, 'sizes')}
-                priceAsOf={project.priceAsOf}
-              />
-            ) : null}
-            {hasDocuments ? <PaymentSection project={project} /> : null}
-            {developer ? <DeveloperSection developer={developer} /> : null}
-            {project.faqs.length ? <FaqSection faqs={project.faqs} /> : null}
-            {similar.length ? <SimilarSection projects={similar} mode={mode} /> : null}
-            <ClosingSection project={project} />
+            <div className="px-5 lg:px-0">
+              <OverviewSection project={project} />
+              {project.highlights.length ? (
+                <HighlightsSection highlights={project.highlights} />
+              ) : null}
+              {project.configurations.length ? (
+                <UnitsSection
+                  units={project.configurations}
+                  floorGroups={project.floorGroups}
+                  floorPlans={floorPlans}
+                  totalUnits={project.totalUnits}
+                  projectName={project.name}
+                  sizesAsOf={asOf(project.sources, 'sizes')}
+                  priceAsOf={project.priceAsOf}
+                />
+              ) : null}
+              <LocationSection project={project} />
+              {project.amenities.length ? <AmenitiesSection project={project} /> : null}
+              {project.towers.length ? <TowersSection project={project} /> : null}
+              {hasDocuments ? <PaymentSection project={project} /> : null}
+              {developer ? <DeveloperSection developer={developer} /> : null}
+              {project.faqs.length ? <FaqSection faqs={project.faqs} /> : null}
+            </div>
           </div>
           <SideCard project={project} message={message} />
         </div>
+
+        {similar.length ? (
+          <div className="border-t border-outline-variant px-5 lg:px-0">
+            <SimilarSection projects={similar} mode={mode} />
+          </div>
+        ) : null}
       </div>
 
       <ActionBar message={message} />

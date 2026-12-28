@@ -44,7 +44,8 @@ export function SaveButton({
       className={cn(
         'inline-flex size-[44px] items-center justify-center rounded-full',
         tone === 'overlay'
-          ? 'bg-surface-container-lowest/90 text-on-surface hover:bg-surface-container-lowest'
+          ? // A 36px disc inside the 44px target.
+            'relative isolate text-on-surface before:absolute before:inset-xs before:-z-10 before:rounded-full before:bg-surface-container-lowest before:content-[""] hover:text-primary'
           : 'text-on-surface hover:bg-surface-container-low',
         className,
       )}

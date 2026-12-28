@@ -37,7 +37,7 @@ export function GalleryView({ groups }: { groups: GalleryGroup[] }) {
           title={t(group.label)}
           aside={group.items.length}
           // The five-item bar stays on one row from lg up, unlike the project page's.
-          className="lg:scroll-mt-[82px]"
+          className="px-5 lg:scroll-mt-[82px] lg:px-0"
         >
           <ul className="grid grid-cols-2 gap-sm lg:grid-cols-3 lg:gap-md">
             {group.items.map((item, i) => (

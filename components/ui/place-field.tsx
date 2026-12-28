@@ -59,41 +59,43 @@ export function PlaceField({
   }, [places, search]);
 
   return (
-    <Typeahead<Item>
-      label={label}
-      placeholder={t('Type a place, or pick one')}
-      description={t('What you type is sent to OpenStreetMap services to find the place.')}
-      searchSource={source}
-      value={value ? toItem({ ...value, id: 'chosen' }) : null}
-      onChange={(item) => {
-        const picked = item?.auxiliaryData;
-        onChange(picked ? { name: picked.name, lat: picked.lat, lng: picked.lng } : null);
-      }}
-      renderItem={(item) => (
-        <span className="flex min-w-0 flex-col">
-          <span className="text-body-md text-on-surface">{item.label}</span>
-          {item.auxiliaryData?.detail ? (
-            <span className="text-label-md text-on-surface-variant">
-              {item.auxiliaryData.detail}
-            </span>
-          ) : null}
-        </span>
-      )}
-      hasEntriesOnFocus
-      maxMenuItems={12}
-      debounceMs={500}
-      emptySearchText={t('No place found')}
-      startIcon="search"
-      size="lg"
-      width="100%"
-      status={
-        failed
-          ? {
-              type: 'warning',
-              message: t('Search is not answering. Pick one of the listed places.'),
-            }
-          : undefined
-      }
-    />
+    <div className="site-field">
+      <Typeahead<Item>
+        label={label}
+        placeholder={t('Type a place, or pick one')}
+        description={t('What you type is sent to OpenStreetMap services to find the place.')}
+        searchSource={source}
+        value={value ? toItem({ ...value, id: 'chosen' }) : null}
+        onChange={(item) => {
+          const picked = item?.auxiliaryData;
+          onChange(picked ? { name: picked.name, lat: picked.lat, lng: picked.lng } : null);
+        }}
+        renderItem={(item) => (
+          <span className="flex min-w-0 flex-col">
+            <span className="text-body-md text-on-surface">{item.label}</span>
+            {item.auxiliaryData?.detail ? (
+              <span className="text-label-md text-on-surface-variant">
+                {item.auxiliaryData.detail}
+              </span>
+            ) : null}
+          </span>
+        )}
+        hasEntriesOnFocus
+        maxMenuItems={12}
+        debounceMs={500}
+        emptySearchText={t('No place found')}
+        startIcon="search"
+        size="lg"
+        width="100%"
+        status={
+          failed
+            ? {
+                type: 'warning',
+                message: t('Search is not answering. Pick one of the listed places.'),
+              }
+            : undefined
+        }
+      />
+    </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { FALLBACK_IMAGE } from '@/components/ui/project-image';
 import { cn } from '@/lib/utils';
 import type { MediaItem } from '@/data/types';
 
@@ -40,9 +39,10 @@ function Layer({
   fades: boolean;
 }) {
   const [ready, setReady] = useState(!fades);
+  if (!media.url) return null;
   return (
     <Image
-      src={media.url ?? FALLBACK_IMAGE}
+      src={media.url}
       alt={media.altText}
       fill
       sizes={sizes}

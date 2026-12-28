@@ -2,7 +2,7 @@
 
 /**
  * A mobile number with its country code. Picking a country also shows prices in that country's
- * currency (user, 2026-12-25), which the dropdown beneath can change again.
+ * currency (user, 2026-12-25); the dropdown to change that back appears once it has happened.
  */
 import { useState } from 'react';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -62,14 +62,18 @@ export function PhoneField({
   const t = useT();
   const { setCurrency } = useCurrency();
   const { value, setValue } = phone;
+  const [switched, setSwitched] = useState(false);
   const problem = phone.error(tried);
   const error = problem && t(problem);
   const choose = (next: PhoneValue) => {
-    if (next.iso !== value.iso) setCurrency(currencyForCountry(next.iso));
+    if (next.iso !== value.iso) {
+      setCurrency(currencyForCountry(next.iso));
+      setSwitched(true);
+    }
     setValue(next);
   };
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="site-field flex flex-col gap-sm">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-sm">
         <Selector
           label={t('Country code')}
@@ -98,7 +102,7 @@ export function PhoneField({
           status={error ? { type: 'error', message: error } : undefined}
         />
       </div>
-      <CurrencySelect label="Show prices in" showLabel className="self-start" />
+      {switched ? <CurrencySelect label="Show prices in" showLabel className="self-start" /> : null}
     </div>
   );
 }

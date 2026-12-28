@@ -39,7 +39,7 @@ export function RecentlyViewed() {
           {t('These could not load. Reload to retry.')}
         </p>
       ) : projects.length ? (
-        <ul className="grid gap-sm lg:grid-cols-2">
+        <ul className="grid border-t border-outline-variant lg:grid-cols-2 lg:gap-x-12">
           {projects.map((p) => (
             <li key={p.id} className="min-w-0">
               <ProjectRow project={p} mode={projectPageMode(p.projectType)} />

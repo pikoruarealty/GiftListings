@@ -7,20 +7,20 @@ import {
   getDeveloperRepository,
   getProjectRepository,
 } from '@/data';
-import { ModeChips } from '@/components/blocks/mode-chips';
 import { AlertPrompt } from '@/components/alerts/alert-prompt';
 import { BackHeader } from '@/components/layout/back-header';
 import { ActiveFilters } from '@/components/listings/active-filters';
-import { CurrencySelect } from '@/components/ui/currency-select';
+import { ModeTabs } from '@/components/ui/mode-tabs';
+import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { RateNote } from '@/components/ui/money';
 import { FiltersButton } from '@/components/listings/filters-button';
-import { ListingCard } from '@/components/listings/listing-card';
+import { QuickFilters } from '@/components/listings/quick-filters';
 import { ListingSearch } from '@/components/listings/listing-search';
 import { SortSelect } from '@/components/listings/sort-select';
 import { FinderButton } from '@/components/match/finder-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
-import { LinkButton } from '@/components/ui/button';
+import { buttonVariants, LinkButton } from '@/components/ui/button';
 import { activeFilters } from '@/lib/active-filters';
 import { alertChannels } from '@/lib/alerts/config';
 import { commuteText } from '@/lib/commute-labels';
@@ -33,6 +33,7 @@ import {
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
 import type { Mode } from '@/data';
+import { cn } from '@/lib/utils';
 import { getT } from '@/i18n/server';
 import { localPlace } from '@/i18n/words';
 
@@ -96,7 +97,7 @@ export default async function ListingsPage({ searchParams }: Props) {
       : localPlace(picked[0]?.name ?? null, t),
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
   const sortHrefs = Object.fromEntries(
     ['relevance', 'newest', 'price_asc', 'price_desc', 'possession'].map((s) => [
       s,
@@ -115,26 +116,56 @@ export default async function ListingsPage({ searchParams }: Props) {
       sort: p.sort,
     });
 
+  const filters = activeFilters(p, options).filter((f) => f.key !== 'q').length;
+
   return (
     <>
       <BackHeader title={title} backHref="/" />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('Listings') }]} />
-        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-md">
-          {t(
-            p.mode === 'commercial'
-              ? 'Commercial projects in GIFT City'
-              : 'Residential projects in GIFT City',
-          )}
-        </h1>
 
-        <div className="lg:mt-md">
+        <div className="flex flex-col gap-lg lg:mt-lg lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <div>
+            <h1 className="text-headline-lg text-on-surface">
+              {t(
+                p.mode === 'commercial'
+                  ? 'Commercial projects in GIFT City'
+                  : 'Residential projects in GIFT City',
+              )}
+            </h1>
+            <div className="mt-xs flex items-center justify-between gap-md">
+              <p className="text-body-md text-on-surface-variant" aria-live="polite">
+                {t(total === 1 ? '{count} project' : '{count} projects', { count: total })}
+              </p>
+              <div className="lg:hidden">
+                <SortSelect value={p.sort} hrefs={sortHrefs} />
+              </div>
+            </div>
+          </div>
           {/* A new key per search refills the box. */}
-          <ListingSearch key={p.asked ?? p.q ?? ''} initial={p.asked ?? p.q ?? ''} mode={p.mode} />
+          <div className="lg:w-[30rem]">
+            <ListingSearch
+              key={p.asked ?? p.q ?? ''}
+              initial={p.asked ?? p.q ?? ''}
+              mode={p.mode}
+            />
+          </div>
         </div>
 
-        <div className="mt-sm">
-          <ModeChips mode={p.mode} hrefFor={modeHref} />
+        <ModeTabs mode={p.mode} hrefFor={modeHref} className="mt-md lg:mt-xl" />
+
+        <div className="flex items-center gap-sm py-lg lg:sticky lg:top-[68px] lg:z-20 lg:bg-surface">
+          <FiltersButton
+            params={p}
+            options={options}
+            destinations={destinations}
+            total={total}
+            count={filters}
+          />
+          <QuickFilters params={p} options={options} />
+          <div className="ml-auto max-lg:hidden">
+            <SortSelect value={p.sort} hrefs={sortHrefs} />
+          </div>
         </div>
 
         {unused ? (
@@ -142,20 +173,8 @@ export default async function ListingsPage({ searchParams }: Props) {
             {t('Not used: {words}.', { words: unused })}
           </p>
         ) : null}
-
-        {/* One toolbar: how many, then the two ways to change the list. */}
-        <div className="mt-sm flex flex-wrap items-center justify-between gap-sm border-b border-outline-variant pb-sm">
-          <p className="text-title-sm text-on-surface" aria-live="polite">
-            {t(total === 1 ? '{count} project' : '{count} projects', { count: total })}
-          </p>
-          <div className="flex flex-wrap items-center gap-sm">
-            <CurrencySelect />
-            <FiltersButton params={p} options={options} destinations={destinations} total={total} />
-            <SortSelect value={p.sort} hrefs={sortHrefs} />
-          </div>
-        </div>
         <RateNote className="mt-sm" />
-        <div className="mt-sm empty:hidden">
+        <div className="mt-md empty:hidden">
           <ActiveFilters params={p} names={options} />
         </div>
         {/* Offered once something was asked for, or when there is nothing yet. */}
@@ -202,7 +221,7 @@ export default async function ListingsPage({ searchParams }: Props) {
             ) : (
               <div className="mt-lg flex flex-wrap items-center justify-between gap-sm">
                 <div>
-                  <h2 className="text-title-lg text-on-surface">{t('No exact match')}</h2>
+                  <h2 className="text-headline-md text-on-surface">{t('No exact match')}</h2>
                   <p className="text-body-md text-on-surface-variant">
                     {t('These come closest. Each says what differs.')}
                   </p>
@@ -210,9 +229,9 @@ export default async function ListingsPage({ searchParams }: Props) {
                 <FinderButton />
               </div>
             )}
-            <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className={cn(CARD_GRID, 'mt-md')}>
               {(items.length ? items : closest).map((project, i) => (
-                <ListingCard
+                <ProjectCard
                   key={project.id}
                   project={project}
                   mode={p.mode}
@@ -230,11 +249,11 @@ export default async function ListingsPage({ searchParams }: Props) {
         )}
 
         {pages > 1 ? (
-          <nav aria-label={t('Pagination')} className="mt-lg flex items-center justify-between">
+          <nav aria-label={t('Pagination')} className="mt-14 grid grid-cols-3 items-center">
             {page > 1 ? (
               <Link
                 href={listingsHref(p, { page: String(page - 1) })}
-                className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary"
+                className={cn(buttonVariants({ variant: 'secondary' }), 'justify-self-start')}
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
                 {t('Previous')}
@@ -242,13 +261,13 @@ export default async function ListingsPage({ searchParams }: Props) {
             ) : (
               <span />
             )}
-            <span className="text-label-md text-on-surface-variant">
+            <span className="text-center text-body-sm text-on-surface-variant">
               {t('Page {page} of {pages}', { page, pages })}
             </span>
             {page < pages ? (
               <Link
                 href={listingsHref(p, { page: String(page + 1) })}
-                className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary"
+                className={cn(buttonVariants({ variant: 'secondary' }), 'justify-self-end')}
               >
                 {t('Next')}
                 <ChevronRight className="size-4" aria-hidden="true" />

@@ -5,13 +5,14 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * A field-like button that opens a panel of choices. The panel expands in place on phones
- * and floats under the button from `lg`. Closes on Escape and on a press outside.
+ * A field-like button that opens a panel of choices. On phones the panel is as wide as the row
+ * the button sits in (its nearest positioned parent); from `lg` it hangs from the button. Closes on Escape and on a press outside.
  */
 export function Dropdown({
   label,
   summary,
   icon,
+  bare = false,
   disabled = false,
   className,
   panelClassName,
@@ -22,6 +23,8 @@ export function Dropdown({
   /** What the closed button shows. */
   summary: string;
   icon?: React.ReactNode;
+  /** Inside a bar that has the frame: no edge of its own. */
+  bare?: boolean;
   disabled?: boolean;
   className?: string;
   panelClassName?: string;
@@ -58,8 +61,7 @@ export function Dropdown({
 
   useEffect(() => {
     if (!open) return;
-    // On click, not on press: on phones the panel is in the page, and closing it as the
-    // finger lands would move the button being tapped out from under it.
+    // On click, not on press, so the press that closes it still reaches what was pressed.
     const onOutside = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -81,7 +83,7 @@ export function Dropdown({
       ref={rootRef}
       onPointerEnter={(e) => hover(e, true)}
       onPointerLeave={(e) => hover(e, false)}
-      className={cn('relative min-w-0', className)}
+      className={cn('min-w-0 lg:relative', className)}
     >
       <button
         ref={setButton}
@@ -94,7 +96,12 @@ export function Dropdown({
           const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
           setOpen((v) => (mouse ? true : !v));
         }}
-        className="flex min-h-[48px] w-full items-center gap-sm rounded-lg border border-outline-variant px-md text-left text-body-md text-on-surface disabled:text-on-surface-variant lg:h-full lg:rounded-none lg:border-0"
+        className={cn(
+          'flex w-full items-center gap-sm text-left text-body-md text-on-surface disabled:text-on-surface-variant',
+          bare
+            ? 'min-h-[56px] rounded-md px-lg hover:bg-surface-container-low focus-visible:outline-offset-[-2px] aria-expanded:bg-surface-container-low'
+            : 'min-h-[52px] rounded-md border border-field bg-surface-container-lowest px-md hover:border-on-surface aria-expanded:border-primary',
+        )}
       >
         {icon}
         <span className="sr-only">{label}: </span>
@@ -110,7 +117,7 @@ export function Dropdown({
         aria-label={label}
         hidden={!open}
         className={cn(
-          'mt-xs rounded-lg border border-outline-variant bg-surface-container-lowest p-md lg:absolute lg:top-full lg:left-0 lg:z-40 lg:mt-sm lg:w-[20rem] lg:shadow-lg',
+          'absolute inset-x-0 top-full z-40 mt-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-lg shadow-raised lg:right-auto lg:w-[22rem]',
           panelClassName,
         )}
       >

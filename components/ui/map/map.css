@@ -105,7 +105,7 @@
 }
 
 .map-pin-drop path {
-  fill: var(--color-danger);
+  fill: var(--color-primary);
   stroke: var(--color-surface-container-lowest);
   stroke-width: 1.5;
 }

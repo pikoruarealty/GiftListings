@@ -25,7 +25,6 @@ import {
 } from '@/lib/listings-params';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL, ZONE_FULL_NAME } from '@/lib/rules';
 import { AREA_STEPS_SQFT, budgetSteps, budgetSummary, orderedRange } from '@/lib/search-options';
-import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
 import { localPlace, localWords } from '@/i18n/words';
 
@@ -63,7 +62,7 @@ const num = (v: string) => Number(v) || undefined;
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-sm">
-      <legend className="mb-sm text-title-sm text-on-surface">{title}</legend>
+      <legend className="mb-md text-title-lg text-on-surface">{title}</legend>
       {children}
     </fieldset>
   );
@@ -80,7 +79,7 @@ function Choice({
   children: React.ReactNode;
 }) {
   return (
-    // Long names wrap rather than run out of the narrow pane on small phones.
+    // Long names wrap rather than run off small phones.
     <Chip selected={selected} onClick={onClick} className="py-xs text-left whitespace-normal">
       {selected ? <Check className="size-4" aria-hidden="true" /> : null}
       {children}
@@ -91,8 +90,7 @@ function Choice({
 const CHOICES = 'flex flex-wrap gap-sm';
 
 /**
- * Every listing filter, grouped: section names on one side, that section's choices on the
- * other. Choices are drafted here and applied to the URL together. Only values that some
+ * Every listing filter in one scrolling column, split by rules. Choices are drafted here and applied to the URL together. Only values that some
  * project has are offered, and the button says how many projects the draft would show.
  */
 export default function FilterPanel({
@@ -112,7 +110,6 @@ export default function FilterPanel({
   const router = useRouter();
   const [unit] = useAreaUnit();
   const [d, setDraft] = useState(params);
-  const [active, setActive] = useState('listing');
   const [count, setCount] = useState(total);
   const set = (patch: Partial<ListingsParams>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -181,7 +178,6 @@ export default function FilterPanel({
     {
       id: 'listing',
       label: d.mode === 'commercial' ? 'Buy / Lease' : 'Buy / Rent',
-      picked: [d.offer, ...d.stages, d.possessionYear].filter(Boolean).length,
       body: (
         <>
           {options.offerModes.length > 1 ? (
@@ -241,7 +237,6 @@ export default function FilterPanel({
     {
       id: 'type',
       label: d.mode === 'commercial' ? 'Space type' : 'Home type',
-      picked: d.bedrooms.length + d.kinds.length,
       body: (
         <>
           {d.mode === 'residential' && options.bedrooms.length ? (
@@ -278,7 +273,6 @@ export default function FilterPanel({
     {
       id: 'budget',
       label: 'Budget',
-      picked: d.minPriceInr || d.maxPriceInr ? 1 : 0,
       hidden: renting ? !options.hasMonthlyPrices : !options.hasSalePrices,
       body: (
         <>
@@ -314,7 +308,6 @@ export default function FilterPanel({
     {
       id: 'area',
       label: 'Carpet area',
-      picked: d.minAreaSqft || d.maxAreaSqft ? 1 : 0,
       body: (
         <Group title={t('Carpet area')}>
           {rangeFields(d.minAreaSqft, d.maxAreaSqft, areaOptions, (min, max) =>
@@ -326,7 +319,6 @@ export default function FilterPanel({
     {
       id: 'location',
       label: 'Location',
-      picked: d.blockSlugs.length + (d.maxMetroKm ? 1 : 0) + (d.zone ? 1 : 0),
       body: (
         <>
           <Group title={t('Block')}>
@@ -376,7 +368,6 @@ export default function FilterPanel({
     {
       id: 'amenities',
       label: 'Amenities',
-      picked: d.amenityIds.length,
       hidden: !options.amenities.length,
       body: (
         <Group title={t('Must have')}>
@@ -394,7 +385,6 @@ export default function FilterPanel({
     {
       id: 'developer',
       label: 'Developer',
-      picked: d.developerSlug ? 1 : 0,
       body: (
         <Group title={t('Built by')}>
           <SelectField
@@ -410,7 +400,6 @@ export default function FilterPanel({
     {
       id: 'commute',
       label: 'Commute time',
-      picked: commute ? 1 : 0,
       body: (
         <Group title={t('Commute time')}>
           <PlaceField
@@ -461,7 +450,6 @@ export default function FilterPanel({
     {
       id: 'more',
       label: 'More',
-      picked: (d.reraOnly ? 1 : 0) + (d.withPhotos ? 1 : 0),
       body: (
         <Group title={t('Show only')}>
           <CheckboxField
@@ -478,8 +466,6 @@ export default function FilterPanel({
       ),
     },
   ].filter((s) => !s.hidden);
-
-  const current = sections.find((s) => s.id === active) ?? sections[0];
 
   const apply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -500,74 +486,28 @@ export default function FilterPanel({
     );
   };
 
-  /** Up and down arrows move between sections, as a tab list should. */
-  const onKeys = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const at = sections.findIndex((s) => s.id === current.id);
-    const next =
-      sections[(at + (e.key === 'ArrowDown' ? 1 : -1) + sections.length) % sections.length];
-    setActive(next.id);
-    document.getElementById(`filter-tab-${next.id}`)?.focus();
-  };
-
   return (
-    <Sheet isOpen onOpenChange={(v) => !v && onClose()} title={t('Filters')} width={760}>
-      <form onSubmit={apply} className="flex h-[72dvh] flex-col lg:h-[58dvh]">
-        <div className="flex min-h-0 flex-1 overflow-hidden rounded-md border border-outline-variant">
-          <div
-            role="tablist"
-            aria-label={t('Filter sections')}
-            aria-orientation="vertical"
-            onKeyDown={onKeys}
-            className="flex w-[108px] shrink-0 flex-col overflow-y-auto bg-surface-container-low min-[360px]:w-[124px] sm:w-[200px]"
-          >
-            {sections.map((s) => {
-              const on = s.id === current.id;
-              return (
-                <button
-                  key={s.id}
-                  id={`filter-tab-${s.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls="filter-panel"
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => setActive(s.id)}
-                  className={cn(
-                    'flex min-h-[48px] shrink-0 items-center justify-between gap-xs border-l-4 px-sm py-sm text-left text-label-lg focus-visible:outline-offset-[-2px]',
-                    on
-                      ? 'border-primary bg-surface-container-lowest text-primary'
-                      : 'border-transparent text-on-surface-variant hover:text-on-surface',
-                  )}
-                >
-                  {t(s.label)}
-                  {s.picked ? (
-                    <span className="inline-flex size-[20px] shrink-0 items-center justify-center rounded-full bg-primary text-label-md text-on-primary">
-                      {s.picked}
-                      <span className="sr-only"> {t('selected')}</span>
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-          <div
-            id="filter-panel"
-            role="tabpanel"
-            aria-labelledby={`filter-tab-${current.id}`}
-            className="flex min-w-0 flex-1 flex-col gap-xl overflow-y-auto p-md sm:p-lg"
-          >
-            {current.body}
-          </div>
+    <Sheet isOpen onOpenChange={(v) => !v && onClose()} title={t('Filters')} width={680}>
+      <form onSubmit={apply} className="flex flex-col">
+        <div className="divide-y divide-outline-variant">
+          {sections.map((s) => (
+            <section
+              key={s.id}
+              aria-label={t(s.label)}
+              className="flex flex-col gap-xl py-xl first:pt-0"
+            >
+              {s.body}
+            </section>
+          ))}
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-sm pt-md">
+        {/* Always in reach while the choices scroll. */}
+        <div className="sticky bottom-0 z-10 flex items-center justify-between gap-sm border-t border-outline-variant bg-surface py-md">
           <Button variant="tertiary" onClick={() => setDraft(clearedParams(d))} className="px-sm">
             <RotateCcw className="size-4" aria-hidden="true" />
             {t('Clear all')}
           </Button>
-          <Button type="submit" aria-live="polite">
+          <Button type="submit" size="lg" aria-live="polite">
             <Check className="size-4" aria-hidden="true" />
             {t(count === 1 ? 'Show {count} project' : 'Show {count} projects', { count })}
           </Button>

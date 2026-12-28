@@ -87,7 +87,7 @@ export function VisitButton({
     <LeadButton
       variant="secondary"
       className={cn(
-        'flex-col gap-0 border-2 bg-primary-container py-0 text-on-primary-container hover:bg-primary-tint',
+        'flex-col gap-0 py-0',
         // Exactly as tall as the Call button beside it.
         compact ? 'min-h-[52px] px-xs' : 'min-h-[52px] w-full',
         className,
@@ -98,7 +98,7 @@ export function VisitButton({
         <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
         {t(compact ? 'Book visit' : 'Book a site visit')}
       </span>
-      <span className="text-[11px] leading-[14px] font-normal first-letter:uppercase">
+      <span className="text-[12px] leading-[15px] font-normal text-on-surface-variant first-letter:uppercase">
         {compact
           ? (earliest ?? t('Pick a time'))
           : earliest

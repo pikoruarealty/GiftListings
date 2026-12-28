@@ -81,7 +81,7 @@ export function ConsentFields({ consent, tried }: { consent: Consent; tried: boo
         value={consent.language}
         onChange={(v) => isLanguage(v) && consent.setLanguage(v)}
         options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
-        className="max-w-[12rem]"
+        className="flex-row items-center justify-between border-t border-outline-variant pt-md [&_select]:w-auto"
       />
       <div lang={consent.language} className="flex flex-col gap-sm">
         <CheckboxField

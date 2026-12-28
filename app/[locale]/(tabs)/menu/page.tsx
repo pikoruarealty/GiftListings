@@ -33,7 +33,7 @@ const ICON = 'size-5';
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-sm">
-      <h2 className="px-lg text-title-sm text-on-surface-variant lg:px-0">{title}</h2>
+      <h2 className="px-5 text-title-md text-on-surface lg:px-0">{title}</h2>
       <LinkRows>{children}</LinkRows>
     </section>
   );
@@ -45,7 +45,7 @@ export default async function MenuPage() {
   return (
     <>
       <TabHeader title={t('Menu')} />
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-xl py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-10 pt-lg pb-16 lg:px-8 lg:pt-10 lg:pb-24">
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{t('Menu')}</h1>
         <Group title={t('Explore')}>
           <LinkRow
@@ -61,7 +61,7 @@ export default async function MenuPage() {
           <LinkRow
             href="/blocks"
             icon={<LayoutGrid className={ICON} aria-hidden="true" />}
-            title={t('Block map')}
+            title={t('City map')}
           />
           <LinkRow
             href="/developers"
@@ -96,7 +96,7 @@ export default async function MenuPage() {
             detail={t('Recently viewed, enquiries and area unit')}
           />
         </Group>
-        <section className="flex flex-col gap-sm px-lg lg:px-0">
+        <section className="flex flex-col gap-md px-5 lg:px-0">
           <LanguageSelect showLabel />
           <CurrencySelect label="Show prices in" showLabel />
           <RateNote />
@@ -123,7 +123,7 @@ export default async function MenuPage() {
             detail={t('See, correct, delete or withdraw, and complaints')}
           />
           <li>
-            <CookieSettingsButton className="min-h-[60px] w-full px-lg text-title-sm text-on-surface hover:bg-surface-container-low" />
+            <CookieSettingsButton className="min-h-[60px] w-full gap-lg px-0 text-title-lg text-on-surface hover:text-primary [&_svg]:mx-[2px] [&_svg]:size-5 [&_svg]:text-on-surface-variant" />
           </li>
         </Group>
         <Group title={t('Legal')}>

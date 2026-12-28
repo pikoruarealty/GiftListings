@@ -31,7 +31,7 @@
   <rect x="158" y="660" width="58" height="44" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="226" y="660" width="58" height="44" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="294" y="660" width="58" height="44" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="440" y="236" width="200" height="500" fill="#0E5E6F"/>
+  <rect x="440" y="236" width="200" height="500" fill="#2B45D4"/>
   <rect x="458" y="256" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="512" y="256" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="566" y="256" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
@@ -62,7 +62,7 @@
   <rect x="458" y="670" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="512" y="670" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="566" y="670" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#1C2766" fill-opacity="0.82"/>
   <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
   <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Residential tower, riverfront</text>
 </svg>

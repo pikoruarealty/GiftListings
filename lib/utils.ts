@@ -7,6 +7,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
  * like `text-primary` is also present. Keep this list in step with the tokens.
  */
 export const TYPE_SCALE = [
+  'display',
   'headline-lg',
   'headline-md',
   'title-md',

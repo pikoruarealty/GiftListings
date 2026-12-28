@@ -1,7 +1,7 @@
 // globals.css MUST be the first stylesheet: it declares the cascade-layer order that lets
 // Tailwind utilities and Astryx components coexist (see the note at the top of that file).
 import './globals.css';
-import '@fontsource-variable/open-sans';
+import '@fontsource-variable/figtree';
 import '@fontsource-variable/noto-sans-devanagari';
 import '@fontsource-variable/noto-sans-gujarati';
 import type { Metadata, Viewport } from 'next';
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0E5E6F',
+  themeColor: '#1c2766',
 };
 
 /*

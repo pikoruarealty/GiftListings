@@ -16,19 +16,19 @@ export function MatchLines({ points }: { points: MatchPoint[] }) {
   if (!fits.length && !differs.length) return null;
 
   return (
-    <div className="flex flex-col gap-xs text-label-md">
+    <div className="flex flex-col gap-[2px] pt-xs text-body-sm">
       {fits.length ? (
-        <p className="flex items-start gap-xs text-primary">
-          <Check className="mt-[2px] size-3.5 shrink-0" aria-hidden="true" />
+        <p className="flex items-start gap-xs text-on-surface">
+          <Check className="mt-[3px] size-4 shrink-0" aria-hidden="true" />
           <span className="sr-only">{t('Matches your search:')}</span>
-          {fits.join(' · ')}
+          {fits.join(', ')}
         </p>
       ) : null}
       {differs.length ? (
         <p className="flex items-start gap-xs text-on-surface-variant">
-          <Info className="mt-[2px] size-3.5 shrink-0" aria-hidden="true" />
+          <Info className="mt-[3px] size-4 shrink-0" aria-hidden="true" />
           <span className="sr-only">{t('To check:')}</span>
-          {differs.join(' · ')}
+          {differs.join(', ')}
         </p>
       ) : null}
     </div>

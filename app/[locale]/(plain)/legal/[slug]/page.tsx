@@ -62,9 +62,9 @@ export default async function LegalPage({ params }: Props) {
   return (
     <>
       <BackHeader title={t(page.title)} backHref="/menu" />
-      <div className="mx-auto w-full max-w-[760px] px-lg py-xl lg:px-8">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 *:max-w-[720px] lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t(page.title) }]} />
-        <h1 className="mt-md text-headline-lg text-on-surface">{t(page.title)}</h1>
+        <h1 className="text-headline-lg text-on-surface lg:mt-lg">{t(page.title)}</h1>
         <p className="mt-xs text-label-md text-on-surface-variant">
           {t(DRAFT_NOTICE)}{' '}
           {t('Last changed {date}.', { date: localWords(formatDate(LEGAL_UPDATED), t) ?? '' })}

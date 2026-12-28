@@ -2,14 +2,12 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 /**
- * Filter chip. Visually 40px, with the hit area extended to 44px so rows of chips
- * stay compact but remain easy to tap.
+ * Filter chip. As tall as a button, so the two line up when they share a row.
  */
 const base =
-  'relative inline-flex min-h-[40px] shrink-0 items-center gap-xs whitespace-nowrap rounded-full border px-md text-label-lg font-medium after:absolute after:-inset-y-[2px] after:inset-x-0 after:content-[""]';
-const on = 'border-primary bg-primary-container text-on-primary-container';
-const off =
-  'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary';
+  'relative inline-flex min-h-[44px] shrink-0 items-center gap-xs whitespace-nowrap rounded-full border px-lg text-label-lg font-medium';
+const on = 'border-on-surface bg-on-surface text-surface';
+const off = 'border-control bg-surface-container-lowest text-on-surface hover:border-on-surface';
 
 export interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   selected?: boolean;

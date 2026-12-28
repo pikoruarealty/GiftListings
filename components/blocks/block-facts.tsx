@@ -11,15 +11,19 @@ export function BlockFacts({
   block,
   mode,
   zone,
+  children,
 }: {
   block: BlockSummary;
   mode: Mode;
   zone: RegZoneTag | null;
+  /** The block's name, where it belongs with these. */
+  children?: React.ReactNode;
 }) {
   const t = useT();
   return (
-    <div className="flex flex-wrap items-center justify-between gap-sm lg:justify-start lg:gap-xl">
+    <div className="flex flex-wrap items-center justify-between gap-md">
       <div>
+        {children}
         <p className="flex flex-wrap items-center gap-sm text-body-md text-on-surface">
           {t(
             mode === 'commercial'

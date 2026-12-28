@@ -42,7 +42,7 @@ export function ProjectMap({ project }: { project: ProjectDetail }) {
       label={t('Map showing {name}', { name: project.name })}
       pins={pins}
       fit={pins}
-      className="aspect-square sm:aspect-[16/9]"
+      className="aspect-[4/3] overflow-hidden rounded-lg sm:aspect-[16/9]"
     />
   );
 }

@@ -6,7 +6,7 @@ export default function Loading() {
   const t = useT();
   return (
     <div
-      className="mx-auto w-full max-w-[1280px] px-lg py-md lg:px-8 lg:py-6"
+      className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-8 lg:pb-24"
       aria-busy="true"
       aria-label={t('Loading projects')}
     >
@@ -15,10 +15,11 @@ export default function Loading() {
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-11 w-56" />
       </div>
-      <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-md grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         <ProjectCardSkeleton />
         <ProjectCardSkeleton />
-        <ProjectCardSkeleton className="hidden md:block" />
+        <ProjectCardSkeleton className="hidden lg:flex" />
+        <ProjectCardSkeleton className="hidden lg:flex" />
       </div>
     </div>
   );

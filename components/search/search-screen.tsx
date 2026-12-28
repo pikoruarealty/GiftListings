@@ -45,17 +45,19 @@ function Group({
   const t = useT();
   if (!items.length) return null;
   return (
-    <section className="border-t-8 border-surface-container bg-surface-container-lowest px-lg py-md">
-      <h2 className="text-title-sm text-on-surface-variant">{t(title)}</h2>
+    <section className="py-lg">
+      <h2 className="text-title-md text-on-surface">{t(title)}</h2>
       <ul className="mt-xs">
         {items.map((i) => (
           <li key={i.href} className="border-b border-outline-variant last:border-b-0">
             <ResultLink
               href={i.href}
-              className="flex min-h-[56px] items-center justify-between gap-md py-sm"
+              className="group flex min-h-[60px] items-center justify-between gap-md py-sm"
             >
               <span className="min-w-0">
-                <span className="block truncate text-title-sm text-on-surface">{i.label}</span>
+                <span className="block truncate text-title-lg text-on-surface group-hover:text-primary">
+                  {i.label}
+                </span>
                 {i.sublabel ? (
                   <span className="block truncate text-body-sm text-on-surface-variant">
                     {i.sublabel}
@@ -121,23 +123,20 @@ export function SearchScreen({
 
   return (
     // Holds the same content line as the header and footer on desktop.
-    <div className="mx-auto w-full max-w-[1280px] lg:px-4 lg:py-lg">
-      <div className="bg-surface-container-lowest px-lg py-md">
+    <div className="mx-auto w-full max-w-[1280px] px-5 pb-16 lg:px-8 lg:pb-24">
+      <div className="pt-lg">
         <SearchBox
           value={query}
           onChange={setQuery}
           onSubmit={() => go(query)}
           inputRef={inputRef}
         />
-        <FinderButton className="mt-xs -ml-md" />
+        <FinderButton className="mt-sm -ml-lg" />
       </div>
 
       {typing ? (
-        <section
-          className="border-t-8 border-surface-container bg-surface-container-lowest px-lg py-md"
-          aria-live="polite"
-        >
-          <h2 className="text-title-sm text-on-surface-variant">{t('Results')}</h2>
+        <section className="py-lg" aria-live="polite">
+          <h2 className="text-title-md text-on-surface">{t('Results')}</h2>
           {results.length === 0 ? (
             <p className="py-md text-body-md text-on-surface-variant">
               {t('No name matches.')}{' '}
@@ -160,7 +159,10 @@ export function SearchScreen({
                       onClick={() => store.addRecentSearch(query.trim())}
                       className="flex min-h-[56px] items-center gap-md py-sm"
                     >
-                      <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                      <Icon
+                        className="size-5 shrink-0 text-on-surface-variant"
+                        aria-hidden="true"
+                      />
                       <span className="min-w-0">
                         <span className="block truncate text-title-sm text-on-surface">
                           {r.label}
@@ -181,9 +183,9 @@ export function SearchScreen({
       ) : (
         <>
           {popular.length ? (
-            <section className="bg-surface-container-lowest px-lg pb-md">
-              <h2 className="text-title-sm text-on-surface-variant">{t('Popular searches')}</h2>
-              <ChipRow className="mt-sm lg:flex-wrap">
+            <section className="pt-lg pb-md">
+              <h2 className="text-title-md text-on-surface">{t('Popular searches')}</h2>
+              <ChipRow className="-mx-5 mt-md px-5 lg:flex-wrap">
                 {popular.map((p) => (
                   <Chip
                     key={p.label}
@@ -197,9 +199,9 @@ export function SearchScreen({
           ) : null}
 
           {recentSearches.length > 0 ? (
-            <section className="border-t border-outline-variant bg-surface-container-lowest px-lg py-md">
+            <section className="py-lg">
               <div className="flex items-center justify-between">
-                <h2 className="text-title-sm text-on-surface-variant">{t('Recent searches')}</h2>
+                <h2 className="text-title-md text-on-surface">{t('Recent searches')}</h2>
                 <button
                   type="button"
                   onClick={() => store.clearRecentSearches()}
@@ -245,9 +247,11 @@ export function SearchScreen({
             </section>
           ) : null}
 
-          <Group title="Projects" items={projects} />
-          <Group title="Developers" items={developers} />
-          <Group title="Blocks" items={blocks} />
+          <div className="lg:grid lg:grid-cols-3 lg:gap-x-12">
+            <Group title="Projects" items={projects} />
+            <Group title="Blocks" items={blocks} />
+            <Group title="Developers" items={developers} />
+          </div>
         </>
       )}
     </div>

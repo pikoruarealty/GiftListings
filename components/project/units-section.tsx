@@ -1,16 +1,17 @@
 'use client';
 
 import { useCurrency } from '@/components/providers/currency-provider';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { LayoutPanelTop, CalendarDays } from 'lucide-react';
+import { CalendarDays, ChevronDown, LayoutPanelTop } from 'lucide-react';
 import { Area, AreaRange, Rate } from '@/components/ui/area-text';
+import { Button } from '@/components/ui/button';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { PRICE_ON_REQUEST, formatDate, formatInteger } from '@/lib/format';
 import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Configuration, FloorGroup, MediaItem } from '@/data/types';
-import { CallLink, WhatsAppLink } from './contact-links';
+import { WhatsAppLink } from './contact-links';
 import { FloorTable } from './floor-table';
 import { LeadButton } from './lead-button';
 import { ProjectSection } from './project-section';
@@ -19,10 +20,12 @@ import { localWords } from '@/i18n/words';
 
 const FloorPlanSheet = dynamic(() => import('./floor-plan-sheet'), { ssr: false });
 
-/**
- * Unit types as square cards (a swipe row on phones, a grid on desktop), then the floor table
- * of a commercial building.
- */
+const FIRST = 6;
+
+/** GujRERA names some homes only by size: "425 sq ft home". */
+const NAMED_BY_SIZE = /^[\d,.]+ sq ft\b/;
+
+/** Unit types as rows: what it is, what it costs, and a visit. Then a commercial floor table. */
 export function UnitsSection({
   units,
   floorGroups,
@@ -43,6 +46,7 @@ export function UnitsSection({
   const t = useT();
   const { range } = useCurrency();
   const [group, setGroup] = useState('All');
+  const [all, setAll] = useState(false);
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
   const groups = ['All', ...new Set(units.map((u) => unitGroup(u)))];
   const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
@@ -55,7 +59,6 @@ export function UnitsSection({
     <ProjectSection
       id="units"
       title={t(hasPlans ? 'Units and floor plans' : 'Units')}
-      tone="plain"
       aside={
         totalUnits
           ? t(totalUnits === 1 ? '{count} unit' : '{count} units', {
@@ -65,7 +68,7 @@ export function UnitsSection({
       }
     >
       {sizesAsOf || priceAsOf ? (
-        <p className="text-label-md text-on-surface-variant">
+        <p className="-mt-sm text-body-sm text-on-surface-variant">
           {[
             sizesAsOf
               ? t('Sizes as of {date}', { date: localWords(formatDate(sizesAsOf), t) ?? '' })
@@ -75,7 +78,7 @@ export function UnitsSection({
               : null,
           ]
             .filter(Boolean)
-            .join(' · ')}
+            .join(', ')}
         </p>
       ) : null}
       {groups.length > 2 ? (
@@ -88,8 +91,8 @@ export function UnitsSection({
         </ChipRow>
       ) : null}
 
-      <ul className="relative -mx-lg no-scrollbar flex snap-x snap-mandatory scroll-px-lg gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0 xl:grid-cols-3">
-        {visible.map((unit) => {
+      <ul className="border-t border-outline-variant">
+        {(all ? visible : visible.slice(0, FIRST)).map((unit) => {
           const title = unitTitle(unit, t);
           const plan = floorPlans.find((m) => m.id === unit.floorPlanMediaId);
           const forSale = unit.offerModes.includes('buy') && unit.priceMinInr != null;
@@ -109,11 +112,13 @@ export function UnitsSection({
             : monthly
               ? range(monthly.minInr, monthly.maxInr)
               : t(PRICE_ON_REQUEST);
+          // Nothing is priced: say so once, not for each way to take it.
+          const unpriced = !forSale && !monthly;
           const details = [
             forSale && unit.ratePerSqftInr ? (
               <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
             ) : null,
-            sold && others.length
+            sold && others.length && !unpriced
               ? monthly
                 ? t('{offer} {amount} / month', {
                     offer: otherNames,
@@ -125,58 +130,56 @@ export function UnitsSection({
           return (
             <li
               key={unit.id}
-              className="flex aspect-square w-[280px] shrink-0 snap-start flex-col justify-between gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest p-lg lg:w-auto"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-lg gap-y-md border-b border-outline-variant py-lg text-body-sm text-on-surface-variant last:border-b-0 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto] sm:items-center"
             >
-              <div className="flex items-start justify-between gap-sm">
-                <h3 className="text-title-lg text-on-surface">{title}</h3>
-                {plan ? (
-                  <button
-                    type="button"
-                    onClick={() => setOpen({ plan, title })}
-                    aria-label={t('Floor plan of {name}', { name: title })}
-                    title={t('Floor plan')}
-                    className="-my-[11px] -mr-md inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-tint"
-                  >
-                    <LayoutPanelTop className="size-5" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
-
-              <dl className="grid grid-cols-2 divide-x divide-outline-variant">
-                <div className={unit.superBuiltUpAreaSqft ? 'pr-sm' : 'col-span-2'}>
-                  <dt className="text-label-md text-on-surface-variant">
-                    {t(unit.areaIsCarpet ? 'Carpet' : 'Area')}
-                  </dt>
-                  <dd className="text-title-sm text-on-surface tabular-nums">
-                    <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
-                  </dd>
-                </div>
+              <div className="min-w-0">
+                {NAMED_BY_SIZE.test(unit.label) ? (
+                  <>
+                    <h3 className="text-title-lg text-on-surface tabular-nums">
+                      <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
+                    </h3>
+                    <p>{t(unit.areaIsCarpet ? 'Carpet area' : 'Area')}</p>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-title-lg text-on-surface">{title}</h3>
+                    <p className="tabular-nums">
+                      <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
+                      {unit.areaIsCarpet ? ` ${t('carpet')}` : ''}
+                    </p>
+                  </>
+                )}
                 {unit.superBuiltUpAreaSqft ? (
-                  <div className="pl-md">
-                    <dt className="text-label-md text-on-surface-variant">{t('Super built-up')}</dt>
-                    <dd className="text-title-sm text-on-surface tabular-nums">
-                      <Area sqft={unit.superBuiltUpAreaSqft} />
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
-
-              <div className="rounded-md bg-surface-container-low px-md py-sm">
-                <p className="text-label-md text-on-surface-variant">{priceLabel}</p>
-                <p className="text-title-md text-on-surface tabular-nums">{price}</p>
-                {details.length ? (
-                  <p className="text-label-md text-on-surface-variant">
-                    {details.map((d, i) => (
-                      <Fragment key={i}>
-                        {i ? ' · ' : null}
-                        {d}
-                      </Fragment>
-                    ))}
+                  <p className="tabular-nums">
+                    {t('Super built-up')} <Area sqft={unit.superBuiltUpAreaSqft} />
                   </p>
                 ) : null}
               </div>
 
-              <div className="flex gap-md">
+              <div className="min-w-0 max-sm:text-right">
+                {unpriced ? null : <p>{priceLabel}</p>}
+                <p className={unpriced ? '' : 'text-title-lg text-on-surface tabular-nums'}>
+                  {price}
+                </p>
+                {details.map((d, i) => (
+                  <p key={i} className="tabular-nums">
+                    {d}
+                  </p>
+                ))}
+              </div>
+
+              <div className="flex justify-end gap-sm max-sm:col-span-2 max-sm:justify-start">
+                {plan ? (
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={() => setOpen({ plan, title })}
+                    aria-label={t('Floor plan of {name}', { name: title })}
+                    title={t('Floor plan')}
+                  >
+                    <LayoutPanelTop className="size-5" aria-hidden="true" />
+                  </Button>
+                ) : null}
                 <WhatsAppLink
                   iconOnly
                   about={title}
@@ -185,16 +188,7 @@ export function UnitsSection({
                     name: projectName,
                   })}
                 />
-                <CallLink
-                  iconOnly
-                  variant="primary"
-                  label={t('Call about {name}', { name: title })}
-                />
-                <LeadButton
-                  variant="secondary"
-                  configurationId={unit.id}
-                  className="flex-1 gap-xs px-xs"
-                >
+                <LeadButton variant="secondary" configurationId={unit.id} className="max-sm:flex-1">
                   <CalendarDays className="size-4" aria-hidden="true" />
                   {t('Book visit')}
                   <span className="sr-only"> {title}</span>
@@ -204,6 +198,12 @@ export function UnitsSection({
           );
         })}
       </ul>
+      {!all && visible.length > FIRST ? (
+        <Button variant="secondary" className="self-start" onClick={() => setAll(true)}>
+          <ChevronDown className="size-4" aria-hidden="true" />
+          {t('Show all {count}', { count: visible.length })}
+        </Button>
+      ) : null}
 
       {visibleFloors.length ? (
         <FloorTable

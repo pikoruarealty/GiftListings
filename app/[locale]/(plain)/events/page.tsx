@@ -23,7 +23,7 @@ export default async function EventsPage() {
   return (
     <>
       <BackHeader title={t('Events')} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-md px-lg py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-5 pt-lg pb-16 *:max-w-[896px] lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('Events') }]} />
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {t('Events in GIFT City')}

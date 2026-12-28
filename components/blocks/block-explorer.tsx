@@ -41,7 +41,7 @@ export function BlockExplorer({
   );
 
   return (
-    <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+    <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start lg:gap-12">
       <BlockMap
         blocks={mapped}
         mode={mode}
@@ -55,15 +55,16 @@ export function BlockExplorer({
         <section
           aria-labelledby="picked-block"
           aria-live="polite"
-          className="flex flex-col gap-md px-lg lg:px-0"
+          className="flex flex-col gap-md px-5 lg:px-0"
         >
           <div>
-            <h2 id="picked-block" className="text-headline-md text-on-surface">
-              {localPlace(picked.block.name, t)}
-            </h2>
-            <BlockFacts block={picked.block} mode={mode} zone={picked.tag} />
+            <BlockFacts block={picked.block} mode={mode} zone={picked.tag}>
+              <h2 id="picked-block" className="text-headline-md text-on-surface">
+                {localPlace(picked.block.name, t)}
+              </h2>
+            </BlockFacts>
           </div>
-          <ul className="flex flex-col gap-sm">
+          <ul className="border-t border-outline-variant">
             {picked.projects.map((p) => (
               <li key={p.id}>
                 <ProjectRow project={p} mode={mode} />

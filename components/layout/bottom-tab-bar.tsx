@@ -1,14 +1,14 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { Heart, House, LayoutGrid, Menu, Search } from 'lucide-react';
+import { Heart, House, Map as MapIcon, Menu, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
 
 const ITEMS = [
   { href: '/', label: 'Home', Icon: House },
   { href: '/search', label: 'Search', Icon: Search },
-  { href: '/blocks', label: 'Blocks', Icon: LayoutGrid },
+  { href: '/blocks', label: 'Map', Icon: MapIcon },
   { href: '/saved', label: 'Saved', Icon: Heart },
   { href: '/menu', label: 'Menu', Icon: Menu },
 ] as const;
@@ -23,9 +23,9 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label={t('Primary')}
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-outline-variant bg-surface-container-lowest pb-safe lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-surface-container-lowest pb-safe lg:hidden"
     >
-      <ul className="grid h-[var(--tab-bar-height)] grid-cols-5">
+      <ul className="mx-auto grid h-[var(--tab-bar-height)] max-w-[36rem] grid-cols-5">
         {ITEMS.map(({ href, label, Icon }) => {
           const active =
             href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -40,7 +40,7 @@ export function BottomTabBar() {
                 )}
               >
                 <Icon className="size-[22px]" strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
-                <span className={cn('text-label-sm', active ? 'font-bold' : 'font-medium')}>
+                <span className={cn('text-label-sm', active ? 'font-semibold' : 'font-medium')}>
                   {t(label)}
                 </span>
               </Link>

@@ -6,8 +6,7 @@ import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ProjectCard } from '@/components/ui/project-card';
-import { monogram } from '@/lib/placeholders';
+import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { projectPageMode } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
 import type { ProjectSummary } from '@/data/types';
@@ -47,8 +46,8 @@ export default async function DeveloperPage({ params }: Props) {
   return (
     <>
       <BackHeader title={dev.name} backHref="/developers" />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-xl py-lg lg:px-8 lg:py-xl">
-        <div className="flex flex-col gap-md px-lg lg:px-0">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
+        <div className="flex flex-col gap-lg px-5 lg:px-0">
           <Breadcrumbs
             crumbs={[
               { name: t('Home'), path: '/' },
@@ -57,20 +56,19 @@ export default async function DeveloperPage({ params }: Props) {
             ]}
           />
           <div className="flex items-start gap-md">
-            <span className="inline-flex size-[56px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-title-lg text-primary">
-              {monogram(dev.name)}
-            </span>
-            <div className="max-w-[40rem] min-w-0">
+            <div className="max-w-[44rem] min-w-0">
               <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
                 {dev.name}
               </h1>
-              {dev.about ? <p className="text-body-md text-on-surface">{dev.about}</p> : null}
+              {dev.about ? (
+                <p className="mt-md text-body-md text-on-surface-variant">{dev.about}</p>
+              ) : null}
               {dev.website ? (
                 <a
                   href={dev.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonVariants({ variant: 'tertiary', className: '-ml-lg' })}
+                  className={buttonVariants({ variant: 'secondary', className: 'mt-lg' })}
                 >
                   <ExternalLink className="size-4" aria-hidden="true" />
                   {t('Website')}
@@ -83,12 +81,12 @@ export default async function DeveloperPage({ params }: Props) {
 
         {groups.length ? (
           groups.map((group, g) => (
-            <section key={group.title} className="flex flex-col gap-md px-lg lg:px-0">
+            <section key={group.title} className="flex flex-col gap-lg px-5 lg:px-0">
               <h2 className="flex items-baseline gap-sm text-headline-md text-on-surface">
                 {t(group.title)}
-                <span className="text-label-md text-on-surface-variant">{group.items.length}</span>
+                <span className="text-body-md text-on-surface-variant">{group.items.length}</span>
               </h2>
-              <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
+              <div className={CARD_GRID}>
                 {group.items.map((p, i) => (
                   <ProjectCard
                     key={p.id}

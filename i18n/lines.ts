@@ -31,6 +31,18 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Dec', 'दिस॰', 'ડિસે'],
 
   // Navigation and page frame
+  ['City map', 'शहर का नक्शा', 'શહેરનો નકશો'],
+  ['Yours', 'आपका', 'તમારું'],
+  [
+    'Ask about price, availability or who can buy.',
+    'क़ीमत, उपलब्धता या कौन ख़रीद सकता है, यह पूछें।',
+    'કિંમત, ઉપલબ્ધતા કે કોણ ખરીદી શકે તે પૂછો.',
+  ],
+  [
+    'Residential and commercial property in GIFT City, Gandhinagar.',
+    'GIFT City, गांधीनगर में रिहायशी और व्यावसायिक प्रॉपर्टी।',
+    'GIFT City, ગાંધીનગરમાં રહેણાંક અને કોમર્શિયલ પ્રોપર્ટી.',
+  ],
   ['Skip to content', 'मुख्य सामग्री पर जाएँ', 'મુખ્ય સામગ્રી પર જાઓ'],
   ['Home', 'होम', 'હોમ'],
   ['Search', 'खोजें', 'શોધો'],
@@ -1311,4 +1323,36 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['What does carpet area mean?', 'कारपेट एरिया का क्या मतलब है?', 'કાર્પેટ એરિયા એટલે શું?'],
   ['Show me 2 BHK homes near the metro', 'मेट्रो के पास 2 BHK घर दिखाएँ', 'મેટ્રો પાસે 2 BHK ઘર બતાવો'],
+
+  // The redesigned Home, listings and map
+  ['Homes and offices in GIFT City', 'GIFT City में घर और ऑफ़िस', 'GIFT City માં ઘર અને ઑફિસ'],
+  [
+    '{count} building, listed by block and zone.',
+    '{count} इमारत, ब्लॉक और ज़ोन के हिसाब से।',
+    '{count} ઇમારત, બ્લૉક અને ઝોન પ્રમાણે.',
+  ],
+  [
+    '{count} buildings, listed by block and zone.',
+    '{count} इमारतें, ब्लॉक और ज़ोन के हिसाब से।',
+    '{count} ઇમારતો, બ્લૉક અને ઝોન પ્રમાણે.',
+  ],
+  ['See all', 'सभी देखें', 'બધા જુઓ'],
+  ['See all {count}', 'सभी {count} देखें', 'બધા {count} જુઓ'],
+  ['Show all {count}', 'सभी {count} दिखाएँ', 'બધા {count} બતાવો'],
+  ['Every building, by zone', 'हर इमारत, ज़ोन के हिसाब से', 'દરેક ઇમારત, ઝોન પ્રમાણે'],
+  ['All zones', 'सभी ज़ोन', 'બધા ઝોન'],
+  ['Building', 'इमारत', 'ઇમારત'],
+  ['Size', 'साइज़', 'સાઇઝ'],
+  ['carpet', 'कारपेट', 'કાર્પેટ'],
+  ['Map of GIFT City buildings', 'GIFT City की इमारतों का नक्शा', 'GIFT City ની ઇમારતોનો નકશો'],
+  ['Being built', 'बन रही है', 'બની રહી છે'],
+  ['{count} not on the map yet', '{count} अभी नक्शे पर नहीं', '{count} હજી નકશા પર નથી'],
+  ['Quick filters', 'झटपट फ़िल्टर', 'ઝડપી ફિલ્ટર'],
+  ['Within 1 km of metro', 'मेट्रो से 1 किमी के अंदर', 'મેટ્રોથી 1 કિમીની અંદર'],
+  [
+    'GIFT City by block and zone',
+    'GIFT City, ब्लॉक और ज़ोन के हिसाब से',
+    'GIFT City, બ્લૉક અને ઝોન પ્રમાણે',
+  ],
+  ['Map', 'नक्शा', 'નકશો'],
 ];

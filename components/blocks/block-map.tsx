@@ -68,7 +68,7 @@ export function BlockMap({
   };
 
   return (
-    <figure className="flex flex-col gap-sm px-lg lg:px-0">
+    <figure className="flex flex-col gap-md px-5 lg:px-0">
       <SiteMap
         label={t('Map of GIFT City blocks')}
         pins={pins}
@@ -76,7 +76,7 @@ export function BlockMap({
         fit={fit}
         selectedId={selectedSlug}
         onPick={choose}
-        className={cn('aspect-[4/5] sm:aspect-[4/3]', className)}
+        className={cn('aspect-square overflow-hidden rounded-lg sm:aspect-[4/3]', className)}
       />
       <figcaption className="flex items-start gap-sm text-label-md text-on-surface-variant">
         <span
@@ -90,7 +90,7 @@ export function BlockMap({
           )}
         </span>
       </figcaption>
-      <ChipRow>
+      <ChipRow className="-mx-5 px-5">
         {open.map(({ block, href }) => (
           <ChipLink
             key={block.id}
@@ -107,7 +107,8 @@ export function BlockMap({
                 }
               : {})}
           >
-            {localPlace(block.name, t).replace(/,.*$/, '')} · {block.projectCount}
+            {localPlace(block.name, t).replace(/,.*$/, '')}
+            <span className="font-normal opacity-75">{block.projectCount}</span>
             <span className="sr-only"> {t(block.projectCount === 1 ? 'project' : 'projects')}</span>
           </ChipLink>
         ))}

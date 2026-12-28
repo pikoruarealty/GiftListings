@@ -8,9 +8,9 @@
         "@astryxdesign/core": "0.7.31",
         "@astryxdesign/theme-neutral": "0.7.31",
         "@better-auth/drizzle-adapter": "1.7.2",
+        "@fontsource-variable/figtree": "^6.0.0",
         "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
         "@fontsource-variable/noto-sans-gujarati": "^6.0.0",
-        "@fontsource-variable/open-sans": "^5.3.1",
         "@napi-rs/canvas": "^1.0.9",
         "@stylexjs/stylex": "0.19.2",
         "better-auth": "1.7.2",
@@ -253,11 +253,11 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.4.1", "", { "dependencies": { "@eslint/core": "^0.17.0", "levn": "^0.4.1" } }, "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="],
 
+    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@6.0.0", "", {}, "sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw=="],
+
     "@fontsource-variable/noto-sans-devanagari": ["@fontsource-variable/noto-sans-devanagari@6.0.0", "", {}, "sha512-ZgVYToePGzej738QPvGWi34KOgtLPZtesVpfAKHJ3wNxh/ncQsxXll0Vve0nusRaww7+o5QD3Rr09l8dywBhuA=="],
 
     "@fontsource-variable/noto-sans-gujarati": ["@fontsource-variable/noto-sans-gujarati@6.0.0", "", {}, "sha512-pxgpUz35t1RC9g3ujvrlHrqmi6+o8gPb1iIOPP6FmaBnoJ+iutqP8l5dcrtZAJysiyjW0PDZslmtqOT8gmFUvg=="],
-
-    "@fontsource-variable/open-sans": ["@fontsource-variable/open-sans@5.3.1", "", {}, "sha512-RUh85+SXmZSgMMB6oNyjmGtJPPaaYOlgvgMGtty+W8XDvJ/Pq9b5Pdt2sdEkEP65kkRiaIFS/P49hHs4TQgj8w=="],
 
     "@formatjs/fast-memoize": ["@formatjs/fast-memoize@3.1.7", "", {}, "sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA=="],
 

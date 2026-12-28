@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { HoverNote } from '@/components/ui/hover-note';
 import { formatDate } from '@/lib/format';
 import { COVER_LABEL, SOURCE_LABEL } from '@/lib/rules/sources';
@@ -22,7 +22,7 @@ export function SourceMark({ project }: { project: ProjectDetail }) {
       label={t('Where these details come from')}
       trigger={
         <>
-          <ShieldCheck className="size-4" aria-hidden="true" />
+          <Info className="size-4" aria-hidden="true" />
           {t('Sources')}
         </>
       }

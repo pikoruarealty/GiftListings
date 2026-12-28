@@ -31,7 +31,7 @@ export default async function CertifiedPage() {
   return (
     <>
       <BackHeader title={t(CERTIFIED_NAME)} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-xl px-lg py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-xl px-5 pt-lg pb-16 *:max-w-[896px] lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t(CERTIFIED_NAME) }]} />
 
         <div className="flex items-start justify-between gap-lg">

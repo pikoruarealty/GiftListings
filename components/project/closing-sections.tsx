@@ -1,21 +1,19 @@
 import { Link } from '@/i18n/navigation';
-import { ChevronRight, ExternalLink, FileText, Eye } from 'lucide-react';
-import { ViewFileLink } from '@/components/lead/view-file-link';
+import { Building2, ChevronDown, ExternalLink, Eye, FileText } from 'lucide-react';
 import { LockedFileRow } from '@/components/lead/locked-file-row';
-import { ProjectCard } from '@/components/ui/project-card';
+import { buttonVariants } from '@/components/ui/button';
+import { CARD_GRID, CARD_SWIPE, ProjectCard } from '@/components/ui/project-card';
+import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/format';
 import { asOf } from '@/lib/rules/sources';
-import { monogram } from '@/lib/placeholders';
-import { cn } from '@/lib/utils';
 import type { Developer, Mode, ProjectDetail, ProjectSummary } from '@/data/types';
-import { VisitButton } from './lead-button';
 import { ProjectSection } from './project-section';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 
-/** Payment and documents, developer, FAQs, similar projects and the closing call to action. */
+/** Payment and documents, developer, FAQs, similar projects. */
 
-const ROW = 'flex items-center gap-md rounded-md border border-outline-variant p-md';
+const ROW = 'flex items-center gap-lg py-md';
 
 export function PaymentSection({ project }: { project: ProjectDetail }) {
   const t = useT();
@@ -27,16 +25,9 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
       : [],
   );
   return (
-    <ProjectSection
-      id="payment"
-      title={t(hasPlan ? 'Payment plan and documents' : 'Documents')}
-      tone="tint"
-    >
+    <ProjectSection id="payment" title={t(hasPlan ? 'Payment plan and documents' : 'Documents')}>
       {project.paymentPlans.map((plan) => (
-        <div
-          key={plan.id}
-          className="rounded-md border border-outline-variant bg-surface-container-lowest p-md"
-        >
+        <div key={plan.id}>
           <h3 className="text-title-lg text-on-surface">{plan.name}</h3>
           <p className="text-body-sm text-on-surface-variant">
             {[
@@ -46,37 +37,40 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
               plan.notes,
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .join(', ')}
           </p>
-          <ol className="mt-sm divide-y divide-outline-variant">
+          <ol className="mt-md divide-y divide-outline-variant border-t border-outline-variant">
             {plan.installments.map((step) => (
               <li key={step.id} className="flex items-start justify-between gap-md py-sm">
                 <span className="text-body-md text-on-surface">
                   {step.milestone}
                   {step.dueNote ? (
-                    <span className="block text-label-md text-on-surface-variant">
+                    <span className="block text-body-sm text-on-surface-variant">
                       {step.dueNote}
                     </span>
                   ) : null}
                 </span>
-                <span className="text-title-sm text-primary tabular-nums">{step.percent}%</span>
+                <span className="text-title-lg text-on-surface tabular-nums">{step.percent}%</span>
               </li>
             ))}
           </ol>
         </div>
       ))}
 
-      <ul className="grid gap-sm xl:grid-cols-2">
+      <ul className="divide-y divide-outline-variant border-t border-outline-variant">
         {project.reraRegistrations.map((r) => (
-          <li key={r.id} className={`${ROW} items-start bg-surface-container-lowest`}>
-            <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <li key={r.id} className={`${ROW} items-start`}>
+            <FileText
+              className="mt-[2px] size-5 shrink-0 text-on-surface-variant"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
-              <p className="text-title-sm text-on-surface">
+              <p className="text-title-lg text-on-surface">
                 {t('RERA registration')}
                 {r.phaseLabel ? `, ${r.phaseLabel}` : ''}
               </p>
-              <p className="text-label-md break-all text-on-surface-variant">{r.registrationNo}</p>
-              <p className="text-label-md text-on-surface-variant">
+              <p className="text-body-sm break-all text-on-surface">{r.registrationNo}</p>
+              <p className="text-body-sm text-on-surface-variant">
                 {[
                   r.approvingAuthority,
                   r.registeredOn
@@ -91,7 +85,7 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
                     : null,
                 ]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(', ')}
               </p>
               {r.sourceUrl ? (
                 <a
@@ -129,12 +123,15 @@ export function PaymentSection({ project }: { project: ProjectDetail }) {
         })}
         {project.documents.map((doc) =>
           doc.url ? (
-            <li key={doc.id} className={`${ROW} bg-surface-container-lowest`}>
-              <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <li key={doc.id} className={ROW}>
+              <FileText
+                className="mt-[2px] size-5 shrink-0 text-on-surface-variant"
+                aria-hidden="true"
+              />
               <div className="min-w-0 flex-1">
-                <p className="text-title-sm text-on-surface">{doc.name}</p>
+                <p className="text-title-lg text-on-surface">{doc.name}</p>
                 {doc.issuer ? (
-                  <p className="text-label-md text-on-surface-variant">{doc.issuer}</p>
+                  <p className="text-body-sm text-on-surface-variant">{doc.issuer}</p>
                 ) : null}
               </div>
               <a
@@ -167,23 +164,18 @@ export function DeveloperSection({ developer }: { developer: Developer }) {
   const t = useT();
   return (
     <ProjectSection id="developer" title={t('Developer')}>
-      <div className="flex items-start gap-md">
-        <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-title-sm text-primary">
-          {monogram(developer.name)}
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-title-lg text-on-surface">{developer.name}</h3>
-          {developer.about ? (
-            <p className="text-body-md text-on-surface-variant">{developer.about}</p>
-          ) : null}
-          <Link
-            href={`/developers/${developer.slug}`}
-            className="inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline"
-          >
-            {t('View developer profile')}
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="flex flex-col items-start gap-md">
+        <h3 className="text-title-md text-on-surface">{developer.name}</h3>
+        {developer.about ? (
+          <p className="max-w-[44rem] text-body-md text-on-surface-variant">{developer.about}</p>
+        ) : null}
+        <Link
+          href={`/developers/${developer.slug}`}
+          className={buttonVariants({ variant: 'secondary' })}
+        >
+          <Building2 className="size-4" aria-hidden="true" />
+          {t('View developer profile')}
+        </Link>
       </div>
     </ProjectSection>
   );
@@ -193,17 +185,17 @@ export function FaqSection({ faqs }: { faqs: ProjectDetail['faqs'] }) {
   const t = useT();
   return (
     <ProjectSection id="faqs" title={t('Frequently asked questions')}>
-      <div className="divide-y divide-outline-variant border-y border-outline-variant">
+      <div className="divide-y divide-outline-variant border-t border-outline-variant">
         {faqs.map((faq, i) => (
           <details key={faq.id} open={i === 0} className="group">
-            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-sm py-xs text-title-sm text-on-surface">
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-sm py-xs text-title-lg text-on-surface">
               {faq.question}
-              <ChevronRight
-                className="size-4 shrink-0 transition-transform group-open:rotate-90"
+              <ChevronDown
+                className="size-5 shrink-0 text-on-surface-variant transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <p className="pb-md text-body-md text-on-surface-variant">{faq.answer}</p>
+            <p className="max-w-[44rem] pb-lg text-body-md text-on-surface-variant">{faq.answer}</p>
           </details>
         ))}
       </div>
@@ -211,60 +203,16 @@ export function FaqSection({ faqs }: { faqs: ProjectDetail['faqs'] }) {
   );
 }
 
+/** Runs the full width of the page, under everything else. */
 export function SimilarSection({ projects, mode }: { projects: ProjectSummary[]; mode: Mode }) {
   const t = useT();
   return (
-    <ProjectSection id="similar" title={t('Similar projects')} tone="plain">
-      <div className="relative -mx-lg no-scrollbar flex gap-md overflow-x-auto px-lg lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 xl:grid-cols-3">
+    <ProjectSection id="similar" title={t('Similar projects')}>
+      <div className={cn(CARD_GRID, CARD_SWIPE)}>
         {projects.map((p) => (
-          <ProjectCard
-            key={p.id}
-            project={p}
-            mode={mode}
-            className="w-[280px] shrink-0 lg:w-auto"
-          />
+          <ProjectCard key={p.id} project={p} mode={mode} />
         ))}
       </div>
     </ProjectSection>
-  );
-}
-
-const ON_TEAL = 'border-on-primary bg-transparent text-on-primary hover:bg-[#0b4d5b]';
-
-/** Closing action: see it, or take the brochure. */
-export function ClosingSection({ project }: { project: ProjectDetail }) {
-  const t = useT();
-  const { id, slug, name, hasBrochure } = project;
-  return (
-    <section
-      id="enquire"
-      aria-labelledby="enquire-title"
-      className="on-dark flex flex-col gap-md bg-primary px-lg py-xl text-on-primary lg:rounded-lg lg:p-xl"
-    >
-      <div>
-        <h2 id="enquire-title" className="text-headline-md">
-          {t(hasBrochure ? 'Brochure and site visit' : 'Site visit')}
-        </h2>
-        <p className="text-body-md">
-          {hasBrochure
-            ? t('Read the brochure for {name}, or pick a time to see it.', { name })
-            : t('Pick a time to see {name}.', { name })}
-        </p>
-      </div>
-      <div className="grid gap-sm sm:auto-cols-fr sm:grid-flow-col">
-        <VisitButton />
-        {hasBrochure ? (
-          <ViewFileLink
-            project={{ id, slug, name }}
-            want={{ kind: 'brochure' }}
-            variant="secondary"
-            className={cn(ON_TEAL, 'min-h-[52px]')}
-          >
-            <FileText className="size-4" aria-hidden="true" />
-            {t('Brochure')}
-          </ViewFileLink>
-        ) : null}
-      </div>
-    </section>
   );
 }

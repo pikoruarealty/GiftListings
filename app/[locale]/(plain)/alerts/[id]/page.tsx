@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AlertControls } from '@/components/alerts/alert-controls';
 import { BackHeader } from '@/components/layout/back-header';
-import { ListingCard } from '@/components/listings/listing-card';
+import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { readAlert } from '@/data/alerts/page';
 import { activeFilters } from '@/lib/active-filters';
 import { getT } from '@/i18n/server';
@@ -23,7 +23,7 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <BackHeader title={t('Your alert')} backHref="/" />
-      <div className="mx-auto w-full max-w-[1280px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-8 lg:pb-24">
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {t('Your alert')}
         </h1>
@@ -45,9 +45,9 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
           })}
         </h2>
         {projects.length ? (
-          <div className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className={`${CARD_GRID} mt-xl`}>
             {projects.map((project) => (
-              <ListingCard
+              <ProjectCard
                 key={project.id}
                 project={project}
                 mode={search.mode}

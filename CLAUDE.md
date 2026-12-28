@@ -28,8 +28,8 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 
 - Next.js 16 App Router (Turbopack), React 19, strict TypeScript. Stay on the Active LTS major. Package manager: **bun** (`bun install`, `bun run <script>`).
 - Tailwind 4 with design tokens in one place (`app/globals.css` `@theme`). Our own components live in `components/ui`.
-- **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our teal (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The admin is built wholly on Astryx (user, 2026-12-23: side panel, `AppShell` + `SideNav`): `components/admin` imports it directly, `app/admin` does not. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
-- Fonts: Open Sans, self-hosted via `@fontsource-variable/open-sans` (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.
+- **Astryx** (`@astryxdesign/core`, StyleX, pre-built CSS) is used in a hybrid way: only for complex primitives (sheets/dialogs, tabs, carousel, form fields) themed to our cobalt (`theme/gift/giftTheme.ts`, rebuild with `bun run theme:build`), wrapped by our own `components/ui` so screens never import Astryx directly. The admin is built wholly on Astryx (user, 2026-12-23: side panel, `AppShell` + `SideNav`): `components/admin` imports it directly, `app/admin` does not. The Astryx Claude skill is installed (project scope). Look things up with `npx @astryxdesign/cli component <Name>` / `docs <topic>`; never use the unscoped `astryx` package name. Keep Tailwind's `@import` and put the `@layer` order line above it; do NOT import Astryx's `tailwind-theme.css` bridge (it would remap our `primary`).
+- Fonts: Figtree (user, 2026-12-27: not Anek), self-hosted via `@fontsource-variable/figtree`, Noto Sans for Hindi and Gujarati (no third-party font requests). Images via `next/image` with fixed aspect boxes. Icons: `lucide-react`.
 - Maps: Leaflet with OpenStreetMap tiles until the site has its own domain, then Google Maps (user, 2026-12-24). Providers in `lib/config/maps.ts`; screens use `components/ui/map/site-map`. Place search is Photon, travel times the OpenStreetMap routers. Keep the OpenStreetMap credit visible.
 - Database: Postgres 17 with Drizzle, run locally by `docker-compose.yml` on port **5434** (5432 and 5433 belong to other things). Without `DATABASE_URL` development serves the sample files (the live site refuses to start). Samples exist for the tests only: `db:seed` loads real data unless `SEED_SAMPLES=1`. `bun run db:up`, `db:generate`, `db:migrate`, `db:seed` (wipes and refills, local only).
 - Tests: vitest. Lint: ESLint flat config (`eslint.config.mjs`) + Prettier. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:db` (needs the database), `format`.
@@ -38,10 +38,10 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 
 ```
 app/[locale]/        public routes (server components by default); English has no prefix
-  (tabs)/            screens WITH the bottom tab bar: Home, Search, Blocks, Saved, Menu
+  (tabs)/            screens WITH the bottom tab bar: Home, Search, Map (/blocks), Saved, Menu
   (plain)/           screens WITHOUT it: Listings, Project detail, Gallery, Developer(s), My space, Legal
   admin/             staff only: sign-in, projects, developers, GujRERA import, brochure pages
-components/ui/       shared kit: Button, Chip, Sheet, Field, SectionBand, ProjectCard, Footer, ImagePlaceholder, ...
+components/ui/       shared kit: Button, Chip, Sheet, Field, SectionBand, ProjectCard, ProjectRow, ModeTabs, project-facts, ...
 components/<screen>/ screen-specific parts
 data/                the ONLY place that knows where data comes from
   types.ts           domain types aligned with docs/db-schema.md (camelCase)
@@ -149,7 +149,7 @@ public/placeholders/ clearly marked placeholder images
   2 years after last contact, never under 1; nothing optional is stored before a choice. A change to what is
   collected also changes `lib/config/legal.ts`.
 - No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
-- Footer follows the user's design: advisor strip, link columns (accordions on phones), Company / Explore / Follow. Social links and support email come from `lib/config/site.ts`; never invent them.
+- Footer is short (user, 2026-12-26): the indigo advisor band, then Explore, Yours and Legal. No lists of search links. Social links and support email come from `lib/config/site.ts`; never invent them.
 - Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.
 - Contact values (PIKORUA phone/WhatsApp, advisor name) live only in `lib/config/site.ts`.
 
@@ -195,8 +195,14 @@ public/placeholders/ clearly marked placeholder images
 - One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / View (opens the file's page in a new tab: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
-- No pause/play button on the Home banner (user, 2026-12-22). It still pauses on hover, touch and focus, and stays still for reduced motion.
-- Cards stay one size (user, 2026-12-23): units are two fixed label and value rows (`components/ui/size-line`), one monthly line (rent in Residential, lease in Commercial; the project page shows both), two location rows (`components/ui/location-line`: block, zone and tag, then distance to the nearest landmark). Tables go on the project page, never on a card.
+- Home (user, 2026-12-27): headline, one search bar in a single row with Residential / Commercial as its
+  header inside the same frame (user, 2026-12-28), then four upright photos (the admin's
+  featured projects first), then every building beside the city map. No banner, no split hero with the map.
+- One project card (`components/ui/project-card`): photo, name, then two groups of text, place and distance,
+  then types with size and the price. No frame, no buttons. The wording of each fact lives once, in
+  `components/ui/project-facts`. Tables go on the project page, never on a card.
+- A missing photo says "No photos yet"; never stand-in art. Form fields and selects are 48px with the `field`
+  edge; chips, buttons and selects that share a row are all 44px. Every page keeps one left edge.
 - Brochures shown to visitors carry no developer phone or email (user, 2026-12-23, "for now").
 - Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
   metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.

@@ -1,32 +1,18 @@
-import { BedDouble, HardHat, MapPin, Tag, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { ViewFileLink } from '@/components/lead/view-file-link';
-import { AreaRange, Rate } from '@/components/ui/area-text';
-import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
+import { Rate } from '@/components/ui/area-text';
 import { CurrencySelect } from '@/components/ui/currency-select';
 import { MoneyRange, RateNote } from '@/components/ui/money';
 import { ADVISOR, CONTACT } from '@/lib/config/site';
-import { PRICE_ON_REQUEST, formatDate, formatDistanceKm } from '@/lib/format';
-import { monogram } from '@/lib/placeholders';
-import { minMax, offerModesOf, projectHeadline, unitGroup } from '@/lib/project';
-import { OFFER_MODE_LABEL, STAGE_LABEL } from '@/lib/rules';
-import { HOME_ELIGIBILITY, HOME_TENURE } from '@/lib/config/gift-city';
-import { MODE_UNIT_KINDS } from '@/lib/search-options';
+import { formatDate } from '@/lib/format';
+import { offerModesOf, projectHeadline } from '@/lib/project';
+import { OFFER_MODE_LABEL } from '@/lib/rules';
+import { cn } from '@/lib/utils';
 import type { MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
 import { VisitButton } from './lead-button';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
-
-/** The price summary (first card), the desktop side card with the actions, and the phone bar. */
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-body-sm text-on-surface-variant">{label}</dt>
-      <dd className="text-title-sm break-words text-on-surface tabular-nums">{children}</dd>
-    </div>
-  );
-}
 
 function BrochureButton({ project }: { project: ProjectDetail }) {
   const t = useT();
@@ -43,47 +29,32 @@ function BrochureButton({ project }: { project: ProjectDetail }) {
   );
 }
 
-export function SummaryCard({ project }: { project: ProjectDetail }) {
+/** What it costs, to buy and by the month, and what is on offer. */
+function Price({ project }: { project: ProjectDetail }) {
   const t = useT();
   const units = project.configurations;
-  const carpet = minMax(units.flatMap((u) => [u.carpetAreaSqft, u.carpetAreaMaxSqft]));
-  const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
-  const offers = offerModesOf(units);
-  const notForSale = offers.filter((m): m is MonthlyOffer => m !== 'buy');
-  const near =
-    project.nearbyPlaces.find((n) => n.category === 'landmark') ??
-    project.nearbyPlaces.find((n) => n.category === 'metro');
-  const groups = [...new Set(units.map((u) => unitGroup(u, t)))];
-  const hasHomes = units.some((u) => MODE_UNIT_KINDS.residential.includes(u.unitKind));
-
+  const monthly = offerModesOf(units).filter((m): m is MonthlyOffer => m !== 'buy');
+  const priced = project.priceMinInr != null || monthly.some((m) => project.monthly[m]);
   return (
-    <section
-      aria-label={t('Price and key facts')}
-      className="flex flex-col gap-md border-y border-outline-variant bg-surface-container-lowest p-lg lg:rounded-lg lg:border lg:p-xl"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-md">
-        <div>
-          <p className="text-label-md text-on-surface-variant">
-            {t(project.priceMinInr == null ? 'Price' : 'Indicative price range')}
+    <div className="flex flex-col gap-sm">
+      <p className="text-headline-md text-on-surface tabular-nums">
+        <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
+      </p>
+      {project.ratePerSqftMinInr ? (
+        <p className="text-body-sm text-on-surface-variant tabular-nums">
+          {t('From')} <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
+        </p>
+      ) : null}
+      {monthly.map((offer) => {
+        const range = project.monthly[offer];
+        return range ? (
+          <p key={offer} className="text-body-md text-on-surface tabular-nums">
+            {t('{offer} per month', { offer: t(OFFER_MODE_LABEL[offer]) })}{' '}
+            <MoneyRange min={range.minInr} max={range.maxInr} />
           </p>
-          <p className="text-headline-lg text-on-surface tabular-nums">
-            <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
-          </p>
-          {project.priceAsOf &&
-          (project.priceMinInr != null || notForSale.some((m) => project.monthly[m])) ? (
-            <p className="text-label-md text-on-surface-variant">
-              {t('as of {date}', { date: localWords(formatDate(project.priceAsOf), t) ?? '' })}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-sm">
-          <CurrencySelect />
-          <AreaUnitToggle />
-        </div>
-      </div>
-      <RateNote />
-
-      <p className="text-title-sm text-on-surface">
+        ) : null;
+      })}
+      <p className="text-body-sm text-on-surface-variant">
         {projectHeadline(
           units,
           t('Block {block}, Zone {zone}', {
@@ -93,118 +64,64 @@ export function SummaryCard({ project }: { project: ProjectDetail }) {
           t,
         )}
       </p>
-
-      <ul className="flex flex-wrap gap-x-xl gap-y-sm rounded-md bg-surface-container-low px-md py-md text-body-md text-on-surface">
-        {groups.length ? (
-          <li className="flex items-center gap-sm">
-            <BedDouble className="size-4 text-on-surface-variant" aria-hidden="true" />
-            {groups.join(', ')}
-          </li>
-        ) : null}
-        {offers.length ? (
-          <li className="flex items-center gap-sm">
-            <Tag className="size-4 text-on-surface-variant" aria-hidden="true" />
-            {offers.map((m) => t(OFFER_MODE_LABEL[m])).join(' / ')}
-          </li>
-        ) : null}
-        <li className="flex items-center gap-sm">
-          <HardHat className="size-4 text-on-surface-variant" aria-hidden="true" />
-          {t(STAGE_LABEL[project.stage])}
-        </li>
-      </ul>
-
-      <dl className="grid grid-cols-2 gap-lg border-t border-outline-variant pt-md lg:grid-cols-3">
-        {carpet.min != null ? (
-          <Fact label={t(units.every((u) => u.areaIsCarpet) ? 'Carpet area' : 'Area')}>
-            <AreaRange min={carpet.min} max={carpet.max} />
-          </Fact>
-        ) : null}
-        {superBuilt.min != null ? (
-          <Fact label={t('Super built-up area')}>
-            <AreaRange min={superBuilt.min} max={superBuilt.max} />
-          </Fact>
-        ) : null}
-        <Fact label={t('Base rate')}>
-          {project.ratePerSqftMinInr ? (
-            <>
-              {t('From')} <Rate ratePerSqftInr={project.ratePerSqftMinInr} />
-            </>
-          ) : (
-            t(PRICE_ON_REQUEST)
-          )}
-        </Fact>
-        <Fact label={t('Unit types')}>{units.length}</Fact>
-        {hasHomes ? (
-          <>
-            <Fact label={t('Tenure')}>{t(HOME_TENURE)}</Fact>
-            <Fact label={t('Who can live here')}>{t(HOME_ELIGIBILITY)}</Fact>
-          </>
-        ) : null}
-        {notForSale.map((offer) => {
-          const range = project.monthly[offer];
-          return (
-            <Fact key={offer} label={t('{offer} per month', { offer: t(OFFER_MODE_LABEL[offer]) })}>
-              <MoneyRange min={range?.minInr ?? null} max={range?.maxInr ?? null} />
-            </Fact>
-          );
-        })}
-        {project.reraRegistrationNo ? (
-          <Fact label={t('RERA registration')}>
-            <span className="text-label-md">{project.reraRegistrationNo}</span>
-          </Fact>
-        ) : null}
-      </dl>
-
-      {near ? (
-        <p className="flex items-center gap-sm border-t border-outline-variant pt-md text-body-md text-on-surface">
-          <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          {t('{distance} from {place}', {
-            distance: localWords(formatDistanceKm(near.distanceKm), t),
-            place: t(near.name),
-          })}
-        </p>
+      {priced ? (
+        <>
+          <div className="flex items-center justify-between gap-sm text-label-md text-on-surface-variant">
+            {project.priceAsOf
+              ? t('as of {date}', { date: localWords(formatDate(project.priceAsOf), t) ?? '' })
+              : null}
+            <CurrencySelect className="ml-auto" />
+          </div>
+          <RateNote />
+        </>
       ) : null}
+    </div>
+  );
+}
 
-      {/* Visit and call are in the bottom bar here; on desktop all of it is in the side card. */}
-      {project.hasBrochure ? (
-        <div className="border-t border-outline-variant pt-md lg:hidden">
-          <BrochureButton project={project} />
-        </div>
-      ) : null}
+/** Phones: the price and the brochure, under the name. Call, chat and visit are in the bar. */
+export function PricePanel({ project }: { project: ProjectDetail }) {
+  const t = useT();
+  return (
+    <section
+      aria-label={t('Price')}
+      className="flex flex-col gap-lg border-t border-outline-variant py-xl lg:hidden"
+    >
+      <Price project={project} />
+      {project.hasBrochure ? <BrochureButton project={project} /> : null}
     </section>
   );
 }
 
+/** Desktop: the price and every way to reach us, beside the page as it scrolls. */
 export function SideCard({ project, message }: { project: ProjectDetail; message: string }) {
   const t = useT();
   return (
     <aside
       aria-label={t('Contact and enquiry')}
-      className="hidden lg:sticky lg:top-[76px] lg:flex lg:max-h-[calc(100dvh-100px)] lg:flex-col lg:gap-md lg:self-start lg:overflow-y-auto lg:rounded-lg lg:border lg:border-outline-variant lg:bg-surface-container-lowest lg:p-xl"
+      className={cn(
+        'hidden self-start rounded-lg border border-outline-variant p-6',
+        'lg:sticky lg:top-[92px] lg:flex lg:max-h-[calc(100dvh-108px)] lg:flex-col lg:gap-lg lg:overflow-y-auto',
+      )}
     >
-      <div className="flex items-center gap-md rounded-md border border-outline-variant bg-primary-tint p-md">
-        <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-title-sm text-on-primary">
-          {monogram(ADVISOR.name)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-title-sm text-on-surface">{ADVISOR.name}</p>
-          <p className="text-label-md text-on-surface-variant">
-            {t('Project advisor')} · {CONTACT.phoneDisplay}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-sm">
+      <Price project={project} />
+      <div className="grid grid-cols-2 gap-sm">
         <CallLink
           label="Call now"
           accessibleName={`${t('Call now')} ${CONTACT.phoneDisplay}`}
           variant="primary"
-          className="min-h-[52px] w-full"
+          className="col-span-2 min-h-[52px]"
         />
-        <VisitButton />
+        <div className="col-span-2">
+          <VisitButton />
+        </div>
+        <WhatsAppLink message={message} className={project.hasBrochure ? '' : 'col-span-2'} />
         {project.hasBrochure ? <BrochureButton project={project} /> : null}
-        <WhatsAppLink message={message} label="Chat with us" />
       </div>
+      <p className="text-body-sm text-on-surface-variant">
+        {ADVISOR.name}, {t('Project advisor')}
+        <span className="block text-on-surface tabular-nums">{CONTACT.phoneDisplay}</span>
+      </p>
     </aside>
   );
 }
@@ -213,7 +130,7 @@ export function SideCard({ project, message }: { project: ProjectDetail; message
 export function ActionBar({ message }: { message: string }) {
   const t = useT();
   return (
-    <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-md py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
+    <div className="sticky bottom-0 z-30 flex gap-sm border-t border-outline-variant bg-surface-container-lowest px-lg py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
       <WhatsAppLink message={message} />
       <VisitButton compact className="flex-1" />
       {/* Shorter on 320px phones, to leave room for the visit time. */}

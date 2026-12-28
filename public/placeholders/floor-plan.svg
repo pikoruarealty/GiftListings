@@ -7,7 +7,7 @@
   <text x="300" y="290" font-family="Arial" font-size="24" fill="#4A5457">Living</text>
   <text x="700" y="290" font-family="Arial" font-size="24" fill="#4A5457">Bedroom</text>
   <text x="300" y="560" font-family="Arial" font-size="24" fill="#4A5457">Kitchen</text>
-  <rect x="0" y="836" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <rect x="0" y="836" width="1200" height="64" fill="#1C2766" fill-opacity="0.82"/>
   <text x="28" y="862" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
   <text x="28" y="886" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Floor plan (schematic)</text>
 </svg>

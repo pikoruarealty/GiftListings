@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * The language dropdown. A pick is remembered on the device, and the page is loaded afresh so
+ * The language choice. A pick is remembered on the device, and the page is loaded afresh so
  * every part of it, the server's too, changes together.
  */
 import { useLocale } from 'next-intl';
@@ -12,6 +12,15 @@ import { cn } from '@/lib/utils';
 
 const YEAR = 365 * 24 * 60 * 60;
 
+/** Switches the site's language, keeping the page. */
+export function useChooseLanguage() {
+  const pathname = usePathname();
+  return (next: Locale) => {
+    document.cookie = `${LANGUAGE_COOKIE}=${next}; path=/; max-age=${YEAR}; samesite=lax`;
+    window.location.assign(localePath(next, pathname) + window.location.search);
+  };
+}
+
 export function LanguageSelect({
   showLabel = false,
   className,
@@ -20,13 +29,8 @@ export function LanguageSelect({
   className?: string;
 }) {
   const locale = useLocale() as Locale;
-  const pathname = usePathname();
   const t = useT();
-
-  function choose(next: Locale) {
-    document.cookie = `${LANGUAGE_COOKIE}=${next}; path=/; max-age=${YEAR}; samesite=lax`;
-    window.location.assign(localePath(next, pathname) + window.location.search);
-  }
+  const choose = useChooseLanguage();
 
   return (
     <label className={cn('flex min-w-0 items-center gap-sm text-label-lg', className)}>
@@ -34,7 +38,7 @@ export function LanguageSelect({
       <select
         value={locale}
         onChange={(e) => choose(e.target.value as Locale)}
-        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md whitespace-nowrap text-on-surface"
+        className="min-h-[44px] rounded-md border border-field bg-surface-container-lowest px-md text-body-md whitespace-nowrap text-on-surface hover:border-on-surface"
       >
         {routing.locales.map((code) => (
           <option key={code} value={code} lang={code}>

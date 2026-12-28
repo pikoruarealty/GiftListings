@@ -78,7 +78,7 @@ function email(subject: string, blocks: Block[]): Email {
       (b) =>
         `<p style="margin:0 0 16px">${escape(b.text).replace(/\n/g, '<br>')}${
           b.link
-            ? `<br><a href="${escape(b.link.href)}" style="color:#0E5E6F;font-weight:bold">${escape(b.link.label)}</a>`
+            ? `<br><a href="${escape(b.link.href)}" style="color:#2B45D4;font-weight:bold">${escape(b.link.label)}</a>`
             : ''
         }</p>`,
     )

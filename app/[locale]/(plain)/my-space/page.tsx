@@ -14,7 +14,7 @@ export default async function MySpacePage() {
   return (
     <>
       <BackHeader title={t('My space')} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-2xl px-lg py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2xl px-5 pt-lg pb-16 *:max-w-[896px] lg:px-8 lg:pt-10 lg:pb-24">
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{t('My space')}</h1>
         <RecentlyViewed />
         <MyEnquiries />

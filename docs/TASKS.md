@@ -2,6 +2,10 @@
 
 ## Resume here
 
+**UI redesign** (on `ui/refresh`, not committed): every public screen is rebuilt. Second round 2026-12-27:
+new font (Figtree), new Home hero, spacing. Waiting for the user to review. Then rebase onto `main`
+(CRM and translations came in after the branch) and run the checks again.
+
 **Now:** N1 to N5 are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in
 detail. N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
 
@@ -43,6 +47,26 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### UI redesign (asked 2026-12-26)
+
+"WE GOTTA UNSLOP THE SHIT OUT OF THE UI". Picked (2026-12-26): the new mockup
+(`design/overhaul/home.html`, `project.html`) for the whole site, and listings layout 1, photo gallery
+(`design/listing-options/1-gallery.html`). Branch `ui/refresh`. Stop after each phase.
+
+- [x] 1. Colours (cobalt, indigo, marigold), Anek font, corners, logo, header with one language and
+      price menu, short footer and advisor strip, smaller cookie banner. Affects every screen.
+      The admin takes the new colours and font too.
+- [x] 2. Home: dark city map with pins, search beside it, photo grid, every building by zone,
+      developers as names. Keep the events strip and "Help me choose". Changed 2026-12-27 (user disliked
+      the hero and Anek): search in one bar over four upright photos; the map sits beside the list.
+- [x] 3. Listings as a photo gallery; one new project card everywhere.
+- [x] 4. Project page as in `project.html`.
+- [x] 5. Search, blocks, saved, menu, developers, guide, sheets; then `CLAUDE.md` rules that the new
+      design replaces (teal, footer columns, card contents).
+
+Kept from the rules although the mockups differ: distance to the nearest landmark (not always the
+metro), every legal link in the footer, the OpenStreetMap credit.
 
 ### CI/CD to the VPS (asked 2026-12-25)
 

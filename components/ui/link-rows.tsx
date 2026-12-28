@@ -7,7 +7,7 @@ export function LinkRows({ className, ...props }: React.HTMLAttributes<HTMLUList
   return (
     <ul
       className={cn(
-        'divide-y divide-outline-variant border-y border-outline-variant bg-surface-container-lowest lg:rounded-lg lg:border',
+        'mx-5 divide-y divide-outline-variant border-y border-outline-variant lg:mx-0',
         className,
       )}
       {...props}
@@ -23,7 +23,7 @@ export function LinkRow({
   aside,
 }: {
   href: string;
-  /** A lucide icon or a monogram, shown in a round tint. */
+  /** A lucide icon or a monogram, beside the title. */
   icon?: React.ReactNode;
   title: string;
   detail?: string;
@@ -33,13 +33,13 @@ export function LinkRow({
   const body = (
     <>
       {icon ? (
-        <span className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-title-sm text-primary">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center text-title-sm text-on-surface-variant">
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-sm">
-          <span className="text-title-sm text-on-surface">{title}</span>
+          <span className="text-title-lg text-on-surface group-hover:text-primary">{title}</span>
           {aside ? <span className="text-label-md text-on-surface-variant">{aside}</span> : null}
         </span>
         {detail ? (
@@ -50,7 +50,7 @@ export function LinkRow({
     </>
   );
   const className =
-    'flex min-h-[60px] items-center gap-md px-lg py-sm hover:bg-surface-container-low focus-visible:outline-offset-[-2px]';
+    'group flex min-h-[60px] items-center gap-lg py-md focus-visible:outline-offset-[-2px]';
   // Phone and WhatsApp addresses are not pages of this site.
   return (
     <li>

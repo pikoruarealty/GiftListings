@@ -59,12 +59,10 @@ export function WhatsAppLink({
       } WhatsApp (${t('opens in a new tab')})`}
       className={cn(
         buttonVariants({ variant: 'secondary', size: iconOnly ? 'icon' : 'md' }),
-        'gap-xs border-positive text-positive hover:bg-positive-container',
-        !iconOnly && 'px-sm',
         className,
       )}
     >
-      <WhatsAppIcon className="size-5" />
+      <WhatsAppIcon className="size-5 text-positive" />
       {iconOnly ? null : t(label)}
     </a>
   );

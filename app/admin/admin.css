@@ -10,7 +10,7 @@ body:has([data-admin]) [data-astryx-theme] {
 }
 
 /*
- * The side menu (a top bar and a drawer on phones) in the brand's darkest teal, so it reads
+ * The side menu (a top bar and a drawer on phones) in the brand's indigo, so it reads
  * as the frame of the tool rather than
  * part of the page. Its components take these names, so they are set here for it alone.
  */
@@ -18,10 +18,10 @@ body:has([data-admin]) [data-astryx-theme] {
 [data-admin] .astryx-side-nav,
 [data-admin] .astryx-mobile-nav-drawer {
   --color-text-primary: #ffffff;
-  --color-text-secondary: #c2dce2;
+  --color-text-secondary: #c3c9ea;
   --color-text-accent: #ffffff;
   --color-icon-primary: #ffffff;
-  --color-icon-secondary: #c2dce2;
+  --color-icon-secondary: #c3c9ea;
   --color-icon-accent: #ffffff;
   --color-neutral: rgb(255 255 255 / 14%);
   --color-accent-muted: rgb(255 255 255 / 16%);

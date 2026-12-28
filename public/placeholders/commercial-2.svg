@@ -84,7 +84,7 @@
   <rect x="758" y="664" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="812" y="664" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="866" y="664" width="44" height="34" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#1C2766" fill-opacity="0.82"/>
   <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
   <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Business park</text>
 </svg>

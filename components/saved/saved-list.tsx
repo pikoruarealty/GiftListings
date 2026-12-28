@@ -4,7 +4,7 @@ import { Building2 } from 'lucide-react';
 import { useDevice } from '@/components/providers/device-provider';
 import { buttonVariants, LinkButton } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ProjectCard } from '@/components/ui/project-card';
+import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { ProjectCardSkeleton } from '@/components/ui/skeleton';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -14,7 +14,7 @@ import { shortlistMessage, whatsappShareHref } from '@/lib/share';
 import type { ProjectSummary } from '@/data/types';
 import { useT } from '@/i18n/t';
 
-const GRID = 'grid gap-md sm:grid-cols-2 lg:grid-cols-3';
+const GRID = CARD_GRID;
 
 function ShareShortlist({ projects }: { projects: ProjectSummary[] }) {
   const t = useT();
@@ -27,10 +27,9 @@ function ShareShortlist({ projects }: { projects: ProjectSummary[] }) {
       rel="noopener noreferrer"
       className={buttonVariants({
         variant: 'secondary',
-        className: 'gap-xs border-positive text-positive hover:bg-positive-container',
       })}
     >
-      <WhatsAppIcon className="size-5" />
+      <WhatsAppIcon className="size-5 text-positive" />
       {t('Share list')}
       <span className="sr-only"> WhatsApp ({t('opens in a new tab')})</span>
     </a>

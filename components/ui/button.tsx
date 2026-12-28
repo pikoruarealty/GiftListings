@@ -2,22 +2,24 @@ import { Link } from '@/i18n/navigation';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-/** 44px minimum tap target on every size. */
+/**
+ * Three weights: filled cobalt for the one main action, a grey outline for the rest, plain
+ * cobalt text for the least of them. 44px minimum tap target on every size.
+ */
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-sm whitespace-nowrap rounded-md font-bold select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  'inline-flex shrink-0 items-center justify-center gap-sm whitespace-nowrap rounded-md select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-on-primary hover:bg-[#0b4d5b]',
+        primary: 'bg-primary text-on-primary hover:bg-primary-hover',
         secondary:
-          'border border-primary bg-surface-container-lowest text-primary hover:bg-primary-tint',
+          'border border-control bg-surface-container-lowest text-on-surface hover:border-on-surface',
         tertiary: 'text-primary hover:bg-primary-tint',
-        whatsapp: 'bg-positive text-on-positive hover:bg-[#126a32]',
-        inverse: 'bg-surface-container-lowest text-primary hover:bg-primary-tint',
+        inverse: 'bg-surface-container-lowest text-indigo hover:bg-primary-tint',
       },
       size: {
         md: 'min-h-[44px] px-lg text-label-lg',
-        lg: 'min-h-[48px] px-xl text-label-lg',
+        lg: 'min-h-[52px] px-xl text-label-lg',
         icon: 'size-[44px] p-0',
       },
       fullWidth: { true: 'w-full', false: '' },

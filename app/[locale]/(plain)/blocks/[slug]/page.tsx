@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import { getBlockRepository } from '@/data';
 import { BlockFacts } from '@/components/blocks/block-facts';
 import { BlockMap } from '@/components/blocks/block-map';
-import { ModeChips } from '@/components/blocks/mode-chips';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ModeTabs } from '@/components/ui/mode-tabs';
 import { ProjectCard } from '@/components/ui/project-card';
 import { blockZoneTag } from '@/lib/blocks';
 import { parseMode } from '@/lib/rules';
@@ -54,7 +54,7 @@ export default async function BlockPage({ params, searchParams }: Props) {
   return (
     <>
       <BackHeader title={name} backHref={`/blocks?mode=${mode}`} />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-xl pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs
           crumbs={[
             { name: t('Home'), path: '/' },
@@ -62,21 +62,21 @@ export default async function BlockPage({ params, searchParams }: Props) {
             { name },
           ]}
         />
-        <div className="flex flex-col gap-sm px-lg lg:px-0">
+        <div className="flex flex-col gap-lg px-5 lg:px-0">
           <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{name}</h1>
           {residential.projectCount && commercial.projectCount ? (
-            <ModeChips mode={mode} hrefFor={(m) => `/blocks/${slug}?mode=${m}`} />
+            <ModeTabs mode={mode} hrefFor={(m) => `/blocks/${slug}?mode=${m}`} />
           ) : null}
           <BlockFacts block={block} mode={mode} zone={blockZoneTag(projects, mode)} />
         </div>
 
-        <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-          <section aria-labelledby="in-this-block" className="px-lg lg:px-0">
+        <div className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start lg:gap-12">
+          <section aria-labelledby="in-this-block" className="px-5 lg:px-0">
             <h2 id="in-this-block" className="sr-only">
               {t('Projects in {place}', { place: name })}
             </h2>
             {projects.length ? (
-              <div className="grid gap-md sm:grid-cols-2">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
                 {projects.map((p, i) => (
                   <ProjectCard key={p.id} project={p} mode={mode} priority={i === 0} />
                 ))}
@@ -92,14 +92,14 @@ export default async function BlockPage({ params, searchParams }: Props) {
             )}
           </section>
           <section aria-labelledby="on-the-map" className="flex flex-col gap-sm">
-            <h2 id="on-the-map" className="px-lg text-headline-md text-on-surface lg:px-0">
+            <h2 id="on-the-map" className="px-5 text-title-lg text-on-surface lg:px-0">
               {t('On the block map')}
             </h2>
             <BlockMap
               blocks={others.map((b) => ({ block: b, href: `/blocks/${b.slug}?mode=${mode}` }))}
               mode={mode}
               selectedSlug={block.slug}
-              className="lg:aspect-[4/5]"
+              className="lg:aspect-square"
             />
           </section>
         </div>

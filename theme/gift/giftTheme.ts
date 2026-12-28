@@ -3,7 +3,7 @@ import { neutralTheme } from '@astryxdesign/theme-neutral';
 
 /**
  * GiftCityDekho theme for Astryx. Astryx components (sheets, dialog, tabs, carousel,
- * fields) wear the same teal as our Tailwind tokens in app/globals.css.
+ * fields) wear the same cobalt as our Tailwind tokens in app/globals.css.
  *
  * Light only: the Stitch design has no dark mode. The app renders <Theme mode="light">.
  * After editing, rebuild:  bun run theme:build
@@ -14,37 +14,37 @@ export const giftTheme = defineTheme({
   name: 'gift',
   extends: neutralTheme,
 
-  // Open Sans, self-hosted by @fontsource-variable/open-sans (imported in app/layout.tsx).
+  // Figtree, self-hosted by @fontsource-variable/figtree (imported in app/layout.tsx).
   typography: {
     body: {
-      family: 'Open Sans Variable',
+      family: 'Figtree Variable',
       fallbacks: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
     },
     heading: {
-      family: 'Open Sans Variable',
+      family: 'Figtree Variable',
       fallbacks: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
     },
   },
 
   tokens: {
     // Brand
-    '--color-accent': '#0E5E6F',
+    '--color-accent': '#2B45D4',
     '--color-on-accent': '#FFFFFF',
-    '--color-text-accent': '#0E5E6F',
-    '--color-icon-accent': '#0E5E6F',
+    '--color-text-accent': '#2B45D4',
+    '--color-icon-accent': '#2B45D4',
 
     // Surfaces and text (match the design's neutrals)
-    '--color-background-body': '#F8FAFB',
+    '--color-background-body': '#FFFFFF',
     '--color-background-surface': '#FFFFFF',
     '--color-background-card': '#FFFFFF',
-    '--color-background-muted': '#F2F4F5',
-    '--color-text-primary': '#191C1D',
-    '--color-text-secondary': '#4A5457',
-    '--color-border': '#D5DCE0',
-    '--color-border-control': '#70797C',
+    '--color-background-muted': '#F4F5F9',
+    '--color-text-primary': '#161A2B',
+    '--color-text-secondary': '#555C73',
+    '--color-border': '#E2E4EE',
+    '--color-border-control': '#71778C',
 
-    // Shape: the design uses 12px element and 16px container corners
-    '--radius-element': '12px',
-    '--radius-container': '16px',
+    // Shape: 8px element and 14px container corners
+    '--radius-element': '8px',
+    '--radius-container': '14px',
   },
 });

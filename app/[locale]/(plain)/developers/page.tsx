@@ -3,7 +3,6 @@ import { getDeveloperRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { LinkRow, LinkRows } from '@/components/ui/link-rows';
-import { monogram } from '@/lib/placeholders';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { getT } from '@/i18n/server';
 
@@ -26,17 +25,16 @@ export default async function DevelopersPage() {
   return (
     <>
       <BackHeader title={t('Developers')} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-md py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-xl pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('Developers') }]} />
-        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:-mt-sm">
           {t('Developers')}
         </h1>
-        <LinkRows>
+        <LinkRows className="lg:grid lg:grid-cols-2 lg:gap-x-12 lg:divide-y-0 lg:border-b-0 lg:[&>li]:border-b lg:[&>li]:border-outline-variant">
           {developers.map((d) => (
             <LinkRow
               key={d.id}
               href={`/developers/${d.slug}`}
-              icon={monogram(d.name)}
               title={d.name}
               aside={t(d.publishedProjectCount === 1 ? '{count} project' : '{count} projects', {
                 count: d.publishedProjectCount,

@@ -1,33 +1,27 @@
 import type { Metadata } from 'next';
 import {
-  getBlockRepository,
   getDeveloperRepository,
   getEventRepository,
   getProjectRepository,
+  type ProjectSummary,
 } from '@/data';
-import { BlockCard } from '@/components/home/block-card';
-import { CommercialTowerCard } from '@/components/home/commercial-tower-card';
-import { DeveloperSpotlight } from '@/components/home/developer-spotlight';
-import { FeaturedCarousel, type HeroSlide } from '@/components/home/featured-carousel';
-import { HomeHeader } from '@/components/home/home-header';
-import { HomeSection, ScrollRow } from '@/components/home/home-section';
-import { NewLaunchCard } from '@/components/home/new-launch-card';
-import { NEAR_METRO_KM, QuickTiles } from '@/components/home/quick-tiles';
-import { SearchCard } from '@/components/home/search-card';
+import { toBuilding } from '@/components/home/building';
+import { BuildingIndex } from '@/components/home/building-index';
+import { HomeSearch } from '@/components/home/home-search';
+import { HomeBar } from '@/components/layout/home-bar';
+import { FinderButton } from '@/components/match/finder-button';
 import { JsonLd } from '@/components/seo/json-ld';
-import { Badge } from '@/components/ui/badge';
 import { EventCard } from '@/components/ui/event-card';
-import { FALLBACK_IMAGE } from '@/components/ui/project-image';
-import { ProjectRow } from '@/components/ui/project-row';
-import { monogram } from '@/lib/placeholders';
-import { blockZoneTag } from '@/lib/blocks';
+import { ModeTabs } from '@/components/ui/mode-tabs';
+import { CARD_GRID, CARD_SWIPE, ProjectCard } from '@/components/ui/project-card';
+import { SectionBand, SectionHeading } from '@/components/ui/section-band';
+import { Link } from '@/i18n/navigation';
 import { todayInIndia } from '@/lib/dates';
 import { parseMode } from '@/lib/rules';
 import { siteJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { unitTypesText } from '@/lib/project';
+import { cn } from '@/lib/utils';
 import { getT } from '@/i18n/server';
-import { localPlace } from '@/i18n/words';
 
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata({
@@ -36,153 +30,153 @@ export const generateMetadata = (): Promise<Metadata> =>
     path: '/',
   });
 
+/** The row of photos under the search. */
+const SHOWN = 4;
+/** Developers named on Home, those with the most projects first. */
+const BUILDERS = 6;
+/** Far more than GIFT City has: the map and the index show every building at once. */
+const EVERY = 500;
+
+/** The admin's picks first, then the projects that have photos, then the rest. */
+function chooseCards(featured: ProjectSummary[], all: ProjectSummary[]): ProjectSummary[] {
+  const seen = new Set<string>();
+  return [...featured, ...all.filter((p) => p.heroImage), ...all]
+    .filter((p) => !seen.has(p.id) && seen.add(p.id))
+    .slice(0, SHOWN);
+}
+
 export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<{ mode?: string }>;
 }) {
   const mode = parseMode((await searchParams).mode);
+  const other = mode === 'commercial' ? 'residential' : 'commercial';
   const t = await getT();
   const projects = getProjectRepository();
-  const [featured, launches, ready, towers, blocks, devs, options, popular, metro] =
-    await Promise.all([
-      projects.listFeatured(mode),
-      projects.listNewLaunches(mode, 4),
-      projects.list({ mode, stages: ['ready_to_move'], pageSize: 2 }),
-      projects.list({ mode: 'commercial', pageSize: 2 }),
-      getBlockRepository().listBlocks(mode),
-      getDeveloperRepository().list(),
-      projects.listFilterOptions(mode),
-      projects.listPopularSearches(mode),
-      projects.list({ mode, maxMetroKm: NEAR_METRO_KM, pageSize: 1 }),
-    ]);
-
-  // Until someone picks featured projects, the banner shows what is published.
-  const banner = featured.length
-    ? featured.map((f) => f.project)
-    : (await projects.list({ mode, pageSize: 4 })).items;
-
   const today = todayInIndia();
-  const events = (await getEventRepository().listUpcoming(today)).slice(0, 3);
+  const [here, elsewhere, featured, devs, options, popular, upcoming] = await Promise.all([
+    projects.list({ mode, pageSize: EVERY }),
+    projects.list({ mode: other, pageSize: EVERY }),
+    projects.listFeatured(mode),
+    getDeveloperRepository().list(),
+    projects.listFilterOptions(mode),
+    projects.listPopularSearches(mode),
+    getEventRepository().listUpcoming(today),
+  ]);
 
-  const slides: HeroSlide[] = banner.map((p) => ({
-    slug: p.slug,
-    name: p.name,
-    priceMinInr: p.priceMinInr,
-    priceMaxInr: p.priceMaxInr,
-    locationText: `${localPlace(p.block.name, t)} · ${unitTypesText(p.unitTypes, t)}`,
-    hasRera: !!p.reraRegistrationNo,
-    imageUrl: p.heroImage?.url ?? FALLBACK_IMAGE,
-    imageAlt: p.heroImage?.altText ?? p.name,
-  }));
-
-  const topBlocks = await Promise.all(
-    blocks
-      .filter((b) => b.projectCount > 0)
-      .sort((a, b) => b.projectCount - a.projectCount)
-      .slice(0, 3)
-      .map(async (block) => ({
-        block,
-        // The same rule as the block map: what the projects in the block say.
-        tag: blockZoneTag(await getBlockRepository().listProjects(block.id, mode), mode),
-      })),
+  const count = new Set([...here.items, ...elsewhere.items].map((p) => p.id)).size;
+  const cards = chooseCards(
+    featured.map((f) => f.project),
+    here.items,
   );
-
-  const spotlight = await Promise.all(
-    devs.slice(0, 3).map(async (d) => ({
-      id: d.id,
-      slug: d.slug,
-      name: d.name,
-      monogram: monogram(d.name),
-      projectCount: d.publishedProjectCount,
-      projects: (await getDeveloperRepository().listProjects(d.id)).slice(0, 2).map((p) => ({
-        slug: p.slug,
-        name: p.name,
-        priceMinInr: p.priceMinInr,
-      })),
-    })),
-  );
+  const buildings = here.items
+    .map(toBuilding)
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  const events = upcoming.slice(0, 3);
+  const builders = [...devs]
+    .sort((a, b) => b.publishedProjectCount - a.publishedProjectCount)
+    .slice(0, BUILDERS);
 
   return (
     <>
       <JsonLd data={siteJsonLd()} />
-      <HomeHeader />
-      <h1 className="sr-only">{t('GIFT City property listings')}</h1>
-      <FeaturedCarousel key={`hero-${mode}`} slides={slides} mode={mode} />
-      <SearchCard
-        key={`search-${mode}`}
-        mode={mode}
-        blocks={options.blocks}
-        zones={options.zones}
-        popular={popular}
-      />
-      <QuickTiles mode={mode} stages={options.stages} nearMetro={metro.total > 0} />
+      <HomeBar />
+      <section className="mx-auto w-full max-w-[1280px] px-5 pt-8 pb-12 lg:px-8 lg:pt-14 lg:pb-16">
+        <h1 className="text-display text-on-surface">{t('Homes and offices in GIFT City')}</h1>
+        <p className="mt-lg text-body-md text-on-surface-variant">
+          {t(
+            count === 1
+              ? '{count} building, listed by block and zone.'
+              : '{count} buildings, listed by block and zone.',
+            { count },
+          )}
+        </p>
+        {/* One frame: the tabs head the search they switch. */}
+        <div className="mt-xl rounded-lg border border-field bg-surface lg:mt-8">
+          <div className="flex items-center justify-between gap-lg border-b border-outline-variant pr-[6px] pl-[18px]">
+            <ModeTabs
+              mode={mode}
+              hrefFor={(m) => (m === 'residential' ? '/' : `/?mode=${m}`)}
+              className="border-0"
+            />
+            <FinderButton className="max-sm:hidden" />
+          </div>
+          <HomeSearch key={mode} mode={mode} blocks={options.blocks} popular={popular} />
+        </div>
+        <FinderButton className="mt-sm -ml-lg sm:hidden" />
 
-      {launches.length ? (
-        <>
-          <HomeSection title={t('New launches')} href={`/listings?mode=${mode}&stage=new_launch`}>
-            <ScrollRow className={launches.length > 1 ? 'lg:grid-cols-2' : 'lg:grid-cols-1'}>
-              {launches.map((p) => (
-                <NewLaunchCard key={p.id} project={p} mode={mode} />
-              ))}
-            </ScrollRow>
-          </HomeSection>
-        </>
-      ) : null}
-
-      <HomeSection
-        title={t('Blocks')}
-        tone="tint"
-        href={`/blocks?mode=${mode}`}
-        hrefLabel={t('Block map')}
-      >
-        <ScrollRow className="lg:grid-cols-3">
-          {topBlocks.map(({ block, tag }) => (
-            <BlockCard key={block.id} block={block} mode={mode} tag={tag} />
-          ))}
-        </ScrollRow>
-      </HomeSection>
-
-      <HomeSection title={t('Commercial towers')} href="/listings?mode=commercial">
-        <ScrollRow className="lg:grid-cols-2">
-          {towers.items.map((p) => (
-            <CommercialTowerCard key={p.id} project={p} mode={mode} />
-          ))}
-        </ScrollRow>
-      </HomeSection>
-
-      {ready.items.length ? (
-        <>
-          <HomeSection
-            title={t('Ready to move')}
-            tone="warm"
-            padContent
-            badge={<Badge tone="positive">{t('Immediate')}</Badge>}
+        {cards.length ? (
+          <div
+            className={cn(
+              CARD_GRID,
+              // Phones swipe through them; the list below has every building.
+              CARD_SWIPE,
+              'mt-lg sm:mt-8',
+            )}
           >
-            <div className="flex flex-col gap-md lg:grid lg:grid-cols-2 lg:gap-6">
-              {ready.items.map((p) => (
-                <ProjectRow key={p.id} project={p} mode={mode} />
-              ))}
-            </div>
-          </HomeSection>
-        </>
+            {cards.map((p, i) => (
+              <ProjectCard key={p.id} project={p} mode={mode} tall priority={i < 2} />
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      {/* With only a handful, the photos above already are every building. */}
+      {buildings.length > SHOWN ? (
+        <SectionBand className="border-t border-outline-variant">
+          <SectionHeading
+            title={t('Every building, by zone')}
+            href={`/listings?mode=${mode}`}
+            actionLabel={t('Open in listings')}
+          />
+          <BuildingIndex key={mode} buildings={buildings} mode={mode} />
+        </SectionBand>
       ) : null}
 
       {events.length ? (
-        <>
-          <HomeSection title={t('Events in GIFT City')} href="/events" padContent>
-            <div className="grid gap-md lg:grid-cols-3">
-              {events.map((event) => (
-                <EventCard key={event.id} event={event} today={today} compact />
-              ))}
-            </div>
-          </HomeSection>
-        </>
+        <SectionBand className="border-t border-outline-variant">
+          <SectionHeading
+            title={t('Events in GIFT City')}
+            href="/events"
+            actionLabel={t('See all')}
+          />
+          <div className="grid gap-xl lg:grid-cols-3 lg:gap-6">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} today={today} compact />
+            ))}
+          </div>
+        </SectionBand>
       ) : null}
 
-      <HomeSection title={t('Developers')} href="/developers" padContent>
-        <DeveloperSpotlight developers={spotlight} mode={mode} />
-      </HomeSection>
+      {devs.length ? (
+        <SectionBand className="border-t border-outline-variant">
+          <SectionHeading
+            title={t('Developers')}
+            href="/developers"
+            actionLabel={t('See all {count}', { count: devs.length })}
+          />
+          <ul className="-mt-sm grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
+            {builders.map((d) => (
+              <li key={d.id}>
+                <Link
+                  href={`/developers/${d.slug}`}
+                  className="flex min-h-[64px] items-center justify-between gap-lg border-b border-outline-variant text-title-lg text-on-surface hover:text-primary"
+                >
+                  <span className="min-w-0 truncate">{d.name}</span>
+                  <span className="text-body-sm text-on-surface-variant">
+                    {d.publishedProjectCount}
+                    <span className="sr-only">
+                      {' '}
+                      {t(d.publishedProjectCount === 1 ? 'project' : 'projects')}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </SectionBand>
+      ) : null}
     </>
   );
 }

@@ -63,9 +63,17 @@ describe('offer modes', () => {
 });
 
 describe('home page keeps SEZ/DTA out of Residential mode (regression)', () => {
-  it('the commercial towers card gets the visitor mode, not a hard-coded one', async () => {
+  // Every card, row, map and list says the place through PlaceText, which must pass the mode on.
+  it.each([
+    'components/ui/project-facts.tsx',
+    'components/ui/project-card.tsx',
+    'components/home/building-index.tsx',
+    'components/home/city-map.tsx',
+    'app/[locale]/(tabs)/page.tsx',
+  ])('%s uses the visitor mode, not a hard-coded one', async (file) => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync('components/home/commercial-tower-card.tsx', 'utf8');
+    const src = readFileSync(file, 'utf8');
     expect(src).not.toMatch(/regZoneTag\([^)]*'commercial'\)/);
+    expect(src).not.toMatch(/mode="commercial"/);
   });
 });

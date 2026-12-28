@@ -27,7 +27,7 @@ export default async function AskPage() {
   return (
     <>
       <BackHeader title={t('Ask about GIFT City')} backHref="/guide" />
-      <div className="mx-auto w-full max-w-[760px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 *:max-w-[720px] lg:px-8 lg:pt-8 lg:pb-24">
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {t('Ask about GIFT City')}
         </h1>

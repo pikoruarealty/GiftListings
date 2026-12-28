@@ -13,7 +13,7 @@ export default async function SavedPage() {
   return (
     <>
       <TabHeader title={t('Saved')} />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-md px-lg py-lg lg:px-8 lg:py-xl">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-md px-5 pt-lg pb-16 lg:px-8 lg:pt-8 lg:pb-24">
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{t('Saved')}</h1>
         <SavedList />
       </div>

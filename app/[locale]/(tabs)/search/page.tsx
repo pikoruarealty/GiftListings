@@ -14,15 +14,21 @@ export const generateMetadata = (): Promise<Metadata> =>
     path: '/search',
   });
 
+const LISTED = 6;
+
 export default async function SearchPage() {
   const projects = getProjectRepository();
   const [res, com, list, devs, blocks] = await Promise.all([
     projects.listPopularSearches('residential'),
     projects.listPopularSearches('commercial'),
-    projects.list({ mode: 'residential', pageSize: 3 }),
+    projects.list({ mode: 'residential', pageSize: LISTED }),
     getDeveloperRepository().list(),
     getBlockRepository().listBlocks('residential'),
   ]);
+  // Names to start from; typing finds the rest.
+  const builders = [...devs]
+    .sort((a, b) => b.publishedProjectCount - a.publishedProjectCount)
+    .slice(0, LISTED);
   const t = await getT();
   const count = (n: number) => t(n === 1 ? '{count} project' : '{count} projects', { count: n });
   return (
@@ -38,7 +44,7 @@ export default async function SearchPage() {
           sublabel: localPlace(p.block.name, t),
           href: `/projects/${p.slug}`,
         }))}
-        developers={devs.map((d) => ({
+        developers={builders.map((d) => ({
           label: d.name,
           sublabel: count(d.publishedProjectCount),
           href: `/developers/${d.slug}`,

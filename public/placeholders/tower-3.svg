@@ -25,7 +25,7 @@
   <rect x="158" y="670" width="34" height="30" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="202" y="670" width="34" height="30" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="246" y="670" width="34" height="30" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="370" y="176" width="230" height="560" fill="#0E5E6F"/>
+  <rect x="370" y="176" width="230" height="560" fill="#2B45D4"/>
   <rect x="388" y="196" width="54" height="53" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="452" y="196" width="54" height="53" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="516" y="196" width="54" height="53" fill="#ffffff" fill-opacity="0.35"/>
@@ -100,7 +100,7 @@
   <rect x="908" y="681" width="28" height="23" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="946" y="681" width="28" height="23" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="984" y="681" width="28" height="23" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#1C2766" fill-opacity="0.82"/>
   <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
   <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Tower cluster</text>
 </svg>

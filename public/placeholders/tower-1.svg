@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Placeholder image: Residential tower exterior">
-  <rect width="1200" height="800" fill="#D9EFF4"/>
-  <rect x="140" y="216" width="210" height="520" fill="#0E5E6F"/>
+  <rect width="1200" height="800" fill="#DCE8F8"/>
+  <rect x="140" y="216" width="210" height="520" fill="#2B45D4"/>
   <rect x="158" y="236" width="48" height="41" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="216" y="236" width="48" height="41" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="274" y="236" width="48" height="41" fill="#ffffff" fill-opacity="0.35"/>
@@ -84,7 +84,7 @@
   <rect x="668" y="652" width="48" height="50" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="726" y="652" width="48" height="50" fill="#ffffff" fill-opacity="0.35"/>
   <rect x="784" y="652" width="48" height="50" fill="#ffffff" fill-opacity="0.35"/>
-  <rect x="0" y="736" width="1200" height="64" fill="#063742" fill-opacity="0.82"/>
+  <rect x="0" y="736" width="1200" height="64" fill="#1C2766" fill-opacity="0.82"/>
   <text x="28" y="762" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="2">PLACEHOLDER IMAGE</text>
   <text x="28" y="786" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#cfe7ec">Residential tower exterior</text>
 </svg>

@@ -53,44 +53,38 @@ export function SectionNav({ sections, label }: { sections: SectionLink[]; label
     <nav
       ref={navRef}
       aria-label={label ?? t('Project sections')}
-      // Page colour above and below the box: without it, the section scrolling underneath shows
-      // its border and tint through the rounded corners.
       className={cn(
-        'sticky top-14 z-20 transition-[opacity,visibility] duration-300 lg:top-[68px] lg:-my-sm lg:bg-surface lg:py-sm',
+        'sticky top-14 z-20 border-b border-outline-variant bg-surface transition-[opacity,visibility] duration-300 lg:top-[68px]',
         past ? 'invisible opacity-0' : 'visible opacity-100',
       )}
     >
-      <div className="border-y border-outline-variant bg-surface-container-lowest lg:rounded-lg lg:border">
-        {/* Phones swipe the row. Desktop never scrolls it: one even row, two on narrow laptops. */}
-        <div
-          ref={rowRef}
-          className="relative no-scrollbar flex gap-sm overflow-x-auto px-lg py-sm lg:flex-wrap lg:overflow-visible lg:p-md"
-        >
-          {sections.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              aria-current={active === s.id ? 'location' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                document
-                  .getElementById(s.id)
-                  ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-                window.history.replaceState(window.history.state, '', `#${s.id}`);
-              }}
-              className={cn(
-                'inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-md text-label-lg lg:px-sm xl:grow',
-                // No outline: the bar already has one.
-                active === s.id
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface hover:bg-primary-tint',
-              )}
-            >
-              {t(s.label)}
-            </a>
-          ))}
-        </div>
+      <div
+        ref={rowRef}
+        className="relative -mb-px no-scrollbar flex gap-xl overflow-x-auto max-lg:px-5"
+      >
+        {sections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            aria-current={active === s.id ? 'location' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              document
+                .getElementById(s.id)
+                ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+              window.history.replaceState(window.history.state, '', `#${s.id}`);
+            }}
+            className={cn(
+              'inline-flex min-h-[52px] shrink-0 items-center border-b-[3px] text-label-lg focus-visible:outline-offset-[-2px]',
+              active === s.id
+                ? 'border-primary text-on-surface'
+                : 'border-transparent text-on-surface-variant hover:text-on-surface',
+            )}
+          >
+            {t(s.label)}
+          </a>
+        ))}
       </div>
     </nav>
   );

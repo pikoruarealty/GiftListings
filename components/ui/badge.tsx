@@ -6,7 +6,7 @@ const tones = {
   positive: 'bg-positive-container text-on-positive-container',
   caution: 'bg-caution-container text-on-caution-container',
   /** On top of photos. */
-  overlay: 'bg-scrim/70 text-white',
+  overlay: 'rounded-full bg-surface-container-lowest px-md text-on-surface',
 } as const;
 
 export type BadgeTone = keyof typeof tones;

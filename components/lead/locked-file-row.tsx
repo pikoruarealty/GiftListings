@@ -27,20 +27,17 @@ export function LockedFileRow({
   const Icon = ready ? FileText : Lock;
 
   return (
-    <li className="flex items-center gap-md rounded-md border border-outline-variant bg-surface-container-lowest p-md">
-      <Icon
-        className={`size-5 shrink-0 ${ready ? 'text-primary' : 'text-on-surface-variant'}`}
-        aria-hidden="true"
-      />
+    <li className="flex items-center gap-lg py-md">
+      <Icon className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-title-sm text-on-surface">{name}</p>
-        <p className="text-label-md text-on-surface-variant">
+        <p className="text-title-lg text-on-surface">{name}</p>
+        <p className="text-body-sm text-on-surface-variant">
           {[t(ready ? 'Ready to view' : 'Needs your mobile number once'), note]
             .filter(Boolean)
-            .join(' · ')}
+            .join(', ')}
         </p>
       </div>
-      <ViewFileLink project={project} want={want} variant="tertiary" className="px-sm">
+      <ViewFileLink project={project} want={want} variant="secondary">
         <Eye className="size-4" aria-hidden="true" />
         {t('View')}
         <span className="sr-only"> {name}</span>

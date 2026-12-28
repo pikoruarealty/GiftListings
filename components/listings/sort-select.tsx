@@ -16,12 +16,12 @@ export function SortSelect({ value, hrefs }: { value: string; hrefs: Record<stri
   const t = useT();
   const router = useRouter();
   return (
-    <label className="flex items-center gap-sm text-label-md text-on-surface-variant">
+    <label className="flex items-center gap-sm text-body-sm text-on-surface-variant">
       {t('Sort')}
       <select
         value={value}
         onChange={(e) => router.push(hrefs[e.target.value])}
-        className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-label-md text-on-surface"
+        className="min-h-[44px] rounded-md border border-field bg-surface-container-lowest px-md text-label-lg text-on-surface hover:border-on-surface"
       >
         {OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>

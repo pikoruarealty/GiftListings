@@ -5,12 +5,10 @@ import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
 
 const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/listings', label: 'Listings' },
-  { href: '/blocks', label: 'Blocks' },
+  { href: '/listings', label: 'Projects' },
+  { href: '/blocks', label: 'City map' },
   { href: '/developers', label: 'Developers' },
-  { href: '/saved', label: 'Saved' },
-  { href: '/my-space', label: 'My space' },
+  { href: '/guide', label: 'GIFT City guide' },
 ] as const;
 
 /** Desktop links, with the current section marked. */
@@ -19,18 +17,17 @@ export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
   const pathname = usePathname();
   const links = hasEvents ? [...NAV, { href: '/events', label: 'Events' }] : NAV;
   return (
-    <nav aria-label={t('Main')} className="flex items-center gap-xs">
+    <nav aria-label={t('Main')} className="flex items-center gap-7">
       {links.map((item) => {
-        const current =
-          item.href === '/' ? pathname === '/' : `${pathname}/`.startsWith(`${item.href}/`);
+        const current = `${pathname}/`.startsWith(`${item.href}/`);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-[44px] items-center rounded-full px-md text-label-lg hover:bg-surface-container-low',
-              current ? 'bg-primary-tint text-primary' : 'font-semibold text-on-surface-variant',
+              'inline-flex h-[68px] items-center border-y-2 border-t-transparent text-label-lg font-medium whitespace-nowrap hover:border-b-primary hover:text-primary',
+              current ? 'border-b-primary text-primary' : 'border-b-transparent',
             )}
           >
             {t(item.label)}

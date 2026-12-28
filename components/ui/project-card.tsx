@@ -1,78 +1,67 @@
-import { formatMonthYear } from '@/lib/format';
-import { Stamp } from './stamp';
-import { monthlyLine } from '@/lib/project';
-import { regZoneTag, STAGE_LABEL } from '@/lib/rules';
+import { Clock } from 'lucide-react';
+import { MatchLines } from '@/components/listings/match-lines';
 import { cn } from '@/lib/utils';
-import type { Mode, ProjectSummary } from '@/data/types';
+import type { Mode, OfferMode, ProjectSummary } from '@/data/types';
 import { Badge } from './badge';
-import { LocationLine } from './location-line';
-import { Monthly, MoneyRange } from './money';
+import { DistanceText, PlaceText, SizeText, WhenText } from './project-facts';
 import { ProjectImage } from './project-image';
 import { ProjectLink } from './project-link';
+import { ProjectPrice } from './project-price';
 import { SaveButton } from './save-button';
-import { SizeLine } from './size-line';
-import { CARD_HOVER } from '@/components/ui/card-hover';
+import { Stamp } from './stamp';
 import { useT } from '@/i18n/t';
-import { localWords } from '@/i18n/words';
 
 /**
- * The one project card. `vertical` for carousels and grids, `row` for dense lists
- * (image left). Whole card is one link (stretched title link); the save button sits
- * above it. The sale price leads; monthly rent and lease follow.
+ * The one project card: the photo first, then the name, where it is, what is in it and the price.
+ * No frame and no buttons: the whole card is one link (stretched title link) and the project page
+ * has the rest. The save button sits above the link. Two groups of text: which building and where, then what it
+ * has and costs. `tall` is the Home page's upright photo.
  */
 export function ProjectCard({
   project,
   mode,
-  variant = 'vertical',
+  offer,
+  tall = false,
   priority = false,
+  commuteNote = null,
   className,
 }: {
   project: ProjectSummary;
   mode: Mode;
-  variant?: 'vertical' | 'row';
+  /** Buy, Rent or Lease as filtered. Rent and lease lead with the monthly amount. */
+  offer?: OfferMode;
+  tall?: boolean;
   priority?: boolean;
+  /** "About 12 min by car to …" when the list was filtered by commute. */
+  commuteNote?: string | null;
   className?: string;
 }) {
   const t = useT();
-  const tag = regZoneTag(project.regZone, project.projectType, mode);
-  const row = variant === 'row';
-  const possession = localWords(formatMonthYear(project.possessionDate), t);
-  const monthly = monthlyLine(project, mode, undefined, t);
-  // The date of whatever price the card shows.
-  const asOf =
-    monthly || project.priceMinInr != null
-      ? localWords(formatMonthYear(project.priceAsOf), t)
-      : null;
-
+  // The stage is on the photo already; only a stage that differs needs saying.
+  const points = project.match?.filter((p) => p.ask !== 'stage' || !p.met);
   return (
-    <article
-      className={cn(
-        'relative flex overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest',
-        CARD_HOVER,
-        row ? 'flex-row' : 'flex-col',
-        className,
-      )}
-    >
-      <div className={cn('relative shrink-0', row ? 'w-[132px] sm:w-[200px]' : 'w-full')}>
+    <article className={cn('group relative flex h-full min-w-0 flex-col', className)}>
+      <div className="relative">
         <ProjectImage
           media={project.heroImage}
           alt={`${project.name}, ${project.block.name}`}
-          ratio={row ? '1 / 1' : '3 / 2'}
-          sizes={row ? '200px' : '(min-width: 1024px) 360px, 90vw'}
+          ratio={tall ? '4 / 5' : '4 / 3'}
+          // An upright crop shows about half of a wide photo, so it needs twice the width.
+          sizes={
+            tall
+              ? '(min-width: 1024px) 640px, 100vw'
+              : '(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw'
+          }
           priority={priority}
-          className="h-full w-full"
+          showImpressionLabel
+          className="rounded-lg"
+          imageClassName="transition-transform duration-300 ease-out group-hover:scale-[1.025]"
         />
-        <Badge tone="overlay" className="absolute top-sm left-sm">
-          {t(STAGE_LABEL[project.stage])}
+        <Badge tone="overlay" className="absolute top-md left-md">
+          <WhenText project={project} />
         </Badge>
         {project.certified ? (
-          <Stamp
-            kind="certified"
-            className={cn(
-              'absolute left-xs',
-              row ? 'bottom-xs size-[48px]' : 'bottom-[34px] size-[64px]',
-            )}
-          />
+          <Stamp kind="certified" className="absolute bottom-sm left-sm size-[56px]" />
         ) : null}
         <SaveButton
           projectId={project.id}
@@ -81,37 +70,46 @@ export function ProjectCard({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-sm p-lg">
-        <h3 className="text-title-lg text-on-surface">
+      <div className="flex flex-1 flex-col pt-lg text-body-sm text-on-surface-variant">
+        <h3 className="mb-xs text-title-lg text-on-surface group-hover:text-primary">
           <ProjectLink
             slug={project.slug}
             mode={mode}
-            className="line-clamp-2 after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-[-2px]"
+            className="line-clamp-2 rounded-lg after:absolute after:inset-0 after:content-['']"
           >
             {project.name}
           </ProjectLink>
         </h3>
-        <p className="truncate text-body-sm text-on-surface-variant">{project.developer.name}</p>
-        <LocationLine project={project} tag={tag} />
-        <SizeLine project={project} />
-        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-md pt-xs">
-          <p className="text-title-lg text-primary">
-            <MoneyRange min={project.priceMinInr} max={project.priceMaxInr} />
-          </p>
-          {possession ? (
-            <p className="text-label-md text-on-surface-variant">
-              {t('Possession {date}', { date: possession })}
+        <p className="truncate">
+          <PlaceText project={project} mode={mode} />
+        </p>
+        <p className="truncate empty:hidden">
+          <DistanceText project={project} />
+        </p>
+        <div className="mt-md">
+          {project.unitTypes.length || project.areaMinSqft != null ? (
+            <div className="mb-xs">
+              <SizeText project={project} />
+            </div>
+          ) : null}
+          <ProjectPrice project={project} mode={mode} offer={offer} />
+          {commuteNote ? (
+            <p className="mt-sm flex items-start gap-xs text-on-surface">
+              <Clock className="mt-[3px] size-4 shrink-0" aria-hidden="true" />
+              {t('{journey} (estimate)', { journey: commuteNote })}
             </p>
           ) : null}
+          {points ? <MatchLines points={points} /> : null}
         </div>
-        {monthly || asOf ? (
-          <p className="text-label-md text-on-surface-variant tabular-nums">
-            {monthly ? <Monthly project={project} mode={mode} /> : null}
-            {monthly && asOf ? ' · ' : null}
-            {asOf ? t('as of {date}', { date: asOf }) : null}
-          </p>
-        ) : null}
       </div>
     </article>
   );
 }
+
+/** The grid every list of cards uses. */
+export const CARD_GRID =
+  'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-12 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]';
+
+/** Added to the grid where a phone should swipe through a few cards instead of scrolling past. */
+export const CARD_SWIPE =
+  'max-sm:relative max-sm:-mx-5 max-sm:no-scrollbar max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:gap-lg max-sm:overflow-x-auto max-sm:px-5 max-sm:[&>*]:w-[78vw] max-sm:[&>*]:h-auto max-sm:[&>*]:shrink-0 max-sm:[&>*]:snap-start';

@@ -1,26 +1,17 @@
 import { cn } from '@/lib/utils';
 
-const tones = {
-  plain: 'bg-surface lg:bg-surface-container-lowest',
-  white: 'bg-surface-container-lowest',
-  tint: 'bg-primary-tint',
-  warm: 'bg-warm-band',
-} as const;
-
-/** One section of the project page: an edge-to-edge band on phones, a card on desktop. */
+/** One section of the project page: a heading and its content, split from the next by a rule. */
 export function ProjectSection({
   id,
   title,
   aside,
-  tone = 'white',
   className,
   children,
 }: {
   id: string;
   title: string;
-  /** A count shown beside the heading, such as "180 units". */
+  /** A count, or a control, across from the heading. */
   aside?: React.ReactNode;
-  tone?: keyof typeof tones;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -30,20 +21,15 @@ export function ProjectSection({
       aria-labelledby={`${id}-title`}
       className={cn(
         // Offsets the sticky header and section bar when jumped to.
-        'flex scroll-mt-[46px] flex-col gap-md border-b border-outline-variant px-lg py-xl lg:scroll-mt-[142px] lg:rounded-lg lg:border lg:p-xl xl:scroll-mt-[90px]',
-        tones[tone],
+        'flex scroll-mt-[56px] flex-col gap-lg border-t border-outline-variant py-9 first-of-type:border-t-0 lg:scroll-mt-[60px] lg:gap-xl lg:py-12',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-sm">
+      <div className="flex flex-wrap items-center justify-between gap-md">
         <h2 id={`${id}-title`} className="text-headline-md text-on-surface">
           {title}
         </h2>
-        {aside ? (
-          <p className="rounded-full border border-outline-variant bg-surface-container-lowest px-sm py-[2px] text-label-md text-on-surface-variant">
-            {aside}
-          </p>
-        ) : null}
+        {aside ? <div className="text-body-md text-on-surface-variant">{aside}</div> : null}
       </div>
       {children}
     </section>

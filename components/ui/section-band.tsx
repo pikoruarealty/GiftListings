@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation';
-import { ChevronRight } from 'lucide-react';
+import { List } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const tones = {
@@ -24,7 +25,7 @@ export function SectionBand({
     <section className={cn(tones[tone], className)} {...props}>
       <div
         className={cn(
-          'mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-5 py-2xl lg:px-8 lg:py-14',
+          'mx-auto flex w-full max-w-[1280px] flex-col gap-xl px-5 py-12 lg:gap-8 lg:px-8 lg:py-16',
           innerClassName,
         )}
       >
@@ -50,20 +51,17 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn('flex items-end justify-between gap-md', className)}>
+    <div className={cn('flex items-center justify-between gap-lg', className)}>
       <div className="min-w-0">
         <Heading className="text-headline-md text-on-surface">{title}</Heading>
         {description ? (
-          <p className="mt-xs text-body-sm text-on-surface-variant">{description}</p>
+          <p className="mt-sm text-body-md text-on-surface-variant">{description}</p>
         ) : null}
       </div>
       {href ? (
-        <Link
-          href={href}
-          className="-mr-sm inline-flex min-h-[44px] shrink-0 items-center gap-xs rounded-md px-sm text-label-lg text-primary hover:bg-primary-tint"
-        >
+        <Link href={href} className={cn(buttonVariants({ variant: 'secondary' }))}>
+          <List className="size-4" aria-hidden="true" />
           {actionLabel}
-          <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       ) : null}
     </div>

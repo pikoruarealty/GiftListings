@@ -40,7 +40,7 @@ export default async function FilePage({ params }: Props) {
 
   const t = await getT();
   return (
-    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-lg px-lg py-lg lg:py-xl">
+    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-lg px-5 pt-lg pb-16 lg:pt-8 lg:pb-24">
       <div className="flex flex-col gap-xs">
         <Link
           href={`/projects/${project.slug}`}

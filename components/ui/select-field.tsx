@@ -18,12 +18,12 @@ export function SelectField({
   className?: string;
 }) {
   return (
-    <label className={cn('flex min-w-0 flex-col gap-xs text-label-md', className)}>
-      <span className="text-on-surface-variant">{label}</span>
+    <label className={cn('flex min-w-0 flex-col gap-xs text-label-lg', className)}>
+      <span className="text-on-surface">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-sm text-body-md text-on-surface"
+        className="min-h-[48px] w-full rounded-md border border-field bg-surface-container-lowest px-md text-body-md text-on-surface hover:border-on-surface"
       >
         {anyLabel ? <option value="">{anyLabel}</option> : null}
         {options.map((o) => (
