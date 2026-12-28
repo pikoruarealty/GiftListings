@@ -109,6 +109,17 @@ public/placeholders/ clearly marked placeholder images
 - A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
   has its own wording and versions in `lib/config/consent.ts`.
 
+**Project updates** (user, 2026-12-28)
+
+- A visitor follows a project for construction progress, price, and rent or lease (`data/follows`, own
+  consent wording). An update is sent once, at most one message a day for a project.
+- Nothing shows or is sent until a person publishes the update in the admin. GujRERA checks
+  (`data/updates/check`) and project publishes (`data/updates/changes`) only draft. Published updates
+  are live at once, apart from `project_live`.
+- GujRERA's filing carries names and details: `lib/rera/progress` reads named fields only. Site photos are
+  our own copies, credited and dated, never hot-linked; say "as the developer filed", never "verified".
+- An update's wording lives once, in `lib/updates/describe`, for the page, email and WhatsApp.
+
 **CRM** (user, 2026-12-26)
 
 - Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).

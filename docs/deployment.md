@@ -176,6 +176,30 @@ the site only once it is set up.
 
 With `--dry-run` it only counts.
 
+## Project updates
+
+Visitors can follow a project: construction progress and site photos from GujRERA, price, and rent or
+lease. It uses the same keys as alerts, plus its own WhatsApp templates.
+
+1. **WhatsApp templates** (WhatsApp Manager), body values in order:
+   - `gcd_follow_set`: project.
+   - `gcd_project_update`: project, what is new, the date. Button address
+     `https://<domain>/projects/{{1}}` (`/hi/projects/`, `/gu/projects/`), then a quick reply
+     "Stop alerts".
+   - `gcd_project_update_photo` (optional): the same with an **image header**. Without it, WhatsApp
+     updates go without the photo.
+2. In the env file: `WHATSAPP_FOLLOW_SET_TEMPLATE`, `WHATSAPP_UPDATE_TEMPLATE`,
+   `WHATSAPP_UPDATE_PHOTO_TEMPLATE`. Email needs only the Brevo keys.
+3. **Weekly GujRERA check**, in the deploy user's crontab. It only drafts; a person publishes each
+   update in the admin ("Updates"), where "Check GujRERA now" does the same on demand:
+
+```
+0 3 * * 1 cd ~/giftcitydekho && docker compose -f compose.prod.yml run --rm -T app bun run updates:check >> updates.log 2>&1
+```
+
+Published updates go out with the daily `alerts:send` job above. Site photos are saved in `uploads/`,
+so they are covered by its backup.
+
 ## Assistant
 
 The GIFT City assistant (`/guide/ask`) is off until `OPENROUTER_ASSISTANT_MODEL` and

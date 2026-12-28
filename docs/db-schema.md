@@ -56,6 +56,14 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and
   `alert_project` (alert_id, project_id, sent_at; a null sent_at matched when the alert was set).
+- Project updates (2026-12-28): `rera_progress` (one row per registration number: GujRERA's project
+  id, the last `reading` of its quarterly filing, the photo ids already looked at, checked_at);
+  `project_update` (project_id, registration_no, `data` jsonb by kind: construction, completion, price,
+  rent, lease, ready, note; `photos` jsonb of `{url, width, height, hash, caption}`; as_of; status
+  draft, published or dismissed; published_at). Published ones are live at once and are not part of
+  `project_live`. `follow` (channel; `customer_id` or `email`; project_id; `topics` construction, price,
+  rent; language; pending; consent columns as `alert`; unique per number and project, and per address
+  and project) and `follow_sent` (follow_id, update_id, sent_at).
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,

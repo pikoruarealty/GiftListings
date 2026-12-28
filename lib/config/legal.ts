@@ -23,7 +23,7 @@ export interface LegalSection {
 }
 
 /** The day the wording below was last changed. */
-export const LEGAL_UPDATED = '2026-12-26';
+export const LEGAL_UPDATED = '2026-12-28';
 
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
@@ -72,6 +72,10 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
             'You set an alert',
             'Your mobile number or email address, what you want to hear about, your language, your tick and its wording, and which projects were sent to you.',
           ],
+          [
+            'You follow a project',
+            'Your mobile number or email address, the project, what you chose to hear about, your language, your tick and its wording, and which updates were sent to you.',
+          ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
             'You tap Call or WhatsApp',
@@ -90,6 +94,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         'To answer your request: call or message you about the project, arrange a visit, send the file. You ask for this and agree to it with the first tick.',
         'To tell you about other projects and offers: only with the second, optional tick.',
         'To send the alerts you set, at most one message a day: only with the tick on the alert.',
+        'To send updates on a project you follow, only when there is something new: only with the tick on that form.',
         'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
@@ -100,7 +105,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       list: [
         `${PRIVACY.controller} staff, who sign in with a password and an authenticator app.`,
         'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
-        'WhatsApp alerts go through Meta, which receives your number and the message. Email alerts go through Brevo, which receives your address and the message.',
+        'WhatsApp alerts and project updates go through Meta, which receives your number and the message. Email ones go through Brevo, which receives your address and the message.',
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, which receives your enquiry or visit request with your number, name and what you agreed to, to follow it up. If you withdraw or ask us to delete, we tell it too.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
@@ -116,6 +121,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         `If you ask us to delete them, we stop using and contacting you at once. The law asks us to keep records for at least ${PRIVACY.minimumMonths / 12} year, so they are removed when that year is up.`,
         'Proof of what you agreed to: kept without your name and number.',
         `Alerts: stop them by replying STOP on WhatsApp or with the link in any email. An email alert that is never confirmed is removed after a week, a stopped one after ${PRIVACY.minimumMonths / 12} year, and any alert ${YEARS} years after you last asked for it.`,
+        'Project updates you follow: stopped and removed the same way as alerts, and for the same times.',
         'One-time codes: about two days. The record of which staff member saw data: at least a year.',
       ],
     },
@@ -153,7 +159,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           ],
           [
             'giftcitydekho_device_v1',
-            'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered.',
+            'Saved and recently viewed projects, recent searches (what you typed and the filters chosen), area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered.',
             'Until you clear it. The confirmed number: one year.',
           ],
           [
@@ -208,7 +214,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       heading: 'Withdrawing',
       text: [
         'It is as easy as agreeing: untick the offers box with “Change” on any form, or use the “Your data” page to withdraw everything. Withdrawing does not undo what was done before.',
-        'Alerts have their own tick. Stop them by replying STOP on WhatsApp, with the link in any alert email, or on the alert’s own page.',
+        'Alerts and project updates each have their own tick. Stop them by replying STOP on WhatsApp, which stops all of them, with the link in any email, or on their own page.',
       ],
     },
   ],
