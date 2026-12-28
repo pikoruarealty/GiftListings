@@ -1135,9 +1135,14 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Show matches', 'मेल खाते प्रोजेक्ट दिखाएँ', 'મળતા પ્રોજેક્ટ બતાવો'],
   ['Block, project or what you need', 'ब्लॉक, प्रोजेक्ट या अपनी ज़रूरत', 'બ્લૉક, પ્રોજેક્ટ કે તમારી જરૂરિયાત'],
   [
-    'Try “3 BHK near metro under 1.5 Cr”',
-    'लिखें “मेट्रो के पास 3 BHK, 1.5 करोड़ तक”',
-    'લખો “મેટ્રો પાસે 3 BHK, 1.5 કરોડ સુધી”',
+    'Try “3 BHK near GIFT City Club under 2 Cr”',
+    'लिखें: “गिफ्ट सिटी क्लब के पास 3 BHK 2 करोड़ तक”',
+    'લખો: “ગિફ્ટ સિટી ક્લબ પાસે 3 BHK 2 કરોડ સુધી”',
+  ],
+  [
+    'Try “5000 sq ft office near GIFT City Club”',
+    'लिखें: “गिफ्ट सिटी क्लब के पास 5000 वर्ग फ़ुट ऑफिस”',
+    'લખો: “ગિફ્ટ સિટી ક્લબ પાસે 5000 ચોરસ ફૂટ ઓફિસ”',
   ],
   ['No name matches.', 'इस नाम से कुछ नहीं मिला।', 'આ નામથી કંઈ મળ્યું નથી.'],
   ['Show projects for “{text}”', '“{text}” के प्रोजेक्ट दिखाएँ', '“{text}” માટે પ્રોજેક્ટ બતાવો'],
@@ -1817,4 +1822,11 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Decrease {name}', '{name} घटाएँ', '{name} ઘટાડો'],
   ['Increase {name}', '{name} बढ़ाएँ', '{name} વધારો'],
   ['GST and agreement', 'GST और एग्रीमेंट', 'GST અને એગ્રીમેન્ટ'],
+  // Recent searches and alerts
+  ['Get alerts for “{search}”', '“{search}” के अलर्ट पाएँ', '“{search}” ના અલર્ટ મેળવો'],
+  [
+    'A new alert replaces any earlier one on the same number or email.',
+    'उसी नंबर या ईमेल का पुराना अलर्ट नए से बदल जाता है।',
+    'તે જ નંબર કે ઈમેલનું જૂનું અલર્ટ નવાથી બદલાઈ જાય છે.',
+  ],
 ];

@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { suggestAction, understandAction } from '@/app/actions';
 import { FinderButton } from '@/components/match/finder-button';
 import { SearchBox } from '@/components/search/search-box';
-import { useDevice } from '@/components/providers/device-provider';
+import { RecentSearches } from '@/components/search/recent-searches';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { ProjectLink } from '@/components/ui/project-link';
-import { Building2, History, User2, ArrowUpLeft, Map, X } from 'lucide-react';
+import { Building2, User2, Map } from 'lucide-react';
 import type { PopularSearch, SearchSuggestion } from '@/data/types';
-import { cn } from '@/lib/utils';
+import type { AlertChannels } from '@/lib/alerts/config';
 import { useT } from '@/i18n/t';
 import { localPlace } from '@/i18n/words';
 
@@ -81,7 +81,9 @@ export function SearchScreen({
   projects,
   developers,
   blocks,
+  channels,
 }: {
+  channels: AlertChannels;
   popular: PopularSearch[];
   projects: SearchBrowseItem[];
   developers: SearchBrowseItem[];
@@ -89,7 +91,6 @@ export function SearchScreen({
 }) {
   const t = useT();
   const router = useRouter();
-  const { recentSearches, store } = useDevice();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchSuggestion[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +114,6 @@ export function SearchScreen({
   const go = async (q: string) => {
     const text = q.trim();
     if (!text) return;
-    store.addRecentSearch(text);
     try {
       router.push(await understandAction(text));
     } catch {
@@ -156,7 +156,6 @@ export function SearchScreen({
                   <li key={r.href} className="border-b border-outline-variant last:border-b-0">
                     <ResultLink
                       href={r.href}
-                      onClick={() => store.addRecentSearch(query.trim())}
                       className="flex min-h-[56px] items-center gap-md py-sm"
                     >
                       <Icon
@@ -198,54 +197,13 @@ export function SearchScreen({
             </section>
           ) : null}
 
-          {recentSearches.length > 0 ? (
-            <section className="py-lg">
-              <div className="flex items-center justify-between">
-                <h2 className="text-title-md text-on-surface">{t('Recent searches')}</h2>
-                <button
-                  type="button"
-                  onClick={() => store.clearRecentSearches()}
-                  className="-mr-sm inline-flex min-h-[44px] items-center gap-xs px-sm text-label-md text-primary"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                  {t('Clear')}
-                </button>
-              </div>
-              <ul>
-                {recentSearches.map((s) => (
-                  <li
-                    key={s}
-                    className="flex items-center border-b border-outline-variant last:border-b-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => go(s)}
-                      className="flex min-h-[48px] flex-1 items-center gap-md text-left text-body-md text-on-surface"
-                    >
-                      <History
-                        className="size-5 shrink-0 text-on-surface-variant"
-                        aria-hidden="true"
-                      />
-                      {s}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={t('Use “{text}” in the search box', { text: s })}
-                      onClick={() => {
-                        setQuery(s);
-                        inputRef.current?.focus();
-                      }}
-                      className={cn(
-                        'inline-flex size-[44px] items-center justify-center text-on-surface-variant',
-                      )}
-                    >
-                      <ArrowUpLeft className="size-5" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <RecentSearches
+            channels={channels}
+            onUse={(text) => {
+              setQuery(text);
+              inputRef.current?.focus();
+            }}
+          />
 
           <div className="lg:grid lg:grid-cols-3 lg:gap-x-12">
             <Group title="Projects" items={projects} />

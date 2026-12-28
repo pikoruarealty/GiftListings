@@ -2,6 +2,8 @@
 
 import { Search } from 'lucide-react';
 import { useT } from '@/i18n/t';
+import { searchExample } from '@/lib/match/example';
+import type { Mode } from '@/data/types';
 import { cn } from '@/lib/utils';
 
 /** The one text search box: a name, or a sentence about what is wanted. */
@@ -12,6 +14,7 @@ export function SearchBox({
   inputRef,
   busy = false,
   className,
+  mode = 'residential',
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -19,6 +22,8 @@ export function SearchBox({
   inputRef?: React.Ref<HTMLInputElement>;
   busy?: boolean;
   className?: string;
+  /** Which side the example is for. */
+  mode?: Mode;
 }) {
   const t = useT();
   return (
@@ -42,7 +47,7 @@ export function SearchBox({
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={t('Try “3 BHK near metro under 1.5 Cr”')}
+        placeholder={searchExample(mode, t)}
         enterKeyHint="search"
         autoComplete="off"
         className="min-h-[50px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"

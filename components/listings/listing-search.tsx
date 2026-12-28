@@ -6,14 +6,12 @@
  */
 import { useState } from 'react';
 import { understandAction } from '@/app/actions';
-import { useDevice } from '@/components/providers/device-provider';
 import { SearchBox } from '@/components/search/search-box';
 import { useRouter } from '@/i18n/navigation';
 import type { Mode } from '@/data/types';
 
 export function ListingSearch({ initial, mode }: { initial: string; mode: Mode }) {
   const router = useRouter();
-  const { store } = useDevice();
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const side = mode === 'commercial' ? 'mode=commercial' : '';
@@ -21,7 +19,6 @@ export function ListingSearch({ initial, mode }: { initial: string; mode: Mode }
   const search = async () => {
     const q = text.trim();
     if (!q) return router.push(side ? `/listings?${side}` : '/listings');
-    store.addRecentSearch(q);
     setBusy(true);
     try {
       router.push(await understandAction(q, side));
@@ -32,5 +29,5 @@ export function ListingSearch({ initial, mode }: { initial: string; mode: Mode }
     }
   };
 
-  return <SearchBox value={text} onChange={setText} onSubmit={search} busy={busy} />;
+  return <SearchBox value={text} onChange={setText} onSubmit={search} busy={busy} mode={mode} />;
 }

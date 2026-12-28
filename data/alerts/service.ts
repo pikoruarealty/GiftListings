@@ -17,6 +17,8 @@ export interface Found {
   params: ListingsParams;
   projects: ProjectSummary[];
   names: FilterNames;
+  /** Travel times could not be had, so the list ignores the time limit asked for. */
+  unmeasured?: boolean;
 }
 
 export interface AlertSenders {
@@ -164,6 +166,8 @@ export async function runAlerts(
     if (alert.lastSentAt && now.getTime() - alert.lastSentAt.getTime() < BETWEEN_MS) continue;
     try {
       const found = await deps.search(alert.query, writtenIn(deps, alert));
+      // Better a day late than a message about projects that are not near at all.
+      if (found.unmeasured) throw new Error('travel times unavailable');
       const known = await deps.store.knownProjects(alert.id);
       const fresh = found.projects.filter((p) => !known.has(p.id));
       if (!fresh.length) continue;

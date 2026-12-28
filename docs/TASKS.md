@@ -2,6 +2,9 @@
 
 ## Resume here
 
+**Search examples, saved searches and project updates** is being built on `feature/project-updates`
+(see Open). The UI redesign and everything before it is on `main`.
+
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
 
@@ -46,6 +49,55 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Search examples, saved searches and project updates (asked 2026-12-28; planned, being built on `feature/project-updates`)
+
+**The user's words**
+
+- "in the searchbar give an example placeholder showing how we can search in natural language with
+  requirements like 5000sqft office near gift city club or similar thing for residential"
+- "what all data can we get from rera related to the construction progress and timeline?"
+- "customers can setturn on reminders for property updates for specific properties, so they can get a
+  whatsapp/mail when there is some construction update from rera or something like that, we have to think what
+  type of updates should we provide and if media available for that then we have to find/get it like
+  construction progress photo from rera and send that too along with it ... also they can set reminders for
+  rent/lease"
+- "saved searches (search history for few recent searches)"
+- "confirm by code if we have implemented that requirements alert, so when customer's requirement related new
+  property is listed on the portal so they can know it"
+- "plan thoroughly before implementing and then start implementaittion in a way that it adds meaning"
+
+**What GujRERA publishes** (checked 2026-12-28 on Regalia, Dream Heights, Elysia, Skyview): per block, the
+percentage done overall and for each stage (excavation, plinth, podium, stilt, slabs, internal, external,
+terrace, lifts and more); progress of common facilities; the declared completion date; a quarter-by-quarter
+progress history; and site photos the developer uploaded with the latest filing. Photos of earlier quarters
+were not found. Some photo slots hold PDFs or repeat one picture.
+
+**Updates a follower can get**
+
+| Update                                        | Comes from                      | Choice on the form  |
+| --------------------------------------------- | ------------------------------- | ------------------- |
+| Construction progress, with site photos       | GujRERA's quarterly filing      | Construction        |
+| Completion date moved; building ready         | GujRERA, or a published change  | Construction        |
+| Price listed or changed                       | A published change in the admin | Price               |
+| Offered for rent or lease, or amount changed  | A published change in the admin | Rent or lease       |
+| A note from PIKORUA (developer announcements) | Written in the admin            | All followers       |
+
+**Rules for it:** nothing is shown or sent until a person publishes the update; photos are our own copies,
+credited to GujRERA with their date; "reminders for rent/lease" is read as "tell me when this property is
+offered for rent or lease, or the amount changes" (assumed).
+
+- [x] A. Example search in every search box, by side, in three languages; a test that each example is read
+      correctly.
+- [x] B. Recent searches: every search (typed or picked) kept on the device; on Home, Search and Saved; run
+      again, set an alert from it, remove, clear.
+- [x] C. Requirement alerts proved end to end by a database test; fix the travel-time bug.
+- [ ] D. GujRERA progress: read, store, draft an update when something changed; admin review screen
+      (publish, dismiss, pick photos, write a note); "Construction updates" on the project page.
+- [ ] E. "Get updates" on a project: WhatsApp or email, choose topics, own consent wording, confirm and stop
+      page, STOP on WhatsApp, the daily job sends, privacy export, withdrawal and retention.
+- [ ] F. Price, rent and lease changes drafted as updates when a project is published.
+- [ ] G. Docs (schema, deployment, env), privacy pages, checks, browser at 390 and 1440.
 
 ### UI redesign (asked 2026-12-26)
 

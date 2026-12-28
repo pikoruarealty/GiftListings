@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/config/consent';
 import type { Currency } from '@/lib/money';
+import type { RecentSearch } from '@/lib/recent-searches';
 import type { AreaUnit, IsoDateTime, VerificationToken } from '../types';
 
 /** What a visitor has already told us, so no form asks for it twice. */
@@ -21,7 +22,7 @@ export interface Contact {
 export interface DeviceSnapshot {
   savedIds: string[];
   recentIds: string[];
-  recentSearches: string[];
+  recentSearches: RecentSearch[];
   areaUnit: AreaUnit;
   /** null until chosen: then the device's time zone suggests one. */
   currency: Currency | null;
@@ -40,7 +41,8 @@ export interface DeviceStore {
   toggleSaved(projectId: string): boolean;
   addRecent(projectId: string): void;
   clearRecent(): void;
-  addRecentSearch(query: string): void;
+  addRecentSearch(search: Omit<RecentSearch, 'at'>): void;
+  removeRecentSearch(search: RecentSearch): void;
   clearRecentSearches(): void;
   setAreaUnit(unit: AreaUnit): void;
   setCurrency(currency: Currency): void;

@@ -3,6 +3,7 @@ import { getBlockRepository, getDeveloperRepository, getProjectRepository } from
 import { TabHeader } from '@/components/layout/tab-header';
 import { SearchScreen } from '@/components/search/search-screen';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { alertChannels } from '@/lib/alerts/config';
 import { getT } from '@/i18n/server';
 import { localPlace } from '@/i18n/words';
 
@@ -38,6 +39,7 @@ export default async function SearchPage() {
         {t('Search')}
       </h1>
       <SearchScreen
+        channels={alertChannels()}
         popular={[...res.slice(0, 2), ...com.slice(0, 2)]}
         projects={list.items.map((p) => ({
           label: p.name,

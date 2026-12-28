@@ -25,7 +25,8 @@ const env = { ...process.env, DATABASE_URL: url.toString(), SEED_SAMPLES: '1' };
 for (const args of [
   ['x', 'drizzle-kit', 'migrate'],
   ['scripts/seed-db.ts'],
-  ['x', 'vitest', 'run', 'data/db'],
+  // One file at a time: they share the database and change what is published.
+  ['x', 'vitest', 'run', 'data/db', '--no-file-parallelism'],
 ]) {
   const run = spawnSync('bun', args, { stdio: 'inherit', env });
   if (run.status !== 0) process.exit(run.status ?? 1);
