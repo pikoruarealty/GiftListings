@@ -2,9 +2,8 @@
 
 ## Resume here
 
-**UI redesign** (on `ui/refresh`, local commits, not pushed; the design is not final, so nothing goes to
-`main` yet): every public screen is rebuilt. `main` was merged in on 2026-12-28 and its new screens
-(calculators, guide topics, visit change) put in the new design. Waiting for the user to review.
+**UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
+the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
 
 **Calculators, CRM phase 2 and the fuller guide** were merged to `main` on 2026-12-28 (migrations `0020` to
 `0022`). To review on the live site. The calculator rates have not been checked by an accountant or lawyer,
