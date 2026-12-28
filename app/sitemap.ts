@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
 import { localePath, routing } from '@/i18n/routing';
 import { CALCULATORS } from '@/lib/calc';
+import { visibleGuide } from '@/lib/config/guide';
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { absoluteUrl } from '@/lib/seo/site-url';
 
@@ -22,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/search',
     '/certified',
     '/guide',
+    ...visibleGuide().map((entry) => `/guide/${entry.id}`),
     '/events',
     '/calculators',
     ...CALCULATORS.map((c) => `/calculators/${c.slug}`),

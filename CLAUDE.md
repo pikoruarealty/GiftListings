@@ -123,8 +123,11 @@ public/placeholders/ clearly marked placeholder images
 
 **Guide and assistant** (user, 2026-12-26)
 
-- Guide text lives in `lib/config/guide.ts`, three languages, each fact with its source and the day it was
-  read. It is what the assistant knows, with the published listings; never add a fact without a source.
+- Guide text lives in `lib/config/guide/`, a page per topic, three languages alike (a test compares them),
+  each with its sources and the day they were read. It is what the assistant knows (tax pages excepted),
+  with the published listings; never add a fact without a source.
+- Tax and regulatory explainers carry `review` and stay off the live site until a qualified professional
+  is named there (user, 2026-12-28). They name no rate, amount or exemption.
 - The assistant's answers are checked before they show (`lib/ai/assistant` `unsafe`). Conversations are not
   stored. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
 

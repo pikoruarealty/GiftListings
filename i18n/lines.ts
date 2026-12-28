@@ -1275,6 +1275,17 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'શબ્દો અને નિયમો સાદી ભાષામાં, દરેકના સ્રોત સાથે.',
   ],
   ['Ask a question', 'सवाल पूछें', 'સવાલ પૂછો'],
+  [
+    'Not yet reviewed by a qualified professional. Hidden on the live site.',
+    'अभी किसी योग्य पेशेवर ने नहीं जाँचा। लाइव साइट पर छिपा है।',
+    'હજુ કોઈ લાયક વ્યાવસાયિકે તપાસ્યું નથી. લાઇવ સાઇટ પર છુપાયેલું છે.',
+  ],
+  [
+    'General information, not advice. Reviewed by {name} on {date}.',
+    'सामान्य जानकारी, सलाह नहीं। {name} ने {date} को जाँचा।',
+    'સામાન્ય માહિતી, સલાહ નહીં. {name} એ {date} ના રોજ તપાસ્યું.',
+  ],
+  ['Official websites', 'आधिकारिक वेबसाइटें', 'સત્તાવાર વેબસાઇટો'],
   ['On this page', 'इस पेज पर', 'આ પેજ પર'],
   ['Source', 'स्रोत', 'સ્રોત'],
   [

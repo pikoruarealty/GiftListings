@@ -86,6 +86,11 @@ confirm a fact elsewhere before publishing it. Availability in all three is as o
 - A tenant has to be, or become, a SEZ unit (its approval within 45 days).
 - Bids closed on 17 July 2025; what was let is not known. Floors were due for fit-out from August 2025.
 
+## The public guide
+
+`lib/config/guide/` holds what the site says, with its own list of sources (`sources.ts`, read 2026-12-28):
+IFSCA circulars, the city's SEZ unit and interior guidelines, the RBI property FAQ, MCA and MMRDA.
+
 ## Don't publish
 
 The sources also say things the site's rules bar: no stamp duty or registration charges, tax holidays and

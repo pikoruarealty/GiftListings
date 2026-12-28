@@ -1,6 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GUIDE } from '@/lib/config/guide';
-import { bannedWord } from '@/lib/rules/wording';
 import { createAssistant, readAnswer, systemPrompt, unsafe, type Knowledge } from './assistant';
 
 const knowledge: Knowledge = {
@@ -16,21 +14,11 @@ const env = {
 const answering = (content: string, cost = 0.0005) =>
   vi.fn(async () => Response.json({ choices: [{ message: { content } }], usage: { cost } }));
 
-describe('the guide', () => {
-  it('has a source for every fact and never makes a claim the site bars', () => {
-    for (const entry of GUIDE) {
-      expect(bannedWord(...Object.values(entry.term), ...Object.values(entry.text))).toBeNull();
-      // The one entry without a source states no rule.
-      if (entry.id !== 'who-can-live') expect(entry.sources.length).toBeGreaterThan(0);
-    }
-    expect(new Set(GUIDE.map((e) => e.id)).size).toBe(GUIDE.length);
-  });
-});
-
 describe('the assistant', () => {
   it('is given the guide, the listings and the limits', () => {
     const prompt = systemPrompt(knowledge, 'hi');
     expect(prompt).toContain('[carpet-area]');
+    expect(prompt).not.toContain('[tax-property]');
     expect(prompt).toContain('aurelia | Aurelia');
     expect(prompt).toContain('Hindi');
     expect(prompt).toContain('"bedrooms"');

@@ -2,20 +2,9 @@
 
 ## Resume here
 
-**Now:** N1 to N5 and the CRM connection are on `main` and live (2026-12-26). N6 is skipped. The user has
-yet to review N3 to N5 and the CRM work in detail.
-
-**To switch the assistant on:** set `OPENROUTER_ASSISTANT_MODEL=deepseek/deepseek-v4.1-flash-1214` with
-`OPENROUTER_API_KEY`, and set a spending limit on the key.
-
-**To switch alerts on** (user): domain; WhatsApp templates approved and keys; Brevo key and verified
-sender; the daily cron (`docs/deployment.md`, "Alerts").
-
-**Calculators** (ten, with admin rates and project charges) are on branch `feature/calculators`, to
-review; it includes `feature/crm-phase2`. Merging runs migrations `0020` to `0022`.
-
-**CRM phase 2** (visit change, taps, visit times, advisors) is on branch `feature/crm-phase2`, to
-review; not merged.
+**Calculators, CRM phase 2 and the fuller guide** were merged to `main` on 2026-12-28 (migrations `0020` to
+`0022`). To review on the live site. The calculator rates have not been checked by an accountant or lawyer,
+and CRM phase 2 has never run against the real CRM. Umang's `ui/refresh` is not merged.
 
 **CRM (3A-3)** is built and merged. To switch on: the three `CRM_*`
 values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
@@ -52,6 +41,23 @@ Needed from the user (before launch):
 
 ## Open
 
+### A fuller GIFT City guide (asked 2026-12-28; approved 2026-12-28, built, to review)
+
+"change the guide to include all this info too ... and increase the content in each of them, not a single
+paragraph"
+
+Decided: a page per topic; all three languages; tax explainers hidden on the live site until reviewed.
+
+- [x] 101 to 115, and the old topics made longer: 27 pages in `lib/config/guide/`, listed at `/guide`.
+- [ ] From the user: a chartered accountant or lawyer reads the two tax pages; then put their name and the
+      date in `review` (`lib/config/guide/tax.ts`) so they go live (item 111).
+- [ ] A native reader checks the Hindi and Gujarati.
+- [ ] Re-read before launch: MCA pages refused automated reading, so the SPICe+ points rest on a 2020 press
+      release and the LLP ones on a search excerpt of MCA's FiLLiP kit; the RBI property FAQ is dated April
+      2023; the city's booklet June 2022.
+- [ ] The assistant now reads the longer guide (about 39,000 characters): try a few questions and watch
+      the cost per answer.
+
 ### CRM phase 2 (asked 2026-12-26: "i updated the @GIFT_LISTINGS_API_CRM.md with the new phase 2 apis, so integrate those")
 
 - [x] 1. A visitor changes or cancels a visit from "My enquiries" (`PATCH /site-visits`).
@@ -59,7 +65,7 @@ Needed from the user (before launch):
 - [x] 3. Visit times come from the CRM (`GET /visit-slots`), our own hours when it has none.
 - [x] 4. The project page's advisor comes from the CRM (`GET /advisors`), `lib/config/site.ts` otherwise.
 - [ ] Try all four against the real sandbox (needs its key). Tested with a stand-in only.
-- [ ] Merge `feature/crm-phase2` to `main` when the user says (it deploys; one migration, `0020`).
+- [x] Merged to `main` on 2026-12-28.
 - [ ] From the user: may taps be counted without the cookie "Accept"? They name no one (built that way).
 
 Health was already built. Lead search is not used: our database holds every submission and its status.
@@ -87,7 +93,7 @@ Rates were read on 2026-12-26: duty and registration from a Gujarat State Law Co
 the Act); GST from the CBIC FAQ of May 2019 (the October 2026 Council release names no real-estate change);
 lending limits from an RBI circular of 2015 (the 2025 directions could not be opened); TDS and rent GST from
 official pages as a web search quoted them. Built on branch `feature/calculators`, on top of
-`feature/crm-phase2`; not merged.
+`feature/crm-phase2`; merged to `main` on 2026-12-28.
 
 Left out: capital gains and home loan tax savings (depend on the person's tax position), balance transfer
 (a lender's product).
@@ -622,6 +628,12 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-28
+
+- The guide has a page for each of 27 topics, much longer, in three languages, with sources and official
+  links. Two tax pages wait for a professional before they show on the live site.
+- The calculators, visit changes and the CRM's visit times and advisors, and the new guide were sent live.
 
 ### 2026-12-26
 
