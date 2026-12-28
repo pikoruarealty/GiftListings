@@ -1397,6 +1397,13 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'નમસ્તે, મેં {name} કેલ્ક્યુલેટર વાપર્યું અને મારા આંકડા વિશે વાત કરવા માગું છું.',
   ],
   ['Result', 'नतीजा', 'પરિણામ'],
+  ['Remove', 'हटाएँ', 'દૂર કરો'],
+  ['Not added', 'जोड़ा नहीं गया', 'ઉમેર્યું નથી'],
+  [
+    'Worked out as you type. Nothing you enter is sent or stored.',
+    'लिखते ही हिसाब दिखता है। आपका लिखा कुछ भी न भेजा जाता है, न सहेजा जाता है।',
+    'લખતાં જ હિસાબ દેખાય છે. તમે લખેલું કંઈ મોકલાતું નથી કે સચવાતું નથી.',
+  ],
   [
     'Fill in the figures and the answer shows here.',
     'आँकड़े भरें, जवाब यहाँ दिखेगा।',

@@ -20,6 +20,7 @@ export function Sheet({
   subtitle,
   purpose = 'form',
   width = 520,
+  short = false,
   children,
 }: {
   isOpen: boolean;
@@ -29,6 +30,8 @@ export function Sheet({
   purpose?: 'required' | 'form' | 'info';
   /** Desktop dialog width in pixels. */
   width?: number;
+  /** As tall as its content on phones. Only for sheets with nothing to type: the keyboard would cover it. */
+  short?: boolean;
   children: React.ReactNode;
 }) {
   const isDesktop = useIsDesktop();
@@ -54,7 +57,7 @@ export function Sheet({
       onOpenChange={onOpenChange}
       label={title}
       purpose={purpose}
-      height="tall"
+      height={short ? 'fit-content' : 'tall'}
       padding={4}
     >
       <h2 className="text-headline-md text-on-surface">{title}</h2>

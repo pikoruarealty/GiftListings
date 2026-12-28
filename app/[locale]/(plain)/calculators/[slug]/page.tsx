@@ -42,7 +42,7 @@ export default async function CalculatorPage({ params, searchParams }: Props) {
   return (
     <>
       <BackHeader title={title} backHref="/calculators" />
-      <div className="mx-auto w-full max-w-[1100px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs
           crumbs={[
             { name: t('Home'), path: '/' },
@@ -50,12 +50,12 @@ export default async function CalculatorPage({ params, searchParams }: Props) {
             { name: title },
           ]}
         />
-        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-md">
+        <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only lg:mt-lg">
           {title}
         </h1>
-        <p className="mt-sm mb-lg text-body-md text-on-surface-variant">{t(calculator.about)}</p>
+        <p className="mt-sm text-body-md text-on-surface-variant">{t(calculator.about)}</p>
         {project ? (
-          <p className="mb-md text-body-md text-on-surface">
+          <p className="mt-sm text-body-md text-on-surface">
             {t('Figures filled in from')}{' '}
             <ProjectLink slug={project.slug} className="text-primary underline">
               {project.name}

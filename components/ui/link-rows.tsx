@@ -15,6 +15,31 @@ export function LinkRows({ className, ...props }: React.HTMLAttributes<HTMLUList
   );
 }
 
+/** One group of an index page: its name on the left, its links in two columns beside it. */
+export function LinkSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="mt-10 grid gap-md lg:mt-14 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12"
+    >
+      <h2 id={id} className="text-headline-md text-on-surface lg:pt-md">
+        {title}
+      </h2>
+      <ul className="*:border-t *:border-outline-variant lg:grid lg:grid-cols-2 lg:gap-x-12">
+        {children}
+      </ul>
+    </section>
+  );
+}
+
 export function LinkRow({
   href,
   icon,

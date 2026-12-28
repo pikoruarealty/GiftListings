@@ -22,7 +22,10 @@ export function TextField({
   name,
   placeholder,
   inputMode,
+  isLabelHidden,
 }: {
+  /** For repeated rows, where the first row's label heads the column. */
+  isLabelHidden?: boolean;
   inputMode?: 'text' | 'numeric' | 'decimal';
   label: string;
   value: string;
@@ -40,6 +43,7 @@ export function TextField({
     <div className="site-field">
       <TextInput
         label={label}
+        isLabelHidden={isLabelHidden}
         value={value}
         onChange={(v) => onChange(v)}
         type={type}

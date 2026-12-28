@@ -59,14 +59,12 @@ export interface ListSpec {
   key: string;
   title: string;
   addLabel: string;
-  /** Heads the columns marked `more`. */
-  moreLabel?: string;
   columns: {
     key: string;
     label: string;
     kind: 'text' | 'number' | 'choice' | 'switch';
     options?: Option[];
-    /** Rarely changed: shown only when asked for. */
+    /** Rarely changed: on its own line, after the figure. */
     more?: boolean;
     /** May depend on the row, e.g. ₹ per sq ft or percent. */
     unit?: (row: Record<string, string>) => Unit | undefined;

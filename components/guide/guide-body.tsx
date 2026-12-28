@@ -19,13 +19,13 @@ export function GuideBody({ body }: { body: string }) {
     switch (block.kind) {
       case 'heading':
         return (
-          <h2 key={i} className="mt-xl text-title-lg text-on-surface">
+          <h2 key={i} className="mt-10 text-headline-md text-on-surface">
             {block.text}
           </h2>
         );
       case 'paragraph':
         return (
-          <p key={i} className="mt-md text-body-md text-on-surface">
+          <p key={i} className="mt-lg text-body-md text-on-surface">
             {block.text}
           </p>
         );
@@ -34,7 +34,7 @@ export function GuideBody({ body }: { body: string }) {
         return (
           <List
             key={i}
-            className={`mt-md flex flex-col gap-sm pl-6 text-body-md text-on-surface ${block.kind === 'steps' ? 'list-decimal' : 'list-disc'}`}
+            className={`mt-lg flex flex-col gap-md pl-6 text-body-md text-on-surface ${block.kind === 'steps' ? 'list-decimal' : 'list-disc'}`}
           >
             {block.items.map((item) => (
               <Item key={item} text={item} />

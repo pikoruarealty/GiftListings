@@ -171,7 +171,6 @@ describe('the screens', () => {
       }
       if (c.list) {
         said.push(c.list.title, c.list.addLabel);
-        if (c.list.moreLabel) said.push(c.list.moreLabel);
         for (const col of c.list.columns) {
           said.push(col.label, ...(col.options ?? []).map((o) => o.label));
         }

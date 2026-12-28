@@ -65,6 +65,10 @@ Needed from the user (before launch):
 - [x] 5. Search, blocks, saved, menu, developers, guide, sheets; then `CLAUDE.md` rules that the new
       design replaces (teal, footer columns, card contents).
 
+- [x] 6. `main` merged in (2026-12-28) and its new screens redesigned: calculators, guide index and topics,
+      price links and CRM advisor on the project page, changing a visit. The admin's new screens (Names,
+      Calculator rates, Charges, Languages) take the colours and font only; not looked at.
+
 Kept from the rules although the mockups differ: distance to the nearest landmark (not always the
 metro), every legal link in the footer, the OpenStreetMap credit.
 

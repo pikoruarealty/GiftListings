@@ -92,7 +92,7 @@ function EnquiryList({
       ) : records.length ? (
         <ul className="divide-y divide-outline-variant border-y border-outline-variant">
           {records.map((r) => (
-            <li key={r.id} className="py-sm">
+            <li key={r.id} className="py-md">
               <ProjectLink
                 slug={r.projectSlug}
                 className="inline-flex min-h-[44px] items-center text-title-sm text-primary hover:underline"
@@ -109,7 +109,7 @@ function EnquiryList({
                   .join(' · ')}
               </p>
               {canChange(r, now) ? (
-                <div className="flex flex-wrap gap-sm">
+                <div className="mt-xs -ml-sm flex flex-wrap gap-sm">
                   <Button
                     variant="tertiary"
                     className="px-sm"

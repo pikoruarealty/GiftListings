@@ -5,24 +5,22 @@
  * the visitor types. Nothing entered is sent or stored.
  */
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { WhatsAppLink } from '@/components/project/contact-links';
 import { AmountField } from '@/components/ui/amount-field';
-import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/fields';
+import { buttonVariants } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { SelectField } from '@/components/ui/select-field';
 import { Stepper } from '@/components/ui/stepper';
 import { SwitchField } from '@/components/ui/switch-field';
 import { calculatorBySlug } from '@/lib/calc';
-import { amount, type Field, type Input, type ListSpec, type Unit } from '@/lib/calc/types';
+import { amount, type Field, type Input } from '@/lib/calc/types';
 import type { CalcRates } from '@/lib/config/calc-rates';
 import { formatDate, formatInr } from '@/lib/format';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
-import { CalculatorResult, useWords } from './result';
-
-type Column = ListSpec['columns'][number];
+import { useAffixes } from './affixes';
+import { ListFields } from './list-fields';
+import { CalculatorResult, useShow, useWords } from './result';
 
 export function CalculatorScreen({
   slug,
@@ -36,6 +34,8 @@ export function CalculatorScreen({
 }) {
   const t = useT();
   const say = useWords();
+  const show = useShow();
+  const affixes = useAffixes();
   const calculator = calculatorBySlug(slug)!;
   const fields = calculator.fields(rates);
   const [values, setValues] = useState<Record<string, string>>(() => ({
@@ -46,24 +46,6 @@ export function CalculatorScreen({
   const input: Input = { values, rows };
   const result = calculator.compute(input, rates);
   const set = (key: string, value: string) => setValues((v) => ({ ...v, [key]: value }));
-  const setRow = (i: number, key: string, value: string) =>
-    setRows((all) => all.map((r, n) => (n === i ? { ...r, [key]: value } : r)));
-
-  /** The unit as the box shows it, before or after the figure. */
-  function affixes(money: boolean, unit?: Unit) {
-    const after: Partial<Record<Unit, string>> = {
-      percent: '%',
-      sqft: 'sq ft',
-      perSqft: t('/ sq ft'),
-      monthly: t('/ month'),
-      months: t('months'),
-      years: t('years'),
-    };
-    return {
-      prefix: money || unit === 'perSqft' ? '₹' : undefined,
-      suffix: unit ? after[unit] : undefined,
-    };
-  }
 
   function control(field: Field) {
     const value = values[field.key] ?? '';
@@ -73,8 +55,8 @@ export function CalculatorScreen({
 
     if (field.kind === 'choice') {
       return (
-        <div key={field.key} className="flex flex-col gap-xs">
-          <span className="text-body-md text-on-surface">{label}</span>
+        <div key={field.key} className="flex flex-col gap-sm">
+          <span className="text-label-lg text-on-surface">{label}</span>
           <SegmentedControl
             label={label}
             value={value}
@@ -131,57 +113,6 @@ export function CalculatorScreen({
     );
   }
 
-  function cell(column: Column, row: Record<string, string>, i: number) {
-    const label = t(column.label);
-    const value = row[column.key] ?? '';
-    const change = (v: string) => setRow(i, column.key, v);
-    if (column.kind === 'choice') {
-      return (
-        <SelectField
-          key={column.key}
-          label={label}
-          value={value}
-          onChange={change}
-          options={column.options!.map((o) => ({ value: o.value, label: t(o.label) }))}
-        />
-      );
-    }
-    if (column.kind === 'switch') {
-      return (
-        <div key={column.key} className="col-span-2">
-          <SwitchField
-            label={label}
-            checked={value !== 'no'}
-            onChange={(on) => change(on ? 'yes' : 'no')}
-          />
-        </div>
-      );
-    }
-    if (column.kind === 'number') {
-      const unit = column.unit?.(row);
-      return (
-        <AmountField
-          key={column.key}
-          label={label}
-          value={value}
-          onChange={change}
-          {...affixes(unit !== 'percent', unit)}
-          grouped={unit !== 'percent'}
-        />
-      );
-    }
-    return (
-      <div key={column.key} className="col-span-2">
-        <TextField
-          label={label}
-          // The usual names show in the visitor's language until changed.
-          value={t(value)}
-          onChange={change}
-        />
-      </div>
-    );
-  }
-
   const headline = result?.headline;
   const sources = calculator.sources.map((group) => rates.sources[group]);
   const message = [
@@ -196,90 +127,70 @@ export function CalculatorScreen({
     .join('\n');
 
   return (
-    <div className="grid gap-xl lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
-      <form className="flex flex-col gap-md" onSubmit={(e) => e.preventDefault()} noValidate>
-        {fields.filter((f) => f.showIf?.(input) ?? true).map(control)}
+    <div className="mt-xl grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12 xl:gap-16">
+      <div className="min-w-0">
+        <form className="flex flex-col gap-xl" onSubmit={(e) => e.preventDefault()} noValidate>
+          {fields.filter((f) => f.showIf?.(input) ?? true).map(control)}
+          {calculator.list ? (
+            <ListFields spec={calculator.list} rows={rows} onChange={setRows} />
+          ) : null}
+        </form>
 
-        {calculator.list ? (
-          <fieldset className="mt-sm flex flex-col">
-            <legend className="text-title-md text-on-surface">{t(calculator.list.title)}</legend>
-            {rows.map((row, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-2 items-end gap-sm border-b border-outline-variant py-md"
-              >
-                {calculator.list!.columns.filter((c) => !c.more).map((c) => cell(c, row, i))}
-                {calculator.list!.moreLabel ? (
-                  <details className="col-span-2">
-                    <summary className="flex min-h-[44px] cursor-pointer items-center text-label-lg text-primary">
-                      {t(calculator.list!.moreLabel)}
-                    </summary>
-                    <div className="grid grid-cols-2 items-end gap-sm">
-                      {calculator.list!.columns.filter((c) => c.more).map((c) => cell(c, row, i))}
-                    </div>
-                  </details>
-                ) : null}
-                <Button
-                  variant="tertiary"
-                  size="icon"
-                  className="col-span-2 justify-self-end"
-                  aria-label={t('Remove {name}', { name: t(row.label || 'Charge') })}
-                  onClick={() => setRows((all) => all.filter((_, n) => n !== i))}
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="secondary"
-              className="mt-md self-start"
-              onClick={() => setRows((all) => [...all, { ...calculator.list!.blank }])}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              {t(calculator.list.addLabel)}
-            </Button>
-          </fieldset>
+        {/* Phones: the answer is below the form, so its main figure follows along. */}
+        {headline ? (
+          <div className="sticky bottom-0 z-30 -mx-5 mt-xl flex items-center justify-between gap-md border-t border-outline-variant bg-surface-container-lowest px-5 py-sm pb-[max(env(safe-area-inset-bottom),8px)] lg:hidden">
+            <p className="min-w-0">
+              <span className="block truncate text-label-md text-on-surface-variant">
+                {t(headline.label)}
+              </span>
+              <span className="block text-title-md text-on-surface tabular-nums">
+                {show(headline.value)}
+              </span>
+            </p>
+            <a href="#result" className={buttonVariants({ variant: 'secondary' })}>
+              <ArrowDown className="size-4" aria-hidden="true" />
+              {t('Details')}
+            </a>
+          </div>
         ) : null}
-      </form>
+      </div>
 
-      <section aria-label={t('Result')} aria-live="polite" className="flex min-w-0 flex-col gap-lg">
+      <section
+        id="result"
+        aria-label={t('Result')}
+        aria-live="polite"
+        className="relative flex min-w-0 scroll-mt-[72px] flex-col gap-xl rounded-lg border border-outline-variant p-5 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto lg:p-6"
+      >
         {result ? (
-          <CalculatorResult result={result} />
+          <>
+            <CalculatorResult result={result} />
+            <WhatsAppLink message={message} label="Chat with us" className="self-start" />
+          </>
         ) : (
-          <p className="rounded-lg bg-surface-container-low px-lg py-xl text-body-md text-on-surface-variant">
+          <p className="text-body-md text-on-surface">
             {t('Fill in the figures and the answer shows here.')}
           </p>
         )}
 
-        {sources.length ? (
-          <ul className="flex flex-col gap-xs border-t border-outline-variant pt-md text-body-sm text-on-surface-variant">
-            {sources.map((source) => (
-              <li key={source.url}>
-                {t('Source')}:{' '}
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  lang="en"
-                  className="underline hover:text-primary"
-                >
-                  {source.name}
-                  <span className="sr-only"> ({t('opens in a new tab')})</span>
-                </a>
-                {' · '}
-                {t('as of {date}', { date: localWords(formatDate(source.checkedOn), t) ?? '' })}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="text-body-sm text-on-surface-variant">
-          {t('An estimate to plan with, not a quote, an offer or tax advice.')}
-        </p>
-        {result ? (
-          <div>
-            <WhatsAppLink message={message} label="Chat with us" />
-          </div>
-        ) : null}
+        <div className="flex flex-col gap-xs border-t border-outline-variant pt-lg text-label-md text-on-surface-variant">
+          <p>{t('An estimate to plan with, not a quote, an offer or tax advice.')}</p>
+          {sources.map((source) => (
+            <p key={source.url}>
+              {t('Source')}:{' '}
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                lang="en"
+                className="underline hover:text-primary"
+              >
+                {source.name}
+                <span className="sr-only"> ({t('opens in a new tab')})</span>
+              </a>
+              , {t('as of {date}', { date: localWords(formatDate(source.checkedOn), t) ?? '' })}
+            </p>
+          ))}
+        </div>
       </section>
     </div>
   );

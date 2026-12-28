@@ -225,6 +225,11 @@ public/placeholders/ clearly marked placeholder images
 - Home (user, 2026-12-27): headline, one search bar in a single row with Residential / Commercial as its
   header inside the same frame (user, 2026-12-28), then four upright photos (the admin's
   featured projects first), then every building beside the city map. No banner, no split hero with the map.
+- Index pages (guide, calculators) use `LinkSection` (`components/ui/link-rows`): the group's name on the left,
+  its links in two columns beside it.
+- A calculator's answer is one framed panel that stays in view on desktop; on phones a bottom bar carries its
+  main figure. Rows with many settings fold to one line. A table too wide for a phone shows its last column,
+  the rest under the row's name: never a figure cut in half.
 - One project card (`components/ui/project-card`): photo, name, then two groups of text, place and distance,
   then types with size and the price. No frame, no buttons. The wording of each fact lives once, in
   `components/ui/project-facts`. Tables go on the project page, never on a card.

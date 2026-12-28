@@ -196,7 +196,6 @@ export const priceSheetCalc: Calculator = {
     key: 'charges',
     title: 'Developer charges',
     addLabel: 'Add a charge',
-    moreLabel: 'GST and agreement',
     initial: CHARGE_ROWS,
     blank: { label: '', basis: 'fixed', amount: '', tax: 'unit', agreement: 'yes' },
     columns: [

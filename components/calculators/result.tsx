@@ -3,9 +3,15 @@
 /** A calculator's answer: the headline, the figures line by line, and what is left out. */
 import { useCurrency } from '@/components/providers/currency-provider';
 import { RateNote } from '@/components/ui/money';
-import type { Result, Value, Words } from '@/lib/calc/types';
+import type { Result, Table, Value, Words } from '@/lib/calc/types';
 import { formatInteger, formatNumber } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
+
+/** On phones a table wider than this shows its last column; the rest go under each row's name. */
+const FOLDS_OVER = 2;
+const folded = (table: Table, column: number) =>
+  (table.columns?.length ?? 0) > FOLDS_OVER && column < table.columns!.length - 1;
 
 export function useWords() {
   const t = useT();
@@ -19,7 +25,7 @@ export function useWords() {
   };
 }
 
-function useShow() {
+export function useShow() {
   const { exact } = useCurrency();
   const say = useWords();
   return (value: Value): string => {
@@ -37,26 +43,37 @@ export function CalculatorResult({ result }: { result: Result }) {
   const show = useShow();
 
   return (
-    <div className="flex flex-col gap-lg">
+    <div className="flex flex-col gap-xl">
       {result.headline ? (
-        <div className="rounded-lg bg-primary-container px-lg py-md text-on-primary-container">
-          <p className="text-label-md">{t(result.headline.label)}</p>
-          <p className="text-headline-lg tabular-nums">{show(result.headline.value)}</p>
+        <div>
+          <p className="text-label-lg text-on-surface-variant">{t(result.headline.label)}</p>
+          <p className="mt-xs text-headline-lg text-on-surface tabular-nums">
+            {show(result.headline.value)}
+          </p>
+          <RateNote />
         </div>
-      ) : null}
-      <RateNote />
+      ) : (
+        <RateNote />
+      )}
 
       {result.tables.map((table) => (
         // Wide tables scroll on their own, never the page.
         <div key={table.title} className="relative overflow-x-auto">
-          <table className="w-full border-collapse text-body-md text-on-surface">
-            <caption className="pb-xs text-left text-title-md">{t(table.title)}</caption>
+          <table className="w-full border-collapse text-body-sm text-on-surface">
+            <caption className="pb-sm text-left text-title-md">{t(table.title)}</caption>
             {table.columns ? (
               <thead>
-                <tr className="border-b border-outline-variant text-label-md text-on-surface-variant">
+                <tr className="text-label-md text-on-surface-variant">
                   <td />
-                  {table.columns.map((column) => (
-                    <th key={column} scope="col" className="py-xs pl-md text-right font-medium">
+                  {table.columns.map((column, c) => (
+                    <th
+                      key={column}
+                      scope="col"
+                      className={cn(
+                        'py-xs pl-md text-right align-bottom font-medium',
+                        folded(table, c) && 'max-sm:hidden',
+                      )}
+                    >
                       {t(column)}
                     </th>
                   ))}
@@ -65,12 +82,25 @@ export function CalculatorResult({ result }: { result: Result }) {
             ) : null}
             <tbody>
               {table.rows.map((row, i) => (
-                <tr key={i} className="border-b border-outline-variant align-top last:border-b-0">
+                <tr key={i} className="border-t border-outline-variant align-top">
                   <th
                     scope="row"
-                    className={`py-sm text-left ${row.strong ? 'font-bold' : 'font-normal'}`}
+                    className={`py-[10px] text-left ${row.strong ? 'font-semibold' : 'font-normal'}`}
                   >
                     {say(row.label)}
+                    {row.cells.some((_, c) => folded(table, c)) ? (
+                      <span className="mt-[2px] block text-label-md font-normal text-on-surface-variant tabular-nums sm:hidden">
+                        {row.cells.flatMap((cell, c) =>
+                          folded(table, c) ? (
+                            <span key={c} className="block">
+                              {t(table.columns![c]!)} {show(cell)}
+                            </span>
+                          ) : (
+                            []
+                          ),
+                        )}
+                      </span>
+                    ) : null}
                     {row.note ? (
                       <span className="block text-label-md font-normal text-on-surface-variant">
                         {say(row.note)}
@@ -80,7 +110,11 @@ export function CalculatorResult({ result }: { result: Result }) {
                   {row.cells.map((cell, c) => (
                     <td
                       key={c}
-                      className={`py-sm pl-md text-right whitespace-nowrap tabular-nums ${row.strong ? 'font-bold' : ''}`}
+                      className={cn(
+                        'py-[10px] pl-md text-right whitespace-nowrap tabular-nums',
+                        row.strong && 'font-semibold',
+                        folded(table, c) && 'max-sm:hidden',
+                      )}
                     >
                       {show(cell)}
                     </td>
@@ -93,7 +127,7 @@ export function CalculatorResult({ result }: { result: Result }) {
       ))}
 
       {result.notes?.length ? (
-        <ul className="flex flex-col gap-xs text-body-md text-on-surface">
+        <ul className="flex flex-col gap-xs text-body-sm text-on-surface">
           {result.notes.map((note, i) => (
             <li key={i}>{say(note)}</li>
           ))}
@@ -103,7 +137,7 @@ export function CalculatorResult({ result }: { result: Result }) {
       {result.excluded?.length ? (
         <div>
           <h3 className="text-title-sm text-on-surface">{t('Not counted')}</h3>
-          <ul className="mt-xs list-disc pl-lg text-body-md text-on-surface-variant">
+          <ul className="mt-xs flex list-disc flex-col gap-xs pl-lg text-body-sm text-on-surface-variant">
             {result.excluded.map((line, i) => (
               <li key={i}>{say(line)}</li>
             ))}

@@ -44,30 +44,36 @@ export default async function GuideTopicPage(props: Props) {
   const t = await getT();
   const lang = await language();
   const date = (value: string) => localWords(formatDate(value), t) ?? '';
+  const asOf = t('as of {date}', { date: date(entry.asOf) });
   const others = visibleGuide().filter((e) => e.group === entry.group && e.id !== entry.id);
   const calculators = (entry.calculators ?? []).flatMap((slug) => calculatorBySlug(slug) ?? []);
 
-  const linkList = (links: GuideSource[]) =>
-    links.map((link, i) => (
-      <span key={link.url}>
-        {i ? '; ' : ''}
-        <a
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          lang="en"
-          className="underline hover:text-primary"
-        >
-          {link.name}
-          <span className="sr-only"> ({t('opens in a new tab')})</span>
-        </a>
-      </span>
-    ));
+  const linkList = (title: string, links: GuideSource[]) => (
+    <div>
+      <h2 className="text-title-sm text-on-surface">{title}</h2>
+      <ul className="mt-xs flex flex-col items-start text-body-sm text-on-surface-variant">
+        {links.map((link) => (
+          <li key={link.url}>
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              lang="en"
+              className="inline-block py-xs underline hover:text-primary"
+            >
+              {link.name}
+              <span className="sr-only"> ({t('opens in a new tab')})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
     <>
       <BackHeader title={t('GIFT City guide')} backHref="/guide" />
-      <article className="mx-auto w-full max-w-[760px] px-lg py-md lg:px-8 lg:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs
           crumbs={[
             { name: t('Home'), path: '/' },
@@ -75,70 +81,69 @@ export default async function GuideTopicPage(props: Props) {
             { name: entry.term[lang] },
           ]}
         />
-        <h1 className="text-headline-lg text-on-surface lg:mt-md">{entry.term[lang]}</h1>
-        <p className="text-body-lg mt-sm text-on-surface-variant">{entry.summary[lang]}</p>
-        {entry.review ? (
-          <p className="mt-md border-l-4 border-outline pl-md text-body-md text-on-surface">
-            {entry.review === 'needed'
-              ? t('Not yet reviewed by a qualified professional. Hidden on the live site.')
-              : t('General information, not advice. Reviewed by {name} on {date}.', {
-                  name: entry.review.by,
-                  date: date(entry.review.on),
-                })}
-          </p>
-        ) : null}
-
-        <GuideBody body={entry.body[lang]} />
-
-        {calculators.length ? (
-          <section className="mt-xl" aria-labelledby="calculators">
-            <h2 id="calculators" className="text-title-lg text-on-surface">
-              {t('Calculators')}
-            </h2>
-            <LinkRows className="mt-sm">
-              {calculators.map((c) => (
-                <LinkRow
-                  key={c.slug}
-                  href={`/calculators/${c.slug}`}
-                  icon={<CalculatorIcon slug={c.slug} />}
-                  title={t(c.title)}
-                  detail={t(c.about)}
-                />
-              ))}
-            </LinkRows>
-          </section>
-        ) : null}
-
-        <footer className="mt-xl border-t border-outline-variant pt-md text-body-sm text-on-surface-variant">
-          {entry.links?.length ? (
-            <p>
-              {t('Official websites')}: {linkList(entry.links)}
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,720px)_320px] lg:justify-between">
+          <article className="min-w-0">
+            <h1 className="text-headline-lg text-on-surface lg:mt-lg">{entry.term[lang]}</h1>
+            <p className="mt-sm text-title-md font-normal text-on-surface-variant">
+              {entry.summary[lang]}
             </p>
-          ) : null}
-          <p className="mt-sm">
-            {entry.sources.length ? (
-              <>
-                {t('Source')}: {linkList(entry.sources)}
-                {' · '}
-              </>
+            {entry.review ? (
+              <p className="mt-lg rounded-md bg-surface-container-low px-lg py-md text-body-sm text-on-surface">
+                {entry.review === 'needed'
+                  ? t('Not yet reviewed by a qualified professional. Hidden on the live site.')
+                  : t('General information, not advice. Reviewed by {name} on {date}.', {
+                      name: entry.review.by,
+                      date: date(entry.review.on),
+                    })}
+              </p>
             ) : null}
-            {t('as of {date}', { date: date(entry.asOf) })}
-          </p>
-        </footer>
 
-        {others.length ? (
-          <nav className="mt-xl" aria-labelledby="more">
-            <h2 id="more" className="text-title-lg text-on-surface">
-              {GUIDE_GROUPS[entry.group][lang]}
-            </h2>
-            <LinkRows className="mt-sm">
-              {others.map((e) => (
-                <LinkRow key={e.id} href={`/guide/${e.id}`} title={e.term[lang]} />
-              ))}
-            </LinkRows>
-          </nav>
-        ) : null}
-      </article>
+            <GuideBody body={entry.body[lang]} />
+
+            <footer className="mt-12 flex flex-col gap-lg border-t border-outline-variant pt-xl">
+              {entry.links?.length ? linkList(t('Official websites'), entry.links) : null}
+              {entry.sources.length ? (
+                linkList(`${t('Source')}, ${asOf}`, entry.sources)
+              ) : (
+                <p className="text-body-sm text-on-surface-variant">{asOf}</p>
+              )}
+            </footer>
+          </article>
+
+          {/* What to read or work out next: beside the article on desktop, after it on phones. */}
+          <aside className="flex flex-col gap-10 lg:mt-lg">
+            {calculators.length ? (
+              <section aria-labelledby="calculators">
+                <h2 id="calculators" className="text-title-md text-on-surface">
+                  {t('Calculators')}
+                </h2>
+                <LinkRows className="mx-0 mt-md">
+                  {calculators.map((c) => (
+                    <LinkRow
+                      key={c.slug}
+                      href={`/calculators/${c.slug}`}
+                      icon={<CalculatorIcon slug={c.slug} />}
+                      title={t(c.title)}
+                    />
+                  ))}
+                </LinkRows>
+              </section>
+            ) : null}
+            {others.length ? (
+              <nav aria-labelledby="more">
+                <h2 id="more" className="text-title-md text-on-surface">
+                  {GUIDE_GROUPS[entry.group][lang]}
+                </h2>
+                <LinkRows className="mx-0 mt-md">
+                  {others.map((e) => (
+                    <LinkRow key={e.id} href={`/guide/${e.id}`} title={e.term[lang]} />
+                  ))}
+                </LinkRows>
+              </nav>
+            ) : null}
+          </aside>
+        </div>
+      </div>
     </>
   );
 }

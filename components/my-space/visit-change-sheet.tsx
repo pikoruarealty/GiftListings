@@ -74,6 +74,7 @@ export default function VisitChangeSheet({
   return (
     <Sheet
       isOpen
+      short
       onOpenChange={(open) => (open ? null : onClose())}
       title={t(want === 'move' ? 'Change visit time' : 'Cancel visit')}
       subtitle={visit.projectName}

@@ -25,6 +25,7 @@ export function AmountField({
   description,
   slider,
   grouped = false,
+  isLabelHidden = false,
 }: {
   label: string;
   /** Plain digits, as typed: no commas. */
@@ -36,6 +37,8 @@ export function AmountField({
   slider?: SliderRange;
   /** Show with Indian commas once the box is left, e.g. 1,00,00,000. */
   grouped?: boolean;
+  /** For repeated rows, where the first row's label heads the column. */
+  isLabelHidden?: boolean;
 }) {
   const [typing, setTyping] = useState(false);
   const number = value.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -45,10 +48,10 @@ export function AmountField({
       : value;
 
   return (
-    <div className="flex min-w-0 flex-col gap-xs">
+    <div className="site-field flex min-w-0 flex-col gap-sm">
       {/* Commas would move the cursor while typing, so they go on when the box is left. */}
       <div onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-        <InputGroup label={label} description={description} size="lg">
+        <InputGroup label={label} isLabelHidden={isLabelHidden} description={description} size="lg">
           {prefix ? <InputGroupText>{prefix}</InputGroupText> : null}
           <TextInput
             // Read after the group's label by screen readers: the unit says what to type.

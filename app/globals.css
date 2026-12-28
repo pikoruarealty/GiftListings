@@ -403,13 +403,22 @@
   --size-element-lg: 48px;
   --color-border-control: var(--color-field);
 }
-.site-field label {
+.site-field :is(label, .astryx-field-label) {
   color: var(--color-on-surface);
   font-size: var(--text-label-lg);
   font-weight: var(--text-label-lg--font-weight);
 }
 .site-field input {
   font-size: var(--text-body-md);
+}
+.site-field .astryx-text-input {
+  padding-inline: var(--spacing-md);
+}
+/* The hint under a label; Astryx gives it no name of its own. */
+.site-field :is(label, .astryx-field-label) + span {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
 }
 
 /* Hindi and Gujarati carry marks above and below the letters, so big headings need more room. */

@@ -16,7 +16,7 @@ export function SwitchField({
   description?: string;
 }) {
   return (
-    <div className="flex min-h-[44px] items-center">
+    <div className="site-field flex min-h-[44px] items-center">
       <Switch
         label={label}
         description={description}
