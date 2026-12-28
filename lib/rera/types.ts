@@ -245,6 +245,8 @@ export interface RegulatorAdapter {
     registrationNumber: string,
     options?: RegulatorLookupOptions,
   ): Promise<RegulatorRecord>;
+  /** The regulator's own id of the project under this number. */
+  projectIdOf?(registrationNumber: string, knownProjectId?: string | null): Promise<string>;
   /** The project's stated price range, or null when the regulator states none
    * (or nothing usable). Kept off the record on purpose; see `RegulatorPriceRange`. */
   lookupPriceRange?(registrationNumber: string): Promise<RegulatorPriceRange | null>;

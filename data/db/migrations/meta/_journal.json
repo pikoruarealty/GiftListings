@@ -162,6 +162,13 @@
       "when": 1798285691946,
       "tag": "0022_project_charges",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798454913828,
+      "tag": "0023_project_updates",
+      "breakpoints": true
     }
   ]
 }

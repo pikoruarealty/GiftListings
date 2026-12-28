@@ -13,6 +13,8 @@ import { PROJECT_FACTS } from '@/lib/config/project-facts';
 import { COVER_LABEL, SOURCE_LABEL } from '@/lib/rules/sources';
 import { FEATURES } from '@/lib/match/features';
 import { NOT_OFFERED } from '@/lib/match/wording';
+import { STAGE_NAME } from '@/lib/updates/describe';
+import { TOPIC_NAME } from '@/lib/updates/message';
 import { LINES } from './lines';
 
 const known = new Set(LINES.map((line) => line[0]));
@@ -78,6 +80,8 @@ describe('Hindi and Gujarati lines', () => {
       COVER_LABEL,
       FEATURES,
       NOT_OFFERED,
+      STAGE_NAME,
+      TOPIC_NAME,
     ].flatMap((map) => Object.values(map));
     expect([...labels, ...PROJECT_FACTS.map((f) => f.label)].filter((l) => !known.has(l))).toEqual(
       [],

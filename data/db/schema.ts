@@ -29,6 +29,10 @@ import type {
   ProjectSource,
   SpecificationGroup,
   Translations,
+  UpdateData,
+  UpdatePhoto,
+  FollowTopic,
+  ConstructionReading,
 } from '../types';
 import type { LiveCopy } from './live';
 
@@ -728,3 +732,82 @@ export const siteSettings = pgTable('site_setting', {
   value: jsonb().notNull(),
   updatedAt: time().notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------- project updates and followers
+
+export const updateStatus = pgEnum('update_status', ['draft', 'published', 'dismissed']);
+
+/** What GujRERA last showed for one registration, to tell what is new (`lib/rera/progress`). */
+export const reraProgress = pgTable('rera_progress', {
+  registrationNo: text().primaryKey(),
+  /** GujRERA's own id of the project, so it need not be searched for again. */
+  externalId: text().notNull(),
+  reading: jsonb().$type<ConstructionReading>().notNull(),
+  /** GujRERA's ids of pictures already looked at. */
+  photoUids: jsonb().$type<string[]>().notNull().default([]),
+  checkedAt: time().notNull().defaultNow(),
+});
+
+/**
+ * Something new about a project. A draft until a person publishes it (user, 2026-12-28): only
+ * published ones show on the site and reach followers.
+ */
+export const projectUpdates = pgTable('project_update', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  /** The registration a construction or completion update comes from. */
+  registrationNo: text(),
+  data: jsonb().$type<UpdateData>().notNull(),
+  photos: jsonb().$type<UpdatePhoto[]>().notNull().default([]),
+  asOf: date().notNull(),
+  status: updateStatus().notNull().default('draft'),
+  createdAt: time().notNull().defaultNow(),
+  publishedAt: time(),
+});
+
+/**
+ * Someone following one project: one per number and project, one per address and project. The id
+ * is the secret in the link sent to them, so it never goes back to a browser.
+ */
+export const follows = pgTable(
+  'follow',
+  {
+    id: id(),
+    channel: alertChannel().notNull(),
+    customerId: uuid().references(() => customers.id, { onDelete: 'cascade' }),
+    email: text(),
+    projectId: projectId(),
+    topics: jsonb().$type<FollowTopic[]>().notNull(),
+    language: text().notNull().default('en'),
+    /** A change to an email follow, waiting for its link. */
+    pending: jsonb().$type<{ topics: FollowTopic[]; language: string }>(),
+    confirmedAt: time(),
+    consentTextVersion: text().notNull(),
+    pageUrl: text().notNull(),
+    userAgent: text(),
+    consentedAt: time().notNull(),
+    stoppedAt: time(),
+    lastSentAt: time(),
+    createdAt: time().notNull().defaultNow(),
+  },
+  (t) => [
+    check('follow_one_contact', sql`num_nonnulls(${t.customerId}, ${t.email}) = 1`),
+    unique('follow_number_project').on(t.customerId, t.projectId),
+    unique('follow_email_project').on(t.email, t.projectId),
+  ],
+);
+
+export const followSent = pgTable(
+  'follow_sent',
+  {
+    followId: uuid()
+      .notNull()
+      .references(() => follows.id, { onDelete: 'cascade' }),
+    updateId: uuid()
+      .notNull()
+      .references(() => projectUpdates.id, { onDelete: 'cascade' }),
+    sentAt: time().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.followId, t.updateId] })],
+);

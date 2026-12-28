@@ -795,3 +795,79 @@ export interface PrivacyRequest {
   dueAt: IsoDateTime;
   resolvedAt: IsoDateTime | null;
 }
+
+// ---------------------------------------------------------------- project updates
+
+export type StageKey =
+  | 'excavation'
+  | 'plinth'
+  | 'podium'
+  | 'stilt'
+  | 'slabs'
+  | 'internal'
+  | 'plumbing'
+  | 'plaster'
+  | 'sanitary'
+  | 'staircases'
+  | 'external'
+  | 'terrace'
+  | 'lifts'
+  | 'installations';
+
+/** One block as the developer's latest GujRERA filing states it. */
+export interface BuildBlock {
+  name: string;
+  percent: number | null;
+  floors: number | null;
+  stages: { key: StageKey; percent: number }[];
+}
+
+export interface ConstructionReading {
+  /** "Q-12": the filing the figures come from. */
+  quarter: string | null;
+  periodEndsOn: IsoDate | null;
+  filedOn: IsoDate | null;
+  percent: number | null;
+  blocks: BuildBlock[];
+  /** Overall percentage at earlier filings, oldest first; months as "2026-10". */
+  history: { month: string; percent: number }[];
+  /** The completion date the registration declares. */
+  completionDate: IsoDate | null;
+}
+
+export interface AmountRange {
+  minInr: number;
+  maxInr: number;
+}
+
+export type UpdateData =
+  | ({ kind: 'construction'; previousPercent: number | null } & ConstructionReading)
+  | { kind: 'completion'; from: IsoDate | null; to: IsoDate }
+  /** Sale price, monthly rent or monthly lease listed or changed. */
+  | { kind: 'price' | 'rent' | 'lease'; from: AmountRange | null; to: AmountRange }
+  | { kind: 'ready' }
+  | { kind: 'note'; title: string; body: string };
+
+export type UpdateKind = UpdateData['kind'];
+
+export interface UpdatePhoto {
+  url: string;
+  width: number;
+  height: number;
+  /** Of the file as filed, so the same picture is never offered twice. */
+  hash: string;
+  caption: string | null;
+}
+
+export interface ProjectUpdate {
+  id: Id;
+  projectId: Id;
+  data: UpdateData;
+  photos: UpdatePhoto[];
+  /** The day the figures are from. */
+  asOf: IsoDate;
+  publishedAt: IsoDateTime | null;
+}
+
+/** What a follower chooses to hear about. PIKORUA's notes reach everyone following. */
+export type FollowTopic = 'construction' | 'price' | 'rent';

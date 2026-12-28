@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { getDeveloperRepository, getProjectRepository } from '@/data';
 import { crmAdvisor, crmVisitSlots } from '@/data/crm/reads';
+import { readProjectUpdates } from '@/data/updates/page';
 import {
   DeveloperSection,
   FaqSection,
@@ -28,6 +29,7 @@ import { SourceMark } from '@/components/project/source-mark';
 import { ProjectHero } from '@/components/project/project-hero';
 import { SectionNav, type SectionLink } from '@/components/project/section-nav';
 import { UnitsSection } from '@/components/project/units-section';
+import { UpdatesSection } from '@/components/project/updates-section';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +39,7 @@ import { projectPageMode, STAGE_LABEL } from '@/lib/rules';
 import { CERTIFIED_NAME } from '@/lib/rules/certified';
 import { asOf } from '@/lib/rules/sources';
 import { faqJsonLd } from '@/lib/seo/jsonld';
+import { followChannels } from '@/lib/updates/config';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { getT } from '@/i18n/server';
 
@@ -59,12 +62,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = await getProjectRepository().getBySlug((await params).slug);
   if (!project) notFound();
-  const [developer, similar, crmSlots, fromCrm] = await Promise.all([
+  const [developer, similar, crmSlots, fromCrm, updates] = await Promise.all([
     getDeveloperRepository().getBySlug(project.developer.slug),
     getProjectRepository().listRelated(project.id, 4),
     crmVisitSlots(),
     crmAdvisor(project.slug),
+    readProjectUpdates(project.id),
   ]);
+  const channels = followChannels();
+  const hasUpdates = updates.length > 0 || channels.whatsapp || channels.email;
   // The advisor PIKORUA chose in the CRM, else the one in lib/config/site.
   const advisor = fromCrm ? { ...fromCrm, photoUrl: null } : project.advisor;
 
@@ -87,6 +93,7 @@ export default async function ProjectPage({ params }: Props) {
     { id: 'overview', label: 'Overview' },
     project.highlights.length > 0 && { id: 'highlights', label: 'Highlights' },
     project.configurations.length > 0 && { id: 'units', label: 'Units' },
+    hasUpdates && { id: 'updates', label: 'Updates' },
     { id: 'location', label: 'Location' },
     project.amenities.length > 0 && { id: 'amenities', label: 'Amenities' },
     project.towers.length > 0 && { id: 'towers', label: 'Towers' },
@@ -181,6 +188,13 @@ export default async function ProjectPage({ params }: Props) {
                   projectName={project.name}
                   sizesAsOf={asOf(project.sources, 'sizes')}
                   priceAsOf={project.priceAsOf}
+                />
+              ) : null}
+              {hasUpdates ? (
+                <UpdatesSection
+                  project={{ slug: project.slug, name: project.name }}
+                  updates={updates}
+                  channels={channels}
                 />
               ) : null}
               <LocationSection project={project} />

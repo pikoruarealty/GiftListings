@@ -6,6 +6,7 @@ import { unitTypesText } from '@/lib/project';
 import { matchWording } from '@/lib/match/wording';
 import type { ListingsParams } from '@/lib/listings-params';
 import type { Email } from '@/lib/email/brevo';
+import { plainEmail as email } from '@/lib/email/layout';
 import type { ProjectSummary } from '@/data/types';
 import { localePath, type Locale } from '@/i18n/routing';
 import { localWords } from '@/i18n/words';
@@ -14,7 +15,7 @@ import type { T } from '@/i18n/t';
 const money = (t: T) => (amountInr: number) => localWords(formatInr(amountInr), t);
 
 /** WhatsApp refuses new lines and runs of spaces inside a value. */
-const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 200) || '-';
+export const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 200) || '-';
 
 /** "Homes: 3 BHK, Up to ₹1.5 Cr, Metro within 1 km". */
 export function describeSearch(params: ListingsParams, names: FilterNames, t: T): string {
@@ -61,36 +62,6 @@ export function projectLines(
 }
 
 // ---------------------------------------------------------------- email
-
-const escape = (value: string) =>
-  value.replace(/[&<>"]/g, (c) => `&${{ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' }[c]};`);
-
-interface Block {
-  text: string;
-  /** A link under the text. */
-  link?: { label: string; href: string };
-}
-
-/** One plain layout for every message, as HTML and as text. */
-function email(subject: string, blocks: Block[]): Email {
-  const html = blocks
-    .map(
-      (b) =>
-        `<p style="margin:0 0 16px">${escape(b.text).replace(/\n/g, '<br>')}${
-          b.link
-            ? `<br><a href="${escape(b.link.href)}" style="color:#2B45D4;font-weight:bold">${escape(b.link.label)}</a>`
-            : ''
-        }</p>`,
-    )
-    .join('');
-  return {
-    subject,
-    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2426;max-width:560px">${html}</div>`,
-    text: blocks
-      .map((b) => (b.link ? `${b.text}\n${b.link.label}: ${b.link.href}` : b.text))
-      .join('\n\n'),
-  };
-}
 
 const page = (language: Locale, path: string) => absoluteUrl(localePath(language, path));
 

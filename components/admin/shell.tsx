@@ -12,6 +12,7 @@ import {
   Inbox,
   Languages,
   LogOut,
+  Newspaper,
   ShieldCheck,
 } from 'lucide-react';
 import { AppShell } from '@astryxdesign/core/AppShell';
@@ -25,6 +26,7 @@ const LINKS = [
   { href: '/admin', label: 'Projects', icon: FolderKanban },
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
   { href: '/admin/alerts', label: 'Alerts', icon: Bell },
+  { href: '/admin/updates', label: 'Updates', icon: Newspaper },
   { href: '/admin/home', label: 'Home page', icon: House },
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
   { href: '/admin/names', label: 'Names', icon: Languages },

@@ -487,6 +487,10 @@ export const createGujreraAdapter = (options: GujreraAdapterOptions = {}): Regul
     code: 'gujrera',
     label: 'GujRERA',
 
+    async projectIdOf(registrationNumber, knownProjectId) {
+      return (await findProject(checkedNumber(registrationNumber), knownProjectId)).projectId;
+    },
+
     async lookupPriceRange(registrationNumber): Promise<RegulatorPriceRange | null> {
       const hit = await findHit(registrationNumber);
       const minInr = positive(hit.mincost);
@@ -976,7 +980,7 @@ const parties = (rows: unknown, nameKey: string, countKey: string): RegulatorPar
 
 /** The highest-numbered "Q-n" filing. The list also carries other filing kinds
  * ("BWA-n"), which are not quarterly progress reports. */
-const latestQuarter = (rows: unknown): RegulatorQuarter | null => {
+export const latestQuarter = (rows: unknown): RegulatorQuarter | null => {
   if (!Array.isArray(rows)) return null;
   let best: { index: number; quarter: RegulatorQuarter } | null = null;
   for (const row of rows) {

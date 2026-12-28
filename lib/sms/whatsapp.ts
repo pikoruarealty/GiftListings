@@ -43,6 +43,8 @@ export interface WhatsAppTemplate {
   body: string[];
   /** The value appended to the first button's address (or the code on a copy-code button). */
   urlSuffix?: string;
+  /** A JPEG or PNG at a public address, for a template approved with a picture header. */
+  headerImageUrl?: string;
 }
 
 const text = (value: string) => ({ type: 'text', text: value });
@@ -118,7 +120,7 @@ async function post(
 export const sendTemplate = (
   account: WhatsAppAccount,
   to: string,
-  { name, language, body, urlSuffix }: WhatsAppTemplate,
+  { name, language, body, urlSuffix, headerImageUrl }: WhatsAppTemplate,
 ): Promise<void> =>
   post(account, to, {
     type: 'template',
@@ -126,6 +128,9 @@ export const sendTemplate = (
       name,
       language: { code: language },
       components: [
+        ...(headerImageUrl
+          ? [{ type: 'header', parameters: [{ type: 'image', image: { link: headerImageUrl } }] }]
+          : []),
         { type: 'body', parameters: body.map(text) },
         ...(urlSuffix
           ? [{ type: 'button', sub_type: 'url', index: '0', parameters: [text(urlSuffix)] }]

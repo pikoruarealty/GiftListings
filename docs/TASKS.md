@@ -92,11 +92,11 @@ offered for rent or lease, or the amount changes" (assumed).
 - [x] B. Recent searches: every search (typed or picked) kept on the device; on Home, Search and Saved; run
       again, set an alert from it, remove, clear.
 - [x] C. Requirement alerts proved end to end by a database test; fix the travel-time bug.
-- [ ] D. GujRERA progress: read, store, draft an update when something changed; admin review screen
+- [x] D. GujRERA progress: read, store, draft an update when something changed; admin review screen
       (publish, dismiss, pick photos, write a note); "Construction updates" on the project page.
-- [ ] E. "Get updates" on a project: WhatsApp or email, choose topics, own consent wording, confirm and stop
+- [x] E. "Get updates" on a project: WhatsApp or email, choose topics, own consent wording, confirm and stop
       page, STOP on WhatsApp, the daily job sends, privacy export, withdrawal and retention.
-- [ ] F. Price, rent and lease changes drafted as updates when a project is published.
+- [x] F. Price, rent and lease changes drafted as updates when a project is published.
 - [ ] G. Docs (schema, deployment, env), privacy pages, checks, browser at 390 and 1440.
 
 ### UI redesign (asked 2026-12-26)

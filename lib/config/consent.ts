@@ -119,4 +119,33 @@ export const ALERT_CONSENT_VERSION: keyof typeof ALERT_HISTORY = 'alerts-2026-12
 export const alertWording = (language: Language): AlertWording =>
   ALERT_HISTORY[ALERT_CONSENT_VERSION][language];
 
+/** What someone agrees to when following one project. */
+const FOLLOW_HISTORY = {
+  'follow-2026-12-28': {
+    en: {
+      whatsapp: 'Send me WhatsApp updates about this project. I am 18 or older.',
+      email: 'Email me updates about this project. I am 18 or older.',
+      notice:
+        'PIKORUA Realty writes only when there is something new, at most one message a day. It keeps your number or email and what you follow for up to 2 years after you last asked. Stop at any time: reply STOP on WhatsApp, or use the link in any email.',
+    },
+    hi: {
+      whatsapp: 'इस प्रोजेक्ट के अपडेट मुझे WhatsApp पर भेजें। मेरी उम्र 18 वर्ष या अधिक है।',
+      email: 'इस प्रोजेक्ट के अपडेट मुझे ईमेल करें। मेरी उम्र 18 वर्ष या अधिक है।',
+      notice:
+        'PIKORUA Realty तभी लिखता है जब कुछ नया हो, दिन में ज़्यादा से ज़्यादा एक संदेश। आपका नंबर या ईमेल और आप क्या फ़ॉलो करते हैं, यह आपके आख़िरी अनुरोध के बाद 2 साल तक रखा जाता है। कभी भी बंद करें: WhatsApp पर STOP लिखें, या किसी भी ईमेल का लिंक इस्तेमाल करें।',
+    },
+    gu: {
+      whatsapp: 'આ પ્રોજેક્ટના અપડેટ મને WhatsApp પર મોકલો. મારી ઉંમર 18 વર્ષ કે તેથી વધુ છે.',
+      email: 'આ પ્રોજેક્ટના અપડેટ મને ઈમેલ કરો. મારી ઉંમર 18 વર્ષ કે તેથી વધુ છે.',
+      notice:
+        'PIKORUA Realty કંઈ નવું હોય ત્યારે જ લખે છે, દિવસમાં વધુમાં વધુ એક સંદેશ. તમારો નંબર કે ઈમેલ અને તમે શું ફોલો કરો છો તે તમારી છેલ્લી વિનંતી પછી 2 વર્ષ સુધી રાખવામાં આવે છે. ક્યારેય પણ બંધ કરો: WhatsApp પર STOP લખો, અથવા કોઈ પણ ઈમેલની લિંક વાપરો.',
+    },
+  },
+} satisfies Record<string, Record<Language, AlertWording>>;
+
+export const FOLLOW_CONSENT_VERSION: keyof typeof FOLLOW_HISTORY = 'follow-2026-12-28';
+
+export const followWording = (language: Language): AlertWording =>
+  FOLLOW_HISTORY[FOLLOW_CONSENT_VERSION][language];
+
 export const DRAFT_NOTICE = 'Draft wording, pending legal review.';
