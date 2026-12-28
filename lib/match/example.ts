@@ -8,5 +8,5 @@ import type { T } from '@/i18n/t';
 
 export const searchExample = (mode: Mode, t: T): string =>
   mode === 'commercial'
-    ? t('Try “5000 sq ft office near GIFT City Club”')
-    : t('Try “3 BHK near GIFT City Club under 2 Cr”');
+    ? t('5000 sqft office near GIFT City Club')
+    : t('3 BHK near GIFT City Club under 2 Cr');

@@ -208,7 +208,7 @@ export function UpdatesView({
               <ListItem
                 key={u.id}
                 label={`${u.project}: ${u.title}`}
-                description={`${u.body} As of ${formatDate(u.asOf)}. ${followersText(u.followers)}.`}
+                description={`${u.body.replace(/\.?$/, '.')} As of ${formatDate(u.asOf)}. ${followersText(u.followers)}.`}
                 endContent={
                   <Run
                     label="Take down"

@@ -7,13 +7,10 @@ import { parseSentence } from './parse';
 
 const vocabulary = { blocks: [], developers: [], projects: [] };
 
-/** The sentence inside the quotes. */
-const sentence = (line: string) => /“(.+)”/.exec(line)![1]!;
-
 /** The example in every language it is shown in. */
 const examples = (mode: Mode) => {
   const line = LINES.find((l) => l[0] === searchExample(mode, english));
-  return line!.map(sentence);
+  return line!;
 };
 
 describe('the search box example', () => {

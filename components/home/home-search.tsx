@@ -189,7 +189,7 @@ export function HomeSearch({
             onClick={() => setFocused(true)}
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
+            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 max-sm:placeholder:text-[0.9375rem] focus:outline-none"
           />
         </div>
 

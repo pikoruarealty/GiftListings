@@ -2,8 +2,9 @@
 
 ## Resume here
 
-**Search examples, saved searches and project updates** is being built on `feature/project-updates`
-(see Open). The UI redesign and everything before it is on `main`.
+**Search examples, saved searches and project updates** is built on `feature/project-updates` (pushed,
+not merged; migration `0023`). Next: the user's review, then merge. Two GujRERA drafts (Regalia, Dream
+Heights) wait in the admin under "Updates". The UI redesign and everything before it is on `main`.
 
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
@@ -50,7 +51,7 @@ Needed from the user (before launch):
 
 ## Open
 
-### Search examples, saved searches and project updates (asked 2026-12-28; planned, being built on `feature/project-updates`)
+### Search examples, saved searches and project updates (asked 2026-12-28; built 2026-12-28, to review)
 
 **The user's words**
 
@@ -97,7 +98,15 @@ offered for rent or lease, or the amount changes" (assumed).
 - [x] E. "Get updates" on a project: WhatsApp or email, choose topics, own consent wording, confirm and stop
       page, STOP on WhatsApp, the daily job sends, privacy export, withdrawal and retention.
 - [x] F. Price, rent and lease changes drafted as updates when a project is published.
-- [ ] G. Docs (schema, deployment, env), privacy pages, checks, browser at 390 and 1440.
+- [x] G. Docs (schema, deployment, env), privacy pages, checks, browser at 390 and 1440.
+- [ ] From the user: WhatsApp templates `gcd_follow_set`, `gcd_project_update`,
+      `gcd_project_update_photo` approved; the keys for WhatsApp and Brevo (nothing is offered on the
+      live site without them).
+- [ ] On the server: the daily `alerts:send` and weekly `updates:check` crontab lines
+      (`docs/deployment.md`). Neither is installed by the deploy.
+- [ ] From the user: may developers' GujRERA site photos be shown and sent? Each is approved before it goes.
+- [ ] A native reader checks the new Hindi and Gujarati; the lawyer checks the follow consent wording.
+- [ ] Never sent through a real Meta or Brevo account: try one update of each after the keys are in.
 
 ### UI redesign (asked 2026-12-26)
 
@@ -713,6 +722,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-28
 
+- Search boxes show an example sentence the site can read; recent searches can be run again, removed or
+  turned into an alert.
+- Requirement alerts are proved by a test; they no longer send while travel times cannot be measured.
+- A visitor can follow a project for construction progress with site photos, price, and rent or lease;
+  staff publish each update in the admin (on a branch).
 - The guide has a page for each of 27 topics, much longer, in three languages, with sources and official
   links. Two tax pages wait for a professional before they show on the live site.
 - The calculators, visit changes and the CRM's visit times and advisors, and the new guide were sent live.
