@@ -193,6 +193,8 @@ export interface RegulatorDetails {
   /** The promoter group's stated history. Absent in a snapshot stored before it was
    * read; `null` when the record states none. */
   promoter?: RegulatorPromoterHistory | null;
+  /** The developer group's website as its record states it, unchecked. */
+  promoterWebsite?: string | null;
   /** Each tower's floors and flats per floor, counted from the registered flat
    * numbers (`towerFloorsOf`). Absent in an older snapshot; null when the list was
    * incomplete or its numbers did not read. */

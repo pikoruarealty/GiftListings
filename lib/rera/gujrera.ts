@@ -766,6 +766,7 @@ export const createGujreraAdapter = (options: GujreraAdapterOptions = {}): Regul
         boundary,
         centre: boundaryCentre(boundary),
         promoter: promoterHistory(promoterRecord),
+        promoterWebsite: text(promoterRecord?.entities_websiteUrl),
         towers,
         towerCount: towerCountOfBlocks(blocks.map((block) => block.name)),
       };

@@ -39,8 +39,8 @@ import {
   addReraAction,
   deleteProjectAction,
   deleteReraAction,
+  fetchReraAction,
   publishAction,
-  refreshReraAction,
   saveAmenitiesAction,
   saveBasicsAction,
   saveExemptionAction,
@@ -65,6 +65,7 @@ import { factsFor } from '@/lib/config/project-facts';
 import { floorRangeLabel } from '@/lib/floors';
 import { pluralise } from '@/lib/format';
 import { RERA_EXEMPTION_LABEL } from '@/lib/rules/publish';
+import { RERA_DOCUMENTS } from '@/lib/rera/documents';
 
 export const metadata = { title: 'Project' };
 
@@ -370,15 +371,45 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
                 ))}
               </Block>
             ) : null}
-            {rera.length ? (
-              <Block title="From GujRERA">
-                <Note>Fills empty details and dates. Nothing typed by hand is changed.</Note>
-                <ActionForm
-                  action={refreshReraAction.bind(null, p.id)}
-                  submit="Read again"
-                  variant="secondary"
-                  icon={<RefreshCw aria-hidden="true" />}
+            <Block title="From GujRERA">
+              <Note>
+                Reads the registration and fills what is empty here: basics, location, details, unit
+                types, towers and amenities. Nothing already filled is changed. A new number is
+                added to this project.
+              </Note>
+              <ActionForm
+                action={fetchReraAction.bind(null, p.id)}
+                submit="Fetch from GujRERA"
+                variant="secondary"
+                icon={<RefreshCw aria-hidden="true" />}
+              >
+                <Field
+                  label="Registration number"
+                  name="registrationNo"
+                  hint="The full number, or its code such as CAA10420."
+                  defaultValue={rera[0]?.registrationNo}
+                  required
                 />
+              </ActionForm>
+            </Block>
+            {rera.length ? (
+              <Block title="Filed with GujRERA">
+                <Note>
+                  To read from. The files can carry the developer&apos;s phone and email, so do not
+                  attach one as it is.
+                </Note>
+                {rera.map((r) => (
+                  <Line key={r.id} title={r.registrationCode ?? r.registrationNo}>
+                    {RERA_DOCUMENTS.map((d) => (
+                      <OpenLink
+                        key={d.kind}
+                        href={`/admin/rera-document/${r.id}/${d.kind}`}
+                        label={d.label}
+                        newTab
+                      />
+                    ))}
+                  </Line>
+                ))}
               </Block>
             ) : null}
             {rera.length ? null : (

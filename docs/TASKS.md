@@ -2,12 +2,15 @@
 
 ## Resume here
 
-**Unit inventory and project updates** were merged to `main` on 2026-12-29 (user; migrations `0023` to
-`0026`), so they deploy to the live site; neither has been reviewed there yet. **Next, when the user says:
-phase 3, the insights page** ("Investor insights and unit inventory", below), on a new branch. Impeccable
-and `PRODUCT.md` are not committed. After the deploy: check the `jobs` service is up and remove any
-`updates:check` crontab line. Two GujRERA drafts (Regalia, Dream Heights) wait in the admin under
-"Updates".
+**Next: phase 3, the insights page** ("Investor insights and unit inventory", below; read its plan,
+findings and "Decided"), on a new branch from `main`.
+
+Merged to `main` on 2026-12-29, so live, and not yet reviewed there: unit inventory, project updates, the
+quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD Certified" rule (migrations
+`0023` to `0026`). On the server: check "GujRERA units" in the admin for the job's first run, remove any
+`updates:check` crontab line, and set `BACKUP_PUBLIC_KEY` (the deploy warns that backups are not
+encrypted). In the admin: press "Fetch from GujRERA" per project, then publish; two GujRERA drafts
+(Regalia, Dream Heights) wait under "Updates". Impeccable and `PRODUCT.md` are not committed.
 
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
@@ -53,6 +56,24 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Fetch everything from GujRERA in the admin (asked 2026-12-29)
+
+"have we found all the available data on rera that applies to the fields that we have in the admin panel ...
+many fields have data available on rera but its still not fetched ... keep a button to manually fetch data
+from rera ... an editable rera number field so i can put in rera number and fetch the details to autofill all
+the available details whose fields are empty"
+
+- [x] RERA tab: number box and "Fetch from GujRERA"; fills empty fields only; says what it filled.
+- [x] Also read: plot, developer website, towers, covered parking. Imports use the same filling (branch
+      `feature/rera-autofill`). Launch date is not filled: GujRERA has only the project start date (user:
+      "i think launch date may not buseful if we put there project start date").
+- [x] Links to the brochure, approved building plan and layout plan the developer filed (admin only).
+- [x] Run on a copy of the local database: it would fill amenities on 17 projects, plot on 8, tower gaps
+      on 3, developer website on 3, towers on 1.
+- [ ] From the user: press it on each project on the live admin, then publish.
+- [ ] Not from GujRERA, only from a brochure: specifications, highlights, bedrooms, floor height, air
+      conditioning, power backup, green rating, most amenities, payment plan.
 
 ### GujRERA read on its quarterly cycle (asked 2026-12-29; built)
 
@@ -850,7 +871,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   a building floor by floor after a code (on the same branch).
 - Impeccable is installed for design work, with its automatic design checks on.
 - GujRERA is now read on its quarterly cycle, units and construction progress together, and a late
-  filing is looked for until it arrives (on the same branch).
+  filing is looked for until it arrives.
+- The admin can fetch everything GujRERA has for a project into its empty fields, and links to the
+  brochure and plans the developer filed.
+- "GCD Certified" no longer lapses because RERA was read more than 90 days ago.
+- All of the day's work was merged to `main` and deployed.
 
 ### 2026-12-28
 

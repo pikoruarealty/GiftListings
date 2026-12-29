@@ -74,6 +74,9 @@ public/placeholders/ clearly marked placeholder images
 
 - Every admin page, action and route checks the admin itself (`requireAdmin` / `currentAdmin`): a layout or a hidden button is not a guard. No sign-up, no `/api/auth` route; the first admin comes from `bun run admin:create`.
 - Imports and AI reading only make drafts or suggestions. A person publishes.
+- What GujRERA can fill lives once, in `lib/rera/fill`, used by imports and "Fetch from GujRERA" (user,
+  2026-12-29). It fills empty fields only. A new admin field that GujRERA states goes there. The brochure
+  and plans a developer filed are linked for the admin to read, never attached.
 - A published project shows the copy taken at publish (`project_live`, `data/db/live`): edits, imports
   and refreshes wait until they are published (user, 2026-12-25). A new kind of project data must be added
   to that copy and to its list of changed parts. Developers, Home page choices and general FAQs are live
