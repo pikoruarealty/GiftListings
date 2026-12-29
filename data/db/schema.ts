@@ -836,6 +836,8 @@ export const reraUnitReadings = pgTable('rera_unit_reading', {
   filingRef: text().notNull(),
   filedOn: date().notNull(),
   periodEndsOn: date(),
+  /** GujRERA's name of the return; "Q-E" is the last one (`lib/rera/filing-schedule`). */
+  quarter: text(),
   unitCount: integer().notNull(),
   bookedCount: integer().notNull(),
   /** Read from the list that shows no values: the whole form is tried again at the next check. */

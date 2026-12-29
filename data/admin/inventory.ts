@@ -1,6 +1,8 @@
 /** What the admin's "GujRERA units" screen shows. Server only, after `requireAdmin`. */
 import 'server-only';
+import { todayInIndia } from '@/lib/dates';
 import { isOverdue, type JobState } from '@/lib/ops/schedule';
+import { filingState } from '@/lib/rera/filing-schedule';
 import { allUnitReadings, inventoryRegistrations } from '../db/inventory';
 import { JOBS, jobState } from '../jobs';
 
@@ -14,6 +16,8 @@ export interface AdminUnitReading {
   units: number | null;
   booked: number | null;
   checkedAt: string | null;
+  /** Set when the quarter's return is not in: still looked for, or silent for over a year. */
+  missing: 'awaited' | 'stopped' | null;
   /** Why a newer filing is waiting, and what it says. */
   held: { reasons: string[]; filedOn: string; units: number; booked: number } | null;
 }
@@ -43,6 +47,12 @@ export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; j
       const read = by.get(r.registrationNo);
       // A reading that was only ever held has no units to show.
       const has = !!read?.unitCount;
+      const state =
+        has &&
+        filingState(
+          { ...read, checkedOn: todayInIndia(read.checkedAt), complete: true },
+          todayInIndia(),
+        );
       return {
         id: r.registrationNo,
         project: r.name,
@@ -52,6 +62,7 @@ export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; j
         units: has ? read.unitCount : null,
         booked: has ? read.bookedCount : null,
         checkedAt: read?.checkedAt.toISOString() ?? null,
+        missing: state === 'awaited' || state === 'stopped' ? state : null,
         held: read?.held ?? null,
       };
     }),

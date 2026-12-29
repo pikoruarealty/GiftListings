@@ -3,7 +3,8 @@
  * itself (user, 2026-12-29); one that looks wrong is held, and the last good one stays, until a
  * person accepts it in the admin.
  */
-import { daysBetween, todayInIndia } from '@/lib/dates';
+import { addDays, daysBetween, todayInIndia } from '@/lib/dates';
+import { CORRECTION_DAYS } from '@/lib/rera/filing-schedule';
 import { createGujreraAdapter } from '@/lib/rera/gujrera';
 import {
   createInventorySource,
@@ -15,8 +16,11 @@ import {
 } from '@/lib/rera/inventory';
 import * as store from '../db/inventory';
 
-/** A filing can be corrected under the same number, so it is read afresh after this long. */
-const REREAD_DAYS = 30;
+/**
+ * A filing can be corrected under the same number, so it is read afresh once its time for revision
+ * has passed, and again when a finished project is looked at a quarter later.
+ */
+const REREAD_DAYS = 80;
 
 export interface InventoryDeps {
   source: InventorySource;
@@ -39,7 +43,8 @@ export function idFromPageUrl(url: string | null): string | null {
   return /^\d{1,12}$/.test(id) ? id : null;
 }
 
-export type Outcome = 'unchanged' | 'updated' | 'held';
+/** `unfiled`: a new registration that has sent no return yet, looked at again the next day. */
+export type Outcome = 'unchanged' | 'updated' | 'held' | 'unfiled';
 
 export async function checkRegistration(
   row: store.InventoryRegistration,
@@ -53,7 +58,12 @@ export async function checkRegistration(
     last?.externalId ?? row.externalId ?? idFromPageUrl(row.sourceUrl),
   );
   const latest = await deps.source.latest(externalId, now);
-  if (!latest) throw new Error('GujRERA lists no filing for it yet.');
+  if (!latest) return 'unfiled';
+
+  const today = todayInIndia(now);
+  const readOn = last ? todayInIndia(last.readAt) : today;
+  const revised = addDays(latest.filedOn, CORRECTION_DAYS);
+  const correctionLook = today >= revised && readOn < revised;
 
   if (
     !accept &&
@@ -62,9 +72,10 @@ export async function checkRegistration(
     !last.valuesHidden &&
     last.filingRef === latest.formThreeId &&
     last.filedOn === latest.filedOn &&
-    daysBetween(todayInIndia(last.readAt), todayInIndia(now)) < REREAD_DAYS
+    !correctionLook &&
+    daysBetween(readOn, today) < REREAD_DAYS
   ) {
-    await store.touchReading(registrationNo);
+    await store.touchReading(registrationNo, latest);
     return 'unchanged';
   }
 
@@ -77,6 +88,7 @@ export async function checkRegistration(
     filingRef: latest.formThreeId,
     filedOn: latest.filedOn,
     periodEndsOn: latest.periodEndsOn,
+    quarter: latest.quarter,
   };
   const before = last?.unitCount
     ? { filedOn: last.filedOn, units: last.unitCount, booked: last.bookedCount }
@@ -110,22 +122,40 @@ export interface InventorySummary {
   /** "Name: why" for each kept back or not read. */
   held: string[];
   failed: string[];
+  /** Names of those with no return filed yet. */
+  unfiled: string[];
 }
 
-/** Every registration, or those of the named projects; `registrationNo` narrows to one. */
+/**
+ * Every registration, or those of the named projects; `registrationNo` narrows to one, and `only`
+ * to those listed.
+ */
 export async function checkInventory(
-  options: { projectIds?: string[]; registrationNo?: string; accept?: boolean } = {},
+  options: {
+    projectIds?: string[];
+    registrationNo?: string;
+    only?: ReadonlySet<string>;
+    accept?: boolean;
+  } = {},
   deps: InventoryDeps = inventoryDeps(),
 ): Promise<InventorySummary> {
-  const summary: InventorySummary = { checked: 0, updated: 0, held: [], failed: [] };
+  const summary: InventorySummary = {
+    checked: 0,
+    updated: 0,
+    held: [],
+    failed: [],
+    unfiled: [],
+  };
   const rows = await store.inventoryRegistrations(options.projectIds);
   for (const row of rows) {
     if (options.registrationNo && row.registrationNo !== options.registrationNo) continue;
+    if (options.only && !options.only.has(row.registrationNo)) continue;
     try {
       const outcome = await checkRegistration(row, deps, { accept: options.accept });
       summary.checked += 1;
       if (outcome === 'updated') summary.updated += 1;
       if (outcome === 'held') summary.held.push(row.name);
+      if (outcome === 'unfiled') summary.unfiled.push(row.name);
     } catch (cause) {
       summary.failed.push(`${row.name}: ${cause instanceof Error ? cause.message : 'unknown'}`);
     }
@@ -133,9 +163,10 @@ export async function checkInventory(
   return summary;
 }
 
-export function summaryText({ checked, updated, held, failed }: InventorySummary): string {
+export function summaryText({ checked, updated, held, failed, unfiled }: InventorySummary): string {
   return [
     `Checked ${checked} registrations, ${updated} updated.`,
+    unfiled.length ? `Nothing filed yet: ${unfiled.join(', ')}.` : '',
     held.length ? `Held for you: ${held.join(', ')}.` : '',
     failed.length ? `Not read: ${failed.join('; ')}` : '',
   ]

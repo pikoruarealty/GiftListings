@@ -122,9 +122,13 @@ public/placeholders/ clearly marked placeholder images
 
 **Unit inventory and figures** (user, 2026-12-29)
 
-- Units, booking counts and sale figures come from GujRERA by itself, daily, in the `jobs` service
-  (`data/jobs.ts`, `data/inventory/check`), and are live at once, apart from `project_live`. A filing that
-  looks wrong is held for a person. Show them only for published projects, with the filing's date.
+- Units, booking counts, sale figures and construction progress come from GujRERA by itself in the `jobs`
+  service (`data/jobs.ts`), one job on the filing's quarterly cycle (user, 2026-12-29: one return carries
+  them all): first look 10 days after a quarter ends, again every 2 days until it is in (weekly after 60),
+  once more 20 days after filing for corrections, then nothing till next quarter. Once a quarter after a
+  final return or a year of silence; a new registration is read daily until its first. The rule lives once, in
+  `lib/rera/filing-schedule`. Units are live at once, apart from `project_live`; a filing that looks wrong
+  is held for a person. Show them only for published projects, with the filing's date.
 - A filing carries buyers' names and values: `lib/rera/inventory` reads named fields only, and no unit
   value is stored. Figures are for groups of five or more, per project and use, never per unit.
 - "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the

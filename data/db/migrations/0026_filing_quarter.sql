@@ -1,0 +1,1 @@
+ALTER TABLE "rera_unit_reading" ADD COLUMN "quarter" text;

@@ -40,6 +40,11 @@ export async function lastReading(registrationNo: string) {
   return row ?? null;
 }
 
+/** Every registration's last progress reading. */
+export async function allReadings() {
+  return db().select().from(t.reraProgress);
+}
+
 export async function saveReading(
   registrationNo: string,
   values: { externalId: string; reading: ConstructionReading; photoUids: string[] },

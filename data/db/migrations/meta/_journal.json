@@ -183,6 +183,13 @@
       "when": 1798530356988,
       "tag": "0025_unit_views",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798538406435,
+      "tag": "0026_filing_quarter",
+      "breakpoints": true
     }
   ]
 }

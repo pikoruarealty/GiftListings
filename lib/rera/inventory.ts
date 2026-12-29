@@ -241,6 +241,7 @@ export interface LatestFiling {
   formThreeId: string;
   filedOn: string;
   periodEndsOn: string | null;
+  quarter: string | null;
 }
 
 export interface InventorySource {
@@ -302,6 +303,7 @@ export function createInventorySource(
             formThreeId,
             filedOn: filing.filedOn,
             periodEndsOn: filing.periodEndsOn,
+            quarter: filing.quarter,
           }
         : null;
     },

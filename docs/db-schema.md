@@ -66,7 +66,8 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   and project) and `follow_sent` (follow_id, update_id, sent_at).
 - Unit inventory (2026-12-29), filled by itself from GujRERA's latest quarterly filing and apart from
   `project_live`: `rera_unit_reading` (one per registration number: GujRERA's project id, the filing's
-  form id and dates, unit and booked counts, read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
+  form id and dates, `quarter` = GujRERA's name of the return ("Q-E" the last), unit and booked counts,
+  read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
   waits); `rera_unit` (registration_no, block, wing, floor and number as read from the unit number,
   unit_kind, carpet_sqft, booked); `rera_rate` (unit_kind, kind `booked` by agreement year or
   `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr; groups under 5

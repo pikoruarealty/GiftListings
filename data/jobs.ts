@@ -2,10 +2,13 @@
  * What the site keeps up to date by itself. `scripts/scheduler.ts` runs these in their own
  * container, so no timer has to be set up on the server.
  */
+import { todayInIndia } from '@/lib/dates';
+import { formatDate } from '@/lib/format';
 import { isDue, type JobState } from '@/lib/ops/schedule';
 import { readSetting, writeSetting } from './db/settings';
 import { checkInventory, summaryText } from './inventory/check';
-import { checkPublished } from './updates/check';
+import { dueRegistrations } from './inventory/due';
+import { checkDeps, checkPublished } from './updates/check';
 
 export interface Job {
   key: string;
@@ -17,26 +20,27 @@ export interface Job {
 
 export const JOBS: Job[] = [
   {
-    key: 'units',
-    label: 'Units and booking counts',
+    // Looks every day, but reads only the registrations whose next look has come
+    // (`lib/rera/filing-schedule`). Progress only drafts: a person publishes each update.
+    key: 'gujrera',
+    label: 'GujRERA returns: units, bookings and construction progress',
     everyHours: 24,
     async run() {
-      const found = await checkInventory();
-      return { ok: found.checked > 0 || !found.failed.length, summary: summaryText(found) };
-    },
-  },
-  {
-    // Only drafts: a person publishes each update, because followers are sent it.
-    key: 'progress',
-    label: 'Construction progress (drafts)',
-    everyHours: 24 * 7,
-    async run() {
-      const { checked, drafts, failed } = await checkPublished();
+      const { due, nextOn } = await dueRegistrations(todayInIndia());
+      if (!due.size) {
+        const next = nextOn ? ` Next look on ${formatDate(nextOn)}.` : '';
+        return { ok: true, summary: `Nothing due.${next}` };
+      }
+      const units = await checkInventory({ only: due });
+      const progress = await checkPublished(undefined, checkDeps(), due);
       return {
-        ok: checked > 0 || !failed.length,
+        ok:
+          (units.checked > 0 || !units.failed.length) &&
+          (progress.checked > 0 || !progress.failed.length),
         summary: [
-          `Checked ${checked} registrations, ${drafts} updates to review.`,
-          failed.length ? `Not read: ${failed.join('; ')}` : '',
+          summaryText(units),
+          `${progress.drafts} updates to review.`,
+          progress.failed.length ? `Progress not read: ${progress.failed.join('; ')}` : '',
         ]
           .filter(Boolean)
           .join(' '),

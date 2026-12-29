@@ -190,7 +190,7 @@ lease. It uses the same keys as alerts, plus its own WhatsApp templates.
      updates go without the photo.
 2. In the env file: `WHATSAPP_FOLLOW_SET_TEMPLATE`, `WHATSAPP_UPDATE_TEMPLATE`,
    `WHATSAPP_UPDATE_PHOTO_TEMPLATE`. Email needs only the Brevo keys.
-3. **GujRERA checks** run weekly in the `jobs` service (below): no crontab line. If you added one for
+3. **GujRERA checks** run each quarter in the `jobs` service (below): no crontab line. If you added one for
    `updates:check`, remove it. It only drafts; a person publishes each update in the admin ("Updates"),
    where "Check GujRERA now" does the same on demand.
 
@@ -202,10 +202,23 @@ so they are covered by its backup.
 The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every
 15 minutes for what is due (`data/jobs.ts`), and a job that failed is tried again after 2 hours.
 
-| What                                             | How often | Goes live                  |
-| ------------------------------------------------ | --------- | -------------------------- |
-| Units, booking counts and sale figures (GujRERA) | daily     | at once, unless held       |
-| Construction progress and site photos (GujRERA)  | weekly    | when a person publishes it |
+| What                                             | Goes live                  |
+| ------------------------------------------------ | -------------------------- |
+| Units, booking counts and sale figures (GujRERA) | at once, unless held       |
+| Construction progress and site photos (GujRERA)  | when a person publishes it |
+
+Both come from the same quarterly return, so they are read together, once a day, but only for the
+registrations whose turn it is (`lib/rera/filing-schedule`):
+
+| Case                                         | Next read                                        |
+| -------------------------------------------- | ------------------------------------------------ |
+| A quarter has ended                          | 10 days after (10 Jan, 10 Apr, 10 Jul, 10 Oct)   |
+| The return is not in yet                     | every 2 days; weekly after 60 days               |
+| The return is in                             | once more 20 days after it was filed, then waits |
+| The developer's final return ("Q-E") is in   | once a quarter                                   |
+| Nothing filed for over a year                | once a quarter                                   |
+| Held, or read without values                 | every 2 days; weekly after 60 days               |
+| A new registration, or a newly published one | the next day's run, then daily until it files    |
 
 A filing that looks wrong (no units, many unreadable rows, the number of units or of booked units
 moving a lot, or an older date) is held: the last good one stays until someone presses "Use the new

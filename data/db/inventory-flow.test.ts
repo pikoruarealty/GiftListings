@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import type { InventorySource, LatestFiling } from '@/lib/rera/inventory';
 import { checkInventory, type InventoryDeps } from '../inventory/check';
+import { dueRegistrations } from '../inventory/due';
 import { runDueJobs, type Job } from '../jobs';
 import { getDb } from './client';
 import {
@@ -39,6 +40,7 @@ let filing: LatestFiling = {
   formThreeId: '10',
   filedOn: '2026-07-05',
   periodEndsOn: '2026-06-30',
+  quarter: 'Q-1',
 };
 let form = rows(40, 20);
 const source: InventorySource = {
@@ -114,6 +116,48 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     expect(JSON.stringify(units)).not.toMatch(/Buyer|9999999999|10000000/);
     expect(rates.every((r) => r.units >= 5)).toBe(true);
     expect(rates.length).toBeGreaterThan(0);
+  });
+
+  it('reads a registration again only when its next look has come', async () => {
+    const [first] = await inventoryRegistrations();
+    const { registrationNo } = first!;
+    const draft = () =>
+      db()
+        .update(t.projects)
+        .set({ publishStatus: 'draft' })
+        .where(eq(t.projects.id, first!.projectId));
+    await draft();
+    const looked = (day: string, periodEndsOn: string) =>
+      db()
+        .update(t.reraUnitReadings)
+        .set({
+          quarter: 'Q-2',
+          filedOn: '2026-10-05',
+          periodEndsOn,
+          held: null,
+          valuesHidden: false,
+          checkedAt: new Date(`${day}T06:00:00Z`),
+        })
+        .where(eq(t.reraUnitReadings.registrationNo, registrationNo));
+    const due = async (today: string) => (await dueRegistrations(today)).due.has(registrationNo);
+
+    await looked('2026-10-28', '2026-09-30');
+    expect(await due('2027-01-09')).toBe(false);
+    expect(await due('2027-01-10')).toBe(true);
+    // Still the old quarter after that look: tried again two days on.
+    await looked('2027-01-10', '2026-09-30');
+    expect(await due('2027-01-11')).toBe(false);
+    expect(await due('2027-01-12')).toBe(true);
+  });
+
+  it('takes a registration with nothing filed yet as waiting, not failed', async () => {
+    const [first] = await inventoryRegistrations();
+    const fresh = { ...deps, source: { ...source, latest: async () => null } };
+    expect(await checkInventory({ registrationNo: first!.registrationNo }, fresh)).toMatchObject({
+      checked: 1,
+      unfiled: [first!.name],
+      failed: [],
+    });
   });
 
   it('offers a published project’s units only', async () => {

@@ -46,10 +46,14 @@ export async function allUnitReadings(): Promise<StoredReading[]> {
   return db().select().from(t.reraUnitReadings);
 }
 
-export async function touchReading(registrationNo: string) {
+/** Notes a look that found the stored return unchanged. */
+export async function touchReading(
+  registrationNo: string,
+  { quarter, periodEndsOn }: Pick<Filing, 'quarter' | 'periodEndsOn'>,
+) {
   await db()
     .update(t.reraUnitReadings)
-    .set({ checkedAt: new Date() })
+    .set({ checkedAt: new Date(), quarter, periodEndsOn })
     .where(eq(t.reraUnitReadings.registrationNo, registrationNo));
 }
 
@@ -58,6 +62,7 @@ export interface Filing {
   filingRef: string;
   filedOn: string;
   periodEndsOn: string | null;
+  quarter: string | null;
 }
 
 /** Notes why a filing is kept back. What is already stored stays as it was. */

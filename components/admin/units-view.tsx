@@ -16,11 +16,14 @@ import { Run } from './run';
 
 const STATE = {
   held: { label: 'Held', variant: 'warning' },
+  awaited: { label: 'Return awaited', variant: 'warning' },
+  stopped: { label: 'Stopped filing', variant: 'neutral' },
   read: { label: 'Up to date', variant: 'success' },
   none: { label: 'Not read', variant: 'neutral' },
 } as const;
 
-const stateOf = (r: AdminUnitReading) => STATE[r.held ? 'held' : r.units ? 'read' : 'none'];
+const stateOf = (r: AdminUnitReading) =>
+  STATE[r.held ? 'held' : (r.missing ?? (r.units ? 'read' : 'none'))];
 
 type Row = AdminUnitReading & Record<string, unknown> & { no: number };
 

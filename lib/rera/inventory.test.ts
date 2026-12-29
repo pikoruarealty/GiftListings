@@ -178,7 +178,13 @@ describe('doubtsAbout', () => {
 });
 
 describe('createInventorySource', () => {
-  const filing = { formOneId: '1', formThreeId: '3', filedOn: '2026-10-05', periodEndsOn: null };
+  const filing = {
+    formOneId: '1',
+    formThreeId: '3',
+    filedOn: '2026-10-05',
+    periodEndsOn: null,
+    quarter: 'Q-7',
+  };
 
   it('falls back to each block’s list, with no values, when the whole form fails', async () => {
     const source = createInventorySource(async (path) => {

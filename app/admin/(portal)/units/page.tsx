@@ -11,7 +11,7 @@ export default async function UnitsPage() {
   return (
     <Page
       title="GujRERA units"
-      lead="Read every day by itself. A filing that looks wrong is held until you accept it."
+      lead="Read by itself after each quarter's return. A filing that looks wrong is held until you accept it."
       width="100%"
     >
       <UnitsView readings={readings} jobs={jobs} />

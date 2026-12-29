@@ -2,14 +2,12 @@
 
 ## Resume here
 
-**Investor insights and unit inventory** (below): phases 1 (unit data, read by itself) and 2 (inventory
-screens) are built on `feature/unit-inventory` (migrations `0024`, `0025`, on top of
-`feature/project-updates`). Next: the user's review, then phase 3, the insights page. Impeccable and
-`PRODUCT.md` are not committed.
-
-**Search examples, saved searches and project updates** is built on `feature/project-updates` (pushed,
-not merged; migration `0023`). Next: the user's review, then merge. Two GujRERA drafts (Regalia, Dream
-Heights) wait in the admin under "Updates". The UI redesign and everything before it is on `main`.
+**Unit inventory and project updates** were merged to `main` on 2026-12-29 (user; migrations `0023` to
+`0026`), so they deploy to the live site; neither has been reviewed there yet. **Next, when the user says:
+phase 3, the insights page** ("Investor insights and unit inventory", below), on a new branch. Impeccable
+and `PRODUCT.md` are not committed. After the deploy: check the `jobs` service is up and remove any
+`updates:check` crontab line. Two GujRERA drafts (Regalia, Dream Heights) wait in the admin under
+"Updates".
 
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
@@ -55,6 +53,28 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### GujRERA read on its quarterly cycle (asked 2026-12-29; built)
+
+"the rera details of the whole project is updated together quarterly ... keeping different refresh
+timelines for different data is not meaningful so confirm it and then update the data refresh timings
+accordingly ... with some slack time after the 3 months period from last update, and even if no new data
+found after refresh while under construction, then keep trying timely until it does"
+
+Confirmed (read from GujRERA, 2026-12-29): one quarterly return carries units and progress, for calendar
+quarters, due on the 7th of the next month. Of 131 returns for quarters ending 2025-01 to 2026-09, 126
+were in within 7 days, 128 within 10, one took over a month.
+
+- [x] One schedule per registration (`lib/rera/filing-schedule`): first look 10 days after the quarter
+      ends; every 2 days until the return is in (weekly after 60 days); one more look 20 days after it was
+      filed, for corrections; after the developer's final return, once a quarter.
+- [x] One job for units and construction progress, in place of the daily and weekly ones (migration
+      `0026`; all 30 registrations read once on 2026-12-29, next on 5 and 10 January 2027).
+- [x] "if wtcs have stopped filing then why try them weekly": nothing filed for over a year is read once a
+      quarter. "when some new property comes in": picked up by itself, read daily until its first return
+      (which is not a failure).
+- [ ] From the user: the RERA details read at import (completion date, "as of", the "GCD Certified"
+      90-day check) are still on no timer. Add them to this job?
 
 ### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phases 1 and 2 built)
 
@@ -829,6 +849,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Visitors can search units across projects by size and floor, see booking status on each project, and see
   a building floor by floor after a code (on the same branch).
 - Impeccable is installed for design work, with its automatic design checks on.
+- GujRERA is now read on its quarterly cycle, units and construction progress together, and a late
+  filing is looked for until it arrives (on the same branch).
 
 ### 2026-12-28
 

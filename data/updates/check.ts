@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { todayInIndia } from '@/lib/dates';
 import { createGujreraAdapter } from '@/lib/rera/gujrera';
+import { RegulatorError } from '@/lib/rera/types';
 import { changesSince, createProgressSource, type ProgressSource } from '@/lib/rera/progress';
 import { removeUpload, savePicture } from '@/lib/uploads';
 import * as store from '../db/updates';
@@ -50,7 +51,13 @@ export async function checkRegistration(
 ): Promise<CheckResult> {
   const last = await store.lastReading(registrationNo);
   const externalId = await deps.projectIdOf(registrationNo, last?.externalId ?? null);
-  const { reading, photos } = await deps.source.read(externalId);
+  const filing = await deps.source.read(externalId).catch((cause: unknown) => {
+    // Nothing filed yet is how every new registration starts, not a failure.
+    if (cause instanceof RegulatorError && cause.code === 'not_found') return null;
+    throw cause;
+  });
+  if (!filing) return { drafted: [] };
+  const { reading, photos } = filing;
 
   const draft = (await store.updatesOf(projectId, 'draft')).find(
     (u) => u.registrationNo === registrationNo && u.data.kind === 'construction',
@@ -115,14 +122,15 @@ export interface CheckSummary {
   failed: string[];
 }
 
-/** Every published project with a registration, or only those named by id. */
+/** Every published project with a registration, or only those named by id or registration. */
 export async function checkPublished(
   projectIds?: string[],
   deps: CheckDeps = checkDeps(),
+  only?: ReadonlySet<string>,
 ): Promise<CheckSummary> {
   const summary: CheckSummary = { checked: 0, drafts: 0, failed: [] };
   for (const row of await store.publishedRegistrations(projectIds)) {
-    if (!row.registrationNo) continue;
+    if (!row.registrationNo || (only && !only.has(row.registrationNo))) continue;
     try {
       const { drafted } = await checkRegistration(row.projectId, row.registrationNo, deps);
       summary.checked += 1;
