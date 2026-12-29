@@ -207,8 +207,9 @@ were in within 7 days, 128 within 10, one took over a month.
       units are left out.
   - [ ] From the user: review on the project page. Past rates in AED or US$ are converted at today's rate
         (the page says so): or should they stay in rupees?
-  - [ ] The server keeps "Other" units in five groups (all drafts) until each registration is next read in
-        full.
+  - [ ] Live, Regalia II still counts "Other" units (offices: 42 for 2026 and 289 in the estimate, should
+        be 41 and 283; rates unchanged) until its next filing, or on the server:
+        `bun run inventory:check --accept "Regalia II"`.
 
 #### Phase 3: insights page (asked 2026-12-29: "define the task and then start working")
 
