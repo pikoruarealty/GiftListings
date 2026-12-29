@@ -16,8 +16,10 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Selector } from '@astryxdesign/core/Selector';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
+import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
+import { MAX_UPLOAD_BYTES, megabytes } from '@/lib/upload-limit';
 
 type Value = string | number | null | undefined;
 
@@ -256,9 +258,12 @@ export function UploadForm({
   // Cleared once the server has taken it, and kept when it says no.
   const [held, setHeld] = useState<{ file: File; round: number } | null>(null);
   const file = held?.round === round ? held.file : null;
+  // Checked here: past the limit the server drops the connection and the page breaks.
+  const tooBig = !!file && file.size > MAX_UPLOAD_BYTES;
   return (
     <form
       action={(form) => {
+        if (tooBig) return;
         if (file) form.set('file', file);
         run(form);
       }}
@@ -279,12 +284,25 @@ export function UploadForm({
           {children}
         </VStack>
         <Outcome state={state} />
+        {tooBig ? (
+          <Banner
+            status="error"
+            title={`This file is ${megabytes(file.size)}. The limit is ${megabytes(MAX_UPLOAD_BYTES)}.`}
+          />
+        ) : null}
+        {busy && file ? (
+          <Text type="supporting">
+            Sending {megabytes(file.size)}. On a slow connection this takes minutes: keep this
+            window open.
+          </Text>
+        ) : null}
         <HStack>
           <Button
             type="submit"
             label={submit}
             variant="primary"
             isLoading={busy}
+            isDisabled={tooBig}
             icon={icon ?? <Upload aria-hidden="true" />}
           />
         </HStack>

@@ -3,6 +3,7 @@ import type { ProjectType, UnitKind } from '@/data/types';
 import { cleanFacts, type ProjectFacts } from '@/lib/config/project-facts';
 import { formatInteger } from '@/lib/format';
 import { groupFloors, type FloorRun } from '@/lib/floors';
+import { floorLevel } from './floor';
 import type { RegulatorRecord } from './types';
 import type { ListedUnit } from './unit-list';
 
@@ -33,7 +34,7 @@ export function blockNoOf(address: string | null): number | null {
   return found ? Number(found[1]) : null;
 }
 
-function kindOf(usage: string, projectType: ProjectType): UnitKind {
+export function kindOf(usage: string, projectType: ProjectType): UnitKind {
   if (/shop|retail|showroom/i.test(usage)) return 'retail_showroom';
   if (/office|commercial/i.test(usage)) return 'office';
   if (/resid|flat|apartment|dwelling/i.test(usage)) return 'apartment';
@@ -50,13 +51,6 @@ export function floorOf(number: string): string | null {
   const found = /^0*(\d{1,2}A?)\d{2}$/i.exec(flat);
   return found ? found[1]!.toUpperCase() : null;
 }
-
-const level = (floor: string) => {
-  if (floor === 'GF') return 0;
-  const between = /^(\d+)P(\d)$/.exec(floor);
-  if (between) return Number(between[1]) + Number(between[2]) / 10;
-  return floor.endsWith('A') ? Number.parseInt(floor) + 1 : Number(floor);
-};
 
 const sqft = (unit: ListedUnit) => Math.round(unit.carpetSqm * SQFT_PER_SQM);
 
@@ -103,7 +97,7 @@ export function floorRunsOf(units: ListedUnit[], projectType: ProjectType): Floo
   }
   return groupFloors(
     [...floors.entries()]
-      .sort(([a], [b]) => level(a) - level(b))
+      .sort(([a], [b]) => floorLevel(a) - floorLevel(b))
       .map(([floor, held]) => ({ floor, units: held })),
   );
 }

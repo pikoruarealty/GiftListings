@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getEventRepository } from '@/data';
+import { getEventRepository, getInsightsRepository, getInventoryRepository } from '@/data';
 import {
   BadgeCheck,
   BookOpen,
@@ -7,8 +7,10 @@ import {
   Building2,
   Calculator,
   CalendarDays,
+  ChartColumn,
   ClipboardList,
   FileText,
+  Layers,
   LayoutGrid,
   Phone,
   ShieldCheck,
@@ -42,7 +44,11 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default async function MenuPage() {
-  const events = await getEventRepository().listUpcoming();
+  const [events, hasUnits, hasInsights] = await Promise.all([
+    getEventRepository().listUpcoming(),
+    getInventoryRepository().hasAny(),
+    getInsightsRepository().hasAny(),
+  ]);
   const t = await getT();
   return (
     <>
@@ -60,6 +66,22 @@ export default async function MenuPage() {
             icon={<Briefcase className={ICON} aria-hidden="true" />}
             title={t('Commercial projects')}
           />
+          {hasUnits ? (
+            <LinkRow
+              href="/units"
+              icon={<Layers className={ICON} aria-hidden="true" />}
+              title={t('Units')}
+              detail={t('Booked and not booked, floor by floor')}
+            />
+          ) : null}
+          {hasInsights ? (
+            <LinkRow
+              href="/insights"
+              icon={<ChartColumn className={ICON} aria-hidden="true" />}
+              title={t('Insights')}
+              detail={t('Bookings and GIFT City figures, with dates')}
+            />
+          ) : null}
           <LinkRow
             href="/requirements"
             icon={<ClipboardList className={ICON} aria-hidden="true" />}

@@ -17,6 +17,8 @@ export interface Found {
   params: ListingsParams;
   projects: ProjectSummary[];
   names: FilterNames;
+  /** Travel times could not be had, so the list ignores the time limit asked for. */
+  unmeasured?: boolean;
 }
 
 export interface AlertSenders {
@@ -41,7 +43,7 @@ export interface AlertDeps {
 /** One message a day: a little short of 24 hours, so a daily job never skips a day. */
 const BETWEEN_MS = 20 * 60 * 60_000;
 /** Brevo's free plan has a daily limit, which confirmations share. */
-const EMAILS_PER_RUN = 250;
+export const EMAILS_PER_RUN = 250;
 
 const language = (value: string): Language => (isLanguage(value) ? value : 'en');
 
@@ -154,16 +156,22 @@ export interface RunResult {
 /** The daily job. */
 export async function runAlerts(
   deps: AlertDeps,
-  { now = new Date(), dryRun = false }: { now?: Date; dryRun?: boolean } = {},
+  {
+    now = new Date(),
+    dryRun = false,
+    emailBudget = EMAILS_PER_RUN,
+  }: { now?: Date; dryRun?: boolean; emailBudget?: number } = {},
 ): Promise<RunResult> {
   const result: RunResult = { sent: 0, failed: 0 };
   let emails = 0;
   for (const alert of await deps.store.listActive()) {
     if (alert.channel === 'whatsapp' && deps.requireProof && !alert.proved) continue;
-    if (alert.channel === 'email' && emails >= EMAILS_PER_RUN) continue;
+    if (alert.channel === 'email' && emails >= emailBudget) continue;
     if (alert.lastSentAt && now.getTime() - alert.lastSentAt.getTime() < BETWEEN_MS) continue;
     try {
       const found = await deps.search(alert.query, writtenIn(deps, alert));
+      // Better a day late than a message about projects that are not near at all.
+      if (found.unmeasured) throw new Error('travel times unavailable');
       const known = await deps.store.knownProjects(alert.id);
       const fresh = found.projects.filter((p) => !known.has(p.id));
       if (!fresh.length) continue;
@@ -188,12 +196,17 @@ export async function runAlerts(
   return result;
 }
 
-/** "STOP" sent to us on WhatsApp. */
+/** "STOP" sent to us on WhatsApp: it ends alerts and anything else kept by number (`others`). */
 export async function stopFromWhatsApp(
   { store, senders }: AlertDeps,
   phoneE164: string,
+  others: Pick<AlertStore, 'stopByPhone'>[] = [],
 ): Promise<void> {
-  const stopped = await store.stopByPhone(phoneE164);
+  let stopped: string | null = null;
+  for (const kept of [store, ...others]) {
+    const found = await kept.stopByPhone(phoneE164);
+    stopped ??= found;
+  }
   if (stopped === null) return;
   const t = translatorFor(language(stopped));
   try {

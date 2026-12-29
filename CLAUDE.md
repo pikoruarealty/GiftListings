@@ -19,7 +19,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26 (user).
+- Out of v1: compare, video/reels, reviews, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26, unit inventory, investor insights and past sale rates on 2026-12-29 (user).
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -54,6 +54,7 @@ data/                the ONLY place that knows where data comes from
   otp/               one-time code rules
   auth/              admin sign-in (Better Auth): config, guard, actions
   admin/             what the admin reads and writes (drafts included)
+  insights/          reading IFSCA's figures
 uploads/             pictures added in the admin, served by app/media (not in git)
 private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
@@ -74,6 +75,9 @@ public/placeholders/ clearly marked placeholder images
 
 - Every admin page, action and route checks the admin itself (`requireAdmin` / `currentAdmin`): a layout or a hidden button is not a guard. No sign-up, no `/api/auth` route; the first admin comes from `bun run admin:create`.
 - Imports and AI reading only make drafts or suggestions. A person publishes.
+- What GujRERA can fill lives once, in `lib/rera/fill`, used by imports and "Fetch from GujRERA" (user,
+  2026-12-29). It fills empty fields only. A new admin field that GujRERA states goes there. The brochure
+  and plans a developer filed are linked for the admin to read, never attached.
 - A published project shows the copy taken at publish (`project_live`, `data/db/live`): edits, imports
   and refreshes wait until they are published (user, 2026-12-25). A new kind of project data must be added
   to that copy and to its list of changed parts. Developers, Home page choices and general FAQs are live
@@ -121,6 +125,52 @@ public/placeholders/ clearly marked placeholder images
 - A way of sending shows on the live site only when its keys are set (`lib/alerts/config`). Alert consent
   has its own wording and versions in `lib/config/consent.ts`.
 
+**Project updates** (user, 2026-12-28)
+
+- A visitor follows a project for construction progress, price, and rent or lease (`data/follows`, own
+  consent wording). An update is sent once, at most one message a day for a project.
+- Nothing shows or is sent until a person publishes the update in the admin. GujRERA checks
+  (`data/updates/check`) and project publishes (`data/updates/changes`) only draft. Published updates
+  are live at once, apart from `project_live`.
+- GujRERA's filing carries names and details: `lib/rera/progress` reads named fields only. Site photos are
+  our own copies, credited and dated, never hot-linked; say "as the developer filed", never "verified".
+- An update's wording lives once, in `lib/updates/describe`, for the page, email and WhatsApp.
+
+**Unit inventory and figures** (user, 2026-12-29)
+
+- Units, booking counts, sale figures and construction progress come from GujRERA by itself in the `jobs`
+  service (`data/jobs.ts`), one job on the filing's quarterly cycle (user, 2026-12-29: one return carries
+  them all): first look 10 days after a quarter ends, again every 2 days until it is in (weekly after 60),
+  once more 20 days after filing for corrections, then nothing till next quarter. Once a quarter after a
+  final return or a year of silence; a new registration is read daily until its first. The rule lives once, in
+  `lib/rera/filing-schedule`. Units are live at once, apart from `project_live`; a filing that looks wrong
+  is held for a person. Show them only for published projects, with the filing's date.
+- A filing carries buyers' names and values: `lib/rera/inventory` reads named fields only, and no unit
+  value is stored. Figures are for groups of five or more, per project and use, never per unit.
+- "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
+  number does not say, show "floor not known", never a guess.
+- On the site (phases to come, `docs/TASKS.md`): past sale rates and the developer's filed estimate,
+  labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- Counts are open; the unit-by-unit view (`/projects/<slug>/units`) is behind the code, records a
+  "Unit list" enquiry and never adds a unit number to an open method (`data/catalog/inventory-repository`,
+  the one copy of unit filtering). `/units` searches across projects. Links show only when a published
+  project has units.
+- A filing over a year old is marked and left out of totals (`lib/inventory`).
+- Anything else that keeps itself up to date is a job in `data/jobs.ts`, never a new crontab line.
+
+**Insights** (user, 2026-12-29)
+
+- Every figure shows its source, a link where there is one, and its date. Figures are kept up to date
+  like the GujRERA ones: what a machine can read is a job, what a person types is flagged in the admin
+  when due a re-check (report figures and calculator rates after six months, prices after 90 days).
+- IFSCA's highlights are read weekly (`lib/ifsca`, named figures only, IFSCA's own periods). A read
+  that looks wrong keeps the last good one until a person accepts it. Research reports are never read
+  by a machine: a person types the figure, with the report and its date.
+- Shortlists are rules shown with each project's reason (`lib/insights`), listed by name. No ranking by
+  return, no predicted return, always "not investment advice". A booked share is shown as information
+  and is never a reason to suggest a project.
+- Totals are per side. IFSCA's figures are not split by property type: they show on Commercial only.
+
 **CRM** (user, 2026-12-26)
 
 - Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).
@@ -164,10 +214,13 @@ public/placeholders/ clearly marked placeholder images
 
 - A date is shown only when it was recorded: never today's by default. Sources live in
   `project.sources`; readings, imports, uploads and saved prices add their own (`recordSource`).
-- A price is credited only to whoever gave it. GujRERA's prices are never copied, so never credit it.
+- A price is credited only to whoever gave it. GujRERA's unit values are never copied to a project's
+  price: they show only as the group figures under "Unit inventory and figures".
 - "RERA registered" is our mark, never "RERA verified", and carries no government emblem.
 - "GCD Certified" is worked out from the listing alone, in `lib/rules/certified`: no manual ticks,
   nobody can buy it, and it says the listing is complete and current, not that the building is good.
+  It has no RERA check (user, 2026-12-29: no "read in the last 90 days"); publishing already needs a
+  registration or a reason.
 
 **Content**
 

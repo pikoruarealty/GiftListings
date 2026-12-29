@@ -60,6 +60,7 @@ function Held({ data }: { data: Data }) {
     [t('Brochure requests'), String(data.enquiries.length)],
     [t('Site visits'), String(data.visits.length)],
     [t('WhatsApp alerts'), t(data.alerts.some((a) => a.on) ? 'On' : 'Off')],
+    [t('Project updates'), t(data.following.some((f) => f.on) ? 'On' : 'Off')],
     [t('Last contact'), localWords(formatDate(data.lastContact.slice(0, 10)), t)],
   ];
   return (

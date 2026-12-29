@@ -25,6 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/certified',
     '/guide',
     ...visibleGuide().map((entry) => `/guide/${entry.id}`),
+    '/units',
+    '/insights',
     '/events',
     '/calculators',
     ...CALCULATORS.map((c) => `/calculators/${c.slug}`),

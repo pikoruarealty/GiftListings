@@ -29,6 +29,10 @@ import type {
   ProjectSource,
   SpecificationGroup,
   Translations,
+  UpdateData,
+  UpdatePhoto,
+  FollowTopic,
+  ConstructionReading,
 } from '../types';
 import type { LiveCopy } from './live';
 
@@ -501,6 +505,7 @@ export const privacyRequestStatus = pgEnum('privacy_request_status', ['open', 'd
 export const enquiryKind = pgEnum('enquiry_kind', [
   'price_details',
   'brochure',
+  'units',
   'callback',
   'whatsapp',
   'general',
@@ -728,3 +733,171 @@ export const siteSettings = pgTable('site_setting', {
   value: jsonb().notNull(),
   updatedAt: time().notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------- project updates and followers
+
+export const updateStatus = pgEnum('update_status', ['draft', 'published', 'dismissed']);
+
+/** What GujRERA last showed for one registration, to tell what is new (`lib/rera/progress`). */
+export const reraProgress = pgTable('rera_progress', {
+  registrationNo: text().primaryKey(),
+  /** GujRERA's own id of the project, so it need not be searched for again. */
+  externalId: text().notNull(),
+  reading: jsonb().$type<ConstructionReading>().notNull(),
+  /** GujRERA's ids of pictures already looked at. */
+  photoUids: jsonb().$type<string[]>().notNull().default([]),
+  checkedAt: time().notNull().defaultNow(),
+});
+
+/**
+ * Something new about a project. A draft until a person publishes it (user, 2026-12-28): only
+ * published ones show on the site and reach followers.
+ */
+export const projectUpdates = pgTable('project_update', {
+  id: id(),
+  seq: seq(),
+  projectId: projectId(),
+  /** The registration a construction or completion update comes from. */
+  registrationNo: text(),
+  data: jsonb().$type<UpdateData>().notNull(),
+  photos: jsonb().$type<UpdatePhoto[]>().notNull().default([]),
+  asOf: date().notNull(),
+  status: updateStatus().notNull().default('draft'),
+  createdAt: time().notNull().defaultNow(),
+  publishedAt: time(),
+});
+
+/**
+ * Someone following one project: one per number and project, one per address and project. The id
+ * is the secret in the link sent to them, so it never goes back to a browser.
+ */
+export const follows = pgTable(
+  'follow',
+  {
+    id: id(),
+    channel: alertChannel().notNull(),
+    customerId: uuid().references(() => customers.id, { onDelete: 'cascade' }),
+    email: text(),
+    projectId: projectId(),
+    topics: jsonb().$type<FollowTopic[]>().notNull(),
+    language: text().notNull().default('en'),
+    /** A change to an email follow, waiting for its link. */
+    pending: jsonb().$type<{ topics: FollowTopic[]; language: string }>(),
+    confirmedAt: time(),
+    consentTextVersion: text().notNull(),
+    pageUrl: text().notNull(),
+    userAgent: text(),
+    consentedAt: time().notNull(),
+    stoppedAt: time(),
+    lastSentAt: time(),
+    createdAt: time().notNull().defaultNow(),
+  },
+  (t) => [
+    check('follow_one_contact', sql`num_nonnulls(${t.customerId}, ${t.email}) = 1`),
+    unique('follow_number_project').on(t.customerId, t.projectId),
+    unique('follow_email_project').on(t.email, t.projectId),
+  ],
+);
+
+export const followSent = pgTable(
+  'follow_sent',
+  {
+    followId: uuid()
+      .notNull()
+      .references(() => follows.id, { onDelete: 'cascade' }),
+    updateId: uuid()
+      .notNull()
+      .references(() => projectUpdates.id, { onDelete: 'cascade' }),
+    sentAt: time().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.followId, t.updateId] })],
+);
+
+// ---------------------------------------------------------------- unit inventory from GujRERA
+
+/** A reading kept back for a person: why, and what it would have changed to. */
+export interface HeldReading {
+  reasons: string[];
+  filedOn: string;
+  units: number;
+  booked: number;
+}
+
+/**
+ * The filing a registration's units come from. It is read and replaced by itself (user,
+ * 2026-12-29), apart from `project_live`; a doubtful one is held instead (`lib/rera/inventory`).
+ */
+export const reraUnitReadings = pgTable('rera_unit_reading', {
+  registrationNo: text()
+    .primaryKey()
+    .references(() => reraRegistrations.registrationNo, { onDelete: 'cascade' }),
+  externalId: text().notNull(),
+  /** GujRERA's id of the filing's unit form. */
+  filingRef: text().notNull(),
+  filedOn: date().notNull(),
+  periodEndsOn: date(),
+  /** GujRERA's name of the return; "Q-E" is the last one (`lib/rera/filing-schedule`). */
+  quarter: text(),
+  unitCount: integer().notNull(),
+  bookedCount: integer().notNull(),
+  /** Read from the list that shows no values: the whole form is tried again at the next check. */
+  valuesHidden: boolean().notNull().default(false),
+  readAt: time().notNull().defaultNow(),
+  checkedAt: time().notNull().defaultNow(),
+  held: jsonb().$type<HeldReading>(),
+});
+
+const readingNo = () =>
+  text()
+    .notNull()
+    .references(() => reraUnitReadings.registrationNo, { onDelete: 'cascade' });
+
+/** One unit as filed: no buyer and no money. */
+export const reraUnits = pgTable(
+  'rera_unit',
+  {
+    id: id(),
+    seq: seq(),
+    registrationNo: readingNo(),
+    block: text().notNull(),
+    wing: text(),
+    floor: text(),
+    number: text().notNull(),
+    unitKind: unitKind().notNull(),
+    carpetSqft: integer().notNull(),
+    booked: boolean(),
+  },
+  (t) => [unique('rera_unit_number').on(t.registrationNo, t.block, t.number)],
+);
+
+/** Figures for a group of five units or more: never one unit's value. */
+export const reraRates = pgTable(
+  'rera_rate',
+  {
+    id: id(),
+    registrationNo: readingNo(),
+    unitKind: unitKind().notNull(),
+    kind: text().$type<'booked' | 'estimate'>().notNull(),
+    year: smallint(),
+    units: integer().notNull(),
+    midPerSqftInr: rupees().notNull(),
+  },
+  (t) => [
+    unique('rera_rate_group').on(t.registrationNo, t.unitKind, t.kind, t.year).nullsNotDistinct(),
+  ],
+);
+
+/** How many were booked at each filing read: our own history, which GujRERA does not offer. */
+export const reraUnitCounts = pgTable(
+  'rera_unit_count',
+  {
+    registrationNo: text()
+      .notNull()
+      .references(() => reraRegistrations.registrationNo, { onDelete: 'cascade' }),
+    filedOn: date().notNull(),
+    unitCount: integer().notNull(),
+    bookedCount: integer().notNull(),
+    readAt: time().notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.registrationNo, t.filedOn] })],
+);

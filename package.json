@@ -25,6 +25,9 @@
     "admin:create": "bun scripts/first-admin.ts",
     "crm:sync": "bun --conditions=react-server scripts/crm-sync.ts",
     "alerts:send": "bun --conditions=react-server scripts/send-alerts.ts",
+    "updates:check": "bun --conditions=react-server scripts/check-updates.ts",
+    "inventory:check": "bun --conditions=react-server scripts/check-inventory.ts",
+    "jobs": "bun --conditions=react-server scripts/scheduler.ts",
     "privacy:retention": "bun scripts/privacy-retention.ts",
     "test:db": "bun --env-file=.env.local scripts/test-db.ts"
   },

@@ -1,10 +1,10 @@
 import { isCurrency, type Currency } from '@/lib/money';
+import { addSearch, readSearches, type RecentSearch } from '@/lib/recent-searches';
 import type { Contact, DeviceSnapshot, DeviceStore } from '../repositories/device-store';
 import type { AreaUnit, VerificationToken } from '../types';
 
 const KEY = 'giftcitydekho_device_v1';
 const MAX_RECENT = 12;
-const MAX_RECENT_SEARCHES = 6;
 
 /** What a first-time visitor has: nothing. No fake saved items, no fake history. */
 const EMPTY: DeviceSnapshot = Object.freeze({
@@ -35,9 +35,7 @@ function parse(raw: string | null): DeviceSnapshot {
     return {
       savedIds: Array.isArray(v.savedIds) ? v.savedIds.filter((x) => typeof x === 'string') : [],
       recentIds: Array.isArray(v.recentIds) ? v.recentIds.filter((x) => typeof x === 'string') : [],
-      recentSearches: Array.isArray(v.recentSearches)
-        ? v.recentSearches.filter((x) => typeof x === 'string')
-        : [],
+      recentSearches: readSearches(v.recentSearches),
       areaUnit: v.areaUnit === 'sqm' ? 'sqm' : 'sqft',
       currency: isCurrency(v.currency) ? v.currency : null,
       verification,
@@ -118,15 +116,22 @@ export function createLocalStorageDeviceStore(): DeviceStore {
       load();
       commit({ ...snapshot, recentIds: [] });
     },
-    addRecentSearch(query) {
+    addRecentSearch(search) {
       load();
-      const q = query.trim();
-      if (!q) return;
       commit({
         ...snapshot,
-        recentSearches: [q, ...snapshot.recentSearches.filter((s) => s !== q)].slice(
-          0,
-          MAX_RECENT_SEARCHES,
+        recentSearches: addSearch(snapshot.recentSearches, {
+          ...search,
+          at: new Date().toISOString(),
+        }),
+      });
+    },
+    removeRecentSearch(search: RecentSearch) {
+      load();
+      commit({
+        ...snapshot,
+        recentSearches: snapshot.recentSearches.filter(
+          (s) => s.query !== search.query || s.text !== search.text,
         ),
       });
     },

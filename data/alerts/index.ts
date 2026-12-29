@@ -61,7 +61,7 @@ export function createAlertDeps(env: NodeJS.ProcessEnv = process.env): AlertDeps
       params.developerSlug ? developers.getBySlug(params.developerSlug) : null,
       projects.listFilterOptions(params.mode),
     ]);
-    const { items } = await projects.list({
+    const { items, journeysUnavailable } = await projects.list({
       ...toProjectQuery(params, {
         blockIds: picked.flatMap((b) => (b ? [b.id] : [])),
         developerId: developer?.id,
@@ -69,7 +69,7 @@ export function createAlertDeps(env: NodeJS.ProcessEnv = process.env): AlertDeps
       page: 1,
       pageSize: 500,
     });
-    return { params, projects: items, names };
+    return { params, projects: items, names, unmeasured: journeysUnavailable };
   }
 
   return {

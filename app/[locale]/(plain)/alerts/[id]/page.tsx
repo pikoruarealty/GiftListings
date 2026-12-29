@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AlertControls } from '@/components/alerts/alert-controls';
 import { BackHeader } from '@/components/layout/back-header';
 import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
+import { confirmAlertAction, stopAlertAction } from '@/data/alert-actions';
 import { readAlert } from '@/data/alerts/page';
 import { activeFilters } from '@/lib/active-filters';
 import { getT } from '@/i18n/server';
@@ -37,6 +38,19 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
           waiting={alert.waiting}
           confirmed={alert.confirmed}
           stopped={alert.stopped}
+          confirm={confirmAlertAction}
+          stop={stopAlertAction}
+          words={{
+            state: alert.waiting
+              ? t('Confirm it to start the alerts.')
+              : alert.stopped
+                ? t('This alert is off.')
+                : t(
+                    'This alert is on. At most one message a day, only when something new matches.',
+                  ),
+            confirm: t('Confirm the alert'),
+            stop: t('Stop alerts'),
+          }}
         />
 
         <h2 className="mt-xl text-title-lg text-on-surface">

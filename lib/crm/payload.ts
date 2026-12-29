@@ -47,6 +47,9 @@ export function leadPayload(lead: LeadToSend) {
     attribution: Object.keys(attribution).length ? attribution : null,
     ...(visit
       ? { scheduledAt: lead.scheduledAt!.toISOString(), notes: lead.message }
-      : { kind: lead.kind, message: lead.message }),
+      : lead.kind === 'units'
+        ? // The CRM has no kind for this (its spec lists five): a general one that says so.
+          { kind: 'general', message: lead.message ?? 'Viewed the unit list' }
+        : { kind: lead.kind, message: lead.message }),
   };
 }

@@ -51,11 +51,33 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   WhatsApp taps, visit times and advisors are not stored.
 - Calculators (2026-12-26): `project.charges` (jsonb list of `{id, label, basis: sqft | percent | fixed,
   amount, tax: unit | service | none, inAgreement}`, live with publish) and the table `site_setting`
-  (key, value jsonb, updated_at); `calc_rates` is the only key.
+  (key, value jsonb, updated_at). Keys: `calc_rates`; `job:<key>` (how each job last ran);
+  `ifsca_figures` (`{readOn, figures: [{key, value, amount, basis: as_on | during, period}]}`, written by
+  the `ifsca` job); `report_figures` (list of `{id, label: {en, hi, gu}, value, sourceName, sourceUrl,
+  asOf, checkedOn, side: both | residential | commercial}`, typed in the admin). Insights (2026-12-29) added no table.
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and
   `alert_project` (alert_id, project_id, sent_at; a null sent_at matched when the alert was set).
+- Project updates (2026-12-28): `rera_progress` (one row per registration number: GujRERA's project
+  id, the last `reading` of its quarterly filing, the photo ids already looked at, checked_at);
+  `project_update` (project_id, registration_no, `data` jsonb by kind: construction, completion, price,
+  rent, lease, ready, note; `photos` jsonb of `{url, width, height, hash, caption}`; as_of; status
+  draft, published or dismissed; published_at). Published ones are live at once and are not part of
+  `project_live`. `follow` (channel; `customer_id` or `email`; project_id; `topics` construction, price,
+  rent; language; pending; consent columns as `alert`; unique per number and project, and per address
+  and project) and `follow_sent` (follow_id, update_id, sent_at).
+- Unit inventory (2026-12-29), filled by itself from GujRERA's latest quarterly filing and apart from
+  `project_live`: `rera_unit_reading` (one per registration number: GujRERA's project id, the filing's
+  form id and dates, `quarter` = GujRERA's name of the return ("Q-E" the last), unit and booked counts,
+  read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
+  waits); `rera_unit` (registration_no, block, wing, floor and number as read from the unit number,
+  unit_kind, carpet_sqft, booked); `rera_rate` (unit_kind, kind `booked` by agreement year or
+  `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr; groups under 5
+  are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
+  No buyer, phone or unit value is stored anywhere.
+- `enquiry_kind` has `units` (2026-12-29): a verified number opened a project's unit list. The CRM has no
+  such kind, so it is sent as `general` with the message "Viewed the unit list".
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,
@@ -342,7 +364,7 @@ enquiry
   configuration_id fk, nullable
                    (the picker)
   kind             enum: price_details,
-                   brochure, callback,
+                   brochure, units, callback,
                    whatsapp, general
   message          text, nullable
   status           enum: new, contacted,

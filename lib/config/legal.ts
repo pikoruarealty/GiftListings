@@ -23,7 +23,7 @@ export interface LegalSection {
 }
 
 /** The day the wording below was last changed. */
-export const LEGAL_UPDATED = '2026-12-26';
+export const LEGAL_UPDATED = '2026-12-29';
 
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
@@ -56,7 +56,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         head: ['When', 'What'],
         rows: [
           [
-            'You open a brochure or price sheet',
+            'You open a brochure, price sheet or a project’s unit list',
             'Mobile number with its country code; the project; your ticks, the wording and its language, the time, the page and your browser’s name.',
           ],
           ['You book a site visit', 'The same, with your name, the time you chose and the unit.'],
@@ -71,6 +71,10 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           [
             'You set an alert',
             'Your mobile number or email address, what you want to hear about, your language, your tick and its wording, and which projects were sent to you.',
+          ],
+          [
+            'You follow a project',
+            'Your mobile number or email address, the project, what you chose to hear about, your language, your tick and its wording, and which updates were sent to you.',
           ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
@@ -90,6 +94,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         'To answer your request: call or message you about the project, arrange a visit, send the file. You ask for this and agree to it with the first tick.',
         'To tell you about other projects and offers: only with the second, optional tick.',
         'To send the alerts you set, at most one message a day: only with the tick on the alert.',
+        'To send updates on a project you follow, only when there is something new: only with the tick on that form.',
         'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
@@ -100,7 +105,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       list: [
         `${PRIVACY.controller} staff, who sign in with a password and an authenticator app.`,
         'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
-        'WhatsApp alerts go through Meta, which receives your number and the message. Email alerts go through Brevo, which receives your address and the message.',
+        'WhatsApp alerts and project updates go through Meta, which receives your number and the message. Email ones go through Brevo, which receives your address and the message.',
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, which receives your enquiry or visit request with your number, name and what you agreed to, to follow it up. If you withdraw or ask us to delete, we tell it too.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
@@ -117,6 +122,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         `If you ask us to delete them, we stop using and contacting you at once. The law asks us to keep records for at least ${PRIVACY.minimumMonths / 12} year, so they are removed when that year is up.`,
         'Proof of what you agreed to: kept without your name and number.',
         `Alerts: stop them by replying STOP on WhatsApp or with the link in any email. An email alert that is never confirmed is removed after a week, a stopped one after ${PRIVACY.minimumMonths / 12} year, and any alert ${YEARS} years after you last asked for it.`,
+        'Project updates you follow: stopped and removed the same way as alerts, and for the same times.',
         'One-time codes: about two days. The record of which staff member saw data: at least a year.',
       ],
     },
@@ -154,7 +160,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           ],
           [
             'giftcitydekho_device_v1',
-            'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered and the assistant last introduced.',
+            'Saved and recently viewed projects, recent searches (what you typed and the filters chosen), area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered and the assistant last introduced.',
             'Until you clear it. The confirmed number: one year.',
           ],
           [
@@ -200,7 +206,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
     {
       text: [
         'We ask before we take your details, and never tick a box for you.',
-        'A request (opening a brochure or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; a brochure or visit never depends on it.',
+        'A request (opening a brochure or a unit list, or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; nothing you ask for depends on it.',
       ],
     },
     {
@@ -214,7 +220,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       heading: 'Withdrawing',
       text: [
         'It is as easy as agreeing: untick the offers box with “Change” on any form, or use the “Your data” page to withdraw everything. Withdrawing does not undo what was done before.',
-        'Alerts have their own tick. Stop them by replying STOP on WhatsApp, with the link in any alert email, or on the alert’s own page.',
+        'Alerts and project updates each have their own tick. Stop them by replying STOP on WhatsApp, which stops all of them, with the link in any email, or on their own page.',
       ],
     },
   ],
@@ -248,7 +254,23 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       ],
     },
   ],
-  disclaimer: [{ text: [SHORT_DISCLAIMER] }],
+  disclaimer: [
+    { text: [SHORT_DISCLAIMER] },
+    {
+      heading: 'Units, bookings and figures',
+      list: [
+        'Unit lists and booked counts are copied from each developer’s latest quarterly filing on GujRERA, with the date of that filing. We do not check them on site.',
+        '“Not booked” is what the filing says on that date. It is not an offer to sell or let, the unit may since have been booked, and resales do not show.',
+        'A floor or tower is read from the unit number, and is left out where the number does not say.',
+      ],
+    },
+    {
+      heading: 'Not investment advice',
+      text: [
+        'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns. PIKORUA Realty is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
+      ],
+    },
+  ],
   'rera-information': [
     {
       text: [

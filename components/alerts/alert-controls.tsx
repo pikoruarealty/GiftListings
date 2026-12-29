@@ -1,24 +1,39 @@
 'use client';
 
-/** Confirm (email) and stop, on the alert's own page. */
+/**
+ * Confirm (email) and stop, on the private page of an alert or a followed project. The actions
+ * and the words come from the page.
+ */
 import { useState, useTransition } from 'react';
 import { BellOff, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { confirmAlertAction, stopAlertAction } from '@/data/alert-actions';
 import { useRouter } from '@/i18n/navigation';
 import { useT } from '@/i18n/t';
+
+export interface SubscriptionWords {
+  /** Its state now, as a sentence. */
+  state: string;
+  confirm: string;
+  stop: string;
+}
 
 export function AlertControls({
   id,
   waiting,
   confirmed,
   stopped,
+  words,
+  confirm,
+  stop,
 }: {
   id: string;
   /** Waiting for the confirm button. It is a button because mail scanners open links. */
   waiting: boolean;
   confirmed: boolean;
   stopped: boolean;
+  words: SubscriptionWords;
+  confirm: (id: string) => Promise<boolean>;
+  stop: (id: string) => Promise<boolean>;
 }) {
   const t = useT();
   const router = useRouter();
@@ -30,16 +45,10 @@ export function AlertControls({
       router.refresh();
     });
 
-  const state = waiting
-    ? 'Confirm it to start the alerts.'
-    : stopped
-      ? 'This alert is off.'
-      : 'This alert is on. At most one message a day, only when something new matches.';
-
   return (
     <div className="mt-md flex flex-col items-start gap-sm border-y border-outline-variant py-md">
       <p className="text-title-sm text-on-surface" aria-live="polite">
-        {t(state)}
+        {words.state}
       </p>
       {failed ? (
         <p role="alert" className="text-body-sm text-danger">
@@ -48,15 +57,15 @@ export function AlertControls({
       ) : null}
       <div className="flex flex-wrap gap-sm">
         {waiting ? (
-          <Button onClick={() => run(confirmAlertAction)} disabled={busy}>
+          <Button onClick={() => run(confirm)} disabled={busy}>
             <Check className="size-4" aria-hidden="true" />
-            {t('Confirm the alert')}
+            {words.confirm}
           </Button>
         ) : null}
         {!stopped && (confirmed || waiting) ? (
-          <Button variant="secondary" onClick={() => run(stopAlertAction)} disabled={busy}>
+          <Button variant="secondary" onClick={() => run(stop)} disabled={busy}>
             <BellOff className="size-4" aria-hidden="true" />
-            {t('Stop alerts')}
+            {words.stop}
           </Button>
         ) : null}
       </div>

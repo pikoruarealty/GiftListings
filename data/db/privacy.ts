@@ -49,11 +49,16 @@ async function withdrawAll(customerId: string, pageUrl: string, url?: string) {
     .set({ stoppedAt: now, pending: null })
     .where(and(eq(t.alerts.customerId, customerId), isNull(t.alerts.stoppedAt)))
     .returning({ id: t.alerts.id });
+  const followed = await db
+    .update(t.follows)
+    .set({ stoppedAt: now, pending: null })
+    .where(and(eq(t.follows.customerId, customerId), isNull(t.follows.stoppedAt)))
+    .returning({ id: t.follows.id });
   const purposes = [
     'enquiry',
     'site_visit',
     'marketing',
-    ...(alerts.length ? (['whatsapp_updates'] as const) : []),
+    ...(alerts.length || followed.length ? (['whatsapp_updates'] as const) : []),
   ] as const;
   await db.insert(t.consentLog).values(
     purposes.map((purpose) => ({
@@ -104,7 +109,7 @@ export async function fileRequest(
 /** Everything held about one person, for them or for the file sent to them. */
 export async function personData(customerId: string, url?: string) {
   const { db } = getDb(url);
-  const [[person], consents, enquiries, visits, requests, alerts] = await Promise.all([
+  const [[person], consents, enquiries, visits, requests, alerts, followed] = await Promise.all([
     db.select().from(t.customers).where(eq(t.customers.id, customerId)),
     db
       .select()
@@ -127,6 +132,11 @@ export async function personData(customerId: string, url?: string) {
       .where(eq(t.privacyRequests.customerId, customerId))
       .orderBy(desc(t.privacyRequests.createdAt)),
     db.select().from(t.alerts).where(eq(t.alerts.customerId, customerId)),
+    db
+      .select({ follow: t.follows, project: t.projects.name })
+      .from(t.follows)
+      .innerJoin(t.projects, eq(t.follows.projectId, t.projects.id))
+      .where(eq(t.follows.customerId, customerId)),
   ]);
   if (!person) return null;
   const lead = (r: (typeof enquiries)[number] | (typeof visits)[number]) => ({
@@ -171,6 +181,14 @@ export async function personData(customerId: string, url?: string) {
       setAt: a.consentedAt.toISOString(),
       lastSentAt: a.lastSentAt?.toISOString() ?? null,
       on: !a.stoppedAt,
+    })),
+    following: followed.map(({ follow: f, project }) => ({
+      project,
+      about: f.topics,
+      language: f.language,
+      setAt: f.consentedAt.toISOString(),
+      lastSentAt: f.lastSentAt?.toISOString() ?? null,
+      on: !f.stoppedAt,
     })),
     requests: requests.map(toRequest),
   };
@@ -273,6 +291,7 @@ async function anonymise(customerId: string, url?: string) {
     await tx.delete(t.enquiries).where(eq(t.enquiries.customerId, customerId));
     await tx.delete(t.siteVisits).where(eq(t.siteVisits.customerId, customerId));
     await tx.delete(t.alerts).where(eq(t.alerts.customerId, customerId));
+    await tx.delete(t.follows).where(eq(t.follows.customerId, customerId));
     await tx.delete(t.otpChallenges).where(eq(t.otpChallenges.phoneE164, person.phoneE164));
     await tx
       .update(t.consentLog)
@@ -370,6 +389,22 @@ export async function applyRetention(
             ),
             lt(t.alerts.stoppedAt, monthsAfter(now, -PRIVACY.minimumMonths)),
             lt(t.alerts.consentedAt, monthsAfter(now, -PRIVACY.retentionMonths)),
+          ),
+        ),
+      );
+    // Email follows age the same way as email alerts.
+    await db
+      .delete(t.follows)
+      .where(
+        and(
+          eq(t.follows.channel, 'email'),
+          or(
+            and(
+              isNull(t.follows.confirmedAt),
+              lt(t.follows.consentedAt, new Date(now.getTime() - 7 * DAY_MS)),
+            ),
+            lt(t.follows.stoppedAt, monthsAfter(now, -PRIVACY.minimumMonths)),
+            lt(t.follows.consentedAt, monthsAfter(now, -PRIVACY.retentionMonths)),
           ),
         ),
       );

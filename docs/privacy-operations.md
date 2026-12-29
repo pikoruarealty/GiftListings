@@ -6,17 +6,18 @@ retention values the site shows.
 
 ## What is processed
 
-| Data                                                    | Why                                 | Where                    | Kept                                                              |
-| ------------------------------------------------------- | ----------------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| WhatsApp alert: number, search, language, what was sent | Send the alerts asked for           | `alert`, `alert_project` | With the person's record                                          |
-| Email alert: address, search, language, what was sent   | The same                            | `alert`, `alert_project` | Unconfirmed 1 week; stopped 1 year; else 2 years after last asked |
-| Name, phone, email (if corrected)                       | Answer a download or visit request  | `customer`               | 2 years after last contact                                        |
-| Enquiries and visits, campaign tags                     | Follow up; know which advert worked | `enquiry`, `site_visit`  | 2 years after last contact                                        |
-| Ticks, wording version, language, time, page, browser   | Proof of consent                    | `consent_log`            | Kept without name and number after erasure                        |
-| One-time code (scrambled) and number                    | Confirm the number                  | `otp_challenge`          | About 2 days                                                      |
-| Privacy requests and answers                            | Meet the person's rights            | `privacy_request`        | With the person's record                                          |
-| Which admin saw or changed what                         | Security (rule 6)                   | `access_log`             | 13 months                                                         |
-| Admin sign-ins with internet address                    | Security                            | `sessions`               | While the session lives                                           |
+| Data                                                     | Why                                 | Where                    | Kept                                                              |
+| -------------------------------------------------------- | ----------------------------------- | ------------------------ | ----------------------------------------------------------------- |
+| WhatsApp alert: number, search, language, what was sent  | Send the alerts asked for           | `alert`, `alert_project` | With the person's record                                          |
+| Email alert: address, search, language, what was sent    | The same                            | `alert`, `alert_project` | Unconfirmed 1 week; stopped 1 year; else 2 years after last asked |
+| Project follow: number or address, project, topics, sent | Send updates on that project        | `follow`, `follow_sent`  | As alerts                                                         |
+| Name, phone, email (if corrected)                        | Answer a download or visit request  | `customer`               | 2 years after last contact                                        |
+| Enquiries and visits, campaign tags                      | Follow up; know which advert worked | `enquiry`, `site_visit`  | 2 years after last contact                                        |
+| Ticks, wording version, language, time, page, browser    | Proof of consent                    | `consent_log`            | Kept without name and number after erasure                        |
+| One-time code (scrambled) and number                     | Confirm the number                  | `otp_challenge`          | About 2 days                                                      |
+| Privacy requests and answers                             | Meet the person's rights            | `privacy_request`        | With the person's record                                          |
+| Which admin saw or changed what                          | Security (rule 6)                   | `access_log`             | 13 months                                                         |
+| Admin sign-ins with internet address                     | Security                            | `sessions`               | While the session lives                                           |
 
 ## Who else handles it (each needs a written contract before launch)
 

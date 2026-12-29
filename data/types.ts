@@ -63,7 +63,8 @@ export type MediaKind =
 export type AccessTier = 'open' | 'otp';
 export type PaymentPlanType = 'construction_linked' | 'time_linked' | 'possession_linked' | 'other';
 
-export type EnquiryKind = 'price_details' | 'brochure' | 'callback' | 'whatsapp' | 'general';
+export type EnquiryKind =
+  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general';
 export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -527,6 +528,118 @@ export interface ProjectUnlocked {
   documents: ProjectDocument[];
 }
 
+// ---------------------------------------------------------------- unit inventory (GujRERA)
+
+/** One unit as the developer's filing lists it. Behind the code. */
+export interface InventoryUnit {
+  block: string;
+  number: string;
+  /** The tower or wing written before the number, when there is one. */
+  wing: string | null;
+  /** "GF", "4", "12A"; null when the number does not say. */
+  floor: string | null;
+  unitKind: UnitKind;
+  carpetSqft: number;
+  /** Null when the filing does not say. */
+  booked: boolean | null;
+}
+
+export type BookingFilter = 'not_booked' | 'booked' | 'all';
+
+/** Which units to count. Residential counts homes; Commercial counts offices and shops. */
+export interface InventoryQuery {
+  mode: Mode;
+  status: BookingFilter;
+  minSqft?: number;
+  maxSqft?: number;
+  /** Ground is 0. A unit whose number states no floor never matches a floor filter. */
+  minFloor?: number;
+  maxFloor?: number;
+  projectSlug?: string;
+  developerSlug?: string;
+  blockSlug?: string;
+  stage?: Stage;
+  /** Due by the end of this year. */
+  completionBy?: number;
+}
+
+/** When the figures are from. */
+export interface FilingDates {
+  /** The oldest filing behind them, when a project has more than one registration. */
+  filedOn: IsoDate;
+  checkedOn: IsoDate;
+  /** Filed over a year ago: bookings may well have changed since. */
+  old: boolean;
+}
+
+/** One project's counts for a query. Never a unit number. */
+export interface InventoryRow extends FilingDates {
+  project: ProjectSummary;
+  total: number;
+  booked: number;
+  /** Filed as not booked; a unit whose filing does not say counts in neither. */
+  notBooked: number;
+  matching: number;
+  matchingMinSqft: number;
+  matchingMaxSqft: number;
+}
+
+export type InventoryUse = 'home' | 'office' | 'shop';
+
+/** Units of one use in a range of carpet sizes. `maxSqft` is null for "and above". */
+export interface SizeBandCount {
+  use: InventoryUse;
+  minSqft: number;
+  maxSqft: number | null;
+  total: number;
+  notBooked: number;
+}
+
+export interface ProjectInventory extends FilingDates {
+  total: number;
+  booked: number;
+  bands: SizeBandCount[];
+}
+
+/** One tower or wing, or what of a block belongs to none. */
+export interface InventoryBuilding {
+  key: string;
+  /** The wing's letter, or the block's name as filed. */
+  name: string;
+  /** `rest`: a block's units outside its towers. */
+  kind: 'tower' | 'block' | 'rest';
+  units: InventoryUnit[];
+}
+
+export interface UnitList extends FilingDates {
+  buildings: InventoryBuilding[];
+}
+
+/** Which side of the insights page a typed figure shows on. */
+export type FigureSide = Mode | 'both';
+
+/** A figure a person typed from a named report, in the visitor's language. */
+export interface ReportFigure {
+  id: Id;
+  label: string;
+  /** As the source writes it: "25,000+". */
+  value: string;
+  sourceName: string;
+  sourceUrl: string;
+  /** The source's own date. */
+  asOf: IsoDate;
+  side: FigureSide;
+}
+
+/** What the unit filters can offer on one side: only what some listed project has. */
+export interface InventoryOptions {
+  projects: { slug: string; name: string }[];
+  developers: { slug: string; name: string }[];
+  blocks: { slug: string; name: string }[];
+  stages: Stage[];
+  completionYears: number[];
+}
+
 // ---------------------------------------------------------------- blocks, home
 
 export interface BlockSummary extends Block {
@@ -811,3 +924,79 @@ export interface PrivacyRequest {
   dueAt: IsoDateTime;
   resolvedAt: IsoDateTime | null;
 }
+
+// ---------------------------------------------------------------- project updates
+
+export type StageKey =
+  | 'excavation'
+  | 'plinth'
+  | 'podium'
+  | 'stilt'
+  | 'slabs'
+  | 'internal'
+  | 'plumbing'
+  | 'plaster'
+  | 'sanitary'
+  | 'staircases'
+  | 'external'
+  | 'terrace'
+  | 'lifts'
+  | 'installations';
+
+/** One block as the developer's latest GujRERA filing states it. */
+export interface BuildBlock {
+  name: string;
+  percent: number | null;
+  floors: number | null;
+  stages: { key: StageKey; percent: number }[];
+}
+
+export interface ConstructionReading {
+  /** "Q-12": the filing the figures come from. */
+  quarter: string | null;
+  periodEndsOn: IsoDate | null;
+  filedOn: IsoDate | null;
+  percent: number | null;
+  blocks: BuildBlock[];
+  /** Overall percentage at earlier filings, oldest first; months as "2026-10". */
+  history: { month: string; percent: number }[];
+  /** The completion date the registration declares. */
+  completionDate: IsoDate | null;
+}
+
+export interface AmountRange {
+  minInr: number;
+  maxInr: number;
+}
+
+export type UpdateData =
+  | ({ kind: 'construction'; previousPercent: number | null } & ConstructionReading)
+  | { kind: 'completion'; from: IsoDate | null; to: IsoDate }
+  /** Sale price, monthly rent or monthly lease listed or changed. */
+  | { kind: 'price' | 'rent' | 'lease'; from: AmountRange | null; to: AmountRange }
+  | { kind: 'ready' }
+  | { kind: 'note'; title: string; body: string };
+
+export type UpdateKind = UpdateData['kind'];
+
+export interface UpdatePhoto {
+  url: string;
+  width: number;
+  height: number;
+  /** Of the file as filed, so the same picture is never offered twice. */
+  hash: string;
+  caption: string | null;
+}
+
+export interface ProjectUpdate {
+  id: Id;
+  projectId: Id;
+  data: UpdateData;
+  photos: UpdatePhoto[];
+  /** The day the figures are from. */
+  asOf: IsoDate;
+  publishedAt: IsoDateTime | null;
+}
+
+/** What a follower chooses to hear about. PIKORUA's notes reach everyone following. */
+export type FollowTopic = 'construction' | 'price' | 'rent';

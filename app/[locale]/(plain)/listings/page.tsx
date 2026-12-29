@@ -17,6 +17,7 @@ import { FiltersButton } from '@/components/listings/filters-button';
 import { QuickFilters } from '@/components/listings/quick-filters';
 import { ListingSearch } from '@/components/listings/listing-search';
 import { SortSelect } from '@/components/listings/sort-select';
+import { RememberSearch } from '@/components/search/remember-search';
 import { FinderButton } from '@/components/match/finder-button';
 import { RequirementsLink } from '@/components/requirements/requirements-link';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
@@ -33,10 +34,11 @@ import {
 } from '@/lib/listings-params';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { formatInr } from '@/lib/format';
 import type { Mode } from '@/data';
 import { cn } from '@/lib/utils';
 import { getT } from '@/i18n/server';
-import { localPlace } from '@/i18n/words';
+import { localPlace, localWords } from '@/i18n/words';
 
 type Props = { searchParams: Promise<RawParams> };
 
@@ -118,10 +120,23 @@ export default async function ListingsPage({ searchParams }: Props) {
     });
 
   const filters = activeFilters(p, options).filter((f) => f.key !== 'q').length;
+  // What was searched for, to keep in the visitor's recent searches. Browsing is not a search.
+  const searched =
+    page === 1 && (filters > 0 || p.q || p.asked)
+      ? [
+          t(p.mode === 'commercial' ? 'Commercial' : 'Residential'),
+          ...activeFilters(p, options, 'sqft', (v) => localWords(formatInr(v), t), t)
+            .filter((f) => f.key !== 'q')
+            .map((f) => localWords(f.label, t)),
+        ].join(' · ')
+      : null;
 
   return (
     <>
       <BackHeader title={title} backHref="/" />
+      {searched ? (
+        <RememberSearch text={p.asked ?? p.q ?? null} summary={searched} query={alertQuery} />
+      ) : null}
       <div className="mx-auto w-full max-w-[1280px] px-5 pt-lg pb-16 lg:px-8 lg:pt-6 lg:pb-24">
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('Listings') }]} />
 

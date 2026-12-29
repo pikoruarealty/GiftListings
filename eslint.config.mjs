@@ -7,6 +7,8 @@ const eslintConfig = [
       '.next/**',
       '.next-*/**',
       'screens/**',
+      // Local tools for the coding assistant: not the site's code.
+      '.claude/**',
       'node_modules/**',
       'coverage/**',
       'design/**',

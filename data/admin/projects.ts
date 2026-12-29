@@ -13,6 +13,8 @@ import { isProjectInMode } from '@/lib/rules/mode';
 import { publishProblems, type ReraFacts } from '@/lib/rules/publish';
 import { changedParts, dropLive, keepLive, liveCopies, readWorking } from '../db/live';
 import { removeUpload } from '@/lib/uploads';
+import { draftPublishedChanges } from '../updates/changes';
+import { updatesOf } from '../db/updates';
 import { getDb } from '../db/client';
 import { deletePlan, listFeaturedSlots, listParts } from '../db/project-parts';
 import * as t from '../db/schema';
@@ -412,10 +414,14 @@ export async function setPublished(id: string, published: boolean) {
     });
     if (problems.length) throw new InputError(`Before publishing: ${problems.join('; ')}.`);
   }
-  const before = (await liveCopies([id])).get(id)?.media.map((m) => m.url) ?? [];
+  const previous = (await liveCopies([id])).get(id);
+  const before = previous?.media.map((m) => m.url) ?? [];
   await updateProject(id, { publishStatus: published ? 'published' : 'draft' });
   if (published) await keepLive(id);
   else await dropLive(id);
+  // What changed for followers waits in "Updates" for a person to publish it.
+  const current = published && previous ? (await liveCopies([id])).get(id) : undefined;
+  if (previous && current) await draftPublishedChanges(id, previous, current);
   await removeUnused(id, before);
 }
 
@@ -427,7 +433,9 @@ export async function deleteDraft(id: string) {
   }
   // Plans are linked, not owned, so they do not go with the project by themselves.
   for (const plan of (await listParts(id)).plans) await deletePlan(id, plan.id);
+  const sitePhotos = (await updatesOf(id)).flatMap((u) => u.photos);
   await db().delete(t.projects).where(eq(t.projects.id, id));
+  for (const photo of sitePhotos) await removeUpload(photo.url);
   for (const m of found.media) await removeUpload(m.url);
 }
 

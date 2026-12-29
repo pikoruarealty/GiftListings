@@ -240,10 +240,11 @@ describe('GujRERA adapter — a full record', () => {
     expect(
       site.calls.filter((call) => call.url.endsWith('/user_reg/promoter/promoter17009')),
     ).toHaveLength(1);
-    // Nothing else of that record (contact details, PAN, address, website, the areas
-    // built) is kept.
+    // The group's website is kept, to fill the developer's page (2026-12-29).
+    expect(record.details?.promoterWebsite).toBe('https://poison.example.invalid/');
+    // Nothing else of that record (contact details, PAN, address, the areas built) is kept.
     const stored = JSON.stringify(record);
-    for (const kept of ['POISON-PAN', 'POISON ADDRESS', 'poison.example', '7799']) {
+    for (const kept of ['POISON-PAN', 'POISON ADDRESS', 'poison@example', '7799']) {
       expect(stored).not.toContain(kept);
     }
   });

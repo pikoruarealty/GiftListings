@@ -34,6 +34,7 @@ import { Status } from './page';
 const KIND: Record<EnquiryKind, string> = {
   price_details: 'Price sheet',
   brochure: 'Brochure',
+  units: 'Unit list',
   callback: 'Call back',
   whatsapp: 'WhatsApp',
   general: 'Question',

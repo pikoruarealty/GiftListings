@@ -2,9 +2,10 @@
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useState } from 'react';
-import { MapPin, Search, X, Check, RotateCcw, TrendingUp } from 'lucide-react';
+import { MapPin, Search, X, Check, RotateCcw, TrendingUp, History } from 'lucide-react';
 import { suggestAction, understandAction } from '@/app/actions';
 import { useDevice } from '@/components/providers/device-provider';
+import { useRunSearch } from '@/components/search/recent-searches';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Dropdown } from '@/components/ui/dropdown';
@@ -29,6 +30,7 @@ import {
   configSummary,
   orderedRange,
 } from '@/lib/search-options';
+import { searchExample } from '@/lib/match/example';
 import { useT } from '@/i18n/t';
 import { localPlace } from '@/i18n/words';
 
@@ -57,7 +59,8 @@ export function HomeSearch({
 }) {
   const t = useT();
   const router = useRouter();
-  const { store } = useDevice();
+  const { recentSearches } = useDevice();
+  const run = useRunSearch();
   const [offer, setOffer] = useState<OfferMode>('buy');
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
@@ -93,9 +96,10 @@ export function HomeSearch({
   );
   const popularMatches = popular.filter((p) => p.label.toLowerCase().includes(q.toLowerCase()));
   const runSearch = (search: PopularSearch) => {
-    store.addRecentSearch(search.label);
     router.push(`/listings?${new URLSearchParams(search.params)}`);
   };
+  // Shown before anything is typed: the last few, to run again.
+  const recent = q ? [] : recentSearches.slice(0, 3);
   const addBlock = (slug: string) => {
     setPicked((p) => [...p, slug]);
     setText('');
@@ -105,7 +109,6 @@ export function HomeSearch({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (q) store.addRecentSearch(q);
     const params = new URLSearchParams({ mode, offer });
     if (picked.length) params.set('block', picked.join(','));
     if (bedrooms.length) params.set('bedrooms', bedrooms.join(','));
@@ -133,7 +136,10 @@ export function HomeSearch({
   const budgetText = budgetSummary(Number(min) || undefined, Number(max) || undefined, money, t);
   const showSuggestions =
     focused &&
-    (popularMatches.length > 0 || blockMatches.length > 0 || (!!q && results.length > 0));
+    (recent.length > 0 ||
+      popularMatches.length > 0 ||
+      blockMatches.length > 0 ||
+      (!!q && results.length > 0));
 
   return (
     <form
@@ -179,16 +185,25 @@ export function HomeSearch({
               setText(e.target.value);
               setFocused(true);
             }}
-            placeholder={t(picked.length ? 'Add more…' : 'Block, project or what you need')}
+            placeholder={picked.length ? t('Add more…') : searchExample(mode, t)}
             onClick={() => setFocused(true)}
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
+            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 max-sm:placeholder:text-[0.9375rem] focus:outline-none"
           />
         </div>
 
         {showSuggestions ? (
           <ul className="absolute inset-x-0 top-full z-40 mt-sm max-h-[22rem] overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest py-sm shadow-raised">
+            {recent.length ? <li className={HEADING}>{t('Recent searches')}</li> : null}
+            {recent.map((s) => (
+              <li key={`${s.query} ${s.text}`}>
+                <button type="button" onClick={() => void run(s)} className={OPTION}>
+                  <History className="size-4 text-on-surface-variant" aria-hidden="true" />
+                  <span className="truncate">{s.text ?? s.summary}</span>
+                </button>
+              </li>
+            ))}
             {popularMatches.length ? <li className={HEADING}>{t('Popular searches')}</li> : null}
             {popularMatches.map((p) => (
               <li key={p.label}>

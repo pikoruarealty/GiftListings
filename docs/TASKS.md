@@ -2,6 +2,22 @@
 
 ## Resume here
 
+**Next: phase 4, the disclaimers** ("Investor insights and unit inventory", below).
+
+**Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
+there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
+"Insights": add any report figures. Open: which other reasons should suggest a project (3.3).
+
+**Upload that keeps spinning on the live admin** (user, 2026-12-29; "nvm"): not reproduced and not
+explained. If it happens again: the file's size, the browser's Network tab and the server's `app` log.
+
+Merged to `main` on 2026-12-29, so live, and not yet reviewed there: unit inventory, project updates, the
+quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD Certified" rule (migrations
+`0023` to `0026`). On the server: check "GujRERA units" in the admin for the job's first run, remove any
+`updates:check` crontab line, and set `BACKUP_PUBLIC_KEY` (the deploy warns that backups are not
+encrypted). In the admin: press "Fetch from GujRERA" per project, then publish; two GujRERA drafts
+(Regalia, Dream Heights) wait under "Updates". Impeccable and `PRODUCT.md` are not committed.
+
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
 
@@ -77,8 +93,232 @@ requirements". Audience: offices and custom. Outcome: "Matches only" (no new for
       photos of real GIFT City buildings are still to be found (user agreed).
 - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
 - [ ] Alert offer not seen working: it shows only when the alert keys are set.
-- [ ] Merging: `feature/project-updates` (Bhavarth, 2026-12-28) edits some of the same files. Merge one,
-      then bring `main` into the other and run the checks again.
+- [x] Merged with `main` (updates, units, insights) on 2026-12-29.
+
+### Fetch everything from GujRERA in the admin (asked 2026-12-29)
+
+"have we found all the available data on rera that applies to the fields that we have in the admin panel ...
+many fields have data available on rera but its still not fetched ... keep a button to manually fetch data
+from rera ... an editable rera number field so i can put in rera number and fetch the details to autofill all
+the available details whose fields are empty"
+
+- [x] RERA tab: number box and "Fetch from GujRERA"; fills empty fields only; says what it filled.
+- [x] Also read: plot, developer website, towers, covered parking. Imports use the same filling (branch
+      `feature/rera-autofill`). Launch date is not filled: GujRERA has only the project start date (user:
+      "i think launch date may not buseful if we put there project start date").
+- [x] Links to the brochure, approved building plan and layout plan the developer filed (admin only).
+- [x] Run on a copy of the local database: it would fill amenities on 17 projects, plot on 8, tower gaps
+      on 3, developer website on 3, towers on 1.
+- [ ] From the user: press it on each project on the live admin, then publish.
+- [ ] Not from GujRERA, only from a brochure: specifications, highlights, bedrooms, floor height, air
+      conditioning, power backup, green rating, most amenities, payment plan.
+
+### GujRERA read on its quarterly cycle (asked 2026-12-29; built)
+
+"the rera details of the whole project is updated together quarterly ... keeping different refresh
+timelines for different data is not meaningful so confirm it and then update the data refresh timings
+accordingly ... with some slack time after the 3 months period from last update, and even if no new data
+found after refresh while under construction, then keep trying timely until it does"
+
+Confirmed (read from GujRERA, 2026-12-29): one quarterly return carries units and progress, for calendar
+quarters, due on the 7th of the next month. Of 131 returns for quarters ending 2025-01 to 2026-09, 126
+were in within 7 days, 128 within 10, one took over a month.
+
+- [x] One schedule per registration (`lib/rera/filing-schedule`): first look 10 days after the quarter
+      ends; every 2 days until the return is in (weekly after 60 days); one more look 20 days after it was
+      filed, for corrections; after the developer's final return, once a quarter.
+- [x] One job for units and construction progress, in place of the daily and weekly ones (migration
+      `0026`; all 30 registrations read once on 2026-12-29, next on 5 and 10 January 2027).
+- [x] "if wtcs have stopped filing then why try them weekly": nothing filed for over a year is read once a
+      quarter. "when some new property comes in": picked up by itself, read daily until its first return
+      (which is not a failure).
+- [x] "remove that criteria, i dont think it makes any sense": "GCD Certified" no longer asks for RERA to
+      have been read in the last 90 days (branch `fix/certified-without-rera-age`).
+- [ ] The completion date and RERA "as of" read at import are still on no timer (nothing lapses by it now).
+
+### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phases 1 and 2 built)
+
+**The user's words**
+
+- "go and try the rera api to fetch unit wise booking data ... if you can find the prices of that unit sold,
+  and try to find price trends fromm it for the same property across times"
+- "we can also use that units sold/unsold status to manage the status of the inventory of the property, and
+  mention as of date stated in rera, and update it quarterly or whenever rera updates it officially"
+- "we want to have a intelligence side kinda page where we can suggest properties for investors based on the
+  annual reports from knightfrank or jll or similar firms or even IFSCA, and the price trends that we can find
+  for available properties from official rera's pricing, but will have to structure it properly and plan
+  throughout and think through before implementation"
+- "add disclaimers at places saying all this is not an investment advice ... wherever applicable and
+  especially in disclaimers page"
+- "we need to have inventory for the properties available in rera ... and haee filters over inventory,
+  structure them in a visually appealing manner and easy and intuitive for user"
+- "try to use impeccable for this inventory design thing"
+- "make it such that the price trends, the report figures, etc stay automatically updated time to time just
+  like we update the rera values quarterly for each property" (they were not: booked counts were read once at
+  import, and the construction check's crontab line was never installed)
+- "okay go on, and just make sure we make some mechanism to keep the data updated by reading it time to time"
+
+**GujRERA** (read 2026-12-28 and 29; no name, phone or unit price saved)
+
+- About 12,600 units in 30 registrations, about 4,100 not booked. Each unit has block, number, use, carpet
+  area and booked or not. No floor field (read from the number; some projects need their own rule, a few are
+  unclear), no bedrooms, no facing, no asking price.
+- Booked units carry an agreement value and often its year: developer's sales only, enough for a yearly
+  middle rate per project.
+- Units not booked also carry a value: the developer's filed estimate of sales proceeds (certificate B). It
+  is not an asking price: in Siban it is well below recent sales, in Prana and Centrica well above.
+- Completed projects stop filing, so their date gets old. "Not booked" is not "for sale"; resales never show.
+
+**Market reports** (searched 2026-12-29)
+
+- No report from Knight Frank, JLL, CBRE or Colliers on GIFT City alone was found, and none with prices
+  per project. So reports can give context, not pick properties.
+- IFSCA's site (as on Sep 2026): 1,350 registrations, banking assets over USD 196 bn, fund commitments over
+  USD 48 bn. Its bulletin and annual report were not opened. No reuse terms found.
+- Knight Frank H1 2026: over 25,000 professionals in GIFT City; Ahmedabad figures otherwise. Its terms bar
+  reproducing the report "wholly or in part": quote a few figures with credit and link, or ask permission.
+- Legal (secondary sources or memory, for the lawyer): property advice is outside SEBI's adviser rules;
+  GujRERA orders want registration number, website and QR on project advertisements; an agent must not make
+  misleading claims (RERA s.10).
+
+**Plan** (stop after each phase)
+
+- [x] 0. Decisions, and the `CLAUDE.md` rules they change.
+- [x] 1. Unit data, updating by itself: the `jobs` service reads GujRERA daily and applies a new filing
+      without anyone (a doubtful one is held, admin "GujRERA units"); units with wing, floor and booked or
+      not; booking counts per filing date; past sale rates and filed estimates as group figures. The weekly
+      construction check runs there too. First read: 30 registrations, 12,638 units, 4,106 not booked.
+- [x] 2. Inventory: `/units` across projects (size, floor, project, developer, block, stage, completion
+      year, booked or not), a "Booking status" section on each project, and the floor-by-floor view behind
+      the code. Old filings are marked and left out of totals. The admin marks a job "Overdue".
+- [x] 3. Insights page: built 2026-12-29, to review ("Phase 3: insights page" below).
+- [ ] 4. Disclaimers (each new screen ships with its own line from the start): a fuller Disclaimer page, a
+      short line on insights, inventory, price history, assistant answers and alerts, in three languages;
+      draft until the lawyer reads it. Privacy pages if needed.
+- [ ] 5. Show past sale rates and filed estimates, per project and use (never per unit): yearly middle rate
+      per carpet sq ft; the estimate labelled "developer's estimate filed with GujRERA, not an asking price".
+      No percentage rise worked out, no forecast.
+
+#### Phase 3: insights page (asked 2026-12-29: "define the task and then start working")
+
+"keeep in minid, just as we update gujrera details periodically, we would also need to keep updating these
+price data, reports data and all that with source and date mentioned" (user, 2026-12-29)
+
+Every figure on the page shows its source, a link and its date. What a machine can read is a job that
+refreshes it; what a person types is flagged in the admin when it is due a re-check.
+
+- [x] 3.1 `/insights`, Residential / Commercial, three languages, its own "not investment advice" line,
+      linked from header, footer, menu and sitemap only when it has something to show.
+- [x] 3.2 How much of each published project is booked, with the filing's date; a filing over a year old is
+      marked and kept out of totals and shortlists.
+- [x] 3.3 Shortlists, each with its rule and the project's reason shown: ready to move with units not
+      booked; under construction with half or more not booked. A project needs five units on that side; an
+      empty list is hidden. Listed by name. "Mostly booked" was removed (user: "just because some property
+      is 75% sold out is no reason to suggest it to others").
+- [x] 3.8 Totals per side from GujRERA; IFSC figures on Commercial only; a report figure shows on one side
+      or both (user, 2026-12-29: "different resedential and commercial specific numbers").
+- [ ] From the user: which other reasons should suggest a project (proposed: due within a year, near GIFT
+      City Metro), and whether "wide choice" stays.
+- [x] 3.4 IFSCA's "GIFT IFSC key highlights" read weekly by a job, each with IFSCA's own period. A read that
+      looks wrong keeps the last good figures and shows as failed in the admin.
+- [x] 3.5 Admin "Insights": a person types a report figure (words in three languages, value, report, link,
+      date); edit and remove.
+- [x] 3.6 The same screen lists what is due a re-check: typed figures and calculator rates over six months
+      old, published prices over 90 days old (assumed limits). Saving a figure again marks it checked.
+- [x] 3.7 Docs, tests, database tests, production build, browser at 390 and 1440. The header's labels beside
+      Saved and the phone number now show from 1280px, to fit the new link.
+- [ ] From the user: review; confirm the shortlist limits and the re-check periods.
+- [ ] A native reader checks the insights page's Hindi and Gujarati.
+- [ ] For the lawyer: quoting IFSCA's and report figures (no reuse terms found on IFSCA's site).
+
+Note for phase 5: when GujRERA hides values, older sale rates are kept while the reading's filing date moves
+on (`replaceReading` with no rates). Rates need their own filing date before they are shown.
+
+**Decided** (user, 2026-12-29)
+
+- Public site shows both past sale rates and filed estimates (advised against showing estimates: may read
+  as a price, developers may object). Changes these `CLAUDE.md` rules on approval: GujRERA's prices never
+  copied or credited, price-trend charts out of v1.
+- Booking counts open to all; the unit-by-unit view after the one-time code.
+- Suggestions by clear rules only. Audience: all (NRI, local investor, office occupier).
+
+**Inventory design brief** (Impeccable, to approve)
+
+- Job: from about 12,600 units to the few that fit, then a person. Existing look; a working screen, calm.
+- Order: filters, then projects with how many units match and a booked share bar, then one project's
+  building drawn floor by floor. Matching units stand out, the rest stay faint.
+- Phone: filters in a sheet with chips above; one block at a time; a floor is a row that opens.
+- Never colour alone: booked is filled, not booked is outlined, with words in the key and a list view.
+- States: code not given; floor not known (grouped by size instead); old filing (date up front); nothing
+  matches (closest sizes); no GujRERA registration (say so, offer an advisor).
+
+**Before launch**
+
+- [ ] PIKORUA's GujRERA agent registration number on the site.
+- [ ] A lawyer: publishing sale rates and estimates, the insights page, the disclaimers, report quotations.
+- [ ] Publish the drafts: inventory and insights show published projects only.
+- [ ] From the user: spot-check a few floors against the buildings or brochures. Floors and towers are
+      read from unit numbers (GujRERA sends neither); Sobha numbers them differently and is read so.
+- [ ] A native reader checks the units pages' Hindi and Gujarati.
+- [ ] After the merge: check on the server that the `jobs` service is up, and remove any `updates:check`
+      crontab line. It has not run on the server yet.
+
+### Search examples, saved searches and project updates (asked 2026-12-28; built 2026-12-28, to review)
+
+**The user's words**
+
+- "in the searchbar give an example placeholder showing how we can search in natural language with
+  requirements like 5000sqft office near gift city club or similar thing for residential"
+- "what all data can we get from rera related to the construction progress and timeline?"
+- "customers can setturn on reminders for property updates for specific properties, so they can get a
+  whatsapp/mail when there is some construction update from rera or something like that, we have to think what
+  type of updates should we provide and if media available for that then we have to find/get it like
+  construction progress photo from rera and send that too along with it ... also they can set reminders for
+  rent/lease"
+- "saved searches (search history for few recent searches)"
+- "confirm by code if we have implemented that requirements alert, so when customer's requirement related new
+  property is listed on the portal so they can know it"
+- "plan thoroughly before implementing and then start implementaittion in a way that it adds meaning"
+
+**What GujRERA publishes** (checked 2026-12-28 on Regalia, Dream Heights, Elysia, Skyview): per block, the
+percentage done overall and for each stage (excavation, plinth, podium, stilt, slabs, internal, external,
+terrace, lifts and more); progress of common facilities; the declared completion date; a quarter-by-quarter
+progress history; and site photos the developer uploaded with the latest filing. Photos of earlier quarters
+were not found. Some photo slots hold PDFs or repeat one picture.
+
+**Updates a follower can get**
+
+| Update                                        | Comes from                      | Choice on the form |
+| --------------------------------------------- | ------------------------------- | ------------------ |
+| Construction progress, with site photos       | GujRERA's quarterly filing      | Construction       |
+| Completion date moved; building ready         | GujRERA, or a published change  | Construction       |
+| Price listed or changed                       | A published change in the admin | Price              |
+| Offered for rent or lease, or amount changed  | A published change in the admin | Rent or lease      |
+| A note from PIKORUA (developer announcements) | Written in the admin            | All followers      |
+
+**Rules for it:** nothing is shown or sent until a person publishes the update; photos are our own copies,
+credited to GujRERA with their date; "reminders for rent/lease" is read as "tell me when this property is
+offered for rent or lease, or the amount changes" (assumed).
+
+- [x] A. Example search in every search box, by side, in three languages; a test that each example is read
+      correctly.
+- [x] B. Recent searches: every search (typed or picked) kept on the device; on Home, Search and Saved; run
+      again, set an alert from it, remove, clear.
+- [x] C. Requirement alerts proved end to end by a database test; fix the travel-time bug.
+- [x] D. GujRERA progress: read, store, draft an update when something changed; admin review screen
+      (publish, dismiss, pick photos, write a note); "Construction updates" on the project page.
+- [x] E. "Get updates" on a project: WhatsApp or email, choose topics, own consent wording, confirm and stop
+      page, STOP on WhatsApp, the daily job sends, privacy export, withdrawal and retention.
+- [x] F. Price, rent and lease changes drafted as updates when a project is published.
+- [x] G. Docs (schema, deployment, env), privacy pages, checks, browser at 390 and 1440.
+- [ ] From the user: WhatsApp templates `gcd_follow_set`, `gcd_project_update`,
+      `gcd_project_update_photo` approved; the keys for WhatsApp and Brevo (nothing is offered on the
+      live site without them).
+- [ ] On the server: the daily `alerts:send` and weekly `updates:check` crontab lines
+      (`docs/deployment.md`). Neither is installed by the deploy.
+- [ ] From the user: may developers' GujRERA site photos be shown and sent? Each is approved before it goes.
+- [ ] A native reader checks the new Hindi and Gujarati; the lawyer checks the follow consent wording.
+- [ ] Never sent through a real Meta or Brevo account: try one update of each after the keys are in.
 
 ### UI redesign (asked 2026-12-26)
 
@@ -213,14 +453,13 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Source mark on the project page (hover or tap). Sources are recorded as data comes in; the admin's
       Sources tab corrects them. A saved price is credited to PIKORUA Realty and dated that day.
 - [x] "RERA registered" stamp, and "GCD Certified", worked out from the listing with no manual ticks
-      (user, 2026-12-26: "dont keep any criteria for the admin to check"): RERA read within 90 days (or
-      needs none); carpet area on every unit type; floor plans; developer's brochure; 3 or more pictures;
+      (user, 2026-12-26: "dont keep any criteria for the admin to check"): carpet area on every unit type; floor plans; developer's brochure; 3 or more pictures;
       price on every unit type, dated within 90 days; on the map with zone confirmed; completion date not
       missed. Public page `/certified`.
 - [x] Brochure and price sheet: new tab, number and code, pictures of the pages only.
 - [x] Events: admin screen, `/events`, a strip on Home; links show only while there is something listed.
 - [x] A stamp-like logo and favicon.
-- [ ] From the user: confirm the eight criteria. No project can be certified until prices are entered.
+- [ ] From the user: confirm the seven criteria (the RERA one was removed on 2026-12-29). No project can be certified until prices are entered.
 - [ ] Enter the real events in the admin (none are in the database).
 
 **N2. Hindi and Gujarati** (before the big new screens, so they are built translated)
@@ -692,8 +931,33 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ## Session log
 
+### 2026-12-29
+
+- Planned unit inventory, investor insights, price history and disclaimers.
+- Units, booking counts and sale figures now read themselves from GujRERA daily; the admin shows what ran
+  and holds back a filing that looks wrong (on a branch).
+- Visitors can search units across projects by size and floor, see booking status on each project, and see
+  a building floor by floor after a code (on the same branch).
+- Impeccable is installed for design work, with its automatic design checks on.
+- GujRERA is now read on its quarterly cycle, units and construction progress together, and a late
+  filing is looked for until it arrives.
+- The admin can fetch everything GujRERA has for a project into its empty fields, and links to the
+  brochure and plans the developer filed.
+- "GCD Certified" no longer lapses because RERA was read more than 90 days ago.
+- All of the day's work was merged to `main` and deployed.
+- There is an Insights page: how much of each project is booked, three shortlists with reasons, IFSCA's
+  figures read each week and report figures typed in the admin, all dated (on a branch).
+- In the admin, a tower marked Completed fills its progress with 100% (on the same branch).
+- Upload forms say when a file is over 25 MB and show that it is being sent.
+- The insights page, the tower fill and the upload message were merged to `main` and deployed.
+
 ### 2026-12-28
 
+- Search boxes show an example sentence the site can read; recent searches can be run again, removed or
+  turned into an alert.
+- Requirement alerts are proved by a test; they no longer send while travel times cannot be measured.
+- A visitor can follow a project for construction progress with site photos, price, and rent or lease;
+  staff publish each update in the admin (on a branch).
 - The guide has a page for each of 27 topics, much longer, in three languages, with sources and official
   links. Two tax pages wait for a professional before they show on the live site.
 - The calculators, visit changes and the CRM's visit times and advisors, and the new guide were sent live.

@@ -161,6 +161,14 @@ describe('alerts', () => {
     expect(store.sent).not.toHaveBeenCalled();
   });
 
+  it('sends nothing while travel times cannot be measured', async () => {
+    const { deps, senders, store } = setup([alert()]);
+    deps.search = async (query) => ({ ...(await search(query)), unmeasured: true });
+    expect(await runAlerts(deps)).toEqual({ sent: 0, failed: 1 });
+    expect(senders.whatsapp).not.toHaveBeenCalled();
+    expect(store.sent).not.toHaveBeenCalled();
+  });
+
   it('answers "STOP" only to someone who had an alert', async () => {
     const { deps, senders } = setup([]);
     await stopFromWhatsApp(deps, '+911111111111');

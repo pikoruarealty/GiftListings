@@ -176,6 +176,62 @@ the site only once it is set up.
 
 With `--dry-run` it only counts.
 
+## Project updates
+
+Visitors can follow a project: construction progress and site photos from GujRERA, price, and rent or
+lease. It uses the same keys as alerts, plus its own WhatsApp templates.
+
+1. **WhatsApp templates** (WhatsApp Manager), body values in order:
+   - `gcd_follow_set`: project.
+   - `gcd_project_update`: project, what is new, the date. Button address
+     `https://<domain>/projects/{{1}}` (`/hi/projects/`, `/gu/projects/`), then a quick reply
+     "Stop alerts".
+   - `gcd_project_update_photo` (optional): the same with an **image header**. Without it, WhatsApp
+     updates go without the photo.
+2. In the env file: `WHATSAPP_FOLLOW_SET_TEMPLATE`, `WHATSAPP_UPDATE_TEMPLATE`,
+   `WHATSAPP_UPDATE_PHOTO_TEMPLATE`. Email needs only the Brevo keys.
+3. **GujRERA checks** run each quarter in the `jobs` service (below): no crontab line. If you added one for
+   `updates:check`, remove it. It only drafts; a person publishes each update in the admin ("Updates"),
+   where "Check GujRERA now" does the same on demand.
+
+Published updates go out with the daily `alerts:send` job above. Site photos are saved in `uploads/`,
+so they are covered by its backup.
+
+## What updates by itself
+
+The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every
+15 minutes for what is due (`data/jobs.ts`), and a job that failed is tried again after 2 hours.
+
+| What                                             | Goes live                  |
+| ------------------------------------------------ | -------------------------- |
+| Units, booking counts and sale figures (GujRERA) | at once, unless held       |
+| Construction progress and site photos (GujRERA)  | when a person publishes it |
+| IFSCA's figures on the Insights page (weekly)    | at once, unless held       |
+
+An IFSCA read that finds little, or a figure less than half or more than double the last, keeps the old
+figures and shows as failed in the admin ("Insights"), with a button to use the new ones. The two
+GujRERA rows come from the same quarterly return, so they are read together, once a day, but only for the
+registrations whose turn it is (`lib/rera/filing-schedule`):
+
+| Case                                         | Next read                                        |
+| -------------------------------------------- | ------------------------------------------------ |
+| A quarter has ended                          | 10 days after (10 Jan, 10 Apr, 10 Jul, 10 Oct)   |
+| The return is not in yet                     | every 2 days; weekly after 60 days               |
+| The return is in                             | once more 20 days after it was filed, then waits |
+| The developer's final return ("Q-E") is in   | once a quarter                                   |
+| Nothing filed for over a year                | once a quarter                                   |
+| Held, or read without values                 | every 2 days; weekly after 60 days               |
+| A new registration, or a newly published one | the next day's run, then daily until it files    |
+
+A filing that looks wrong (no units, many unreadable rows, the number of units or of booked units
+moving a lot, or an older date) is held: the last good one stays until someone presses "Use the new
+filing" in the admin ("GujRERA units"), which also shows when each job last ran.
+
+```bash
+docker compose -f compose.prod.yml logs --tail 50 jobs
+docker compose -f compose.prod.yml run --rm -T app bun run inventory:check   # read units now
+```
+
 ## Assistant
 
 The GIFT City assistant (`/guide/ask`) is off until `OPENROUTER_ASSISTANT_MODEL` and

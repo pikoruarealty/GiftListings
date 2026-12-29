@@ -13,17 +13,11 @@ export const CERTIFIED_NAME = 'GCD Certified';
 export const CERTIFIED_MEANING =
   'GCD Certified means this listing is complete and up to date. It is not a rating of the building or a promise about the developer.';
 
-/** How long a dated fact counts as current, in days. */
-export const RERA_FRESH_DAYS = 90;
+/** How long a price counts as current, in days. */
 export const PRICE_FRESH_DAYS = 90;
 export const MIN_PICTURES = 3;
 
 export const CRITERIA = [
-  {
-    key: 'rera',
-    title: 'RERA registered',
-    text: `Registered with RERA, with its record read from GujRERA in the last ${RERA_FRESH_DAYS} days. A completed building that needs no registration also counts.`,
-  },
   {
     key: 'carpet',
     title: 'Carpet area for every unit',
@@ -60,9 +54,6 @@ export const CRITERIA = [
 export type CriterionKey = (typeof CRITERIA)[number]['key'];
 
 export interface CertificationFacts {
-  /** When each registration was last read from GujRERA. */
-  reraSynced: (string | null)[];
-  reraExempt: boolean;
   units: {
     carpetStated: boolean;
     offerModes: OfferMode[];
@@ -83,7 +74,6 @@ export interface CertificationFacts {
 /** What the rule needs, read from a project and its rows: the same for the site and the admin. */
 export function certificationFacts(
   project: {
-    reraExemption?: string | null;
     possessionDate: IsoDate | null;
     lat: number | null;
     lng: number | null;
@@ -91,7 +81,6 @@ export function certificationFacts(
     stage: Stage;
   },
   registrations: {
-    lastSyncedAt: string | Date | null;
     declaredCompletionDate: IsoDate | null;
   }[],
   units: {
@@ -109,10 +98,6 @@ export function certificationFacts(
     .sort()
     .at(-1);
   return {
-    reraSynced: registrations.map((r) =>
-      r.lastSyncedAt instanceof Date ? r.lastSyncedAt.toISOString() : r.lastSyncedAt,
-    ),
-    reraExempt: !!project.reraExemption,
     units: units.map((u) => ({
       carpetStated: u.areaBasis !== 'not_stated',
       offerModes: u.offerModes,
@@ -138,15 +123,9 @@ export function certification(facts: CertificationFacts, today: IsoDate): Criter
     const age = daysBetween(date, today);
     return age >= 0 && age <= days;
   };
-  const oldestRead = facts.reraSynced.every(Boolean)
-    ? ([...facts.reraSynced].sort()[0] ?? null)
-    : null;
   const { units } = facts;
   const due = facts.completionDate;
   const results: Record<CriterionKey, [boolean, IsoDate | null]> = {
-    rera: facts.reraSynced.length
-      ? [within(oldestRead, RERA_FRESH_DAYS), oldestRead?.slice(0, 10) ?? null]
-      : [facts.reraExempt, null],
     carpet: [units.length > 0 && units.every((u) => u.carpetStated), null],
     plans: [facts.floorPlans > 0, null],
     brochure: [facts.hasBrochure, null],

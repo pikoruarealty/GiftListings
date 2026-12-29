@@ -15,7 +15,7 @@ export interface KnownProject {
   configurations: { id: string; label: string }[];
 }
 
-const KINDS = ['price_details', 'brochure', 'callback', 'whatsapp', 'general'];
+const KINDS = ['price_details', 'brochure', 'units', 'callback', 'whatsapp', 'general'];
 const PURPOSES = ['enquiry', 'site_visit'];
 
 export class LeadInputError extends Error {}

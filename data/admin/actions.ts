@@ -24,7 +24,7 @@ import type { ProjectType } from '../types';
 import { hasSource, recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
-import { bringIn, findGiftCandidates, importFromRera, refreshFromRera } from './import';
+import { bringIn, fetchFromRera, findGiftCandidates, importFromRera } from './import';
 import type { BringInResult, GiftCandidate } from './import';
 import { rerouteAddedPlaces } from './places';
 import * as store from './projects';
@@ -88,10 +88,18 @@ export async function saveFactsAction(
   });
 }
 
-export async function refreshReraAction(id: string) {
+export async function fetchReraAction(id: string, _: ActionState, form: FormData) {
   return act(async () => {
-    await refreshFromRera(id);
-    return 'Read again from GujRERA.';
+    const number = need(form, 'registrationNo', 'Registration number', 200);
+    const { names, filled, unitsMissed, published } = await fetchFromRera(id, number);
+    return [
+      `Read ${names.join('; ')} from GujRERA.`,
+      filled.length ? `Filled: ${filled.join(', ')}.` : 'Nothing it gives was empty.',
+      unitsMissed ? 'A unit list could not be read: try again later.' : '',
+      filled.length && published ? 'The site shows them after "Publish changes".' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
   });
 }
 

@@ -143,6 +143,9 @@ export default function AlertSheet({
               <span className="sr-only"> ({t('opens in a new tab')})</span>
             </Link>
           </p>
+          <p className="text-label-md text-on-surface-variant">
+            {t('A new alert replaces any earlier one on the same number or email.')}
+          </p>
           <LeadError message={channel === 'whatsapp' ? lead.error : mailError} />
           <Button type="submit" size="lg" fullWidth disabled={lead.busy || mailing}>
             {channel === 'whatsapp' ? (

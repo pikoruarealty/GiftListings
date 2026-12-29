@@ -5,8 +5,6 @@ import { asOf, projectSources } from './sources';
 const TODAY = '2026-12-26';
 const unit = { carpetStated: true, offerModes: ['buy' as const], priced: true };
 const all: CertificationFacts = {
-  reraSynced: ['2026-12-01T10:00:00.000Z'],
-  reraExempt: false,
   units: [unit],
   floorPlans: 1,
   hasBrochure: true,
@@ -35,20 +33,13 @@ describe('the GCD Certified stamp', () => {
   });
 
   it('lapses when a date goes stale or passes', () => {
-    expect(unmet({ ...all, reraSynced: ['2026-09-01T00:00:00.000Z'] })).toEqual(['rera']);
     expect(unmet({ ...all, priceAsOf: '2026-09-01' })).toEqual(['price']);
     expect(unmet({ ...all, completionDate: '2026-12-01' })).toEqual(['completion']);
     expect(unmet({ ...all, completionDate: null, stage: 'ready_to_move' })).toEqual([]);
   });
 
-  it('takes no date from the future, and no registration that was never read', () => {
+  it('takes no date from the future', () => {
     expect(unmet({ ...all, priceAsOf: '2027-01-01' })).toEqual(['price']);
-    expect(unmet({ ...all, reraSynced: ['2026-12-01T00:00:00.000Z', null] })).toEqual(['rera']);
-  });
-
-  it('accepts a stated reason where there is no registration', () => {
-    expect(unmet({ ...all, reraSynced: [], reraExempt: true })).toEqual([]);
-    expect(unmet({ ...all, reraSynced: [] })).toEqual(['rera']);
   });
 });
 

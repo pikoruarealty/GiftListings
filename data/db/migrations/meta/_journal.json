@@ -162,6 +162,34 @@
       "when": 1798285691946,
       "tag": "0022_project_charges",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798454913828,
+      "tag": "0023_project_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798529708087,
+      "tag": "0024_unit_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798530356988,
+      "tag": "0025_unit_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798538406435,
+      "tag": "0026_filing_quarter",
+      "breakpoints": true
     }
   ]
 }
