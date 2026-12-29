@@ -47,6 +47,10 @@ function lift(path: string): string {
   if (TAB_SCREENS.includes(path)) {
     return 'bottom-[calc(var(--tab-bar-height)+env(safe-area-inset-bottom)+12px)] lg:bottom-lg';
   }
+  // The unit viewer's bar stays at the foot on every width, taller on phones once a unit is picked.
+  if (/^\/projects\/[^/]+\/units$/.test(path)) {
+    return 'bottom-[calc(150px+env(safe-area-inset-bottom))] lg:bottom-[112px]';
+  }
   // A project's action bar, and a calculator's answer bar, on phones.
   if (/^\/(projects|calculators)\/[^/]+$/.test(path)) {
     return 'bottom-[calc(81px+env(safe-area-inset-bottom))] lg:bottom-lg';
