@@ -2,6 +2,10 @@
 
 ## Resume here
 
+**Investor insights and unit inventory** (below): phase 1 (unit data, read by itself) is built on
+`feature/unit-inventory` (migration `0024`, on top of `feature/project-updates`). Next: the user's review,
+then phase 2, the inventory screens. Impeccable and `PRODUCT.md` are not committed.
+
 **Search examples, saved searches and project updates** is built on `feature/project-updates` (pushed,
 not merged; migration `0023`). Next: the user's review, then merge. Two GujRERA drafts (Regalia, Dream
 Heights) wait in the admin under "Updates". The UI redesign and everything before it is on `main`.
@@ -51,6 +55,100 @@ Needed from the user (before launch):
 
 ## Open
 
+### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phase 1 built)
+
+**The user's words**
+
+- "go and try the rera api to fetch unit wise booking data ... if you can find the prices of that unit sold,
+  and try to find price trends fromm it for the same property across times"
+- "we can also use that units sold/unsold status to manage the status of the inventory of the property, and
+  mention as of date stated in rera, and update it quarterly or whenever rera updates it officially"
+- "we want to have a intelligence side kinda page where we can suggest properties for investors based on the
+  annual reports from knightfrank or jll or similar firms or even IFSCA, and the price trends that we can find
+  for available properties from official rera's pricing, but will have to structure it properly and plan
+  throughout and think through before implementation"
+- "add disclaimers at places saying all this is not an investment advice ... wherever applicable and
+  especially in disclaimers page"
+- "we need to have inventory for the properties available in rera ... and haee filters over inventory,
+  structure them in a visually appealing manner and easy and intuitive for user"
+- "try to use impeccable for this inventory design thing"
+- "make it such that the price trends, the report figures, etc stay automatically updated time to time just
+  like we update the rera values quarterly for each property" (they were not: booked counts were read once at
+  import, and the construction check's crontab line was never installed)
+
+**GujRERA** (read 2026-12-28 and 29; no name, phone or unit price saved)
+
+- About 12,600 units in 30 registrations, about 4,100 not booked. Each unit has block, number, use, carpet
+  area and booked or not. No floor field (read from the number; some projects need their own rule, a few are
+  unclear), no bedrooms, no facing, no asking price.
+- Booked units carry an agreement value and often its year: developer's sales only, enough for a yearly
+  middle rate per project.
+- Units not booked also carry a value: the developer's filed estimate of sales proceeds (certificate B). It
+  is not an asking price: in Siban it is well below recent sales, in Prana and Centrica well above.
+- Completed projects stop filing, so their date gets old. "Not booked" is not "for sale"; resales never show.
+
+**Market reports** (searched 2026-12-29)
+
+- No report from Knight Frank, JLL, CBRE or Colliers on GIFT City alone was found, and none with prices
+  per project. So reports can give context, not pick properties.
+- IFSCA's site (as on Sep 2026): 1,350 registrations, banking assets over USD 196 bn, fund commitments over
+  USD 48 bn. Its bulletin and annual report were not opened. No reuse terms found.
+- Knight Frank H1 2026: over 25,000 professionals in GIFT City; Ahmedabad figures otherwise. Its terms bar
+  reproducing the report "wholly or in part": quote a few figures with credit and link, or ask permission.
+- Legal (secondary sources or memory, for the lawyer): property advice is outside SEBI's adviser rules;
+  GujRERA orders want registration number, website and QR on project advertisements; an agent must not make
+  misleading claims (RERA s.10).
+
+**Plan** (stop after each phase)
+
+- [x] 0. Decisions, and the `CLAUDE.md` rules they change.
+- [x] 1. Unit data, updating by itself: the `jobs` service reads GujRERA daily and applies a new filing
+      without anyone (a doubtful one is held, admin "GujRERA units"); units with wing, floor and booked or
+      not; booking counts per filing date; past sale rates and filed estimates as group figures. The weekly
+      construction check runs there too. First read: 30 registrations, 12,638 units, 4,106 not booked.
+- [ ] 2. Inventory: design brief with Impeccable first. A page across projects and a section on each project:
+      filters (project, developer, place, use, carpet size, floor, stage, completion year, booked or not),
+      a floor-by-floor stack, "as filed with GujRERA on <date>", an advisor to confirm. **Old filings must not
+      read as current**: Janaadhar Mangala (2019), Savvy Pragya-1 (2020, 0 of 170 booked), Dalal Street
+      (2023), WTC (2024).
+- [ ] 3. Insights page: how much of each project is booked and shortlists by visible rules with the reason
+      shown; GIFT City figures with source, link and date. IFSCA's home page figures are read by a job; a
+      figure from a research report is typed by a person (Knight Frank bars reproduction, and reading PDFs
+      unattended risks wrong numbers), with a reminder when it is old. No ranking by return, no predicted
+      return.
+- [ ] 4. Disclaimers (each new screen ships with its own line from the start): a fuller Disclaimer page, a
+      short line on insights, inventory, price history, assistant answers and alerts, in three languages;
+      draft until the lawyer reads it. Privacy pages if needed.
+- [ ] 5. Show past sale rates and filed estimates, per project and use (never per unit): yearly middle rate
+      per carpet sq ft; the estimate labelled "developer's estimate filed with GujRERA, not an asking price".
+      No percentage rise worked out, no forecast.
+
+**Decided** (user, 2026-12-29)
+
+- Public site shows both past sale rates and filed estimates (advised against showing estimates: may read
+  as a price, developers may object). Changes these `CLAUDE.md` rules on approval: GujRERA's prices never
+  copied or credited, price-trend charts out of v1.
+- Booking counts open to all; the unit-by-unit view after the one-time code.
+- Suggestions by clear rules only. Audience: all (NRI, local investor, office occupier).
+
+**Inventory design brief** (Impeccable, to approve)
+
+- Job: from about 12,600 units to the few that fit, then a person. Existing look; a working screen, calm.
+- Order: filters, then projects with how many units match and a booked share bar, then one project's
+  building drawn floor by floor. Matching units stand out, the rest stay faint.
+- Phone: filters in a sheet with chips above; one block at a time; a floor is a row that opens.
+- Never colour alone: booked is filled, not booked is outlined, with words in the key and a list view.
+- States: code not given; floor not known (grouped by size instead); old filing (date up front); nothing
+  matches (closest sizes); no GujRERA registration (say so, offer an advisor).
+
+**Before launch**
+
+- [ ] PIKORUA's GujRERA agent registration number on the site.
+- [ ] A lawyer: publishing sale rates and estimates, the insights page, the disclaimers, report quotations.
+- [ ] Publish the drafts: inventory and insights show published projects only.
+- [ ] After the merge: check on the server that the `jobs` service is up, and remove any `updates:check`
+      crontab line. It has not run on the server yet.
+
 ### Search examples, saved searches and project updates (asked 2026-12-28; built 2026-12-28, to review)
 
 **The user's words**
@@ -76,13 +174,13 @@ were not found. Some photo slots hold PDFs or repeat one picture.
 
 **Updates a follower can get**
 
-| Update                                        | Comes from                      | Choice on the form  |
-| --------------------------------------------- | ------------------------------- | ------------------- |
-| Construction progress, with site photos       | GujRERA's quarterly filing      | Construction        |
-| Completion date moved; building ready         | GujRERA, or a published change  | Construction        |
-| Price listed or changed                       | A published change in the admin | Price               |
-| Offered for rent or lease, or amount changed  | A published change in the admin | Rent or lease       |
-| A note from PIKORUA (developer announcements) | Written in the admin            | All followers       |
+| Update                                        | Comes from                      | Choice on the form |
+| --------------------------------------------- | ------------------------------- | ------------------ |
+| Construction progress, with site photos       | GujRERA's quarterly filing      | Construction       |
+| Completion date moved; building ready         | GujRERA, or a published change  | Construction       |
+| Price listed or changed                       | A published change in the admin | Price              |
+| Offered for rent or lease, or amount changed  | A published change in the admin | Rent or lease      |
+| A note from PIKORUA (developer announcements) | Written in the admin            | All followers      |
 
 **Rules for it:** nothing is shown or sent until a person publishes the update; photos are our own copies,
 credited to GujRERA with their date; "reminders for rent/lease" is read as "tell me when this property is
@@ -719,6 +817,13 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-29
+
+- Planned unit inventory, investor insights, price history and disclaimers.
+- Units, booking counts and sale figures now read themselves from GujRERA daily; the admin shows what ran
+  and holds back a filing that looks wrong (on a branch).
+- Impeccable is installed for design work, with its automatic design checks on.
 
 ### 2026-12-28
 

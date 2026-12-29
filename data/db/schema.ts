@@ -811,3 +811,90 @@ export const followSent = pgTable(
   },
   (t) => [primaryKey({ columns: [t.followId, t.updateId] })],
 );
+
+// ---------------------------------------------------------------- unit inventory from GujRERA
+
+/** A reading kept back for a person: why, and what it would have changed to. */
+export interface HeldReading {
+  reasons: string[];
+  filedOn: string;
+  units: number;
+  booked: number;
+}
+
+/**
+ * The filing a registration's units come from. It is read and replaced by itself (user,
+ * 2026-12-29), apart from `project_live`; a doubtful one is held instead (`lib/rera/inventory`).
+ */
+export const reraUnitReadings = pgTable('rera_unit_reading', {
+  registrationNo: text()
+    .primaryKey()
+    .references(() => reraRegistrations.registrationNo, { onDelete: 'cascade' }),
+  externalId: text().notNull(),
+  /** GujRERA's id of the filing's unit form. */
+  filingRef: text().notNull(),
+  filedOn: date().notNull(),
+  periodEndsOn: date(),
+  unitCount: integer().notNull(),
+  bookedCount: integer().notNull(),
+  /** Read from the list that shows no values: the whole form is tried again at the next check. */
+  valuesHidden: boolean().notNull().default(false),
+  readAt: time().notNull().defaultNow(),
+  checkedAt: time().notNull().defaultNow(),
+  held: jsonb().$type<HeldReading>(),
+});
+
+const readingNo = () =>
+  text()
+    .notNull()
+    .references(() => reraUnitReadings.registrationNo, { onDelete: 'cascade' });
+
+/** One unit as filed: no buyer and no money. */
+export const reraUnits = pgTable(
+  'rera_unit',
+  {
+    id: id(),
+    seq: seq(),
+    registrationNo: readingNo(),
+    block: text().notNull(),
+    wing: text(),
+    floor: text(),
+    number: text().notNull(),
+    unitKind: unitKind().notNull(),
+    carpetSqft: integer().notNull(),
+    booked: boolean(),
+  },
+  (t) => [unique('rera_unit_number').on(t.registrationNo, t.block, t.number)],
+);
+
+/** Figures for a group of five units or more: never one unit's value. */
+export const reraRates = pgTable(
+  'rera_rate',
+  {
+    id: id(),
+    registrationNo: readingNo(),
+    unitKind: unitKind().notNull(),
+    kind: text().$type<'booked' | 'estimate'>().notNull(),
+    year: smallint(),
+    units: integer().notNull(),
+    midPerSqftInr: rupees().notNull(),
+  },
+  (t) => [
+    unique('rera_rate_group').on(t.registrationNo, t.unitKind, t.kind, t.year).nullsNotDistinct(),
+  ],
+);
+
+/** How many were booked at each filing read: our own history, which GujRERA does not offer. */
+export const reraUnitCounts = pgTable(
+  'rera_unit_count',
+  {
+    registrationNo: text()
+      .notNull()
+      .references(() => reraRegistrations.registrationNo, { onDelete: 'cascade' }),
+    filedOn: date().notNull(),
+    unitCount: integer().notNull(),
+    bookedCount: integer().notNull(),
+    readAt: time().notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.registrationNo, t.filedOn] })],
+);

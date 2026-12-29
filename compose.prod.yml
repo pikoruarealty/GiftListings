@@ -33,6 +33,22 @@ services:
       timeout: 5s
       retries: 12
 
+  # Keeps GujRERA's units, counts and figures up to date by itself (data/jobs.ts): no timer is
+  # set up on the server. What ran, and when, shows in the admin under "GujRERA units".
+  jobs:
+    image: ${APP_IMAGE:-giftcitydekho:local}
+    restart: unless-stopped
+    command: ['bun', '--conditions=react-server', 'scripts/scheduler.ts']
+    env_file: .env.app
+    environment:
+      DATABASE_URL: postgres://gift:${GIFT_DB_PASSWORD:?set it in .env}@db:5432/gift
+    volumes:
+      # Construction photos are saved here, for the app to show.
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:17-alpine
     restart: unless-stopped

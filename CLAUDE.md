@@ -19,7 +19,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, reviews, price-trend charts, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26 (user).
+- Out of v1: compare, video/reels, reviews, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26, unit inventory, investor insights and past sale rates on 2026-12-29 (user).
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -120,6 +120,20 @@ public/placeholders/ clearly marked placeholder images
   our own copies, credited and dated, never hot-linked; say "as the developer filed", never "verified".
 - An update's wording lives once, in `lib/updates/describe`, for the page, email and WhatsApp.
 
+**Unit inventory and figures** (user, 2026-12-29)
+
+- Units, booking counts and sale figures come from GujRERA by itself, daily, in the `jobs` service
+  (`data/jobs.ts`, `data/inventory/check`), and are live at once, apart from `project_live`. A filing that
+  looks wrong is held for a person. Show them only for published projects, with the filing's date.
+- A filing carries buyers' names and values: `lib/rera/inventory` reads named fields only, and no unit
+  value is stored. Figures are for groups of five or more, per project and use, never per unit.
+- "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
+  number does not say, show "floor not known", never a guess.
+- On the site (phases to come, `docs/TASKS.md`): past sale rates and the developer's filed estimate,
+  labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- Counts are open; the unit-by-unit view is behind the code.
+- Anything else that keeps itself up to date is a job in `data/jobs.ts`, never a new crontab line.
+
 **CRM** (user, 2026-12-26)
 
 - Spec: `GIFT_LISTINGS_API_CRM.md` in the project folder, never committed (the repository is public).
@@ -155,7 +169,8 @@ public/placeholders/ clearly marked placeholder images
 
 - A date is shown only when it was recorded: never today's by default. Sources live in
   `project.sources`; readings, imports, uploads and saved prices add their own (`recordSource`).
-- A price is credited only to whoever gave it. GujRERA's prices are never copied, so never credit it.
+- A price is credited only to whoever gave it. GujRERA's unit values are never copied to a project's
+  price: they show only as the group figures under "Unit inventory and figures".
 - "RERA registered" is our mark, never "RERA verified", and carries no government emblem.
 - "GCD Certified" is worked out from the listing alone, in `lib/rules/certified`: no manual ticks,
   nobody can buy it, and it says the listing is complete and current, not that the building is good.

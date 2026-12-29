@@ -1,0 +1,52 @@
+/** What the admin's "GujRERA units" screen shows. Server only, after `requireAdmin`. */
+import 'server-only';
+import type { JobState } from '@/lib/ops/schedule';
+import { allUnitReadings, inventoryRegistrations } from '../db/inventory';
+import { JOBS, jobState } from '../jobs';
+
+export interface AdminUnitReading {
+  id: string;
+  project: string;
+  /** "A1C/130225" and the like would mean nothing: the code is what people quote. */
+  code: string;
+  published: boolean;
+  filedOn: string | null;
+  units: number | null;
+  booked: number | null;
+  checkedAt: string | null;
+  /** Why a newer filing is waiting, and what it says. */
+  held: { reasons: string[]; filedOn: string; units: number; booked: number } | null;
+}
+
+export interface AdminJob {
+  label: string;
+  state: JobState | null;
+}
+
+export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; jobs: AdminJob[] }> {
+  const [registrations, readings, jobs] = await Promise.all([
+    inventoryRegistrations(),
+    allUnitReadings(),
+    Promise.all(JOBS.map(async (job) => ({ label: job.label, state: await jobState(job) }))),
+  ]);
+  const by = new Map(readings.map((r) => [r.registrationNo, r]));
+  return {
+    jobs,
+    readings: registrations.map((r) => {
+      const read = by.get(r.registrationNo);
+      // A reading that was only ever held has no units to show.
+      const has = !!read?.unitCount;
+      return {
+        id: r.registrationNo,
+        project: r.name,
+        code: r.registrationNo.split('/')[5] ?? r.registrationNo,
+        published: r.publishStatus === 'published',
+        filedOn: has ? read.filedOn : null,
+        units: has ? read.unitCount : null,
+        booked: has ? read.bookedCount : null,
+        checkedAt: read?.checkedAt.toISOString() ?? null,
+        held: read?.held ?? null,
+      };
+    }),
+  };
+}

@@ -64,6 +64,14 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   `project_live`. `follow` (channel; `customer_id` or `email`; project_id; `topics` construction, price,
   rent; language; pending; consent columns as `alert`; unique per number and project, and per address
   and project) and `follow_sent` (follow_id, update_id, sent_at).
+- Unit inventory (2026-12-29), filled by itself from GujRERA's latest quarterly filing and apart from
+  `project_live`: `rera_unit_reading` (one per registration number: GujRERA's project id, the filing's
+  form id and dates, unit and booked counts, read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
+  waits); `rera_unit` (registration_no, block, wing, floor and number as read from the unit number,
+  unit_kind, carpet_sqft, booked); `rera_rate` (unit_kind, kind `booked` by agreement year or
+  `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr; groups under 5
+  are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
+  No buyer, phone or unit value is stored anywhere.
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,

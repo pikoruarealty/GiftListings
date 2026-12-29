@@ -77,6 +77,9 @@ if ! compose up -d --no-build --wait --wait-timeout 180 app; then
   fail "The new version did not start; the previous one is running. Migrations stay applied."
 fi
 
+# Only once the app is up, so both run the same version. A failure here leaves the site running.
+compose up -d --no-build jobs || echo "WARNING: the jobs service did not start: figures will not update."
+
 # Remembered, so a plain `docker compose` command uses the same image.
 { grep -v '^APP_IMAGE=' .env || true; echo "APP_IMAGE=$image"; } >.env.new
 mv .env.new .env

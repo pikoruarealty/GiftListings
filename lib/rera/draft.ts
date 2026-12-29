@@ -33,7 +33,7 @@ export function blockNoOf(address: string | null): number | null {
   return found ? Number(found[1]) : null;
 }
 
-function kindOf(usage: string, projectType: ProjectType): UnitKind {
+export function kindOf(usage: string, projectType: ProjectType): UnitKind {
   if (/shop|retail|showroom/i.test(usage)) return 'retail_showroom';
   if (/office|commercial/i.test(usage)) return 'office';
   if (/resid|flat|apartment|dwelling/i.test(usage)) return 'apartment';
@@ -51,7 +51,8 @@ export function floorOf(number: string): string | null {
   return found ? found[1]!.toUpperCase() : null;
 }
 
-const level = (floor: string) => {
+/** A floor label as a height, for putting floors in order. */
+export const floorLevel = (floor: string) => {
   if (floor === 'GF') return 0;
   const between = /^(\d+)P(\d)$/.exec(floor);
   if (between) return Number(between[1]) + Number(between[2]) / 10;
@@ -103,7 +104,7 @@ export function floorRunsOf(units: ListedUnit[], projectType: ProjectType): Floo
   }
   return groupFloors(
     [...floors.entries()]
-      .sort(([a], [b]) => level(a) - level(b))
+      .sort(([a], [b]) => floorLevel(a) - floorLevel(b))
       .map(([floor, held]) => ({ floor, units: held })),
   );
 }
