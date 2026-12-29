@@ -2,10 +2,14 @@
 
 ## Resume here
 
-**Phase 3, the insights page, is built** on `feature/insights` (2026-12-29) and waits for the user's
-review ("Phase 3: insights page" below). Next after that: phase 4, the disclaimers. After a merge: nothing
-to set up (no migration; the `jobs` service reads IFSCA by itself). In the admin, "Insights": add any
-report figures.
+**Next: phase 4, the disclaimers** ("Investor insights and unit inventory", below).
+
+**Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
+there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
+"Insights": add any report figures. Open: which other reasons should suggest a project (3.3).
+
+**Upload that keeps spinning on the live admin** (user, 2026-12-29; "nvm"): not reproduced and not
+explained. If it happens again: the file's size, the browser's Network tab and the server's `app` log.
 
 Merged to `main` on 2026-12-29, so live, and not yet reviewed there: unit inventory, project updates, the
 quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD Certified" rule (migrations
@@ -912,6 +916,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - There is an Insights page: how much of each project is booked, three shortlists with reasons, IFSCA's
   figures read each week and report figures typed in the admin, all dated (on a branch).
 - In the admin, a tower marked Completed fills its progress with 100% (on the same branch).
+- Upload forms say when a file is over 25 MB and show that it is being sent.
+- The insights page, the tower fill and the upload message were merged to `main` and deployed.
 
 ### 2026-12-28
 
