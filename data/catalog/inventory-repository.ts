@@ -178,6 +178,7 @@ export function createInventoryRepository(
             ...dates,
             total: units.length,
             booked: units.filter((u) => u.booked === true).length,
+            notBooked: units.filter((u) => u.booked === false).length,
             matching: sizes.length,
             matchingMinSqft: sizes.reduce((a, b) => Math.min(a, b)),
             matchingMaxSqft: sizes.reduce((a, b) => Math.max(a, b)),

@@ -29,16 +29,21 @@ export interface AdminJob {
   overdue: boolean;
 }
 
+/** How the named jobs last went. */
+export async function adminJobs(...keys: string[]): Promise<AdminJob[]> {
+  return Promise.all(
+    JOBS.filter((job) => keys.includes(job.key)).map(async (job) => {
+      const state = await jobState(job);
+      return { label: job.label, state, overdue: isOverdue(state, job.everyHours, new Date()) };
+    }),
+  );
+}
+
 export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; jobs: AdminJob[] }> {
   const [registrations, readings, jobs] = await Promise.all([
     inventoryRegistrations(),
     allUnitReadings(),
-    Promise.all(
-      JOBS.map(async (job) => {
-        const state = await jobState(job);
-        return { label: job.label, state, overdue: isOverdue(state, job.everyHours, new Date()) };
-      }),
-    ),
+    adminJobs('gujrera'),
   ]);
   const by = new Map(readings.map((r) => [r.registrationNo, r]));
   return {

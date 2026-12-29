@@ -13,6 +13,8 @@ import { PROJECT_FACTS } from '@/lib/config/project-facts';
 import { COVER_LABEL, SOURCE_LABEL } from '@/lib/rules/sources';
 import { FEATURES } from '@/lib/match/features';
 import { NOT_OFFERED } from '@/lib/match/wording';
+import { IFSCA_FIGURES } from '@/lib/ifsca';
+import { SHORTLISTS } from '@/lib/insights';
 import { USE_LABEL } from '@/lib/inventory';
 import { STAGE_NAME } from '@/lib/updates/describe';
 import { TOPIC_NAME } from '@/lib/updates/message';
@@ -85,8 +87,12 @@ describe('Hindi and Gujarati lines', () => {
       TOPIC_NAME,
       USE_LABEL,
     ].flatMap((map) => Object.values(map));
-    expect([...labels, ...PROJECT_FACTS.map((f) => f.label)].filter((l) => !known.has(l))).toEqual(
-      [],
-    );
+    const all = [
+      ...labels,
+      ...PROJECT_FACTS.map((f) => f.label),
+      ...SHORTLISTS.flatMap((l) => [l.title, l.rule]),
+      ...Object.values(IFSCA_FIGURES).map((f) => f.label),
+    ];
+    expect(all.filter((l) => !known.has(l))).toEqual([]);
   });
 });

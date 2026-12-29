@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { Heart, Phone } from 'lucide-react';
-import { getEventRepository, getInventoryRepository } from '@/data';
+import { getEventRepository, getInsightsRepository, getInventoryRepository } from '@/data';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { buttonVariants } from '@/components/ui/button';
 import { CONTACT, SITE, telHref } from '@/lib/config/site';
@@ -12,13 +12,14 @@ import { MainNav } from './main-nav';
 /** Desktop navigation (from `lg`). Mobile uses the tab bar and per-screen headers. */
 export async function DesktopHeader() {
   const t = await getT();
-  const [events, hasUnits] = await Promise.all([
+  const [events, hasUnits, hasInsights] = await Promise.all([
     getEventRepository().listUpcoming(),
     getInventoryRepository().hasAny(),
+    getInsightsRepository().hasAny(),
   ]);
   return (
     <header className="sticky top-0 z-40 hidden border-b border-outline-variant bg-surface-container-lowest lg:block">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-10 px-8">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-6 px-8 min-[1280px]:gap-8">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-sm text-title-md whitespace-nowrap text-indigo"
@@ -26,7 +27,7 @@ export async function DesktopHeader() {
           <BrandMark />
           {SITE.name}
         </Link>
-        <MainNav hasEvents={events.length > 0} hasUnits={hasUnits} />
+        <MainNav hasEvents={events.length > 0} hasUnits={hasUnits} hasInsights={hasInsights} />
         <div className="ml-auto flex items-center gap-xs">
           <LanguagePriceMenu />
           <Link
@@ -35,7 +36,7 @@ export async function DesktopHeader() {
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-sm rounded-md px-sm text-label-lg hover:bg-surface-container-low"
           >
             <Heart className="size-4" aria-hidden="true" />
-            <span className="hidden min-[1200px]:inline">{t('Saved')}</span>
+            <span className="hidden min-[1280px]:inline">{t('Saved')}</span>
           </Link>
           <a
             href={telHref()}
@@ -44,7 +45,7 @@ export async function DesktopHeader() {
           >
             <Phone className="size-4" aria-hidden="true" />
             {/* The number needs a wide screen; below it the icon still calls. */}
-            <span className="hidden min-[1200px]:inline">{CONTACT.phoneDisplay}</span>
+            <span className="hidden min-[1280px]:inline">{CONTACT.phoneDisplay}</span>
           </a>
         </div>
       </div>

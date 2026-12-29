@@ -2,8 +2,10 @@
 
 ## Resume here
 
-**Next: phase 3, the insights page** ("Investor insights and unit inventory", below; read its plan,
-findings and "Decided"), on a new branch from `main`.
+**Phase 3, the insights page, is built** on `feature/insights` (2026-12-29) and waits for the user's
+review ("Phase 3: insights page" below). Next after that: phase 4, the disclaimers. After a merge: nothing
+to set up (no migration; the `jobs` service reads IFSCA by itself). In the admin, "Insights": add any
+report figures.
 
 Merged to `main` on 2026-12-29, so live, and not yet reviewed there: unit inventory, project updates, the
 quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD Certified" rule (migrations
@@ -153,17 +155,43 @@ were in within 7 days, 128 within 10, one took over a month.
 - [x] 2. Inventory: `/units` across projects (size, floor, project, developer, block, stage, completion
       year, booked or not), a "Booking status" section on each project, and the floor-by-floor view behind
       the code. Old filings are marked and left out of totals. The admin marks a job "Overdue".
-- [ ] 3. Insights page: how much of each project is booked and shortlists by visible rules with the reason
-      shown; GIFT City figures with source, link and date. IFSCA's home page figures are read by a job; a
-      figure from a research report is typed by a person (Knight Frank bars reproduction, and reading PDFs
-      unattended risks wrong numbers), with a reminder when it is old. No ranking by return, no predicted
-      return.
+- [x] 3. Insights page: built 2026-12-29, to review ("Phase 3: insights page" below).
 - [ ] 4. Disclaimers (each new screen ships with its own line from the start): a fuller Disclaimer page, a
       short line on insights, inventory, price history, assistant answers and alerts, in three languages;
       draft until the lawyer reads it. Privacy pages if needed.
 - [ ] 5. Show past sale rates and filed estimates, per project and use (never per unit): yearly middle rate
       per carpet sq ft; the estimate labelled "developer's estimate filed with GujRERA, not an asking price".
       No percentage rise worked out, no forecast.
+
+#### Phase 3: insights page (asked 2026-12-29: "define the task and then start working")
+
+"keeep in minid, just as we update gujrera details periodically, we would also need to keep updating these
+price data, reports data and all that with source and date mentioned" (user, 2026-12-29)
+
+Every figure on the page shows its source, a link and its date. What a machine can read is a job that
+refreshes it; what a person types is flagged in the admin when it is due a re-check.
+
+- [x] 3.1 `/insights`, Residential / Commercial, three languages, its own "not investment advice" line,
+      linked from header, footer, menu and sitemap only when it has something to show.
+- [x] 3.2 How much of each published project is booked, with the filing's date; a filing over a year old is
+      marked and kept out of totals and shortlists.
+- [x] 3.3 Shortlists, each with its rule and the project's reason shown (user picked, 2026-12-29): ready to
+      move with units not booked; mostly booked (three quarters or more); under construction with half or
+      more not booked. A project needs five units on that side; an empty list is hidden. Listed by name.
+- [x] 3.4 IFSCA's "GIFT IFSC key highlights" read weekly by a job, each with IFSCA's own period. A read that
+      looks wrong keeps the last good figures and shows as failed in the admin.
+- [x] 3.5 Admin "Insights": a person types a report figure (words in three languages, value, report, link,
+      date); edit and remove.
+- [x] 3.6 The same screen lists what is due a re-check: typed figures and calculator rates over six months
+      old, published prices over 90 days old (assumed limits). Saving a figure again marks it checked.
+- [x] 3.7 Docs, tests, database tests, production build, browser at 390 and 1440. The header's labels beside
+      Saved and the phone number now show from 1280px, to fit the new link.
+- [ ] From the user: review; confirm the shortlist limits and the re-check periods.
+- [ ] A native reader checks the insights page's Hindi and Gujarati.
+- [ ] For the lawyer: quoting IFSCA's and report figures (no reuse terms found on IFSCA's site).
+
+Note for phase 5: when GujRERA hides values, older sale rates are kept while the reading's filing date moves
+on (`replaceReading` with no rates). Rates need their own filing date before they are shown.
 
 **Decided** (user, 2026-12-29)
 
@@ -876,6 +904,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   brochure and plans the developer filed.
 - "GCD Certified" no longer lapses because RERA was read more than 90 days ago.
 - All of the day's work was merged to `main` and deployed.
+- There is an Insights page: how much of each project is booked, three shortlists with reasons, IFSCA's
+  figures read each week and report figures typed in the admin, all dated (on a branch).
 
 ### 2026-12-28
 

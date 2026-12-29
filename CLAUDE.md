@@ -54,6 +54,7 @@ data/                the ONLY place that knows where data comes from
   otp/               one-time code rules
   auth/              admin sign-in (Better Auth): config, guard, actions
   admin/             what the admin reads and writes (drafts included)
+  insights/          reading IFSCA's figures
 uploads/             pictures added in the admin, served by app/media (not in git)
 private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
@@ -144,6 +145,17 @@ public/placeholders/ clearly marked placeholder images
   project has units.
 - A filing over a year old is marked and left out of totals (`lib/inventory`).
 - Anything else that keeps itself up to date is a job in `data/jobs.ts`, never a new crontab line.
+
+**Insights** (user, 2026-12-29)
+
+- Every figure shows its source, a link where there is one, and its date. Figures are kept up to date
+  like the GujRERA ones: what a machine can read is a job, what a person types is flagged in the admin
+  when due a re-check (report figures and calculator rates after six months, prices after 90 days).
+- IFSCA's highlights are read weekly (`lib/ifsca`, named figures only, IFSCA's own periods). A read
+  that looks wrong keeps the last good one until a person accepts it. Research reports are never read
+  by a machine: a person types the figure, with the report and its date.
+- Shortlists are rules shown with each project's reason (`lib/insights`), listed by name. No ranking by
+  return, no predicted return, always "not investment advice".
 
 **CRM** (user, 2026-12-26)
 

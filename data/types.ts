@@ -566,6 +566,8 @@ export interface InventoryRow extends FilingDates {
   project: ProjectSummary;
   total: number;
   booked: number;
+  /** Filed as not booked; a unit whose filing does not say counts in neither. */
+  notBooked: number;
   matching: number;
   matchingMinSqft: number;
   matchingMaxSqft: number;
@@ -600,6 +602,18 @@ export interface InventoryBuilding {
 
 export interface UnitList extends FilingDates {
   buildings: InventoryBuilding[];
+}
+
+/** A figure a person typed from a named report, in the visitor's language. */
+export interface ReportFigure {
+  id: Id;
+  label: string;
+  /** As the source writes it: "25,000+". */
+  value: string;
+  sourceName: string;
+  sourceUrl: string;
+  /** The source's own date. */
+  asOf: IsoDate;
 }
 
 /** What the unit filters can offer on one side: only what some listed project has. */

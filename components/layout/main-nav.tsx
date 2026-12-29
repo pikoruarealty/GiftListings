@@ -16,9 +16,11 @@ const NAV = [
 export function MainNav({
   hasEvents = false,
   hasUnits = false,
+  hasInsights = false,
 }: {
   hasEvents?: boolean;
   hasUnits?: boolean;
+  hasInsights?: boolean;
 }) {
   const t = useT();
   const pathname = usePathname();
@@ -26,11 +28,12 @@ export function MainNav({
   const links = [
     projects,
     ...(hasUnits ? [{ href: '/units', label: 'Units' }] : []),
+    ...(hasInsights ? [{ href: '/insights', label: 'Insights' }] : []),
     ...rest,
     ...(hasEvents ? [{ href: '/events', label: 'Events' }] : []),
   ];
   return (
-    <nav aria-label={t('Main')} className="flex items-center gap-5 min-[1200px]:gap-7">
+    <nav aria-label={t('Main')} className="flex items-center gap-4 min-[1280px]:gap-6">
       {links.map((item) => {
         const current = `${pathname}/`.startsWith(`${item.href}/`);
         return (
