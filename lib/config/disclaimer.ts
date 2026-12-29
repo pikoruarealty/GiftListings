@@ -96,6 +96,11 @@ const SECTIONS: Section[] = [
         gu: 'સાઇઝ ફાઇલ કે પ્રકાશિત થયા મુજબ છે. કાર્પેટ એરિયા અને સેલેબલ એરિયા એક નથી.',
       },
       {
+        en: 'Where a large space is answered by a floor, its size adds up that floor’s units. It does not mean they are free together.',
+        hi: 'जहाँ बड़ी जगह के लिए पूरी मंज़िल दिखाई जाती है, वहाँ उसका साइज़ उस मंज़िल की यूनिट का जोड़ है। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
+        gu: 'જ્યાં મોટી જગ્યા માટે આખો માળ બતાવાય છે, ત્યાં તેની સાઇઝ તે માળના યુનિટનો સરવાળો છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',
+      },
+      {
         en: 'Distances and travel times are estimates from map data, without traffic. A pin shows about where a project is, not its plot boundary.',
         hi: 'दूरी और सफ़र का समय नक्शे के डेटा से लगाया गया अनुमान है, ट्रैफ़िक के बिना। पिन लगभग जगह दिखाता है, प्लॉट की सीमा नहीं।',
         gu: 'અંતર અને મુસાફરીનો સમય નકશાના ડેટા પરથી અંદાજ છે, ટ્રાફિક વગર. પિન પ્રોજેક્ટનું આશરે સ્થાન બતાવે છે, પ્લોટની હદ નહીં.',

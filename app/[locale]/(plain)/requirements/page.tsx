@@ -7,6 +7,7 @@ import { BriefStage } from '@/components/requirements/brief-stage';
 import { HeaderTone } from '@/components/requirements/header-tone';
 import { Spread } from '@/components/requirements/spread';
 import { ChipLink } from '@/components/ui/chip';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { RateNote } from '@/components/ui/money';
 import { getT } from '@/i18n/server';
 import { activeFilters } from '@/lib/active-filters';
@@ -159,6 +160,14 @@ export default async function RequirementsPage({ searchParams }: Props) {
               />
             ))}
           </div>
+          {items.length ? (
+            <DisclaimerLine
+              text={t(
+                'A match is what fits your search, not a recommendation or investment advice.',
+              )}
+              className="mt-12 text-body-sm"
+            />
+          ) : null}
         </section>
       ) : null}
     </>
