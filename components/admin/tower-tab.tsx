@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Text } from '@astryxdesign/core/Text';
 import { deleteTowerAction, moveTowerAction, saveTowerAction } from '@/data/admin/part-actions';
 import type { ProjectParts } from '@/data/admin/projects';
@@ -29,6 +30,10 @@ function TowerForm({
   tower?: Tower;
   onDone: () => void;
 }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const done = (picked ?? tower?.constructionStatus ?? BUILD_OPTIONS[0]?.value) === 'completed';
+  // Picking "Completed" fills 100; a saved figure shows otherwise. Either can be typed over.
+  const progress = picked === 'completed' ? 100 : (tower?.progressPct ?? (done ? 100 : undefined));
   return (
     <Stack>
       <Note>Leave a figure empty when it is not known.</Note>
@@ -44,13 +49,16 @@ function TowerForm({
             name="constructionStatus"
             options={BUILD_OPTIONS}
             defaultValue={tower?.constructionStatus}
+            onPick={setPicked}
           />
           <Field label="Floors" name="floors" inputMode="numeric" defaultValue={tower?.floors} />
           <Field
+            // A new key starts the box again with the new default.
+            key={done ? 'done' : 'open'}
             label="Progress, %"
             name="progressPct"
             inputMode="decimal"
-            defaultValue={tower?.progressPct}
+            defaultValue={progress}
           />
           <Field
             label="Units in total"
