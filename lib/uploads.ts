@@ -8,9 +8,11 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { InputError } from './admin-input';
 import { PRIVATE_DIR } from './files';
+import { MAX_UPLOAD_BYTES } from './upload-limit';
+
+export { MAX_UPLOAD_BYTES };
 
 export const MEDIA_DIR = join(process.cwd(), 'uploads', 'media');
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_EDGE = 2400;
 
 const unique = (stem: string, extension: string) =>
