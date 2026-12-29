@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AlertControls } from '@/components/alerts/alert-controls';
 import { BackHeader } from '@/components/layout/back-header';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { confirmAlertAction, stopAlertAction } from '@/data/alert-actions';
 import { readAlert } from '@/data/alerts/page';
@@ -74,6 +75,10 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
             {t('Nothing matches yet. We will write when something does.')}
           </p>
         )}
+        <DisclaimerLine
+          text={t('A match is what fits your search, not a recommendation or investment advice.')}
+          className="mt-xl text-body-sm"
+        />
       </div>
     </>
   );
