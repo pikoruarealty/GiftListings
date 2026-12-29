@@ -452,9 +452,9 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Follow', 'फ़ॉलो करें', 'ફૉલો કરો'],
   ['Read more', 'और पढ़ें', 'વધુ વાંચો'],
   [
-    'Information is indicative and prices and availability change.',
-    'जानकारी सांकेतिक है; क़ीमत और उपलब्धता बदलती रहती है।',
-    'માહિતી સૂચક છે; કિંમત અને ઉપલબ્ધતા બદલાતી રહે છે.',
+    'Information is indicative and prices and availability change. Not investment advice.',
+    'जानकारी सांकेतिक है; क़ीमत और उपलब्धता बदलती रहती है। यह निवेश सलाह नहीं है।',
+    'માહિતી સૂચક છે; કિંમત અને ઉપલબ્ધતા બદલાતી રહે છે. આ રોકાણ સલાહ નથી.',
   ],
   ['Data last updated {date}', 'डेटा {date} को अपडेट हुआ', 'ડેટા {date} એ અપડેટ થયો'],
   ['All rights reserved.', 'सर्वाधिकार सुरक्षित।', 'બધા હક્ક સુરક્ષિત.'],
@@ -1309,9 +1309,9 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Ask', 'पूछें', 'પૂછો'],
   ['Your question', 'आपका सवाल', 'તમારો સવાલ'],
   [
-    'Answers come from our guide and listings, and can be wrong.',
-    'जवाब हमारी गाइड और सूची से आते हैं और ग़लत हो सकते हैं।',
-    'જવાબ અમારી માર્ગદર્શિકા અને યાદીમાંથી આવે છે અને ખોટા હોઈ શકે.',
+    'Answers come from our guide and listings. They can be wrong and are not investment advice.',
+    'जवाब हमारी गाइड और सूची से आते हैं। ये ग़लत हो सकते हैं और निवेश सलाह नहीं हैं।',
+    'જવાબ અમારી માર્ગદર્શિકા અને યાદીમાંથી આવે છે. તે ખોટા હોઈ શકે છે અને રોકાણ સલાહ નથી.',
   ],
   [
     'I can’t answer that here. Our advisor can.',
@@ -1412,9 +1412,9 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'આંકડા ભરો, જવાબ અહીં દેખાશે.',
   ],
   [
-    'An estimate to plan with, not a quote, an offer or tax advice.',
-    'योजना के लिए अनुमान है, कोटेशन, प्रस्ताव या कर सलाह नहीं।',
-    'આ આયોજન માટેનો અંદાજ છે, ક્વોટેશન, ઑફર કે કર સલાહ નથી.',
+    'An estimate to plan with, not a quote, an offer, or tax or investment advice.',
+    'योजना के लिए अनुमान है, कोटेशन, प्रस्ताव, कर सलाह या निवेश सलाह नहीं।',
+    'આ આયોજન માટેનો અંદાજ છે, ક્વોટેશન, ઑફર, કર સલાહ કે રોકાણ સલાહ નથી.',
   ],
   ['Not counted', 'शामिल नहीं', 'સામેલ નથી'],
   ['Work out the full price', 'पूरी क़ीमत निकालें', 'પૂરી કિંમત ગણો'],
@@ -2325,5 +2325,16 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'Across the projects listed here, from GujRERA filings dated {date} or later.',
     'यहाँ दिखाए गए प्रोजेक्ट का जोड़, {date} या उसके बाद की GujRERA फ़ाइलिंग से।',
     'અહીં દર્શાવેલા પ્રોજેક્ટનો સરવાળો, {date} કે તે પછીની GujRERA ફાઇલિંગમાંથી.',
+  ],
+  // Disclaimers
+  [
+    'A match is what fits your search, not a recommendation or investment advice.',
+    'मिलान वह है जो आपकी खोज में आता है, सिफ़ारिश या निवेश सलाह नहीं।',
+    'મૅચ એટલે તમારી શોધમાં બેસતું, ભલામણ કે રોકાણ સલાહ નહીં.',
+  ],
+  [
+    'This is information, not investment advice.',
+    'यह जानकारी है, निवेश सलाह नहीं।',
+    'આ માહિતી છે, રોકાણ સલાહ નથી.',
   ],
 ];

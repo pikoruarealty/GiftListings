@@ -9,6 +9,7 @@ import { ArrowDown } from 'lucide-react';
 import { WhatsAppLink } from '@/components/project/contact-links';
 import { AmountField } from '@/components/ui/amount-field';
 import { buttonVariants } from '@/components/ui/button';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Stepper } from '@/components/ui/stepper';
 import { SwitchField } from '@/components/ui/switch-field';
@@ -170,7 +171,13 @@ export function CalculatorScreen({
         )}
 
         <div className="flex flex-col gap-xs border-t border-outline-variant pt-lg text-label-md text-on-surface-variant">
-          <p>{t('An estimate to plan with, not a quote, an offer or tax advice.')}</p>
+          <DisclaimerLine
+            text={t(
+              'An estimate to plan with, not a quote, an offer, or tax or investment advice.',
+            )}
+            newTab
+            className="text-label-md"
+          />
           {sources.map((source) => (
             <p key={source.url}>
               {t('Source')}:{' '}

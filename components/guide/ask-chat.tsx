@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Mic, RotateCcw, Square, SquarePen } from 'lucide-react';
 import { CallLink, WhatsAppLink } from '@/components/project/contact-links';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { ProjectRow } from '@/components/ui/project-row';
 import { askAssistantAction, type AssistantReply } from '@/data/assistant-actions';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -344,20 +345,24 @@ export function AskChat({
             <ArrowRight className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <p
-          aria-live="polite"
-          className={cn(
-            'mt-md text-center text-label-sm',
-            dictation.problem ? 'text-danger' : 'text-on-surface-variant',
+        <div aria-live="polite" className="mt-md text-center text-label-sm">
+          {dictation.problem || dictation.listening ? (
+            <p className={dictation.problem ? 'text-danger' : 'text-on-surface-variant'}>
+              {t(
+                dictation.problem ??
+                  'Listening. Your browser may send the audio to its speech service.',
+              )}
+            </p>
+          ) : (
+            <DisclaimerLine
+              text={t(
+                'Answers come from our guide and listings. They can be wrong and are not investment advice.',
+              )}
+              newTab
+              className="mx-auto text-label-sm"
+            />
           )}
-        >
-          {t(
-            dictation.problem ??
-              (dictation.listening
-                ? 'Listening. Your browser may send the audio to its speech service.'
-                : 'Answers come from our guide and listings, and can be wrong.'),
-          )}
-        </p>
+        </div>
       </form>
     </div>
   );

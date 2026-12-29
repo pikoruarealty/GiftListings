@@ -95,6 +95,10 @@ export function matchEmail(
       link: { label: t('View project'), href: page(language, `/projects/${slug}`) },
     })),
     {
+      text: t('A match is what fits your search, not a recommendation or investment advice.'),
+      link: { label: t('Disclaimer'), href: page(language, '/legal/disclaimer') },
+    },
+    {
       text: t('PIKORUA Realty sends this because you asked for alerts.'),
       link: { label: t('Stop these alerts'), href: page(language, `/alerts/${id}`) },
     },

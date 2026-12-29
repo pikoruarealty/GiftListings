@@ -2,7 +2,9 @@
 
 ## Resume here
 
-**Next: phase 4, the disclaimers** ("Investor insights and unit inventory", below).
+**Phase 4, the disclaimers,** is built on `feature/disclaimers` and waits for the user's review; not merged,
+so not live. **Next: phase 5**, past sale rates and filed estimates ("Investor insights and unit
+inventory", below).
 
 **Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
 there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
@@ -192,9 +194,11 @@ were in within 7 days, 128 within 10, one took over a month.
       year, booked or not), a "Booking status" section on each project, and the floor-by-floor view behind
       the code. Old filings are marked and left out of totals. The admin marks a job "Overdue".
 - [x] 3. Insights page: built 2026-12-29, to review ("Phase 3: insights page" below).
-- [ ] 4. Disclaimers (each new screen ships with its own line from the start): a fuller Disclaimer page, a
-      short line on insights, inventory, price history, assistant answers and alerts, in three languages;
-      draft until the lawyer reads it. Privacy pages if needed.
+- [x] 4. Disclaimers: built 2026-12-29, to review. A fuller Disclaimer page in three languages; a line on
+      insights, inventory, assistant answers, calculators, the alert page, alert and update emails and the
+      footer. Privacy pages unchanged (nothing new is collected). Price history gets its line with 5.
+  - [ ] From the user: review; add the "Not investment advice." footer to the WhatsApp templates
+        (`docs/deployment.md`, "Alerts"). The lawyer and a native reader check the wording.
 - [ ] 5. Show past sale rates and filed estimates, per project and use (never per unit): yearly middle rate
       per carpet sq ft; the estimate labelled "developer's estimate filed with GujRERA, not an asking price".
       No percentage rise worked out, no forecast.
@@ -950,6 +954,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - In the admin, a tower marked Completed fills its progress with 100% (on the same branch).
 - Upload forms say when a file is over 25 MB and show that it is being sent.
 - The insights page, the tower fill and the upload message were merged to `main` and deployed.
+- The Disclaimer page is much fuller and in three languages, and more screens and emails say they are not
+  investment advice (on a branch).
 
 ### 2026-12-28
 

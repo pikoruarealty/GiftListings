@@ -160,6 +160,8 @@ the site only once it is set up.
      then a quick reply "Stop alerts".
    - `gcd_alert_matches`: how many, first project, what matches, price, the search. Button
      `https://<domain>/alerts/{{1}}`, then "Stop alerts".
+   - Give `gcd_alert_match` and `gcd_alert_matches` the footer "Not investment advice." (Hindi:
+     "यह निवेश सलाह नहीं है।", Gujarati: "આ રોકાણ સલાહ નથી."). No code or env change.
 2. In the server's env file: the three `WHATSAPP_ALERT_*_TEMPLATE` names, `WHATSAPP_ALERT_LANGUAGES`,
    `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SMS_PROVIDER=whatsapp`.
 3. **"STOP" replies:** in the Meta app's WhatsApp settings, set the webhook to
@@ -188,6 +190,7 @@ lease. It uses the same keys as alerts, plus its own WhatsApp templates.
      "Stop alerts".
    - `gcd_project_update_photo` (optional): the same with an **image header**. Without it, WhatsApp
      updates go without the photo.
+   - Give both update templates the same "Not investment advice." footer as the alert ones.
 2. In the env file: `WHATSAPP_FOLLOW_SET_TEMPLATE`, `WHATSAPP_UPDATE_TEMPLATE`,
    `WHATSAPP_UPDATE_PHOTO_TEMPLATE`. Email needs only the Brevo keys.
 3. **GujRERA checks** run each quarter in the `jobs` service (below): no crontab line. If you added one for
