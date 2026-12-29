@@ -604,6 +604,9 @@ export interface UnitList extends FilingDates {
   buildings: InventoryBuilding[];
 }
 
+/** Which side of the insights page a typed figure shows on. */
+export type FigureSide = Mode | 'both';
+
 /** A figure a person typed from a named report, in the visitor's language. */
 export interface ReportFigure {
   id: Id;
@@ -614,6 +617,7 @@ export interface ReportFigure {
   sourceUrl: string;
   /** The source's own date. */
   asOf: IsoDate;
+  side: FigureSide;
 }
 
 /** What the unit filters can offer on one side: only what some listed project has. */

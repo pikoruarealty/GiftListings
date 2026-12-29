@@ -155,7 +155,9 @@ public/placeholders/ clearly marked placeholder images
   that looks wrong keeps the last good one until a person accepts it. Research reports are never read
   by a machine: a person types the figure, with the report and its date.
 - Shortlists are rules shown with each project's reason (`lib/insights`), listed by name. No ranking by
-  return, no predicted return, always "not investment advice".
+  return, no predicted return, always "not investment advice". A booked share is shown as information
+  and is never a reason to suggest a project.
+- Totals are per side. IFSCA's figures are not split by property type: they show on Commercial only.
 
 **CRM** (user, 2026-12-26)
 

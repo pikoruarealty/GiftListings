@@ -175,9 +175,14 @@ refreshes it; what a person types is flagged in the admin when it is due a re-ch
       linked from header, footer, menu and sitemap only when it has something to show.
 - [x] 3.2 How much of each published project is booked, with the filing's date; a filing over a year old is
       marked and kept out of totals and shortlists.
-- [x] 3.3 Shortlists, each with its rule and the project's reason shown (user picked, 2026-12-29): ready to
-      move with units not booked; mostly booked (three quarters or more); under construction with half or
-      more not booked. A project needs five units on that side; an empty list is hidden. Listed by name.
+- [x] 3.3 Shortlists, each with its rule and the project's reason shown: ready to move with units not
+      booked; under construction with half or more not booked. A project needs five units on that side; an
+      empty list is hidden. Listed by name. "Mostly booked" was removed (user: "just because some property
+      is 75% sold out is no reason to suggest it to others").
+- [x] 3.8 Totals per side from GujRERA; IFSC figures on Commercial only; a report figure shows on one side
+      or both (user, 2026-12-29: "different resedential and commercial specific numbers").
+- [ ] From the user: which other reasons should suggest a project (proposed: due within a year, near GIFT
+      City Metro), and whether "wide choice" stays.
 - [x] 3.4 IFSCA's "GIFT IFSC key highlights" read weekly by a job, each with IFSCA's own period. A read that
       looks wrong keeps the last good figures and shows as failed in the admin.
 - [x] 3.5 Admin "Insights": a person types a report figure (words in three languages, value, report, link,
@@ -906,6 +911,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - All of the day's work was merged to `main` and deployed.
 - There is an Insights page: how much of each project is booked, three shortlists with reasons, IFSCA's
   figures read each week and report figures typed in the admin, all dated (on a branch).
+- In the admin, a tower marked Completed fills its progress with 100% (on the same branch).
 
 ### 2026-12-28
 

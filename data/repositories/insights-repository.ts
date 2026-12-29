@@ -12,6 +12,6 @@ export interface InsightsRepository {
   /** One side's published projects with their booking counts, by name, and the shortlists. */
   getBooking(mode: Mode): Promise<{ rows: InventoryRow[]; shortlists: Shortlist[] }>;
   getIfsca(): Promise<IfscaReading | null>;
-  /** Typed from reports, newest first. */
-  listReportFigures(): Promise<ReportFigure[]>;
+  /** One side's figures typed from reports, newest first. */
+  listReportFigures(mode: Mode): Promise<ReportFigure[]>;
 }

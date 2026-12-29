@@ -1,7 +1,7 @@
 'use server';
 
 /** The admin's insights forms. `act` checks the admin first: a page is not a guard. */
-import { InputError, date, need, text } from '@/lib/admin-input';
+import { InputError, date, need, oneOf, text } from '@/lib/admin-input';
 import { todayInIndia } from '@/lib/dates';
 import { bannedWord } from '@/lib/rules/wording';
 import { readReportFigures, writeReportFigures } from '../db/insights';
@@ -30,7 +30,8 @@ export async function saveFigureAction(id: string | null, _: ActionState, form: 
     const word = bannedWord(label.en, label.hi, label.gu, value, sourceName);
     if (word) throw new InputError(`Take out "${word}": the site never says it.`);
 
-    const figure = { label, value, sourceName, sourceUrl, asOf, checkedOn };
+    const side = oneOf(form, 'side', ['both', 'residential', 'commercial'] as const, 'side');
+    const figure = { label, value, sourceName, sourceUrl, asOf, checkedOn, side };
     const figures = await readReportFigures();
     await writeReportFigures(
       id

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InventoryRow, Stage } from '@/data/types';
-import { recheckDue, shortlistsOf } from './insights';
+import { recheckDue, shortlistsOf, totalsOf } from './insights';
 
 const row = (
   name: string,
@@ -33,7 +33,6 @@ describe('shortlists', () => {
       ]),
     ).toEqual({
       ready: ['Ant', 'Zed'],
-      mostly_booked: ['Ant', 'Zed'],
       wide_choice: ['Bee', 'Cat'],
     });
   });
@@ -45,11 +44,24 @@ describe('shortlists', () => {
         row('Few', 'ready_to_move', 4, 3),
         row('Full', 'ready_to_move', 20, 20),
       ]),
-    ).toEqual({ mostly_booked: ['Full'] });
+    ).toEqual({});
   });
 
   it('counts a unit whose filing does not say as neither', () => {
     expect(listed([row('Gap', 'ready_to_move', 10, 5, { notBooked: 0 })])).toEqual({});
+  });
+});
+
+describe('a side’s totals', () => {
+  it('adds up current filings only, and says the oldest counted', () => {
+    expect(
+      totalsOf([
+        row('A', 'ready_to_move', 10, 4, { filedOn: '2026-10-05' }),
+        row('B', 'under_construction', 20, 5, { filedOn: '2026-07-01' }),
+        row('Old', 'ready_to_move', 99, 9, { old: true, filedOn: '2020-01-01' }),
+      ]),
+    ).toEqual({ projects: 2, units: 30, booked: 9, notBooked: 21, filedFrom: '2026-07-01' });
+    expect(totalsOf([])).toBeNull();
   });
 });
 

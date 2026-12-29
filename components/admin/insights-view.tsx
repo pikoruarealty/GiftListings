@@ -17,13 +17,19 @@ import {
 import type { AdminInsights, DueItem } from '@/data/admin/insights';
 import { formatDate } from '@/lib/format';
 import { IFSCA_FIGURES, IFSCA_URL, type IfscaFigure } from '@/lib/ifsca';
-import { ActionForm, DateField, Field } from './form';
+import { ActionForm, DateField, Field, Pick } from './form';
 import { Status } from './page';
 import { Records } from './records';
 import { Run } from './run';
 import { Job } from './units-view';
 
 type Figure = AdminInsights['figures'][number];
+
+const SIDES = [
+  { value: 'both', label: 'Residential and Commercial' },
+  { value: 'residential', label: 'Residential only' },
+  { value: 'commercial', label: 'Commercial only' },
+];
 type IfscaRow = IfscaFigure & { id: string } & Record<string, unknown>;
 
 function Due({ items }: { items: DueItem[] }) {
@@ -78,6 +84,7 @@ function FigureForm({ figure, close }: { figure: Figure | undefined; close: () =
       />
       <DateField label="The report's date" name="asOf" defaultValue={figure?.asOf} />
       <DateField label="Checked on (today if empty)" name="checkedOn" />
+      <Pick label="Shows on" name="side" options={SIDES} defaultValue={figure?.side} />
     </ActionForm>
   );
 }
@@ -109,6 +116,11 @@ export function InsightsView({ job, ifsca, figures, due }: AdminInsights) {
             ),
           },
           { key: 'source', header: 'Report', cell: (f) => <Text>{f.sourceName}</Text> },
+          {
+            key: 'side',
+            header: 'Shows on',
+            cell: (f) => <Text>{SIDES.find((s) => s.value === f.side)?.label}</Text>,
+          },
           { key: 'asOf', header: 'Dated', cell: (f) => <Text>{formatDate(f.asOf)}</Text> },
           {
             key: 'checked',

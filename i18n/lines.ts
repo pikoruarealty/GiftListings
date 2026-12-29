@@ -2097,12 +2097,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'इमारत तैयार है और कम से कम एक यूनिट बुक नहीं है।',
     'ઇમારત તૈયાર છે અને ઓછામાં ઓછું એક યુનિટ બુક નથી.',
   ],
-  ['Mostly booked', 'ज़्यादातर बुक', 'મોટાભાગે બુક'],
-  [
-    'Three quarters or more of the units are booked.',
-    'तीन-चौथाई या उससे ज़्यादा यूनिट बुक हैं।',
-    'ત્રણ ચતુર્થાંશ કે તેથી વધુ યુનિટ બુક છે.',
-  ],
   ['Still being built, wide choice', 'निर्माण जारी, बहुत विकल्प', 'બાંધકામ ચાલુ, ઘણા વિકલ્પ'],
   [
     'Under construction, with half or more of the units not booked.',
@@ -2177,4 +2171,11 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['Credit outstanding by treasury centres', 'ट्रेज़री सेंटरों का बकाया ऋण', 'ટ્રેઝરી સેન્ટરોનું બાકી ધિરાણ'],
   ['Members of the bullion exchange', 'बुलियन एक्सचेंज के सदस्य', 'બુલિયન એક્સચેન્જના સભ્યો'],
+  ['Totals', 'कुल आँकड़े', 'કુલ આંકડા'],
+  ['Units filed', 'दाख़िल यूनिट', 'ફાઇલ કરેલા યુનિટ'],
+  [
+    'Across the projects listed here, from GujRERA filings dated {date} or later.',
+    'यहाँ दिखाए गए प्रोजेक्ट का जोड़, {date} या उसके बाद की GujRERA फ़ाइलिंग से।',
+    'અહીં દર્શાવેલા પ્રોજેક્ટનો સરવાળો, {date} કે તે પછીની GujRERA ફાઇલિંગમાંથી.',
+  ],
 ];

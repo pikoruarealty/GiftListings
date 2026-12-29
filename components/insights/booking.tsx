@@ -5,7 +5,7 @@ import type { InventoryRow, Mode } from '@/data/types';
 import { useT } from '@/i18n/t';
 import { localPlace, localWords } from '@/i18n/words';
 import { formatDate, formatInteger } from '@/lib/format';
-import type { Shortlist, ShortlistKey } from '@/lib/insights';
+import type { Shortlist } from '@/lib/insights';
 import { STAGE_LABEL } from '@/lib/rules';
 
 /** A group's name and rule on the left, its projects beside it (`LinkSection`'s shape). */
@@ -67,19 +67,15 @@ const useDate = () => {
 };
 
 /** Why a project is on a list, in figures, with the filing they come from. */
-function Reason({ list, row }: { list: ShortlistKey; row: InventoryRow }) {
+function Reason({ row }: { row: InventoryRow }) {
   const t = useT();
   const date = useDate();
-  const values = {
-    count: formatInteger(row.notBooked),
-    booked: formatInteger(row.booked),
-    total: formatInteger(row.total),
-  };
   return (
     <p className="text-title-md text-on-surface tabular-nums md:pt-[10px]">
-      {list === 'mostly_booked'
-        ? t('{booked} of {total} booked', values)
-        : t('{count} of {total} units not booked', values)}
+      {t('{count} of {total} units not booked', {
+        count: formatInteger(row.notBooked),
+        total: formatInteger(row.total),
+      })}
       <span className="block text-body-sm font-normal text-on-surface-variant">
         {t('Filed {date}', { date: date(row.filedOn) })}
       </span>
@@ -100,7 +96,7 @@ export function Shortlists({ lists, mode }: { lists: Shortlist[]; mode: Mode }) 
         {list.rows.map((row) => (
           <li key={row.project.id} className={ROW}>
             <Name row={row} mode={mode} />
-            <Reason list={list.key} row={row} />
+            <Reason row={row} />
           </li>
         ))}
       </ul>

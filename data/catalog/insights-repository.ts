@@ -41,16 +41,18 @@ export function createInsightsRepository(
 
     getIfsca: () => figures.ifsca(),
 
-    async listReportFigures() {
+    async listReportFigures(mode) {
       const [stored, locale] = await Promise.all([figures.reports(), language()]);
       return stored
-        .map(({ id, label, value, sourceName, sourceUrl, asOf }) => ({
+        .filter((f) => f.side === 'both' || f.side === mode)
+        .map(({ id, label, value, sourceName, sourceUrl, asOf, side }) => ({
           id,
           label: label[locale] || label.en,
           value,
           sourceName,
           sourceUrl,
           asOf,
+          side,
         }))
         .sort((a, b) => b.asOf.localeCompare(a.asOf) || a.label.localeCompare(b.label));
     },

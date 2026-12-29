@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Layers } from 'lucide-react';
 import { getInsightsRepository } from '@/data';
 import { BookingList, Shortlists } from '@/components/insights/booking';
-import { IfscaNumbers, ReportFigures } from '@/components/insights/figures';
+import { IfscaNumbers, ReportFigures, SideTotals } from '@/components/insights/figures';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { LinkButton } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { ModeTabs } from '@/components/ui/mode-tabs';
 import type { Mode } from '@/data/types';
 import { Link } from '@/i18n/navigation';
 import { getT } from '@/i18n/server';
+import { totalsOf } from '@/lib/insights';
 import type { RawParams } from '@/lib/listings-params';
 import { pageMetadata } from '@/lib/seo/metadata';
 
@@ -37,9 +38,10 @@ export default async function InsightsPage({ searchParams }: Props) {
   const [{ rows, shortlists }, ifsca, reports, t] = await Promise.all([
     repo.getBooking(mode),
     repo.getIfsca(),
-    repo.listReportFigures(),
+    repo.listReportFigures(mode),
     getT(),
   ]);
+  const totals = totalsOf(rows);
 
   return (
     <>
@@ -71,6 +73,7 @@ export default async function InsightsPage({ searchParams }: Props) {
         />
         {rows.length ? (
           <>
+            {totals ? <SideTotals totals={totals} /> : null}
             <Shortlists lists={shortlists} mode={mode} />
             <BookingList rows={rows} mode={mode} />
             <LinkButton
@@ -88,7 +91,8 @@ export default async function InsightsPage({ searchParams }: Props) {
           </div>
         )}
 
-        {ifsca?.figures.length ? <IfscaNumbers reading={ifsca} /> : null}
+        {/* About businesses in the financial centre, so beside offices only (user, 2026-12-29). */}
+        {mode === 'commercial' && ifsca?.figures.length ? <IfscaNumbers reading={ifsca} /> : null}
         {reports.length ? <ReportFigures figures={reports} /> : null}
       </div>
     </>
