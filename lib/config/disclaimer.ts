@@ -135,6 +135,11 @@ const SECTIONS: Section[] = [
         gu: '“બુક નથી” તે તારીખના ફાઇલિંગ મુજબ છે. તે વેચવા કે ભાડે આપવાની ઑફર નથી, યુનિટ ત્યાર પછી બુક થયું હોઈ શકે, અને રીસેલ દેખાતા નથી.',
       },
       {
+        en: 'Past sale rates are the middle value per carpet area of agreements the developer filed with GujRERA, by year. A developer’s estimate is what the developer filed for units not booked. Neither is an asking price, an offer or a valuation, and we do not check them.',
+        hi: 'पिछली बिक्री दरें, डेवलपर द्वारा GujRERA में दाख़िल अनुबंधों का साल के हिसाब से प्रति कार्पेट एरिया बीच का मूल्य हैं। डेवलपर का अनुमान वह है जो डेवलपर ने बुक न हुई यूनिट के लिए दाख़िल किया। इनमें से कोई भी माँगी गई क़ीमत, प्रस्ताव या मूल्यांकन नहीं है, और हम इन्हें जाँचते नहीं।',
+        gu: 'ભૂતકાળના વેચાણ દર એ ડેવલપરે GujRERAમાં ફાઇલ કરેલા કરારોનું વર્ષ પ્રમાણે કાર્પેટ એરિયા દીઠ વચ્ચેનું મૂલ્ય છે. ડેવલપરનો અંદાજ એ બુક ન થયેલા યુનિટ માટે ડેવલપરે ફાઇલ કરેલો આંકડો છે. આમાંનું કંઈ પણ માગેલી કિંમત, ઑફર કે મૂલ્યાંકન નથી, અને અમે તે તપાસતા નથી.',
+      },
+      {
         en: 'A floor or tower is read from the unit number, and is left out where the number does not say.',
         hi: 'मंज़िल या टावर यूनिट नंबर से पढ़ा जाता है, और जहाँ नंबर से पता न चले वहाँ नहीं दिया जाता।',
         gu: 'માળ કે ટાવર યુનિટ નંબર પરથી વંચાય છે, અને નંબર પરથી ખબર ન પડે ત્યાં અપાતો નથી.',

@@ -13,6 +13,7 @@ import {
   inventoryProjectIds,
   inventoryRegistrations,
   loadInventory,
+  loadRates,
   unitReading,
 } from './inventory';
 import * as t from './schema';
@@ -108,6 +109,34 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     expect((await unitReading(only.registrationNo))?.valuesHidden).toBe(false);
   });
 
+  it('dates each figure by the filing it came from, though the reading moves on', async () => {
+    const [first] = await inventoryRegistrations();
+    const only = { registrationNo: first!.registrationNo };
+    const dates = async () =>
+      new Set(
+        (
+          await db()
+            .select()
+            .from(t.reraRates)
+            .where(eq(t.reraRates.registrationNo, only.registrationNo))
+        ).map((r) => r.filedOn),
+      );
+    const whole = filing;
+    expect(await dates()).toEqual(new Set([whole.filedOn]));
+
+    // The same form sent in again on a later day, and read without its values.
+    const later = { ...whole, filedOn: '2026-10-12' };
+    const hidden = { ...rows(20, 10), valuesHidden: true };
+    for (const row of hidden.data.formThreeAList) row.unitConsideration = 0;
+    await checkInventory(
+      { ...only, accept: true },
+      { ...deps, source: { latest: async () => later, form: async () => hidden } },
+    );
+    expect((await unitReading(only.registrationNo))?.filedOn).toBe(later.filedOn);
+    expect(await dates()).toEqual(new Set([whole.filedOn]));
+    await checkInventory({ ...only, accept: true }, deps);
+  });
+
   it('stores group figures and nothing about a buyer', async () => {
     const [units, rates] = await Promise.all([
       db().select().from(t.reraUnits),
@@ -168,7 +197,9 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     await set('published');
     expect(await inventoryProjectIds()).toContain(first!.projectId);
     expect((await loadInventory(first!.projectId)).units.length).toBeGreaterThan(0);
+    expect((await loadRates(first!.projectId)).length).toBeGreaterThan(0);
     await set('draft');
+    expect(await loadRates(first!.projectId)).toEqual([]);
     expect(await inventoryProjectIds()).not.toContain(first!.projectId);
     expect((await loadInventory(first!.projectId)).units).toEqual([]);
     await set('published');

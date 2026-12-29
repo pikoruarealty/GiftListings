@@ -8,6 +8,7 @@ import { UnverifiedError } from '../repositories/errors';
 import type { InventoryRepository } from '../repositories/inventory-repository';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
+  FiledFigures,
   FilingDates,
   Id,
   InventoryBuilding,
@@ -18,6 +19,7 @@ import type {
   ProjectSummary,
   SizeBandCount,
   Stage,
+  UnitKind,
   VerificationToken,
 } from '../types';
 
@@ -26,9 +28,23 @@ export interface InventoryData {
   units: (InventoryUnit & { registrationNo: string })[];
 }
 
+/** A stored group figure, with the day of the filing it was worked out from. */
+export interface InventoryRates {
+  registrationNo: string;
+  filedOn: string;
+  checkedAt: string;
+  unitKind: UnitKind;
+  kind: 'booked' | 'estimate';
+  year: number | null;
+  units: number;
+  midPerSqftInr: number;
+}
+
 export interface InventorySource {
   /** Every published project's units, or one project's. */
   load(projectId?: Id): Promise<InventoryData>;
+  /** A published project's group figures. */
+  rates(projectId: Id): Promise<InventoryRates[]>;
   /** Which published projects have a unit list, without loading the units. */
   projectIds(): Promise<Id[]>;
 }
@@ -106,6 +122,8 @@ function buildingsOf(units: Held['units']): InventoryBuilding[] {
   );
 }
 
+const USE_ORDER = { home: 0, office: 1, shop: 2 };
+
 function bandsOf(units: InventoryUnit[]): SizeBandCount[] {
   const bands = new Map<string, SizeBandCount>();
   for (const unit of units) {
@@ -117,8 +135,38 @@ function bandsOf(units: InventoryUnit[]): SizeBandCount[] {
     if (unit.booked === false) band.notBooked += 1;
     bands.set(key, band);
   }
-  const order = { home: 0, office: 1, shop: 2 };
-  return [...bands.values()].sort((a, b) => order[a.use] - order[b.use] || a.minSqft - b.minSqft);
+  return [...bands.values()].sort(
+    (a, b) => USE_ORDER[a.use] - USE_ORDER[b.use] || a.minSqft - b.minSqft,
+  );
+}
+
+/** By registration and filing date, so no figure sits under another's date. */
+function figuresOf(rates: InventoryRates[], today: string): FiledFigures[] {
+  const filings = new Map<string, FiledFigures>();
+  for (const rate of rates) {
+    const key = `${rate.registrationNo}|${rate.filedOn}`;
+    const filing = filings.get(key) ?? {
+      registrationNo: rate.registrationNo,
+      filedOn: rate.filedOn,
+      checkedOn: todayInIndia(new Date(rate.checkedAt)),
+      old: daysBetween(rate.filedOn, today) > OLD_FILING_DAYS,
+      sales: [],
+      estimates: [],
+    };
+    const group = {
+      use: USE_OF[rate.unitKind],
+      units: rate.units,
+      midPerSqftInr: rate.midPerSqftInr,
+    };
+    if (rate.kind === 'estimate') filing.estimates.push(group);
+    else if (rate.year !== null) filing.sales.push({ ...group, year: rate.year });
+    filings.set(key, filing);
+  }
+  return [...filings.values()].map((filing) => ({
+    ...filing,
+    sales: filing.sales.sort((a, b) => USE_ORDER[a.use] - USE_ORDER[b.use] || b.year - a.year),
+    estimates: filing.estimates.sort((a, b) => USE_ORDER[a.use] - USE_ORDER[b.use]),
+  }));
 }
 
 export function createInventoryRepository(
@@ -222,6 +270,12 @@ export function createInventoryRepository(
         booked: found.units.filter((u) => u.booked === true).length,
         bands: bandsOf(found.units),
       };
+    },
+
+    async getRates(projectId) {
+      const rates = await source.rates(projectId);
+      if (!rates.length || !(await projects.getSummariesByIds([projectId])).length) return [];
+      return figuresOf(rates, todayInIndia(now()));
     },
 
     async listUnits(projectId, token) {

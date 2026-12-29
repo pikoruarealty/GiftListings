@@ -73,8 +73,8 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
   waits); `rera_unit` (registration_no, block, wing, floor and number as read from the unit number,
   unit_kind, carpet_sqft, booked); `rera_rate` (unit_kind, kind `booked` by agreement year or
-  `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr; groups under 5
-  are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
+  `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr, `filed_on` = the
+  filing the figure was worked out from; groups under 5 are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
   No buyer, phone or unit value is stored anywhere.
 - `enquiry_kind` has `units` (2026-12-29): a verified number opened a project's unit list. The CRM has no
   such kind, so it is sent as `general` with the message "Viewed the unit list".
