@@ -8,6 +8,7 @@ import { localWords } from '@/i18n/words';
 const KIND_LABEL: Record<EnquiryKind, string> = {
   brochure: 'Brochure',
   price_details: 'Price sheet',
+  units: 'Unit list',
   general: 'Document',
   callback: 'Callback request',
   whatsapp: 'WhatsApp',

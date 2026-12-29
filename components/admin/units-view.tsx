@@ -33,15 +33,18 @@ function Job({ job }: { job: AdminJob }) {
         of={
           !job.state
             ? { label: 'Not run yet', variant: 'neutral' }
-            : job.state.ok
-              ? { label: 'Ran', variant: 'success' }
-              : { label: 'Failed', variant: 'error' }
+            : job.overdue
+              ? { label: 'Overdue', variant: 'error' }
+              : job.state.ok
+                ? { label: 'Ran', variant: 'success' }
+                : { label: 'Failed', variant: 'error' }
         }
       />
       <Text weight="semibold">{job.label}</Text>
       {job.state ? (
         <Text type="supporting">
           {formatIndiaDateTime(job.state.ranAt)}. {job.state.summary}
+          {job.overdue ? ' Check that the jobs service is running (docs/deployment.md).' : ''}
         </Text>
       ) : null}
     </HStack>

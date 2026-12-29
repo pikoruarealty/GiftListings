@@ -1,29 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Eye } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { ViewableFile } from '@/app/actions';
 import { useContact, useVerification } from '@/components/providers/device-provider';
-import { Button } from '@/components/ui/button';
-import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { getOtpService } from '@/data/client';
-import type { VerificationToken } from '@/data/types';
-import { formatPhone } from '@/lib/phone';
-import { AgreedLine, ConsentFields, useConsent } from './consent-fields';
-import { newContact, type LeadProject } from './lead-record';
-import { CodeStep, LeadError } from './lead-steps';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { LeadGate } from './lead-gate';
+import type { LeadProject } from './lead-record';
 import { openFile, type FileWant } from './open-file';
-import { useVerifiedLead } from './use-verified-lead';
 import { useT } from '@/i18n/t';
-
-const never = () => () => {};
-/** False while the page is still the server's: the device's memory is not read yet. */
-const useOnDevice = () =>
-  useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
 
 /**
  * A gated file, read on the page. A number, consent and code once per device; after that the
@@ -31,7 +16,7 @@ const useOnDevice = () =>
  */
 export function FileViewer({ project, want }: { project: LeadProject; want: FileWant }) {
   const t = useT();
-  const onDevice = useOnDevice();
+  const onDevice = useHydrated();
   const [verification, setVerification] = useVerification();
   const [contact] = useContact();
   const [file, setFile] = useState<ViewableFile | null>(null);
@@ -74,85 +59,15 @@ export function FileViewer({ project, want }: { project: LeadProject; want: File
   if (known && !asking)
     return <p className="text-body-md text-on-surface-variant">{t('Opening…')}</p>;
   return (
-    <Gate
-      project={project}
-      want={want}
+    <LeadGate
+      submitLabel="Verify and view"
       onStart={() => setAsking(true)}
-      onOpened={(found) => {
+      open={async (token, given, marketing) => {
+        const found = await openFile(project, want, token, given, marketing);
         if (found) setFile(found);
         else setFailed('This file is not available yet.');
       }}
     />
-  );
-}
-
-/** Mobile number, consent and code, then the file. No other fields. */
-function Gate({
-  project,
-  want,
-  onStart,
-  onOpened,
-}: {
-  project: LeadProject;
-  want: FileWant;
-  /** The form is in use: it must stay until it is done. */
-  onStart: () => void;
-  onOpened: (file: ViewableFile | null) => void;
-}) {
-  const t = useT();
-  const [verification] = useVerification();
-  const [contact, setContact] = useContact();
-  const lead = useVerifiedLead('enquiry');
-  const phone = usePhone();
-  const consent = useConsent(contact);
-  const [editing, setEditing] = useState(false);
-  const [tried, setTried] = useState(false);
-  // Not asked again for the same number; a new number is asked.
-  const known = !editing && contact && verification?.phoneE164 === phone.e164 ? contact : null;
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setTried(true);
-    if (!phone.valid || !(known || consent.agreed)) return;
-    onStart();
-    const given =
-      known ??
-      newContact(contact?.name ?? null, { language: consent.language, offers: consent.offers });
-    const marketing = known ? undefined : consent.marketing();
-    lead.send(phone.e164, async (token: VerificationToken) => {
-      const found = await openFile(project, want, token, given, marketing);
-      setContact(given);
-      onOpened(found);
-      return null;
-    });
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-[28rem] rounded-lg border border-outline-variant bg-surface-container-lowest p-lg">
-      {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={t('Verify and view')} />
-      ) : (
-        <form onSubmit={submit} noValidate className="flex flex-col gap-md">
-          <PhoneField phone={phone} tried={tried} />
-          {known ? (
-            <AgreedLine
-              contact={known}
-              onChange={() => {
-                consent.revisit();
-                setEditing(true);
-              }}
-            />
-          ) : (
-            <ConsentFields consent={consent} tried={tried} />
-          )}
-          <LeadError message={lead.error} />
-          <Button type="submit" size="lg" fullWidth disabled={lead.busy}>
-            <Eye className="size-4" aria-hidden="true" />
-            {t(lead.busy ? 'Please wait' : 'View')}
-          </Button>
-        </form>
-      )}
-    </div>
   );
 }
 

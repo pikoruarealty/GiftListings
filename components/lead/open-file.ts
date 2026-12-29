@@ -1,7 +1,7 @@
-import { viewFileAction, type ViewableFile } from '@/app/actions';
+import { viewFileAction, viewUnitsAction, type ViewableFile } from '@/app/actions';
 import type { Contact } from '@/data/repositories/device-store';
 import { getLeadService } from '@/data/client';
-import type { ConsentRecord, EnquiryKind, VerificationToken } from '@/data/types';
+import type { ConsentRecord, EnquiryKind, UnitList, VerificationToken } from '@/data/types';
 import { attribution, consentRecord, type LeadProject } from './lead-record';
 
 /** Which gated file is wanted. `id` is only needed for documents. */
@@ -20,20 +20,16 @@ export const fileKey = (want: FileWant): string => (want.kind === 'document' ? w
 export const viewHref = (slug: string, want: FileWant): string =>
   `/projects/${slug}/view/${fileKey(want)}`;
 
-/** Records who opened the file (once per project and kind), then returns its pages. */
-export async function openFile(
+/** Records who opened something gated, once per project and kind. */
+async function record(
   project: LeadProject,
-  want: FileWant,
+  kind: EnquiryKind,
   token: VerificationToken,
   contact: Contact,
   /** The optional tick, when it was given or taken back just now. */
   marketing?: ConsentRecord['marketing'],
-): Promise<ViewableFile | null> {
-  const file = await viewFileAction(project.id, fileKey(want), token);
-  if (!file) return null;
-
+) {
   const leads = getLeadService();
-  const kind = ENQUIRY_KIND[want.kind];
   const sent = await leads.listEnquiriesByPhone(token);
   if (marketing || !sent.some((e) => e.projectId === project.id && e.kind === kind)) {
     await leads.submitEnquiry({
@@ -51,5 +47,29 @@ export async function openFile(
       attribution: attribution(),
     });
   }
+}
+
+/** Records who opened the file, then returns its pages. */
+export async function openFile(
+  project: LeadProject,
+  want: FileWant,
+  token: VerificationToken,
+  contact: Contact,
+  marketing?: ConsentRecord['marketing'],
+): Promise<ViewableFile | null> {
+  const file = await viewFileAction(project.id, fileKey(want), token);
+  if (file) await record(project, ENQUIRY_KIND[want.kind], token, contact, marketing);
   return file;
+}
+
+/** Records who opened a project's unit list, then returns it. */
+export async function openUnits(
+  project: LeadProject,
+  token: VerificationToken,
+  contact: Contact,
+  marketing?: ConsentRecord['marketing'],
+): Promise<UnitList | null> {
+  const list = await viewUnitsAction(project.id, token);
+  if (list) await record(project, 'units', token, contact, marketing);
+  return list;
 }

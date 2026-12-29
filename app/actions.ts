@@ -5,6 +5,7 @@ import {
   getBlockRepository,
   getCommuteService,
   getDeveloperRepository,
+  getInventoryRepository,
   getProjectRepository,
 } from '@/data';
 import { pageLink, privateName } from '@/lib/files';
@@ -22,6 +23,7 @@ import type {
   PlaceSuggestion,
   ProjectSummary,
   SearchSuggestion,
+  UnitList,
   VerificationToken,
 } from '@/data/types';
 
@@ -96,6 +98,14 @@ export async function viewFileAction(
     name,
     pages: sizes.map((size, i) => ({ ...size, url: pageLink(stored, i + 1, secret) })),
   };
+}
+
+/** A project's units one by one, for a verified number. The repository checks the token. */
+export async function viewUnitsAction(
+  projectId: Id,
+  token: VerificationToken,
+): Promise<UnitList | null> {
+  return getInventoryRepository().listUnits(projectId, token);
 }
 
 /** A generous limit for one person typing; the place search itself is a shared server. */

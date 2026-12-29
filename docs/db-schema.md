@@ -72,6 +72,8 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr; groups under 5
   are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
   No buyer, phone or unit value is stored anywhere.
+- `enquiry_kind` has `units` (2026-12-29): a verified number opened a project's unit list. The CRM has no
+  such kind, so it is sent as `general` with the message "Viewed the unit list".
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It
   is apart from `status`, which the CRM will set.
 - New features (2026-12-26): `project.sources` (jsonb list of `{kind, covers, asOf, url}`, kind gujrera,
@@ -358,7 +360,7 @@ enquiry
   configuration_id fk, nullable
                    (the picker)
   kind             enum: price_details,
-                   brochure, callback,
+                   brochure, units, callback,
                    whatsapp, general
   message          text, nullable
   status           enum: new, contacted,

@@ -4,8 +4,9 @@
  * only the named fields below are read, and a unit's value is used for the group figure and then
  * dropped.
  */
-import type { ProjectType, UnitKind } from '@/data/types';
-import { floorLevel, floorOf, kindOf } from './draft';
+import type { InventoryUnit, ProjectType, UnitKind } from '@/data/types';
+import { floorOf, kindOf } from './draft';
+import { floorLevel } from './floor';
 import { blocksOf, lastFiling } from './progress';
 import { gujreraCall } from './unit-list';
 
@@ -26,17 +27,7 @@ export interface FiledRow {
   agreementYear: number | null;
 }
 
-export interface InventoryUnit {
-  block: string;
-  number: string;
-  /** The tower or wing written before the number ("B" in "B-1204"), when there is one. */
-  wing: string | null;
-  /** "GF", "4", "12A"; null when the number does not say. */
-  floor: string | null;
-  unitKind: UnitKind;
-  carpetSqft: number;
-  booked: boolean | null;
-}
+export type { InventoryUnit };
 
 /** `booked`: agreements of one year. `estimate`: the developer's filed figure for the rest. */
 export type RateKind = 'booked' | 'estimate';
@@ -61,6 +52,10 @@ export function placeOf(number: string): { wing: string | null; floor: string | 
     .replace(/^(.*\d{3,4})-[A-Z]{1,2}\d?-\d{3,4}$/, '$1');
   if (/^SHOP/.test(clean)) return { wing: null, floor: null };
   if (/^GF-?\d*$/.test(clean)) return { wing: null, floor: 'GF' };
+  // "FF-07" is the first floor's unit 7, beside "GF-07".
+  if (/^FF-?\d+$/.test(clean)) return { wing: null, floor: '1' };
+  // "PO1-02A": a podium numbering, neither a tower nor a floor we can name.
+  if (/^PO\d+-/.test(clean)) return { wing: null, floor: null };
   // "04S1": a studio on floor 4.
   const studio = /^(\d{2})S\d[A-Z]?$/.exec(clean);
   if (studio) return { wing: null, floor: String(Number(studio[1])) };

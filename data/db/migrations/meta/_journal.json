@@ -176,6 +176,13 @@
       "when": 1798529708087,
       "tag": "0024_unit_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798530356988,
+      "tag": "0025_unit_views",
+      "breakpoints": true
     }
   ]
 }

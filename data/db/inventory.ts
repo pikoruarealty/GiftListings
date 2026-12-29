@@ -1,5 +1,6 @@
 /** The units read from GujRERA, as stored. Callers check who is asking. */
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray } from 'drizzle-orm';
+import type { InventoryData } from '../catalog/inventory-repository';
 import type { FiledRate, InventoryUnit } from '@/lib/rera/inventory';
 import { getDb } from './client';
 import * as t from './schema';
@@ -117,4 +118,69 @@ export async function replaceReading(
         set: count,
       });
   });
+}
+
+/** Readings the site may show: a published project's, with units in them. */
+const listed = () =>
+  and(eq(t.projects.publishStatus, 'published'), gt(t.reraUnitReadings.unitCount, 0));
+
+export async function inventoryProjectIds(): Promise<string[]> {
+  const rows = await db()
+    .selectDistinct({ id: t.projects.id })
+    .from(t.reraUnitReadings)
+    .innerJoin(
+      t.reraRegistrations,
+      eq(t.reraRegistrations.registrationNo, t.reraUnitReadings.registrationNo),
+    )
+    .innerJoin(t.projects, eq(t.projects.id, t.reraRegistrations.projectId))
+    .where(listed());
+  return rows.map((r) => r.id);
+}
+
+/** What the site shows units of: the readings of published projects, or one's, and their units. */
+export async function loadInventory(projectId?: string): Promise<InventoryData> {
+  const shown = and(listed(), projectId ? eq(t.projects.id, projectId) : undefined);
+  const [readings, units] = await Promise.all([
+    db()
+      .select({
+        registrationNo: t.reraUnitReadings.registrationNo,
+        projectId: t.projects.id,
+        filedOn: t.reraUnitReadings.filedOn,
+        checkedAt: t.reraUnitReadings.checkedAt,
+      })
+      .from(t.reraUnitReadings)
+      .innerJoin(
+        t.reraRegistrations,
+        eq(t.reraRegistrations.registrationNo, t.reraUnitReadings.registrationNo),
+      )
+      .innerJoin(t.projects, eq(t.projects.id, t.reraRegistrations.projectId))
+      .where(shown),
+    db()
+      .select({
+        registrationNo: t.reraUnits.registrationNo,
+        block: t.reraUnits.block,
+        number: t.reraUnits.number,
+        wing: t.reraUnits.wing,
+        floor: t.reraUnits.floor,
+        unitKind: t.reraUnits.unitKind,
+        carpetSqft: t.reraUnits.carpetSqft,
+        booked: t.reraUnits.booked,
+      })
+      .from(t.reraUnits)
+      .innerJoin(
+        t.reraUnitReadings,
+        eq(t.reraUnitReadings.registrationNo, t.reraUnits.registrationNo),
+      )
+      .innerJoin(
+        t.reraRegistrations,
+        eq(t.reraRegistrations.registrationNo, t.reraUnits.registrationNo),
+      )
+      .innerJoin(t.projects, eq(t.projects.id, t.reraRegistrations.projectId))
+      .where(shown)
+      .orderBy(asc(t.reraUnits.seq)),
+  ]);
+  return {
+    readings: readings.map((r) => ({ ...r, checkedAt: r.checkedAt.toISOString() })),
+    units,
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDue } from './schedule';
+import { isDue, isOverdue } from './schedule';
 
 const now = new Date('2026-12-29T12:00:00Z');
 const ran = (hoursAgo: number, ok = true) => ({
@@ -21,5 +21,13 @@ describe('isDue', () => {
   it('tries a failed job again soon', () => {
     expect(isDue(ran(1, false), 24, now)).toBe(false);
     expect(isDue(ran(2, false), 24, now)).toBe(true);
+  });
+});
+
+describe('isOverdue', () => {
+  it('says so only after two intervals with no run', () => {
+    expect(isOverdue(ran(47), 24, now)).toBe(false);
+    expect(isOverdue(ran(49), 24, now)).toBe(true);
+    expect(isOverdue(null, 24, now)).toBe(false);
   });
 });

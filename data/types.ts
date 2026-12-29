@@ -62,7 +62,8 @@ export type MediaKind =
 export type AccessTier = 'open' | 'otp';
 export type PaymentPlanType = 'construction_linked' | 'time_linked' | 'possession_linked' | 'other';
 
-export type EnquiryKind = 'price_details' | 'brochure' | 'callback' | 'whatsapp' | 'general';
+export type EnquiryKind =
+  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general';
 export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -514,6 +515,100 @@ export interface ProjectUnlocked {
   /** Gated media and documents with real URLs. */
   media: MediaItem[];
   documents: ProjectDocument[];
+}
+
+// ---------------------------------------------------------------- unit inventory (GujRERA)
+
+/** One unit as the developer's filing lists it. Behind the code. */
+export interface InventoryUnit {
+  block: string;
+  number: string;
+  /** The tower or wing written before the number, when there is one. */
+  wing: string | null;
+  /** "GF", "4", "12A"; null when the number does not say. */
+  floor: string | null;
+  unitKind: UnitKind;
+  carpetSqft: number;
+  /** Null when the filing does not say. */
+  booked: boolean | null;
+}
+
+export type BookingFilter = 'not_booked' | 'booked' | 'all';
+
+/** Which units to count. Residential counts homes; Commercial counts offices and shops. */
+export interface InventoryQuery {
+  mode: Mode;
+  status: BookingFilter;
+  minSqft?: number;
+  maxSqft?: number;
+  /** Ground is 0. A unit whose number states no floor never matches a floor filter. */
+  minFloor?: number;
+  maxFloor?: number;
+  projectSlug?: string;
+  developerSlug?: string;
+  blockSlug?: string;
+  stage?: Stage;
+  /** Due by the end of this year. */
+  completionBy?: number;
+}
+
+/** When the figures are from. */
+export interface FilingDates {
+  /** The oldest filing behind them, when a project has more than one registration. */
+  filedOn: IsoDate;
+  checkedOn: IsoDate;
+  /** Filed over a year ago: bookings may well have changed since. */
+  old: boolean;
+}
+
+/** One project's counts for a query. Never a unit number. */
+export interface InventoryRow extends FilingDates {
+  project: ProjectSummary;
+  total: number;
+  booked: number;
+  matching: number;
+  matchingMinSqft: number;
+  matchingMaxSqft: number;
+}
+
+export type InventoryUse = 'home' | 'office' | 'shop';
+
+/** Units of one use in a range of carpet sizes. `maxSqft` is null for "and above". */
+export interface SizeBandCount {
+  use: InventoryUse;
+  minSqft: number;
+  maxSqft: number | null;
+  total: number;
+  notBooked: number;
+}
+
+export interface ProjectInventory extends FilingDates {
+  total: number;
+  booked: number;
+  bands: SizeBandCount[];
+}
+
+/** One tower or wing, or what of a block belongs to none. */
+export interface InventoryBuilding {
+  key: string;
+  /** The wing's letter, or the block's name as filed. */
+  name: string;
+  /** `rest`: a block's units outside its towers. */
+  kind: 'tower' | 'block' | 'rest';
+  units: InventoryUnit[];
+}
+
+export interface UnitList extends FilingDates {
+  buildings: InventoryBuilding[];
+}
+
+/** What the unit filters can offer on one side: only what some listed project has. */
+export interface InventoryOptions {
+  projects: { slug: string; name: string }[];
+  developers: { slug: string; name: string }[];
+  blocks: { slug: string; name: string }[];
+  stages: Stage[];
+  completionYears: number[];
 }
 
 // ---------------------------------------------------------------- blocks, home

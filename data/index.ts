@@ -7,8 +7,10 @@ import { createBlockRepository } from './catalog/block-repository';
 import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
 import { createEventRepository } from './catalog/event-repository';
+import { createInventoryRepository } from './catalog/inventory-repository';
 import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
+import { inventoryProjectIds, loadInventory } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
 import { createDbChallengeStore } from './db/otp';
 import { createMemoryChallengeStore, createOtpService } from './otp/service';
@@ -18,6 +20,7 @@ import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { EventRepository } from './repositories/event-repository';
+import type { InventoryRepository } from './repositories/inventory-repository';
 import type { ProjectRepository } from './repositories/project-repository';
 import type { VerificationToken } from './types';
 import { sendBuyerOtp } from '@/lib/sms';
@@ -74,6 +77,15 @@ const blocks = createBlockRepository(loadTranslated);
 const commute = createCommuteService(load);
 const events = createEventRepository(load);
 
+/** The sample files have no unit lists, so without a database there are none. */
+const inventory = createInventoryRepository(
+  process.env.DATABASE_URL
+    ? { load: cache(loadInventory), projectIds: cache(inventoryProjectIds) }
+    : { load: async () => ({ readings: [], units: [] }), projectIds: async () => [] },
+  projects,
+  tokenHolds,
+);
+
 /** Null without a database: there is nowhere lasting to keep a lead. */
 const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
 
@@ -96,6 +108,10 @@ export function getBlockRepository(): BlockRepository {
 
 export function getEventRepository(): EventRepository {
   return events;
+}
+
+export function getInventoryRepository(): InventoryRepository {
+  return inventory;
 }
 
 export function getCommuteService(): CommuteService {

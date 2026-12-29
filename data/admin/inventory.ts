@@ -1,6 +1,6 @@
 /** What the admin's "GujRERA units" screen shows. Server only, after `requireAdmin`. */
 import 'server-only';
-import type { JobState } from '@/lib/ops/schedule';
+import { isOverdue, type JobState } from '@/lib/ops/schedule';
 import { allUnitReadings, inventoryRegistrations } from '../db/inventory';
 import { JOBS, jobState } from '../jobs';
 
@@ -21,13 +21,20 @@ export interface AdminUnitReading {
 export interface AdminJob {
   label: string;
   state: JobState | null;
+  /** Not run for twice its interval: the jobs service has probably stopped. */
+  overdue: boolean;
 }
 
 export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; jobs: AdminJob[] }> {
   const [registrations, readings, jobs] = await Promise.all([
     inventoryRegistrations(),
     allUnitReadings(),
-    Promise.all(JOBS.map(async (job) => ({ label: job.label, state: await jobState(job) }))),
+    Promise.all(
+      JOBS.map(async (job) => {
+        const state = await jobState(job);
+        return { label: job.label, state, overdue: isOverdue(state, job.everyHours, new Date()) };
+      }),
+    ),
   ]);
   const by = new Map(readings.map((r) => [r.registrationNo, r]));
   return {

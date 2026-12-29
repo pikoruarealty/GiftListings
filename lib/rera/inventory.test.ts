@@ -49,13 +49,14 @@ describe('placeOf', () => {
     expect(placeOf('604B')).toEqual({ wing: null, floor: '6' });
     expect(placeOf('2212-A')).toEqual({ wing: null, floor: '22' });
     expect(placeOf('04S1')).toEqual({ wing: null, floor: '4' });
+    expect(placeOf('FF-07')).toEqual({ wing: null, floor: '1' });
     expect(placeOf('T2-2901 - T2-3001')).toEqual({ wing: 'T2', floor: '29' });
   });
 
   it('says nothing rather than guess', () => {
     expect(placeOf('SHOP-004').floor).toBeNull();
     expect(placeOf('RESTAURANT001').floor).toBeNull();
-    expect(placeOf('PO1-02A').floor).toBeNull();
+    expect(placeOf('PO1-02A')).toEqual({ wing: null, floor: null });
     expect(placeOf('School').floor).toBeNull();
   });
 });

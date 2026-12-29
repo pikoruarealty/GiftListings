@@ -3,6 +3,7 @@ import type { ProjectType, UnitKind } from '@/data/types';
 import { cleanFacts, type ProjectFacts } from '@/lib/config/project-facts';
 import { formatInteger } from '@/lib/format';
 import { groupFloors, type FloorRun } from '@/lib/floors';
+import { floorLevel } from './floor';
 import type { RegulatorRecord } from './types';
 import type { ListedUnit } from './unit-list';
 
@@ -50,14 +51,6 @@ export function floorOf(number: string): string | null {
   const found = /^0*(\d{1,2}A?)\d{2}$/i.exec(flat);
   return found ? found[1]!.toUpperCase() : null;
 }
-
-/** A floor label as a height, for putting floors in order. */
-export const floorLevel = (floor: string) => {
-  if (floor === 'GF') return 0;
-  const between = /^(\d+)P(\d)$/.exec(floor);
-  if (between) return Number(between[1]) + Number(between[2]) / 10;
-  return floor.endsWith('A') ? Number.parseInt(floor) + 1 : Number(floor);
-};
 
 const sqft = (unit: ListedUnit) => Math.round(unit.carpetSqm * SQFT_PER_SQM);
 

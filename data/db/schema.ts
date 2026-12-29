@@ -505,6 +505,7 @@ export const privacyRequestStatus = pgEnum('privacy_request_status', ['open', 'd
 export const enquiryKind = pgEnum('enquiry_kind', [
   'price_details',
   'brochure',
+  'units',
   'callback',
   'whatsapp',
   'general',

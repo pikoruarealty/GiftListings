@@ -8,7 +8,12 @@ import type { InventorySource, LatestFiling } from '@/lib/rera/inventory';
 import { checkInventory, type InventoryDeps } from '../inventory/check';
 import { runDueJobs, type Job } from '../jobs';
 import { getDb } from './client';
-import { inventoryRegistrations, unitReading } from './inventory';
+import {
+  inventoryProjectIds,
+  inventoryRegistrations,
+  loadInventory,
+  unitReading,
+} from './inventory';
 import * as t from './schema';
 
 vi.mock('server-only', () => ({}));
@@ -111,7 +116,23 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     expect(rates.length).toBeGreaterThan(0);
   });
 
+  it('offers a published project’s units only', async () => {
+    const [first] = await inventoryRegistrations();
+    const set = (publishStatus: 'published' | 'draft') =>
+      db().update(t.projects).set({ publishStatus }).where(eq(t.projects.id, first!.projectId));
+
+    await set('published');
+    expect(await inventoryProjectIds()).toContain(first!.projectId);
+    expect((await loadInventory(first!.projectId)).units.length).toBeGreaterThan(0);
+    await set('draft');
+    expect(await inventoryProjectIds()).not.toContain(first!.projectId);
+    expect((await loadInventory(first!.projectId)).units).toEqual([]);
+    await set('published');
+  });
+
   it('runs a job when due and notes how it went', async () => {
+    // Left by an earlier run on the same test database.
+    await db().delete(t.siteSettings).where(eq(t.siteSettings.key, 'job:test'));
     let runs = 0;
     const job: Job = {
       key: 'test',

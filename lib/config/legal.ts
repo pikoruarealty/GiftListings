@@ -23,7 +23,7 @@ export interface LegalSection {
 }
 
 /** The day the wording below was last changed. */
-export const LEGAL_UPDATED = '2026-12-28';
+export const LEGAL_UPDATED = '2026-12-29';
 
 /** Short disclaimer used in the footer and at the end of project pages. */
 export const SHORT_DISCLAIMER =
@@ -56,7 +56,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         head: ['When', 'What'],
         rows: [
           [
-            'You open a brochure or price sheet',
+            'You open a brochure, price sheet or a project’s unit list',
             'Mobile number with its country code; the project; your ticks, the wording and its language, the time, the page and your browser’s name.',
           ],
           ['You book a site visit', 'The same, with your name, the time you chose and the unit.'],
@@ -200,7 +200,7 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
     {
       text: [
         'We ask before we take your details, and never tick a box for you.',
-        'A request (opening a brochure or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; a brochure or visit never depends on it.',
+        'A request (opening a brochure or a unit list, or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; nothing you ask for depends on it.',
       ],
     },
     {
@@ -248,7 +248,23 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       ],
     },
   ],
-  disclaimer: [{ text: [SHORT_DISCLAIMER] }],
+  disclaimer: [
+    { text: [SHORT_DISCLAIMER] },
+    {
+      heading: 'Units, bookings and figures',
+      list: [
+        'Unit lists and booked counts are copied from each developer’s latest quarterly filing on GujRERA, with the date of that filing. We do not check them on site.',
+        '“Not booked” is what the filing says on that date. It is not an offer to sell or let, the unit may since have been booked, and resales do not show.',
+        'A floor or tower is read from the unit number, and is left out where the number does not say.',
+      ],
+    },
+    {
+      heading: 'Not investment advice',
+      text: [
+        'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns. PIKORUA Realty is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
+      ],
+    },
+  ],
   'rera-information': [
     {
       text: [

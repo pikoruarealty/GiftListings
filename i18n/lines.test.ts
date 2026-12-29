@@ -13,6 +13,7 @@ import { PROJECT_FACTS } from '@/lib/config/project-facts';
 import { COVER_LABEL, SOURCE_LABEL } from '@/lib/rules/sources';
 import { FEATURES } from '@/lib/match/features';
 import { NOT_OFFERED } from '@/lib/match/wording';
+import { USE_LABEL } from '@/lib/inventory';
 import { STAGE_NAME } from '@/lib/updates/describe';
 import { TOPIC_NAME } from '@/lib/updates/message';
 import { LINES } from './lines';
@@ -82,6 +83,7 @@ describe('Hindi and Gujarati lines', () => {
       NOT_OFFERED,
       STAGE_NAME,
       TOPIC_NAME,
+      USE_LABEL,
     ].flatMap((map) => Object.values(map));
     expect([...labels, ...PROJECT_FACTS.map((f) => f.label)].filter((l) => !known.has(l))).toEqual(
       [],

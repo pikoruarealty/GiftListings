@@ -2,9 +2,10 @@
 
 ## Resume here
 
-**Investor insights and unit inventory** (below): phase 1 (unit data, read by itself) is built on
-`feature/unit-inventory` (migration `0024`, on top of `feature/project-updates`). Next: the user's review,
-then phase 2, the inventory screens. Impeccable and `PRODUCT.md` are not committed.
+**Investor insights and unit inventory** (below): phases 1 (unit data, read by itself) and 2 (inventory
+screens) are built on `feature/unit-inventory` (migrations `0024`, `0025`, on top of
+`feature/project-updates`). Next: the user's review, then phase 3, the insights page. Impeccable and
+`PRODUCT.md` are not committed.
 
 **Search examples, saved searches and project updates** is built on `feature/project-updates` (pushed,
 not merged; migration `0023`). Next: the user's review, then merge. Two GujRERA drafts (Regalia, Dream
@@ -55,7 +56,7 @@ Needed from the user (before launch):
 
 ## Open
 
-### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phase 1 built)
+### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phases 1 and 2 built)
 
 **The user's words**
 
@@ -75,6 +76,7 @@ Needed from the user (before launch):
 - "make it such that the price trends, the report figures, etc stay automatically updated time to time just
   like we update the rera values quarterly for each property" (they were not: booked counts were read once at
   import, and the construction check's crontab line was never installed)
+- "okay go on, and just make sure we make some mechanism to keep the data updated by reading it time to time"
 
 **GujRERA** (read 2026-12-28 and 29; no name, phone or unit price saved)
 
@@ -106,11 +108,9 @@ Needed from the user (before launch):
       without anyone (a doubtful one is held, admin "GujRERA units"); units with wing, floor and booked or
       not; booking counts per filing date; past sale rates and filed estimates as group figures. The weekly
       construction check runs there too. First read: 30 registrations, 12,638 units, 4,106 not booked.
-- [ ] 2. Inventory: design brief with Impeccable first. A page across projects and a section on each project:
-      filters (project, developer, place, use, carpet size, floor, stage, completion year, booked or not),
-      a floor-by-floor stack, "as filed with GujRERA on <date>", an advisor to confirm. **Old filings must not
-      read as current**: Janaadhar Mangala (2019), Savvy Pragya-1 (2020, 0 of 170 booked), Dalal Street
-      (2023), WTC (2024).
+- [x] 2. Inventory: `/units` across projects (size, floor, project, developer, block, stage, completion
+      year, booked or not), a "Booking status" section on each project, and the floor-by-floor view behind
+      the code. Old filings are marked and left out of totals. The admin marks a job "Overdue".
 - [ ] 3. Insights page: how much of each project is booked and shortlists by visible rules with the reason
       shown; GIFT City figures with source, link and date. IFSCA's home page figures are read by a job; a
       figure from a research report is typed by a person (Knight Frank bars reproduction, and reading PDFs
@@ -146,6 +146,9 @@ Needed from the user (before launch):
 - [ ] PIKORUA's GujRERA agent registration number on the site.
 - [ ] A lawyer: publishing sale rates and estimates, the insights page, the disclaimers, report quotations.
 - [ ] Publish the drafts: inventory and insights show published projects only.
+- [ ] From the user: spot-check a few floors against the buildings or brochures. Floors and towers are
+      read from unit numbers (GujRERA sends neither); Sobha numbers them differently and is read so.
+- [ ] A native reader checks the units pages' Hindi and Gujarati.
 - [ ] After the merge: check on the server that the `jobs` service is up, and remove any `updates:check`
       crontab line. It has not run on the server yet.
 
@@ -823,6 +826,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - Planned unit inventory, investor insights, price history and disclaimers.
 - Units, booking counts and sale figures now read themselves from GujRERA daily; the admin shows what ran
   and holds back a filing that looks wrong (on a branch).
+- Visitors can search units across projects by size and floor, see booking status on each project, and see
+  a building floor by floor after a code (on the same branch).
 - Impeccable is installed for design work, with its automatic design checks on.
 
 ### 2026-12-28

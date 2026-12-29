@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { ArrowUp, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
-import { getEventRepository, getProjectRepository } from '@/data';
+import { getEventRepository, getInventoryRepository, getProjectRepository } from '@/data';
 import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { buttonVariants } from '@/components/ui/button';
@@ -93,9 +93,10 @@ function Column({
 /** Site footer: the advisor band, then three short columns and the legal line. */
 export async function SiteFooter() {
   const t = await getT();
-  const [slugs, events] = await Promise.all([
+  const [slugs, events, hasUnits] = await Promise.all([
     getProjectRepository().listAllSlugs(),
     getEventRepository().listUpcoming(),
+    getInventoryRepository().hasAny(),
   ]);
   const updated = formatDate(
     slugs
@@ -104,7 +105,13 @@ export async function SiteFooter() {
       .at(-1),
   );
   // Linked only while there is something to show.
-  const explore = events.length ? [...EXPLORE, { label: 'Events', href: '/events' }] : EXPLORE;
+  const [all, ...others] = EXPLORE;
+  const explore = [
+    all!,
+    ...(hasUnits ? [{ label: 'Units', href: '/units' }] : []),
+    ...others,
+    ...(events.length ? [{ label: 'Events', href: '/events' }] : []),
+  ];
   const social = FOLLOW.flatMap(({ key, name, Icon }) => {
     const href = SOCIAL[key];
     return href ? [{ key, name, Icon, href }] : [];

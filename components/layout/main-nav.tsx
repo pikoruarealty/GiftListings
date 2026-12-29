@@ -13,12 +13,24 @@ const NAV = [
 ] as const;
 
 /** Desktop links, with the current section marked. */
-export function MainNav({ hasEvents = false }: { hasEvents?: boolean }) {
+export function MainNav({
+  hasEvents = false,
+  hasUnits = false,
+}: {
+  hasEvents?: boolean;
+  hasUnits?: boolean;
+}) {
   const t = useT();
   const pathname = usePathname();
-  const links = hasEvents ? [...NAV, { href: '/events', label: 'Events' }] : NAV;
+  const [projects, ...rest] = NAV;
+  const links = [
+    projects,
+    ...(hasUnits ? [{ href: '/units', label: 'Units' }] : []),
+    ...rest,
+    ...(hasEvents ? [{ href: '/events', label: 'Events' }] : []),
+  ];
   return (
-    <nav aria-label={t('Main')} className="flex items-center gap-7">
+    <nav aria-label={t('Main')} className="flex items-center gap-5 min-[1200px]:gap-7">
       {links.map((item) => {
         const current = `${pathname}/`.startsWith(`${item.href}/`);
         return (

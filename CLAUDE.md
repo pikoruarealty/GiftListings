@@ -131,7 +131,11 @@ public/placeholders/ clearly marked placeholder images
   number does not say, show "floor not known", never a guess.
 - On the site (phases to come, `docs/TASKS.md`): past sale rates and the developer's filed estimate,
   labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
-- Counts are open; the unit-by-unit view is behind the code.
+- Counts are open; the unit-by-unit view (`/projects/<slug>/units`) is behind the code, records a
+  "Unit list" enquiry and never adds a unit number to an open method (`data/catalog/inventory-repository`,
+  the one copy of unit filtering). `/units` searches across projects. Links show only when a published
+  project has units.
+- A filing over a year old is marked and left out of totals (`lib/inventory`).
 - Anything else that keeps itself up to date is a job in `data/jobs.ts`, never a new crontab line.
 
 **CRM** (user, 2026-12-26)
