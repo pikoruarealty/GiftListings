@@ -2,9 +2,10 @@
 
 ## Resume here
 
-**Phases 4 and 5 of "Investor insights and unit inventory" are built and wait for the user's review**; not
-merged, so not live. `feature/sale-rates` holds both (it is built on `feature/disclaimers`): merging it
-brings both. That plan has no further phase. The merge runs migration `0027`.
+**Phases 4 and 5 of "Investor insights and unit inventory" (disclaimers, sale rates) were merged to
+`main` on 2026-12-29** (user), so live, and not yet reviewed there. That plan has no further phase. The
+deploy runs migration `0027`; nothing else to set up. Open: should the insights page show past sale rates
+(proposed: by project name, latest year, with filing dates, old filings apart, no ranking or rise)?
 
 **Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
 there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
@@ -961,6 +962,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   investment advice (on a branch).
 - Project pages show past sale rates by year and the developer's filed estimate, each under its filing's
   date (on a branch).
+- The disclaimers and sale rates were merged to `main` and deployed.
 
 ### 2026-12-28
 
