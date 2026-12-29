@@ -182,6 +182,8 @@ public/placeholders/ clearly marked placeholder images
 - "RERA registered" is our mark, never "RERA verified", and carries no government emblem.
 - "GCD Certified" is worked out from the listing alone, in `lib/rules/certified`: no manual ticks,
   nobody can buy it, and it says the listing is complete and current, not that the building is good.
+  It has no RERA check (user, 2026-12-29: no "read in the last 90 days"); publishing already needs a
+  registration or a reason.
 
 **Content**
 

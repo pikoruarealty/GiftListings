@@ -989,11 +989,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'તે દરેક પ્રોજેક્ટ માટે એક જ નિયમથી લિસ્ટિંગ જોઈને નક્કી થાય છે, અને કંઈ જૂનું થાય ત્યારે આપોઆપ હટી જાય છે. ડેવલપર તે ખરીદી ન શકે. આ સાઇટ ચલાવતી PIKORUA Realty ને અહીંની દરેક પૂછપરછ મળે છે.',
   ],
   ['What a listing needs, all of it', 'लिस्टिंग में क्या-क्या चाहिए (सब)', 'લિસ્ટિંગમાં શું જોઈએ (બધું)'],
-  [
-    'Registered with RERA, with its record read from GujRERA in the last 90 days. A completed building that needs no registration also counts.',
-    'RERA में पंजीकृत, और रिकॉर्ड पिछले 90 दिनों में GujRERA से लिया गया। जिस पूरी बनी इमारत को पंजीकरण नहीं चाहिए, वह भी मान्य है।',
-    'RERA માં નોંધાયેલ, અને રેકોર્ડ છેલ્લા 90 દિવસમાં GujRERA માંથી લીધેલો. જે તૈયાર ઇમારતને નોંધણી ન જોઈએ તે પણ માન્ય.',
-  ],
   ['Carpet area for every unit', 'हर यूनिट का कारपेट एरिया', 'દરેક યુનિટનો કાર્પેટ એરિયા'],
   [
     'Every unit type states its carpet area, not only a saleable figure.',

@@ -73,8 +73,9 @@ were in within 7 days, 128 within 10, one took over a month.
 - [x] "if wtcs have stopped filing then why try them weekly": nothing filed for over a year is read once a
       quarter. "when some new property comes in": picked up by itself, read daily until its first return
       (which is not a failure).
-- [ ] From the user: the RERA details read at import (completion date, "as of", the "GCD Certified"
-      90-day check) are still on no timer. Add them to this job?
+- [x] "remove that criteria, i dont think it makes any sense": "GCD Certified" no longer asks for RERA to
+      have been read in the last 90 days (branch `fix/certified-without-rera-age`).
+- [ ] The completion date and RERA "as of" read at import are still on no timer (nothing lapses by it now).
 
 ### Investor insights and unit inventory (asked 2026-12-28 and 29; approved, phases 1 and 2 built)
 
@@ -362,14 +363,13 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Source mark on the project page (hover or tap). Sources are recorded as data comes in; the admin's
       Sources tab corrects them. A saved price is credited to PIKORUA Realty and dated that day.
 - [x] "RERA registered" stamp, and "GCD Certified", worked out from the listing with no manual ticks
-      (user, 2026-12-26: "dont keep any criteria for the admin to check"): RERA read within 90 days (or
-      needs none); carpet area on every unit type; floor plans; developer's brochure; 3 or more pictures;
+      (user, 2026-12-26: "dont keep any criteria for the admin to check"): carpet area on every unit type; floor plans; developer's brochure; 3 or more pictures;
       price on every unit type, dated within 90 days; on the map with zone confirmed; completion date not
       missed. Public page `/certified`.
 - [x] Brochure and price sheet: new tab, number and code, pictures of the pages only.
 - [x] Events: admin screen, `/events`, a strip on Home; links show only while there is something listed.
 - [x] A stamp-like logo and favicon.
-- [ ] From the user: confirm the eight criteria. No project can be certified until prices are entered.
+- [ ] From the user: confirm the seven criteria (the RERA one was removed on 2026-12-29). No project can be certified until prices are entered.
 - [ ] Enter the real events in the admin (none are in the database).
 
 **N2. Hindi and Gujarati** (before the big new screens, so they are built translated)
