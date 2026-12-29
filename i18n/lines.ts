@@ -1336,16 +1336,18 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Show me 2 BHK homes near the metro', 'मेट्रो के पास 2 BHK घर दिखाएँ', 'મેટ્રો પાસે 2 BHK ઘર બતાવો'],
 
   // The redesigned Home, listings and map
-  ['Homes and offices in GIFT City', 'GIFT City में घर और ऑफ़िस', 'GIFT City માં ઘર અને ઑફિસ'],
+  ['Find your place in GIFT City', 'GIFT City में अपनी जगह ढूँढें', 'GIFT City માં તમારી જગ્યા શોધો'],
+  ['GIFT City seen from the air', 'आसमान से GIFT City', 'આકાશમાંથી GIFT City'],
+  ['Photo: {name}', 'फ़ोटो: {name}', 'ફોટો: {name}'],
   [
-    '{count} building, listed by block and zone.',
-    '{count} इमारत, ब्लॉक और ज़ोन के हिसाब से।',
-    '{count} ઇમારત, બ્લૉક અને ઝોન પ્રમાણે.',
+    'Homes and offices in {count} building, listed by block and zone.',
+    '{count} इमारत में घर और ऑफ़िस, ब्लॉक और ज़ोन के हिसाब से।',
+    '{count} ઇમારતમાં ઘર અને ઑફિસ, બ્લૉક અને ઝોન પ્રમાણે.',
   ],
   [
-    '{count} buildings, listed by block and zone.',
-    '{count} इमारतें, ब्लॉक और ज़ोन के हिसाब से।',
-    '{count} ઇમારતો, બ્લૉક અને ઝોન પ્રમાણે.',
+    'Homes and offices in {count} buildings, listed by block and zone.',
+    '{count} इमारतों में घर और ऑफ़िस, ब्लॉक और ज़ोन के हिसाब से।',
+    '{count} ઇમારતોમાં ઘર અને ઑફિસ, બ્લૉક અને ઝોન પ્રમાણે.',
   ],
   ['See all', 'सभी देखें', 'બધા જુઓ'],
   ['See all {count}', 'सभी {count} देखें', 'બધા {count} જુઓ'],

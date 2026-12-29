@@ -7,6 +7,7 @@ import {
 } from '@/data';
 import { toBuilding } from '@/components/home/building';
 import { BuildingIndex } from '@/components/home/building-index';
+import { Hero } from '@/components/home/hero';
 import { HomeSearch } from '@/components/home/home-search';
 import { HomeBar } from '@/components/layout/home-bar';
 import { FinderButton } from '@/components/match/finder-button';
@@ -82,18 +83,9 @@ export default async function HomePage({
     <>
       <JsonLd data={siteJsonLd()} />
       <HomeBar />
-      <section className="mx-auto w-full max-w-[1280px] px-5 pt-8 pb-12 lg:px-8 lg:pt-14 lg:pb-16">
-        <h1 className="text-display text-on-surface">{t('Homes and offices in GIFT City')}</h1>
-        <p className="mt-lg text-body-md text-on-surface-variant">
-          {t(
-            count === 1
-              ? '{count} building, listed by block and zone.'
-              : '{count} buildings, listed by block and zone.',
-            { count },
-          )}
-        </p>
+      <Hero count={count}>
         {/* One frame: the tabs head the search they switch. */}
-        <div className="mt-xl rounded-lg border border-field bg-surface lg:mt-8">
+        <div className="rounded-lg bg-surface shadow-raised">
           <div className="flex items-center justify-between gap-lg border-b border-outline-variant pr-[6px] pl-[18px]">
             <ModeTabs
               mode={mode}
@@ -104,7 +96,9 @@ export default async function HomePage({
           </div>
           <HomeSearch key={mode} mode={mode} blocks={options.blocks} popular={popular} />
         </div>
-        <FinderButton className="mt-sm -ml-lg sm:hidden" />
+      </Hero>
+      <section className="mx-auto w-full max-w-[1280px] px-5 pt-sm pb-12 lg:px-8 lg:pt-12 lg:pb-16">
+        <FinderButton className="-ml-lg sm:hidden" />
 
         {cards.length ? (
           <div
@@ -112,7 +106,7 @@ export default async function HomePage({
               CARD_GRID,
               // Phones swipe through them; the list below has every building.
               CARD_SWIPE,
-              'mt-lg sm:mt-8',
+              'max-sm:mt-lg',
             )}
           >
             {cards.map((p, i) => (

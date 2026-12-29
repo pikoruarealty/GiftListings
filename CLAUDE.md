@@ -222,13 +222,16 @@ public/placeholders/ clearly marked placeholder images
 - One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / View (opens the file's page in a new tab: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
-- Home (user, 2026-12-27): headline, one search bar in a single row with Residential / Commercial as its
-  header inside the same frame (user, 2026-12-28), then four upright photos (the admin's
-  featured projects first), then every building beside the city map. No banner, no split hero with the map.
+- Home (user, 2026-12-28): a full-width photo of GIFT City (`components/home/hero`), the headline in its sky
+  and the search frame over its foot, Residential / Commercial as the frame's header. Then four upright
+  photos (the admin's featured projects first), then every building beside the city map. The headline
+  makes no claim. The photo is real, licensed, self-hosted and credited.
 - Index pages (guide, calculators) use `LinkSection` (`components/ui/link-rows`): the group's name on the left,
   its links in two columns beside it.
 - A calculator's answer is one framed panel that stays in view on desktop; on phones a bottom bar carries its
-  main figure. Rows with many settings fold to one line. A table too wide for a phone shows its last column,
+  main figure. Each question is one line, its name on the left and its box
+  on the right, and on phones above a full-width box (`components/calculators/field-row`; user,
+  2026-12-28); no sliders. A charge's GST and agreement settings sit behind a button on its line. A table too wide for a phone shows its last column,
   the rest under the row's name: never a figure cut in half.
 - One project card (`components/ui/project-card`): photo, name, then two groups of text, place and distance,
   then types with size and the price. No frame, no buttons. The wording of each fact lives once, in

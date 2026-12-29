@@ -1,7 +1,6 @@
 /** Loans: instalment, paying early, and what one can afford. */
 import { emiOf, largest, loanFor, ltvPct, repay } from './math';
 import { priceSheet } from './price';
-import { RANGE } from './ranges';
 import { amount, type Calculator, type Field, type Table } from './types';
 
 const loanFields = (rates: { interestPct: number; loanYears: number }): Field[] => [
@@ -10,7 +9,6 @@ const loanFields = (rates: { interestPct: number; loanYears: number }): Field[] 
     label: 'Interest a year',
     kind: 'number',
     unit: 'percent',
-    slider: RANGE.interest,
     initial: String(rates.interestPct),
     hint: 'Use your bank’s offer.',
   },
@@ -19,7 +17,6 @@ const loanFields = (rates: { interestPct: number; loanYears: number }): Field[] 
     label: 'Loan period',
     kind: 'number',
     unit: 'years',
-    slider: RANGE.years,
     initial: String(rates.loanYears),
   },
 ];
@@ -38,10 +35,7 @@ export const emiCalc: Calculator = {
   about: 'The monthly instalment, the interest in all, and each year’s balance.',
   group: 'loan',
   sources: [],
-  fields: (rates) => [
-    { key: 'loan', label: 'Loan amount', kind: 'money', slider: RANGE.loan },
-    ...loanFields(rates),
-  ],
+  fields: (rates) => [{ key: 'loan', label: 'Loan amount', kind: 'money' }, ...loanFields(rates)],
   compute({ values }) {
     const input = loanInput(values);
     if (!input) return null;
@@ -84,7 +78,7 @@ export const prepayCalc: Calculator = {
   group: 'loan',
   sources: [],
   fields: (rates) => [
-    { key: 'loan', label: 'Loan outstanding', kind: 'money', slider: RANGE.loan },
+    { key: 'loan', label: 'Loan outstanding', kind: 'money' },
     ...loanFields(rates),
     { key: 'monthly', label: 'Extra every month', kind: 'money', optional: true },
     { key: 'once', label: 'One extra payment', kind: 'money', optional: true },
@@ -146,7 +140,6 @@ export const affordCalc: Calculator = {
       label: 'Monthly income in hand',
       kind: 'money',
       unit: 'monthly',
-      slider: RANGE.income,
     },
     {
       key: 'emis',
@@ -155,13 +148,12 @@ export const affordCalc: Calculator = {
       unit: 'monthly',
       optional: true,
     },
-    { key: 'savings', label: 'Savings you can put in', kind: 'money', slider: RANGE.savings },
+    { key: 'savings', label: 'Savings you can put in', kind: 'money' },
     {
       key: 'share',
       label: 'Share of income for instalments',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.share,
       initial: '50',
       hint: 'Banks each set their own limit.',
     },

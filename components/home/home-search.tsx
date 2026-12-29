@@ -241,12 +241,12 @@ export function HomeSearch({
       </div>
 
       {/* Positioned: on phones a dropdown's panel is as wide as this row. */}
-      <div className="relative grid grid-cols-2 divide-x divide-outline-variant lg:contents">
+      <div className="relative grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] divide-x divide-outline-variant lg:contents">
         <Dropdown
           label={t(mode === 'residential' ? 'BHK and home type' : 'Space type')}
           summary={configSummary(mode, kinds, bedrooms, t)}
           bare
-          className="p-[6px]"
+          className="p-[6px] max-lg:p-xs"
         >
           {(close) => (
             <div className="flex flex-col gap-md">
@@ -304,7 +304,7 @@ export function HomeSearch({
             monthly && (min || max) ? t('{amount} / month', { amount: budgetText }) : budgetText
           }
           bare
-          className="p-[6px]"
+          className="p-[6px] max-lg:p-xs"
         >
           {(close) => (
             <div className="flex flex-col gap-md">

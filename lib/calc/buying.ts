@@ -1,7 +1,6 @@
 /** Price sheet, government charges, and the payment schedule. */
 import type { CalcRates } from '@/lib/config/calc-rates';
 import { BASIS_LABEL, TAX_LABEL } from './project-charges';
-import { RANGE } from './ranges';
 import { priceSheet, type Charge, type ChargeBasis, type ChargeTax, type Purchase } from './price';
 import { amount, type Calculator, type Field, type Input, type Row, type Words } from './types';
 
@@ -180,13 +179,12 @@ export const priceSheetCalc: Calculator = {
   sources: ['duty', 'gst', 'tds'],
   fields: () => [
     ...unitFields,
-    { key: 'rate', label: 'Basic rate', kind: 'money', unit: 'perSqft', slider: RANGE.rate },
+    { key: 'rate', label: 'Basic rate', kind: 'money', unit: 'perSqft' },
     {
       key: 'area',
       label: 'Size the rate is charged on',
       kind: 'number',
       unit: 'sqft',
-      slider: RANGE.area,
       hint: 'Carpet or super built-up, whichever the quote uses.',
     },
     carpetField,
@@ -299,7 +297,7 @@ export const taxesCalc: Calculator = {
   sources: ['duty', 'gst', 'tds'],
   fields: () => [
     ...unitFields,
-    { key: 'price', label: 'Agreement value', kind: 'money', slider: RANGE.price },
+    { key: 'price', label: 'Agreement value', kind: 'money' },
     carpetField,
     ...buyerFields,
   ],
@@ -333,7 +331,7 @@ export const scheduleCalc: Calculator = {
   group: 'buy',
   sources: ['gst', 'tds'],
   fields: (rates) => [
-    { key: 'price', label: 'Price before taxes', kind: 'money', slider: RANGE.price },
+    { key: 'price', label: 'Price before taxes', kind: 'money' },
     {
       key: 'gst',
       label: 'GST on it',

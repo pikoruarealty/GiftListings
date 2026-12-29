@@ -99,7 +99,7 @@ export function Dropdown({
         className={cn(
           'flex w-full items-center gap-sm text-left text-body-md text-on-surface disabled:text-on-surface-variant',
           bare
-            ? 'min-h-[56px] rounded-md px-lg hover:bg-surface-container-low focus-visible:outline-offset-[-2px] aria-expanded:bg-surface-container-low'
+            ? 'min-h-[56px] rounded-md px-lg hover:bg-surface-container-low focus-visible:outline-offset-[-2px] aria-expanded:bg-surface-container-low max-lg:gap-xs max-lg:px-md'
             : 'min-h-[52px] rounded-md border border-field bg-surface-container-lowest px-md hover:border-on-surface aria-expanded:border-primary',
         )}
       >

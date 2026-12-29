@@ -19,6 +19,7 @@ import { formatDate, formatInr } from '@/lib/format';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 import { useAffixes } from './affixes';
+import { FieldRow } from './field-row';
 import { ListFields } from './list-fields';
 import { CalculatorResult, useShow, useWords } from './result';
 
@@ -52,11 +53,28 @@ export function CalculatorScreen({
     const change = (v: string) => set(field.key, v);
     const label = t(field.label);
     const hint = field.hint ? say(field.hint) : null;
+    const money = field.kind === 'money';
+    const figure = money ? amount(value) : null;
+    // A big figure is read back in Lac and Cr, so a missing zero shows.
+    const readBack = figure != null && figure >= 100_000 ? localWords(formatInr(figure), t) : null;
+    const help = [
+      field.optional ? t('Optional') : null,
+      field.stepper ? affixes(false, field.unit).suffix : null,
+      hint,
+    ]
+      .filter(Boolean)
+      .join('. ')
+      .replace('..', '.');
 
-    if (field.kind === 'choice') {
-      return (
-        <div key={field.key} className="flex flex-col gap-sm">
-          <span className="text-label-lg text-on-surface">{label}</span>
+    return (
+      <FieldRow
+        key={field.key}
+        label={label}
+        hint={help || undefined}
+        note={readBack ?? undefined}
+        inline={field.kind === 'switch'}
+      >
+        {field.kind === 'choice' ? (
           <SegmentedControl
             label={label}
             value={value}
@@ -65,51 +83,26 @@ export function CalculatorScreen({
             className="w-full"
             wrap
           />
-          {hint ? <span className="text-body-sm text-on-surface-variant">{hint}</span> : null}
-        </div>
-      );
-    }
-    if (field.kind === 'switch') {
-      return (
-        <SwitchField
-          key={field.key}
-          label={label}
-          description={hint ?? undefined}
-          checked={value === 'yes'}
-          onChange={(on) => change(on ? 'yes' : 'no')}
-        />
-      );
-    }
-    if (field.stepper) {
-      return (
-        <Stepper
-          key={field.key}
-          label={label}
-          value={value}
-          onChange={change}
-          {...field.stepper}
-          suffix={affixes(false, field.unit).suffix}
-        />
-      );
-    }
-    const money = field.kind === 'money';
-    const figure = money ? amount(value) : null;
-    // A big figure is read back in Lac and Cr, so a missing zero shows.
-    const readBack = figure != null && figure >= 100_000 ? localWords(formatInr(figure), t) : null;
-    const help = [field.optional ? t('Optional') : null, readBack, hint]
-      .filter(Boolean)
-      .join(' · ');
-    return (
-      <AmountField
-        key={field.key}
-        label={label}
-        value={value}
-        onChange={change}
-        {...affixes(money, field.unit)}
-        description={help || undefined}
-        slider={field.slider}
-        grouped={money || field.unit === 'sqft'}
-      />
+        ) : field.kind === 'switch' ? (
+          <SwitchField
+            label={label}
+            isLabelHidden
+            checked={value === 'yes'}
+            onChange={(on) => change(on ? 'yes' : 'no')}
+          />
+        ) : field.stepper ? (
+          <Stepper label={label} isLabelHidden value={value} onChange={change} {...field.stepper} />
+        ) : (
+          <AmountField
+            label={label}
+            isLabelHidden
+            value={value}
+            onChange={change}
+            {...affixes(money, field.unit)}
+            grouped={money || field.unit === 'sqft'}
+          />
+        )}
+      </FieldRow>
     );
   }
 
@@ -127,9 +120,13 @@ export function CalculatorScreen({
     .join('\n');
 
   return (
-    <div className="mt-xl grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12 xl:gap-16">
+    <div className="mt-xl grid gap-10 lg:mt-8 lg:grid-cols-2 lg:items-start lg:gap-12">
       <div className="min-w-0">
-        <form className="flex flex-col gap-xl" onSubmit={(e) => e.preventDefault()} noValidate>
+        <form
+          className="flex flex-col gap-lg sm:gap-md"
+          onSubmit={(e) => e.preventDefault()}
+          noValidate
+        >
           {fields.filter((f) => f.showIf?.(input) ?? true).map(control)}
           {calculator.list ? (
             <ListFields spec={calculator.list} rows={rows} onChange={setRows} />

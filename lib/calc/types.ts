@@ -48,8 +48,6 @@ export interface Field {
   showIf?: (input: Input) => boolean;
   /** Shown in the box, so the label need not say it. */
   unit?: Unit;
-  /** The usual range, for a slider under the box. */
-  slider?: { min: number; max: number; step: number };
   /** A small whole number set by minus and plus. */
   stepper?: { min: number; max: number };
 }

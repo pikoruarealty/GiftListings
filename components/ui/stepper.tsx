@@ -13,7 +13,10 @@ export function Stepper({
   min,
   max,
   suffix,
+  isLabelHidden = false,
 }: {
+  /** Where the name is already written beside it. */
+  isLabelHidden?: boolean;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -28,7 +31,10 @@ export function Stepper({
 
   return (
     <div className="flex min-w-0 items-center justify-between gap-md">
-      <label htmlFor={id} className="min-w-0 text-label-lg text-on-surface">
+      <label
+        htmlFor={id}
+        className={isLabelHidden ? 'sr-only' : 'min-w-0 text-label-lg text-on-surface'}
+      >
         {label}
         {suffix ? (
           <span className="block text-body-sm font-normal text-on-surface-variant">{suffix}</span>

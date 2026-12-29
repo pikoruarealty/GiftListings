@@ -9,7 +9,10 @@ export function SwitchField({
   checked,
   onChange,
   description,
+  isLabelHidden = false,
 }: {
+  /** Where the name is already written beside it. */
+  isLabelHidden?: boolean;
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -19,12 +22,13 @@ export function SwitchField({
     <div className="site-field flex min-h-[44px] items-center">
       <Switch
         label={label}
+        isLabelHidden={isLabelHidden}
         description={description}
         value={checked}
         onChange={(v) => onChange(v)}
         labelPosition="start"
         labelSpacing="spread"
-        width="100%"
+        width={isLabelHidden ? undefined : '100%'}
       />
     </div>
   );

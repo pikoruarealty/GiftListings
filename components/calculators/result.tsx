@@ -8,7 +8,7 @@ import { formatInteger, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/t';
 
-/** On phones a table wider than this shows its last column; the rest go under each row's name. */
+/** In a narrow panel a table wider than this shows its last column; the rest go under each row's name. */
 const FOLDS_OVER = 2;
 const folded = (table: Table, column: number) =>
   (table.columns?.length ?? 0) > FOLDS_OVER && column < table.columns!.length - 1;
@@ -58,7 +58,7 @@ export function CalculatorResult({ result }: { result: Result }) {
 
       {result.tables.map((table) => (
         // Wide tables scroll on their own, never the page.
-        <div key={table.title} className="relative overflow-x-auto">
+        <div key={table.title} className="@container relative overflow-x-auto">
           <table className="w-full border-collapse text-body-sm text-on-surface">
             <caption className="pb-sm text-left text-title-md">{t(table.title)}</caption>
             {table.columns ? (
@@ -71,7 +71,7 @@ export function CalculatorResult({ result }: { result: Result }) {
                       scope="col"
                       className={cn(
                         'py-xs pl-md text-right align-bottom font-medium',
-                        folded(table, c) && 'max-sm:hidden',
+                        folded(table, c) && '@max-[30rem]:hidden',
                       )}
                     >
                       {t(column)}
@@ -89,7 +89,7 @@ export function CalculatorResult({ result }: { result: Result }) {
                   >
                     {say(row.label)}
                     {row.cells.some((_, c) => folded(table, c)) ? (
-                      <span className="mt-[2px] block text-label-md font-normal text-on-surface-variant tabular-nums sm:hidden">
+                      <span className="mt-[2px] block text-label-md font-normal text-on-surface-variant tabular-nums @min-[30rem]:hidden">
                         {row.cells.flatMap((cell, c) =>
                           folded(table, c) ? (
                             <span key={c} className="block">
@@ -113,7 +113,7 @@ export function CalculatorResult({ result }: { result: Result }) {
                       className={cn(
                         'py-[10px] pl-md text-right whitespace-nowrap tabular-nums',
                         row.strong && 'font-semibold',
-                        folded(table, c) && 'max-sm:hidden',
+                        folded(table, c) && '@max-[30rem]:hidden',
                       )}
                     >
                       {show(cell)}

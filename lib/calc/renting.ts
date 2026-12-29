@@ -1,7 +1,6 @@
 /** Buying against renting, the cost of a rent or lease, and what letting would bring in. */
 import { breakEvenPct, buyerAhead, type Stay } from './buy-or-rent';
 import { emiOf } from './math';
-import { RANGE } from './ranges';
 import { amount, type Calculator, type Row, type Words } from './types';
 
 export const buyOrRentCalc: Calculator = {
@@ -11,20 +10,18 @@ export const buyOrRentCalc: Calculator = {
   group: 'rent',
   sources: ['duty', 'gst'],
   fields: (rates) => [
-    { key: 'price', label: 'Price of the home', kind: 'money', slider: RANGE.price },
+    { key: 'price', label: 'Price of the home', kind: 'money' },
     {
       key: 'rent',
       label: 'Rent for a similar home',
       kind: 'money',
       unit: 'monthly',
-      slider: RANGE.rent,
     },
     {
       key: 'years',
       label: 'Years you will stay',
       kind: 'number',
       unit: 'years',
-      slider: RANGE.years,
       initial: '7',
     },
     {
@@ -32,7 +29,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Down payment',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.downPayment,
       initial: '20',
     },
     {
@@ -40,7 +36,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Interest a year',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.interest,
       initial: String(rates.interestPct),
     },
     {
@@ -48,7 +43,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Loan period',
       kind: 'number',
       unit: 'years',
-      slider: RANGE.years,
       initial: String(rates.loanYears),
     },
     {
@@ -56,7 +50,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Taxes and buying costs',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.yearly,
       initial: String(rates.stampDutyPct + rates.registrationPct),
       hint: 'Duty and registration. Add GST if under construction.',
     },
@@ -66,7 +59,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Rent and upkeep rise a year',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.yearly,
       initial: '5',
     },
     {
@@ -74,7 +66,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Return on your savings a year',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.yearly,
       initial: '7',
     },
     {
@@ -82,7 +73,6 @@ export const buyOrRentCalc: Calculator = {
       label: 'Cost of selling',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.selling,
       initial: '2',
     },
     {
@@ -210,7 +200,7 @@ export const rentCostCalc: Calculator = {
         { value: 'home', label: 'Home' },
       ],
     },
-    { key: 'rent', label: 'Rent', kind: 'money', unit: 'monthly', slider: RANGE.rent },
+    { key: 'rent', label: 'Rent', kind: 'money', unit: 'monthly' },
     { key: 'upkeep', label: 'Maintenance', kind: 'money', unit: 'monthly', optional: true },
     {
       key: 'gst',
@@ -236,7 +226,6 @@ export const rentCostCalc: Calculator = {
       label: 'Rent rise a year',
       kind: 'number',
       unit: 'percent',
-      slider: RANGE.yearly,
       initial: '5',
     },
     {
@@ -244,7 +233,6 @@ export const rentCostCalc: Calculator = {
       label: 'Term',
       kind: 'number',
       unit: 'years',
-      slider: RANGE.years,
       initial: '3',
     },
     {
@@ -314,8 +302,8 @@ export const rentalReturnCalc: Calculator = {
   group: 'rent',
   sources: [],
   fields: () => [
-    { key: 'cost', label: 'All-in price paid', kind: 'money', slider: RANGE.price },
-    { key: 'rent', label: 'Rent expected', kind: 'money', unit: 'monthly', slider: RANGE.rent },
+    { key: 'cost', label: 'All-in price paid', kind: 'money' },
+    { key: 'rent', label: 'Rent expected', kind: 'money', unit: 'monthly' },
     { key: 'costs', label: 'Owner’s costs a year', kind: 'money', optional: true },
     {
       key: 'empty',

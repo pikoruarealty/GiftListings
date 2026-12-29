@@ -8,7 +8,10 @@ export function SelectField({
   options,
   anyLabel,
   className,
+  isLabelHidden = false,
 }: {
+  /** Where the name is already written beside or above the list. */
+  isLabelHidden?: boolean;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -19,7 +22,7 @@ export function SelectField({
 }) {
   return (
     <label className={cn('flex min-w-0 flex-col gap-xs text-label-lg', className)}>
-      <span className="text-on-surface">{label}</span>
+      <span className={isLabelHidden ? 'sr-only' : 'text-on-surface'}>{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
