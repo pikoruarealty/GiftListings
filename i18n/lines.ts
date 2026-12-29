@@ -2337,4 +2337,36 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'यह जानकारी है, निवेश सलाह नहीं।',
     'આ માહિતી છે, રોકાણ સલાહ નથી.',
   ],
+  // Sale rates filed with GujRERA
+  ['Sale rates', 'बिक्री दरें', 'વેચાણ દર'],
+  ['Rates filed with GujRERA', 'GujRERA में दाख़िल दरें', 'GujRERAમાં ફાઇલ કરેલા દર'],
+  [
+    'Each rate is the middle one per carpet area: half the units were higher, half lower. None is an asking price.',
+    'हर दर प्रति कार्पेट एरिया बीच की दर है: आधी यूनिट इससे ऊपर थीं, आधी नीचे। इनमें कोई भी माँगी गई क़ीमत नहीं है।',
+    'દરેક દર કાર્પેટ એરિયા દીઠ વચ્ચેનો દર છે: અડધા યુનિટ તેથી ઊંચા હતા, અડધા નીચા. આમાંથી કોઈ માગેલી કિંમત નથી.',
+  ],
+  ['Past sale rates', 'पिछली बिक्री दरें', 'ભૂતકાળના વેચાણ દર'],
+  ['Agreements in', 'अनुबंध का साल', 'કરારનું વર્ષ'],
+  ['Middle rate', 'बीच की दर', 'વચ્ચેનો દર'],
+  ['up to {date}', '{date} तक', '{date} સુધી'],
+  [
+    'Developer’s estimate for units not booked',
+    'बुक न हुई यूनिट के लिए डेवलपर का अनुमान',
+    'બુક ન થયેલા યુનિટ માટે ડેવલપરનો અંદાજ',
+  ],
+  [
+    'What the developer filed these units may bring in. It is not an asking price.',
+    'डेवलपर ने दाख़िल किया कि इन यूनिट से इतना मिल सकता है। यह माँगी गई क़ीमत नहीं है।',
+    'ડેવલપરે ફાઇલ કર્યું કે આ યુનિટમાંથી આટલું મળી શકે. આ માગેલી કિંમત નથી.',
+  ],
+  [
+    'Sale rates count units the filing shows as booked, with an agreement date. A year with fewer than five is left out.',
+    'बिक्री दरों में वे यूनिट गिनी जाती हैं जो फ़ाइलिंग में बुक दिखती हैं और जिनकी अनुबंध तारीख़ दी गई है। पाँच से कम वाला साल नहीं दिखाया जाता।',
+    'વેચાણ દરમાં ફાઇલિંગમાં બુક દેખાતા અને કરારની તારીખવાળા યુનિટ ગણાય છે. પાંચથી ઓછાવાળું વર્ષ બતાવાતું નથી.',
+  ],
+  [
+    'Figures from the developer’s filing, not an offer or a forecast. This is not investment advice.',
+    'ये आँकड़े डेवलपर की फ़ाइलिंग से हैं, कोई प्रस्ताव या पूर्वानुमान नहीं। यह निवेश सलाह नहीं है।',
+    'આ આંકડા ડેવલપરના ફાઇલિંગમાંથી છે, કોઈ ઑફર કે આગાહી નથી. આ રોકાણ સલાહ નથી.',
+  ],
 ];

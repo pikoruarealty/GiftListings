@@ -32,7 +32,7 @@ const row = (number: string, more: Partial<FiledRow> = {}): FiledRow => ({
   carpetSqm: 100,
   booked: true,
   valueInr: 10_000_000,
-  agreementYear: 2025,
+  agreementOn: '2025-04-01',
   ...more,
 });
 
@@ -72,7 +72,7 @@ describe('rowsOf', () => {
         carpetSqm: 100,
         booked: true,
         valueInr: 10_000_000,
-        agreementYear: 2025,
+        agreementOn: '2025-04-01',
       },
     ]);
     expect(JSON.stringify(rows)).not.toMatch(/Buyer|9999999999|ABCDE/);
@@ -90,7 +90,13 @@ describe('rowsOf', () => {
     const [masked] = rowsOf(
       formOf(filed('101', { unitConsideration: 'XXXXX', dateOfAgrrement: '1900-01-01' })),
     ).rows;
-    expect(masked).toMatchObject({ valueInr: null, agreementYear: null });
+    expect(masked).toMatchObject({ valueInr: null, agreementOn: null });
+  });
+
+  it('reads the day the form itself states', () => {
+    const form = { data: { submissionOn: '2026-10-02T15:37:02.416+0530', formThreeAList: [] } };
+    expect(rowsOf(form).savedOn).toBe('2026-10-02');
+    expect(rowsOf(formOf()).savedOn).toBeNull();
   });
 });
 
@@ -144,18 +150,23 @@ describe('ratesOf', () => {
 
   it('gives the middle rate of a year and of the estimate, never for under five units', () => {
     const rows = [
-      ...five({ agreementYear: 2024, valueInr: 10_763_900 }),
-      ...five({ booked: false, agreementYear: null, valueInr: 21_527_800 }),
-      row('901', { agreementYear: 2023 }),
+      ...five({ agreementOn: '2024-06-01', valueInr: 10_763_900 }),
+      ...five({ booked: false, agreementOn: null, valueInr: 21_527_800 }),
+      row('901', { agreementOn: '2023-01-01' }),
     ];
-    expect(ratesOf(rows, 'residential')).toEqual([
+    expect(ratesOf(rows, 'residential', '2026-10-05')).toEqual([
       { unitKind: 'apartment', kind: 'booked', year: 2024, units: 5, midPerSqftInr: 10_000 },
       { unitKind: 'apartment', kind: 'estimate', year: null, units: 5, midPerSqftInr: 20_000 },
     ]);
   });
 
-  it('leaves out a booking with no date', () => {
-    expect(ratesOf(five({ agreementYear: null }), 'residential')).toEqual([]);
+  it('leaves out a booking with no date, or one dated after its filing', () => {
+    expect(ratesOf(five({ agreementOn: null }), 'residential', '2026-10-05')).toEqual([]);
+    expect(ratesOf(five({ agreementOn: '2026-10-06' }), 'residential', '2026-10-05')).toEqual([]);
+  });
+
+  it('leaves out units filed as neither home, office nor shop', () => {
+    expect(ratesOf(five({ usage: 'Other' }), 'commercial', '2026-10-05')).toEqual([]);
   });
 });
 
@@ -166,6 +177,13 @@ describe('doubtsAbout', () => {
   it('passes an ordinary quarter and a first reading', () => {
     expect(doubtsAbout(before, after)).toEqual([]);
     expect(doubtsAbout(null, after)).toEqual([]);
+    expect(doubtsAbout(before, { ...after, savedOn: '2026-09-29' })).toEqual([]);
+  });
+
+  it('holds back a unit form dated apart from its return, even the first', () => {
+    for (const savedOn of ['2026-10-06', '2026-07-05']) {
+      expect(doubtsAbout(null, { ...after, savedOn })[0]).toContain('unit form is dated');
+    }
   });
 
   it('holds back what looks wrong', () => {

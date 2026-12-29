@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Phase 4, the disclaimers,** is built on `feature/disclaimers` and waits for the user's review; not merged,
-so not live. **Next: phase 5**, past sale rates and filed estimates ("Investor insights and unit
-inventory", below).
+**Phases 4 and 5 of "Investor insights and unit inventory" are built and wait for the user's review**; not
+merged, so not live. `feature/sale-rates` holds both (it is built on `feature/disclaimers`): merging it
+brings both. That plan has no further phase. The merge runs migration `0027`.
 
 **Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
 there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
@@ -199,9 +199,15 @@ were in within 7 days, 128 within 10, one took over a month.
       footer. Privacy pages unchanged (nothing new is collected). Price history gets its line with 5.
   - [ ] From the user: review; add the "Not investment advice." footer to the WhatsApp templates
         (`docs/deployment.md`, "Alerts"). The lawyer and a native reader check the wording.
-- [ ] 5. Show past sale rates and filed estimates, per project and use (never per unit): yearly middle rate
-      per carpet sq ft; the estimate labelled "developer's estimate filed with GujRERA, not an asking price".
-      No percentage rise worked out, no forecast.
+- [x] 5. Past sale rates and filed estimates on each project page, per use (never per unit): built
+      2026-12-29, to review. "make sure the data is accurate as per the dates from the source" (user):
+      all 30 registrations' filing dates matched GujRERA's list and their unit forms were 0 to 6 days before
+      it; each rate now carries its own filing date; a form dated apart from its return is held; "Other"
+      units are left out.
+  - [ ] From the user: review on the project page. Past rates in AED or US$ are converted at today's rate
+        (the page says so): or should they stay in rupees?
+  - [ ] The server keeps "Other" units in five groups (all drafts) until each registration is next read in
+        full.
 
 #### Phase 3: insights page (asked 2026-12-29: "define the task and then start working")
 
@@ -234,9 +240,6 @@ refreshes it; what a person types is flagged in the admin when it is due a re-ch
 - [ ] From the user: review; confirm the shortlist limits and the re-check periods.
 - [ ] A native reader checks the insights page's Hindi and Gujarati.
 - [ ] For the lawyer: quoting IFSCA's and report figures (no reuse terms found on IFSCA's site).
-
-Note for phase 5: when GujRERA hides values, older sale rates are kept while the reading's filing date moves
-on (`replaceReading` with no rates). Rates need their own filing date before they are shown.
 
 **Decided** (user, 2026-12-29)
 
@@ -956,6 +959,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - The insights page, the tower fill and the upload message were merged to `main` and deployed.
 - The Disclaimer page is much fuller and in three languages, and more screens and emails say they are not
   investment advice (on a branch).
+- Project pages show past sale rates by year and the developer's filed estimate, each under its filing's
+  date (on a branch).
 
 ### 2026-12-28
 

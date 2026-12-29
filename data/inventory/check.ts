@@ -79,7 +79,7 @@ export async function checkRegistration(
     return 'unchanged';
   }
 
-  const { rows, skipped, valuesHidden } = rowsOf(await deps.source.form(latest), now);
+  const { rows, skipped, savedOn, valuesHidden } = rowsOf(await deps.source.form(latest), now);
   const floors = Number(row.facts.floors) || null;
   const units = unitsOf(rows, row.projectType, floors);
   const booked = units.filter((u) => u.booked === true).length;
@@ -95,7 +95,13 @@ export async function checkRegistration(
     : null;
   const reasons = accept
     ? []
-    : doubtsAbout(before, { filedOn: latest.filedOn, units: units.length, booked, skipped });
+    : doubtsAbout(before, {
+        filedOn: latest.filedOn,
+        units: units.length,
+        booked,
+        skipped,
+        savedOn,
+      });
   if (reasons.length) {
     await store.holdReading(registrationNo, filing, {
       reasons,
@@ -111,7 +117,7 @@ export async function checkRegistration(
     registrationNo,
     { ...filing, valuesHidden },
     units,
-    valuesHidden && sameFiling ? null : ratesOf(rows, row.projectType),
+    valuesHidden && sameFiling ? null : ratesOf(rows, row.projectType, latest.filedOn),
   );
   return valuesHidden && sameFiling ? 'unchanged' : 'updated';
 }

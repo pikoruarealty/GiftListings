@@ -601,6 +601,24 @@ export interface ProjectInventory extends FilingDates {
   bands: SizeBandCount[];
 }
 
+/** The middle value per sq ft of carpet area of a group of units. Never one unit's value. */
+export interface GroupRate {
+  use: InventoryUse;
+  units: number;
+  midPerSqftInr: number;
+}
+
+/**
+ * What one registration's filing states about money, with that filing's date. `sales` are
+ * agreements by their year, newest first; `estimates` are the developer's filed figures for
+ * units not booked, which are not asking prices.
+ */
+export interface FiledFigures extends FilingDates {
+  registrationNo: string;
+  sales: (GroupRate & { year: number })[];
+  estimates: GroupRate[];
+}
+
 /** One tower or wing, or what of a block belongs to none. */
 export interface InventoryBuilding {
   key: string;

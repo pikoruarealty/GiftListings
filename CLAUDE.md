@@ -149,8 +149,10 @@ public/placeholders/ clearly marked placeholder images
   value is stored. Figures are for groups of five or more, per project and use, never per unit.
 - "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
   number does not say, show "floor not known", never a guess.
-- On the site (phases to come, `docs/TASKS.md`): past sale rates and the developer's filed estimate,
-  labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- The project page shows past sale rates (by agreement year) and the developer's filed estimate, open, per
+  use, labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- Every figure keeps the date of the filing it was worked out from (`rera_rate.filed_on`), never a newer
+  one. Units filed as "Other" count in no rate, and a unit form dated apart from its return is held.
 - Counts are open; the unit-by-unit view (`/projects/<slug>/units`) is behind the code, records a
   "Unit list" enquiry and never adds a unit number to an open method (`data/catalog/inventory-repository`,
   the one copy of unit filtering). `/units` searches across projects. Links show only when a published

@@ -1,11 +1,7 @@
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
-import {
-  getDeveloperRepository,
-  getInventoryRepository,
-  getProjectRepository,
-} from '@/data';
+import { getDeveloperRepository, getInventoryRepository, getProjectRepository } from '@/data';
 import { crmAdvisor, crmVisitSlots } from '@/data/crm/reads';
 import { readProjectUpdates } from '@/data/updates/page';
 import { BookingSection } from '@/components/project/booking-section';
@@ -32,6 +28,7 @@ import {
 } from '@/components/project/project-actions';
 import { SourceMark } from '@/components/project/source-mark';
 import { ProjectHero } from '@/components/project/project-hero';
+import { RatesSection } from '@/components/project/rates-section';
 import { SectionNav, type SectionLink } from '@/components/project/section-nav';
 import { UnitsSection } from '@/components/project/units-section';
 import { UpdatesSection } from '@/components/project/updates-section';
@@ -67,13 +64,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = await getProjectRepository().getBySlug((await params).slug);
   if (!project) notFound();
-  const [developer, similar, crmSlots, fromCrm, updates, booking] = await Promise.all([
+  const [developer, similar, crmSlots, fromCrm, updates, booking, figures] = await Promise.all([
     getDeveloperRepository().getBySlug(project.developer.slug),
     getProjectRepository().listRelated(project.id, 4),
     crmVisitSlots(),
     crmAdvisor(project.slug),
     readProjectUpdates(project.id),
     getInventoryRepository().getCounts(project.id),
+    getInventoryRepository().getRates(project.id),
   ]);
   const channels = followChannels();
   const hasUpdates = updates.length > 0 || channels.whatsapp || channels.email;
@@ -100,6 +98,7 @@ export default async function ProjectPage({ params }: Props) {
     project.highlights.length > 0 && { id: 'highlights', label: 'Highlights' },
     project.configurations.length > 0 && { id: 'units', label: 'Units' },
     booking != null && { id: 'booking', label: 'Booking' },
+    figures.length > 0 && { id: 'rates', label: 'Sale rates' },
     hasUpdates && { id: 'updates', label: 'Updates' },
     { id: 'location', label: 'Location' },
     project.amenities.length > 0 && { id: 'amenities', label: 'Amenities' },
@@ -198,6 +197,9 @@ export default async function ProjectPage({ params }: Props) {
                 />
               ) : null}
               {booking ? <BookingSection slug={project.slug} counts={booking} /> : null}
+              {figures.length ? (
+                <RatesSection figures={figures} registrations={project.reraRegistrations} />
+              ) : null}
               {hasUpdates ? (
                 <UpdatesSection
                   project={{ slug: project.slug, name: project.name }}

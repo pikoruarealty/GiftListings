@@ -876,6 +876,8 @@ export const reraRates = pgTable(
   {
     id: id(),
     registrationNo: readingNo(),
+    /** The day of the filing the figure was worked out from: never the reading's, if newer. */
+    filedOn: date().notNull(),
     unitKind: unitKind().notNull(),
     kind: text().$type<'booked' | 'estimate'>().notNull(),
     year: smallint(),

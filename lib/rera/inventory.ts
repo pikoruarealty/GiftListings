@@ -5,6 +5,7 @@
  * dropped.
  */
 import type { InventoryUnit, ProjectType, UnitKind } from '@/data/types';
+import { daysBetween } from '@/lib/dates';
 import { floorOf, kindOf } from './draft';
 import { floorLevel } from './floor';
 import { blocksOf, lastFiling } from './progress';
@@ -15,6 +16,12 @@ const SQFT_PER_SQM = 10.7639;
 export const MIN_GROUP = 5;
 /** GIFT City's tallest towers are well under this. */
 const TALLEST = 70;
+/**
+ * A unit form is saved shortly before its return is sent: all 30 read on 2026-12-29 were 0 to 6
+ * days before. One further off belongs to another return, and its figures to another date.
+ */
+const FORM_LEAD_DAYS = 45;
+const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 export interface FiledRow {
   block: string;
@@ -24,7 +31,8 @@ export interface FiledRow {
   booked: boolean | null;
   /** Rupees: the agreement value of a booked unit, or the developer's estimate. Never stored. */
   valueInr: number | null;
-  agreementYear: number | null;
+  /** The day of a booked unit's agreement, as filed (India time). */
+  agreementOn: string | null;
 }
 
 export type { InventoryUnit };
@@ -82,12 +90,13 @@ const words = (v: unknown, max: number) =>
 
 /**
  * The unit rows of a filing. `skipped` counts rows with no number or no believable area;
- * `valuesHidden` says the rows came from the list that shows no values.
+ * `savedOn` is the day the form itself states; `valuesHidden` says the rows came from the list
+ * that shows no values.
  */
 export function rowsOf(
   form: unknown,
   now = new Date(),
-): { rows: FiledRow[]; skipped: number; valuesHidden: boolean } {
+): { rows: FiledRow[]; skipped: number; savedOn: string | null; valuesHidden: boolean } {
   const rows: FiledRow[] = [];
   const seen = new Set<string>();
   let skipped = 0;
@@ -105,7 +114,8 @@ export function rowsOf(
     seen.add(key);
     const status = words(row.status, 20).toUpperCase();
     const value = Number(row.unitConsideration);
-    const year = Number(/^(\d{4})-\d{2}-\d{2}/.exec(words(row.dateOfAgrrement, 40))?.[1]);
+    const agreed = DAY.exec(words(row.dateOfAgrrement, 40))?.[0];
+    const year = Number(agreed?.slice(0, 4));
     rows.push({
       block,
       number,
@@ -113,10 +123,11 @@ export function rowsOf(
       carpetSqm,
       booked: status === 'BOOKED' ? true : status === 'UNBOOKED' ? false : null,
       valueInr: value > 0 && Number.isFinite(value) ? value : null,
-      agreementYear: year >= 2010 && year <= now.getFullYear() ? year : null,
+      agreementOn: agreed && year >= 2010 && year <= now.getFullYear() ? agreed : null,
     });
   }
-  return { rows, skipped, valuesHidden: object(form).valuesHidden === true };
+  const saved = DAY.exec(words(object(object(form).data).submissionOn, 40))?.[0] ?? null;
+  return { rows, skipped, savedOn: saved, valuesHidden: object(form).valuesHidden === true };
 }
 
 /** "1033" read as part 1 of the tower, floor 3, home 3: how some developers number. */
@@ -179,15 +190,19 @@ const middle = (sorted: number[]) => {
   return sorted.length % 2 ? sorted[half]! : (sorted[half - 1]! + sorted[half]!) / 2;
 };
 
-/** The group figures of a filing. Groups smaller than `MIN_GROUP` are left out. */
-export function ratesOf(rows: FiledRow[], projectType: ProjectType): FiledRate[] {
+/**
+ * The group figures of a filing sent on `filedOn`. Groups smaller than `MIN_GROUP` are left out,
+ * as are units filed as "Other" (not plainly a home, office or shop) and agreements dated after
+ * the filing that lists them.
+ */
+export function ratesOf(rows: FiledRow[], projectType: ProjectType, filedOn: string): FiledRate[] {
   const groups = new Map<string, Omit<FiledRate, 'units' | 'midPerSqftInr'> & { per: number[] }>();
   for (const row of rows) {
-    if (row.valueInr === null || row.booked === null) continue;
-    if (row.booked && row.agreementYear === null) continue;
+    if (row.valueInr === null || row.booked === null || /^other/i.test(row.usage)) continue;
+    if (row.booked && (!row.agreementOn || row.agreementOn > filedOn)) continue;
     const unitKind = kindOf(row.usage, projectType);
     const kind: RateKind = row.booked ? 'booked' : 'estimate';
-    const year = row.booked ? row.agreementYear : null;
+    const year = row.booked ? Number(row.agreementOn!.slice(0, 4)) : null;
     const key = `${unitKind}|${kind}|${year}`;
     const group = groups.get(key) ?? { unitKind, kind, year, per: [] };
     group.per.push(row.valueInr / (row.carpetSqm * SQFT_PER_SQM));
@@ -217,10 +232,14 @@ export interface ReadingCounts {
 /** Why a new reading should wait for a person rather than replace what the site shows. */
 export function doubtsAbout(
   before: ReadingCounts | null,
-  after: ReadingCounts & { skipped: number },
+  after: ReadingCounts & { skipped: number; savedOn?: string | null },
 ): string[] {
   if (!after.units) return ['It lists no units.'];
   const doubts: string[] = [];
+  const lead = after.savedOn ? daysBetween(after.savedOn, after.filedOn) : 0;
+  if (lead < 0 || lead > FORM_LEAD_DAYS) {
+    doubts.push(`Its unit form is dated ${after.savedOn}, the return ${after.filedOn}.`);
+  }
   if (after.skipped > (after.units + after.skipped) * 0.05) {
     doubts.push(`${after.skipped} of its rows could not be read.`);
   }

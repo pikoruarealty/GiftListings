@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { inventoryQueryString, parseInventoryParams } from '@/lib/inventory-params';
 import { UnverifiedError } from '../repositories/errors';
 import type { InventoryQuery, ProjectSummary } from '../types';
-import { createInventoryRepository, type InventoryData } from './inventory-repository';
+import {
+  createInventoryRepository,
+  type InventoryData,
+  type InventoryRates,
+} from './inventory-repository';
 
 const unit = (number: string, more: Partial<InventoryData['units'][number]> = {}) => ({
   registrationNo: 'R1',
@@ -37,6 +41,29 @@ const data: InventoryData = {
   ],
 };
 
+const rate = (more: Partial<InventoryRates>): InventoryRates => ({
+  registrationNo: 'R1',
+  filedOn: '2026-10-05',
+  checkedAt: '2026-12-29T06:00:00Z',
+  unitKind: 'apartment',
+  kind: 'booked',
+  year: 2025,
+  units: 8,
+  midPerSqftInr: 10_000,
+  ...more,
+});
+
+const rates: Record<string, InventoryRates[]> = {
+  p1: [
+    rate({ year: 2024 }),
+    rate({ unitKind: 'office', year: 2026 }),
+    rate({ year: 2026 }),
+    rate({ kind: 'estimate', year: null, midPerSqftInr: 20_000 }),
+    rate({ registrationNo: 'R9', filedOn: '2020-01-27', year: 2019 }),
+  ],
+  draft: [rate({})],
+};
+
 const summary = (id: string) =>
   ({
     id,
@@ -56,6 +83,7 @@ const projects = {
 const repository = createInventoryRepository(
   {
     load: async () => data,
+    rates: async (id) => rates[id] ?? [],
     projectIds: async () => ['p1', 'old'],
   },
   projects,
@@ -66,6 +94,24 @@ const token = (value: string) => ({ value, phoneE164: '+919999999999', expiresAt
 const query: InventoryQuery = { mode: 'residential', status: 'not_booked' };
 const search = async (more: Partial<InventoryQuery> = {}) =>
   repository.search({ ...query, ...more });
+
+describe('filed figures', () => {
+  it('keeps each filing’s figures under its own date, newest year first', async () => {
+    const [now, old] = await repository.getRates('p1');
+    expect(now).toMatchObject({ filedOn: '2026-10-05', checkedOn: '2026-12-29', old: false });
+    expect(now!.sales.map((s) => [s.use, s.year])).toEqual([
+      ['home', 2026],
+      ['home', 2024],
+      ['office', 2026],
+    ]);
+    expect(now!.estimates).toEqual([{ use: 'home', units: 8, midPerSqftInr: 20_000 }]);
+    expect(old).toMatchObject({ filedOn: '2020-01-27', old: true, estimates: [] });
+  });
+
+  it('gives none for an unpublished project', async () => {
+    expect(await repository.getRates('draft')).toEqual([]);
+  });
+});
 
 describe('unit search', () => {
   it('counts published projects only, current filings before old ones', async () => {
@@ -130,6 +176,7 @@ describe('unit list', () => {
             unit('GF-02', { ...shop, block: 'B' }),
           ],
         }),
+        rates: async () => [],
         projectIds: async () => ['p1'],
       },
       projects,

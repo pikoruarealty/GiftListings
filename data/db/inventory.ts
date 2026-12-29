@@ -1,6 +1,6 @@
 /** The units read from GujRERA, as stored. Callers check who is asking. */
 import { and, asc, eq, gt, inArray } from 'drizzle-orm';
-import type { InventoryData } from '../catalog/inventory-repository';
+import type { InventoryData, InventoryRates } from '../catalog/inventory-repository';
 import type { FiledRate, InventoryUnit } from '@/lib/rera/inventory';
 import { getDb } from './client';
 import * as t from './schema';
@@ -79,7 +79,7 @@ export async function holdReading(registrationNo: string, filing: Filing, held: 
 
 /**
  * Swaps a registration's units and figures for a new filing's, all at once. Null `rates` leaves
- * the figures already read.
+ * the figures already read, each still dated by the filing it came from.
  */
 export async function replaceReading(
   registrationNo: string,
@@ -112,7 +112,8 @@ export async function replaceReading(
         .values(units.slice(i, i + CHUNK).map((u) => ({ registrationNo, ...u })));
     }
     if (rates?.length) {
-      await tx.insert(t.reraRates).values(rates.map((r) => ({ registrationNo, ...r })));
+      const { filedOn } = filing;
+      await tx.insert(t.reraRates).values(rates.map((r) => ({ registrationNo, filedOn, ...r })));
     }
     const count = { unitCount: units.length, bookedCount: booked, readAt: now };
     await tx
@@ -188,4 +189,32 @@ export async function loadInventory(projectId?: string): Promise<InventoryData> 
     readings: readings.map((r) => ({ ...r, checkedAt: r.checkedAt.toISOString() })),
     units,
   };
+}
+
+/** A published project's group figures, each with the day of its filing. */
+export async function loadRates(projectId: string): Promise<InventoryRates[]> {
+  const rows = await db()
+    .select({
+      registrationNo: t.reraRates.registrationNo,
+      filedOn: t.reraRates.filedOn,
+      checkedAt: t.reraUnitReadings.checkedAt,
+      unitKind: t.reraRates.unitKind,
+      kind: t.reraRates.kind,
+      year: t.reraRates.year,
+      units: t.reraRates.units,
+      midPerSqftInr: t.reraRates.midPerSqftInr,
+    })
+    .from(t.reraRates)
+    .innerJoin(
+      t.reraUnitReadings,
+      eq(t.reraUnitReadings.registrationNo, t.reraRates.registrationNo),
+    )
+    .innerJoin(
+      t.reraRegistrations,
+      eq(t.reraRegistrations.registrationNo, t.reraRates.registrationNo),
+    )
+    .innerJoin(t.projects, eq(t.projects.id, t.reraRegistrations.projectId))
+    .where(and(listed(), eq(t.projects.id, projectId)))
+    .orderBy(asc(t.reraRegistrations.seq));
+  return rows.map((r) => ({ ...r, checkedAt: r.checkedAt.toISOString() }));
 }

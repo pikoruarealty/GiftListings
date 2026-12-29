@@ -12,7 +12,7 @@ import { createInventoryRepository } from './catalog/inventory-repository';
 import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
 import { readIfsca, readReportFigures } from './db/insights';
-import { inventoryProjectIds, loadInventory } from './db/inventory';
+import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
 import { createDbChallengeStore } from './db/otp';
 import { createMemoryChallengeStore, createOtpService } from './otp/service';
@@ -83,8 +83,12 @@ const events = createEventRepository(load);
 /** The sample files have no unit lists, so without a database there are none. */
 const inventory = createInventoryRepository(
   process.env.DATABASE_URL
-    ? { load: cache(loadInventory), projectIds: cache(inventoryProjectIds) }
-    : { load: async () => ({ readings: [], units: [] }), projectIds: async () => [] },
+    ? { load: cache(loadInventory), rates: loadRates, projectIds: cache(inventoryProjectIds) }
+    : {
+        load: async () => ({ readings: [], units: [] }),
+        rates: async () => [],
+        projectIds: async () => [],
+      },
   projects,
   tokenHolds,
 );
