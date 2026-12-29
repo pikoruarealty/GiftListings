@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAssistant, readAnswer, systemPrompt, unsafe, type Knowledge } from './assistant';
+import {
+  createAssistant,
+  readAnswer,
+  systemPrompt,
+  unsafe,
+  type Knowledge,
+  isCode,
+} from './assistant';
 
 const knowledge: Knowledge = {
   listings: ['aurelia | Aurelia | residential | Block 41, Zone 4 | units: 2 BHK 800 sq ft'],
@@ -79,5 +86,18 @@ describe('the assistant', () => {
     expect(await ask('is it mine', [], knowledge, 'en')).toEqual({ problem: 'withheld' });
     const off = createAssistant({ env: { NODE_ENV: 'test' }, send: answering('{}') });
     expect(await off('hello', [], knowledge, 'en')).toEqual({ problem: 'failed' });
+  });
+});
+
+describe('isCode', () => {
+  it('catches program code, so it is never shown', () => {
+    expect(isCode('Here it is.\n#include <stdio.h>\nint main(void){return 0;}')).toBe(true);
+    expect(isCode('```\nprint(1)\n```')).toBe(true);
+    expect(isCode('total = 0;\n')).toBe(true);
+  });
+
+  it('leaves ordinary answers alone', () => {
+    expect(isCode('Narmada has 28 storeys; it is in Block 53, Zone 5 (DTA).')).toBe(false);
+    expect(isCode('GIFT SEZ units need approval. Select a unit from the list.')).toBe(false);
   });
 });

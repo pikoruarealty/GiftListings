@@ -1,8 +1,8 @@
 'use server';
 
 /**
- * A visitor's question to the assistant. Nothing is stored: the conversation lives in the
- * visitor's page and is gone when it is closed.
+ * A visitor's question to the assistant. The server stores nothing: the conversation is kept on the
+ * visitor's device for a day (lib/chat-history).
  */
 import { headers } from 'next/headers';
 import { assistantOn, createAssistant, type Turn } from '@/lib/ai/assistant';
@@ -12,6 +12,7 @@ import { merge } from '@/lib/match/understand';
 import type { Understood } from '@/lib/match/parse';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { readKnowledge } from './assistant-knowledge';
+import { describePage, describeProject, namedIn } from './assistant-page';
 import { getBlockRepository, getDeveloperRepository, getProjectRepository } from './index';
 import type { ProjectSummary } from './types';
 
@@ -31,6 +32,8 @@ export type AssistantReply =
       /** The listing page with the filters the question asked for. */
       search: string | null;
       advisor: boolean;
+      /** Not about GIFT City: the page shows its own refusal. */
+      offTopic?: boolean;
     }
   | { ok: false; problem: string };
 
@@ -61,6 +64,8 @@ export async function askAssistantAction(
   question: string,
   history: Turn[],
   language: string,
+  /** The address of the screen they are on, without the language. */
+  page = '/',
 ): Promise<AssistantReply> {
   const failed = 'Something went wrong. Please try again, or call us.';
   if (!assistantOn() || !isLanguage(language)) return { ok: false, problem: failed };
@@ -74,13 +79,35 @@ export async function askAssistantAction(
     .slice(-4);
   const projects = getProjectRepository();
   // The model is given the English facts; the cards are in the visitor's language.
-  const knowledge = await readKnowledge(
-    getProjectRepository({ english: true }),
-    getDeveloperRepository({ english: true }),
+  const english = getProjectRepository({ english: true });
+  const developers = getDeveloperRepository({ english: true });
+  const [knowledge, viewing] = await Promise.all([
+    readKnowledge(english, developers),
+    describePage(page, english, developers),
+  ]);
+  // The last question too: "how many lifts has it" follows one that named the building.
+  const slugs = namedIn(
+    `${past.at(-1)?.question ?? ''} ${question}`,
+    knowledge.vocabulary.projects,
+    knowledge.slugs,
   );
-  const asked = await ask(String(question), past, knowledge, language);
+  const named = (await Promise.all(slugs.map((slug) => english.getBySlug(slug))))
+    .flatMap((p) => (p ? [describeProject(p)] : []))
+    .join('\n\n');
+  const asked = await ask(String(question), past, { ...knowledge, viewing, named }, language);
 
   if ('problem' in asked) {
+    if (asked.problem === 'off_topic') {
+      return {
+        ok: true,
+        text: '',
+        guide: [],
+        projects: [],
+        search: null,
+        advisor: false,
+        offTopic: true,
+      };
+    }
     if (asked.problem === 'withheld') {
       return {
         ok: true,
@@ -102,12 +129,12 @@ export async function askAssistantAction(
 
   const { answer } = asked;
   const found = answer.search ? await matching(answer.search) : null;
-  const named = answer.projects.length
+  const mentioned = answer.projects.length
     ? (await Promise.all(answer.projects.map((slug) => projects.getBySlug(slug)))).flatMap((p) =>
         p ? [p.id] : [],
       )
     : [];
-  const cited = await projects.getSummariesByIds(named);
+  const cited = await projects.getSummariesByIds(mentioned);
   // What the answer names first, then what matches, without repeats.
   const cards = [...cited, ...(found?.projects ?? [])].filter(
     (p, i, all) => all.findIndex((q) => q.id === p.id) === i,

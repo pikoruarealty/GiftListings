@@ -11,6 +11,7 @@ import type {
 } from '@/data/types';
 import { SEARCH_AREA } from '@/lib/config/maps';
 import { isFeature, type Feature } from '@/lib/match/features';
+import { isHandover, type Handover } from '@/lib/match/handover';
 import { parseMode, parseOfferMode } from '@/lib/rules';
 
 /** Raw Next searchParams, as strings. */
@@ -67,6 +68,9 @@ export interface ListingsParams {
   maxPriceInr?: number;
   minAreaSqft?: number;
   maxAreaSqft?: number;
+  /** The size may be made up of units on one floor. */
+  oneFloor?: boolean;
+  handover?: Handover;
   possessionYear?: number;
   amenityIds: string[];
   /** Amenities by kind (lib/match/features), as a typed search or the popup asks for them. */
@@ -88,6 +92,7 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
   const year = num(raw.possession);
   const to = placeFrom(first(raw.commuteTo), first(raw.commuteName));
   const travelMode = first(raw.commuteBy) as TravelMode;
+  const fit = first(raw.fit);
   const maxMinutes = num(raw.commuteMax);
   return {
     mode,
@@ -106,6 +111,8 @@ export function parseListingsParams(raw: RawParams): ListingsParams {
     maxPriceInr: num(raw.maxPrice),
     minAreaSqft: num(raw.minArea),
     maxAreaSqft: num(raw.maxArea),
+    oneFloor: first(raw.floor) === '1' || undefined,
+    handover: isHandover(fit) ? fit : undefined,
     possessionYear: year && year >= 2000 && year <= 2100 ? Math.floor(year) : undefined,
     amenityIds: list(raw.amenity),
     features: [...new Set(list(raw.has).filter(isFeature))],
@@ -144,6 +151,8 @@ export function toProjectQuery(
     priceMaxInr: p.maxPriceInr,
     areaMinSqft: p.minAreaSqft,
     areaMaxSqft: p.maxAreaSqft,
+    areaAcrossFloor: p.oneFloor,
+    handover: p.handover,
     possessionBy: p.possessionYear ? `${p.possessionYear}-12-31` : undefined,
     amenityIds: p.amenityIds.length ? p.amenityIds : undefined,
     features: p.features.length ? p.features : undefined,
@@ -177,6 +186,8 @@ export function listingsHref(
     maxPrice: p.maxPriceInr ? String(p.maxPriceInr) : undefined,
     minArea: p.minAreaSqft ? String(p.minAreaSqft) : undefined,
     maxArea: p.maxAreaSqft ? String(p.maxAreaSqft) : undefined,
+    floor: p.oneFloor ? '1' : undefined,
+    fit: p.handover,
     possession: p.possessionYear ? String(p.possessionYear) : undefined,
     amenity: p.amenityIds.join(',') || undefined,
     has: p.features.join(',') || undefined,
@@ -194,4 +205,14 @@ export function listingsHref(
   for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
   const s = q.toString();
   return s ? `/listings?${s}` : '/listings';
+}
+
+/** The same answers as an address on the requirements page, which starts on the commercial side. */
+export function requirementsHref(
+  p: ListingsParams,
+  patch: Partial<Record<string, string | undefined>> = {},
+): string {
+  const query = new URLSearchParams(listingsHref(p, patch).split('?')[1]);
+  query.set('mode', p.mode);
+  return `/requirements?${query}`;
 }

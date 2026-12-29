@@ -7,6 +7,7 @@ import {
   Building2,
   Calculator,
   CalendarDays,
+  ClipboardList,
   FileText,
   LayoutGrid,
   Phone,
@@ -58,6 +59,12 @@ export default async function MenuPage() {
             href="/listings?mode=commercial"
             icon={<Briefcase className={ICON} aria-hidden="true" />}
             title={t('Commercial projects')}
+          />
+          <LinkRow
+            href="/requirements"
+            icon={<ClipboardList className={ICON} aria-hidden="true" />}
+            title={t('Large and custom spaces')}
+            detail={t('Say how much space you need and what matters')}
           />
           <LinkRow
             href="/blocks"

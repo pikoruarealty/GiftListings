@@ -2,6 +2,7 @@ import type { AreaUnit, FilterOptions } from '@/data/types';
 import { formatArea, formatInr } from '@/lib/format';
 import { listingsHref, type ListingsParams } from '@/lib/listings-params';
 import { FEATURES } from '@/lib/match/features';
+import { HANDOVERS } from '@/lib/match/handover';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
 import { english, type Values } from '@/i18n/key';
 import { localPlace, localWords } from '@/i18n/words';
@@ -73,6 +74,8 @@ export function activeFilters(
       },
     );
   }
+  if (p.oneFloor) add('floor', t('Units on one floor'), { floor: undefined });
+  if (p.handover) add('fit', t(HANDOVERS[p.handover]), { fit: undefined });
   each('block', p.blockSlugs, (slug) =>
     localPlace(names.blocks.find((b) => b.slug === slug)?.name ?? slug, t),
   );

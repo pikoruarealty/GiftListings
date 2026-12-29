@@ -104,7 +104,8 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, which receives your enquiry or visit request with your number, name and what you agreed to, to follow it up. If you withdraw or ask us to delete, we tell it too.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
-        'An AI service reached through OpenRouter, only when switched on: a search the site cannot read on its own, and the questions you ask the assistant, with phone numbers and email addresses taken out. We allow only providers that do not keep or train on them, and we do not store your conversation. Do not type personal details into the search box or the assistant.',
+        'An AI service reached through OpenRouter, only when switched on: a search the site cannot read on its own, and the questions you ask the assistant, with phone numbers and email addresses taken out. We allow only providers that do not keep or train on them, and we do not store your conversation: it is kept on your own device for a day so you can carry on. Do not type personal details into the search box or the assistant.',
+        'If you use the microphone in the assistant, your browser turns your speech into text and may send the audio to its maker (for example Google for Chrome, Apple for Safari). We never receive or keep the audio.',
         'We do not sell personal data, and do not give it to developers or advertisers without asking you.',
         'Some of these services may process data outside India.',
       ],
@@ -153,8 +154,13 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
           ],
           [
             'giftcitydekho_device_v1',
-            'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered.',
+            'Saved and recently viewed projects, recent searches, area unit, currency, the number you confirmed, your name, your ticks and their language, and when the “Help me choose” questions were last offered and the assistant last introduced.',
             'Until you clear it. The confirmed number: one year.',
+          ],
+          [
+            'giftcitydekho_chat_v1',
+            'Your conversation with the assistant, so it is still there when you come back.',
+            '24 hours after your last message, or until you start a new chat.',
           ],
           [
             'giftcitydekho_mock_enquiries_v1',

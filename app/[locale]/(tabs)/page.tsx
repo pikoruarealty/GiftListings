@@ -11,6 +11,7 @@ import { Hero } from '@/components/home/hero';
 import { HomeSearch } from '@/components/home/home-search';
 import { HomeBar } from '@/components/layout/home-bar';
 import { FinderButton } from '@/components/match/finder-button';
+import { RequirementsHeroLink } from '@/components/requirements/requirements-link';
 import { JsonLd } from '@/components/seo/json-ld';
 import { EventCard } from '@/components/ui/event-card';
 import { ModeTabs } from '@/components/ui/mode-tabs';
@@ -90,12 +91,13 @@ export default async function HomePage({
             <ModeTabs
               mode={mode}
               hrefFor={(m) => (m === 'residential' ? '/' : `/?mode=${m}`)}
-              className="border-0"
+              className="border-0 lg:[&>a]:min-h-[60px]"
             />
             <FinderButton className="max-sm:hidden" />
           </div>
           <HomeSearch key={mode} mode={mode} blocks={options.blocks} popular={popular} />
         </div>
+        <RequirementsHeroLink className="mt-md" />
       </Hero>
       <section className="mx-auto w-full max-w-[1280px] px-5 pt-sm pb-12 lg:px-8 lg:pt-12 lg:pb-16">
         <FinderButton className="-ml-lg sm:hidden" />

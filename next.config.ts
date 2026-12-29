@@ -24,7 +24,7 @@ const SECURITY_HEADERS = [
   // OpenStreetMap's tile policy needs the site's address sent; no path goes to other sites.
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=()' },
   // Browsers ignore this over plain HTTP, so it only takes effect on the live HTTPS site.
   { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },

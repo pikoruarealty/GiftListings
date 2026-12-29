@@ -28,6 +28,7 @@ interface FooterLink {
 
 const EXPLORE: FooterLink[] = [
   { label: 'All projects', href: '/listings' },
+  { label: 'Large and custom spaces', href: '/requirements' },
   { label: 'City map', href: '/blocks' },
   { label: 'Developers', href: '/developers' },
   { label: 'GIFT City guide', href: '/guide' },

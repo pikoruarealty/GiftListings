@@ -14,10 +14,14 @@ export async function DesktopHeader() {
   const t = await getT();
   const events = await getEventRepository().listUpcoming();
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-outline-variant bg-surface-container-lowest lg:block">
+    <header
+      data-site-header
+      className="sticky top-0 z-40 hidden border-b border-outline-variant bg-surface-container-lowest lg:block"
+    >
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-10 px-8">
         <Link
           href="/"
+          data-brand
           className="inline-flex min-h-[44px] items-center gap-sm text-title-md whitespace-nowrap text-indigo"
         >
           <BrandMark />

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /**
- * One question of a calculator. On phones its name sits above the box, which gets the full width;
+ * One question of a calculator or of the requirements page. On phones its name sits above the box, which gets the full width;
  * from tablets up the name is on the left. The control keeps its own (hidden) name for screen
  * readers, so this one is for the eye. A switch is small enough to stay beside its name.
  */

@@ -1,0 +1,428 @@
+/*
+ * The requirements page's opening: words on a deep indigo wall to one side, a building to the
+ * other, and nothing laid over anything.
+ */
+.stage {
+  --deep: color-mix(in srgb, var(--color-indigo) 30%, black);
+  display: flex;
+  flex-direction: column;
+  background: var(--deep);
+}
+
+.side {
+  position: relative;
+  order: 2;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 32px 20px 40px;
+}
+
+/*
+ * Every question gets the room of the tallest, so nothing below it moves from one to the next.
+ * On phones the buttons also stay at the foot of the screen, where that room cannot push them away.
+ */
+.step {
+  min-height: 31rem;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  min-height: 136px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin: 16px -20px 0;
+  padding: 12px 20px;
+  background: var(--deep);
+}
+
+.actions .go {
+  flex: 1;
+}
+
+.actions .skip {
+  width: 100%;
+}
+
+.view {
+  order: 1;
+  transition: opacity 300ms ease-out;
+}
+
+.headline {
+  font-size: clamp(3rem, 13vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.question {
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.rise {
+  animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A few large words, one under another. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 32px;
+}
+
+/* Figures and dates, in two columns. */
+.figures {
+  display: grid;
+  max-width: 30rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  margin-top: 24px;
+}
+
+.choice {
+  position: relative;
+  min-height: 56px;
+  padding: 6px 0 6px 28px;
+  text-align: left;
+  font-size: 1.375rem;
+  font-weight: 300;
+  line-height: 1.25;
+  color: color-mix(in srgb, white 58%, transparent);
+}
+
+/* The mark of the chosen one: a small tick, drawn from left to right as it is chosen. */
+.choice::before {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: 0;
+  width: 18px;
+  height: 18px;
+  background: var(--color-marigold);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  scale: 0.6;
+  transition:
+    clip-path 420ms cubic-bezier(0.65, 0, 0.35, 1),
+    scale 420ms cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+.choice:hover {
+  color: white;
+}
+
+.choice[aria-pressed='true'] {
+  color: white;
+}
+
+.choice[aria-pressed='true']::before {
+  clip-path: inset(0);
+  scale: 1;
+}
+
+/* Their own figure: in the accent, so it is not read as one more preset. */
+.choice.own,
+.choice.own:hover,
+.choice.own[aria-pressed='true'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-marigold);
+}
+
+/* A row of its own where a column is too narrow for its name. */
+@media (max-width: 639px) {
+  .choice.own {
+    grid-column: 1 / -1;
+  }
+}
+
+.entry {
+  display: flex;
+  max-width: 20rem;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 28px;
+  border-bottom: 2px solid color-mix(in srgb, white 28%, transparent);
+  color: var(--color-on-indigo-variant);
+  white-space: nowrap;
+}
+
+.entry:focus-within {
+  border-color: var(--color-marigold);
+}
+
+.entry input {
+  width: 100%;
+  min-height: 56px;
+  min-width: 0;
+  background: transparent;
+  color: white;
+  font-size: 1.75rem;
+  font-weight: 300;
+}
+
+/* The line under it turns marigold on focus; a box as well would be two marks for one thing. */
+.entry input:focus-visible {
+  outline: none;
+}
+
+.entry input::placeholder {
+  color: color-mix(in srgb, white 40%, transparent);
+}
+
+.asides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  margin-top: 24px;
+}
+
+.aside {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  color: color-mix(in srgb, white 62%, transparent);
+}
+
+.aside:hover {
+  color: white;
+}
+
+.aside[aria-pressed='true'] {
+  color: var(--color-marigold);
+}
+
+/* A yes or no that changes what fits, so it is a box to tick on its own line, not one more word. */
+.tick {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  text-align: left;
+  font-size: 1.0625rem;
+  color: white;
+}
+
+.box {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, white 70%, transparent);
+  border-radius: 4px;
+}
+
+.tick:hover .box {
+  border-color: white;
+}
+
+.tick[aria-pressed='true'] .box {
+  border-color: var(--color-marigold);
+  background: var(--color-marigold);
+  color: var(--deep);
+}
+
+.line {
+  min-height: 48px;
+  border-bottom: 1px solid color-mix(in srgb, white 28%, transparent);
+  border-radius: 0;
+  background: transparent;
+  color: white;
+  font-size: 1rem;
+}
+
+.line::placeholder {
+  color: var(--color-on-indigo-variant);
+}
+
+.line:focus {
+  border-color: var(--color-marigold);
+}
+
+.progress {
+  height: 1px;
+  margin-top: 32px;
+  background: color-mix(in srgb, white 16%, transparent);
+}
+
+.progress > span:last-child {
+  display: block;
+  height: 1px;
+  background: var(--color-marigold);
+  transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.window {
+  position: relative;
+  height: 46svh;
+  min-height: 300px;
+  overflow: hidden;
+  background: var(--color-indigo);
+  animation: open 1.6s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+/* Dark only at the foot, where the building's name is written. */
+.window::after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(to top, rgb(5 7 26 / 0.8), transparent 26%);
+  content: '';
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 16px 20px;
+}
+
+/* The pictures cross over one another, the shown one slowly drawing back. */
+.picture {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.1);
+  transition:
+    opacity 1.2s ease-out,
+    transform 8s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.shown {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    display: grid;
+    height: max(680px, calc(100svh - 68px));
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .side {
+    order: 0;
+    overflow-y: auto;
+    /* The site's one left edge. */
+    padding: 40px 32px 40px max(32px, calc((100vw - 1280px) / 2 + 32px));
+  }
+
+  .view {
+    order: 0;
+    min-height: 0;
+  }
+
+  .step {
+    min-height: 29rem;
+  }
+
+  .actions {
+    position: static;
+    min-height: 0;
+    gap: 16px;
+    margin: 32px 0 0;
+    padding: 0;
+  }
+
+  .actions .go {
+    flex: none;
+  }
+
+  .actions .skip {
+    width: auto;
+  }
+
+  .window {
+    height: 100%;
+  }
+
+  .caption {
+    /* Room on the right for the chat button in the corner. */
+    padding: 24px 96px 24px 32px;
+  }
+
+  .headline {
+    font-size: min(5.3vw, 12svh, 5.5rem);
+  }
+
+  .question {
+    font-size: min(3.3vw, 3.25rem);
+  }
+
+  .choices .choice {
+    min-height: 72px;
+    font-size: 2rem;
+  }
+}
+
+/* The pictures in the spreads settle as they are scrolled to; without support they are still. */
+@supports (animation-timeline: view()) {
+  .spread img {
+    animation: settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: 1.14;
+  }
+}
+
+@keyframes open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .window,
+  .picture,
+  .choice::before,
+  .spread img {
+    animation: none;
+    transition: none;
+  }
+
+  .picture {
+    transform: none;
+  }
+}

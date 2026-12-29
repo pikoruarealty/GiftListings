@@ -30,6 +30,8 @@ export interface DeviceSnapshot {
   contact: Contact | null;
   /** When the requirement questions were last offered or opened, so they are not pressed again. */
   finderAskedAt: IsoDateTime | null;
+  /** When the note about the assistant was last shown. */
+  assistantToldAt: IsoDateTime | null;
 }
 
 export interface DeviceStore {
@@ -47,4 +49,5 @@ export interface DeviceStore {
   setVerification(token: VerificationToken | null): void;
   setContact(contact: Contact | null): void;
   noteFinderAsked(): void;
+  noteAssistantTold(): void;
 }

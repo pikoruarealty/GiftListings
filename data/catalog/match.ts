@@ -7,10 +7,11 @@
  * size, budget) must all be met by the same unit: "3 BHK under 1.5 Cr" is one home, not two.
  */
 import { featuresOf } from '@/lib/match/features';
+import { handoversOf } from '@/lib/match/handover';
 import type { MatchPoint, ProjectQuery } from '../types';
 import { configsOf } from './assemble';
 import type { Catalog } from './catalog';
-import type { ConfigurationRow, ProjectAmenityRow, ProjectRow } from './rows';
+import type { ConfigurationRow, FloorGroupRow, ProjectAmenityRow, ProjectRow } from './rows';
 
 const WEIGHT: Record<MatchPoint['ask'], number> = {
   offer: 4,
@@ -23,6 +24,7 @@ const WEIGHT: Record<MatchPoint['ask'], number> = {
   stage: 2,
   metro: 2,
   area: 2,
+  handover: 1,
   possession: 1,
   amenity: 1,
   feature: 1,
@@ -56,6 +58,11 @@ function worth(point: MatchPoint, query: ProjectQuery): number {
   if (point.ask === 'budget' && point.fromInr != null && query.priceMaxInr != null) {
     return point.fromInr <= query.priceMaxInr * (1 + NEAR_BUDGET) ? 0.4 : 0;
   }
+  // The nearer the biggest space comes, the higher it ranks among the near misses.
+  if (point.ask === 'area' && point.wantedSqft) {
+    const have = Math.max(point.largestSqft ?? 0, point.floorSqft ?? 0);
+    return 0.4 * Math.min(1, have / point.wantedSqft);
+  }
   if (point.ask === 'metro' && point.km != null) {
     return point.km <= point.withinKm * NEAR_METRO ? 0.4 : 0;
   }
@@ -74,11 +81,22 @@ function unitPrice(u: ConfigurationRow, monthly: boolean): [number, number] | nu
   return [u.priceMinInr, u.priceMaxInr ?? u.priceMinInr];
 }
 
+const largest = (u: ConfigurationRow) => u.carpetAreaMaxSqft ?? u.carpetAreaSqft;
+
+/** What one floor's units of this kind come to, at their smallest; null without a floor plan. */
+function floorArea(floors: FloorGroupRow[], kind: ConfigurationRow['unitKind']): number | null {
+  const sizes = floors
+    .filter((f) => f.unitKind === kind)
+    .map((f) => f.unitsPerFloor * f.carpetMinSqft);
+  return sizes.length ? Math.round(Math.max(...sizes)) : null;
+}
+
 /** The unit-level asks, answered by one unit; `null` stands for a project that lists no units. */
 function unitPoints(
   u: ConfigurationRow | null,
   all: ConfigurationRow[],
   query: ProjectQuery,
+  floors: FloorGroupRow[],
 ): MatchPoint[] {
   const points: MatchPoint[] = [];
   const { offerMode: offer, bedrooms, unitKinds } = query;
@@ -100,13 +118,20 @@ function unitPoints(
     });
   }
   if (query.areaMinSqft != null || query.areaMaxSqft != null) {
+    const min = query.areaMinSqft ?? 0;
+    const alone = u
+      ? largest(u) >= min && u.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER)
+      : null;
+    const floorSqft = u && query.areaAcrossFloor ? floorArea(floors, u.unitKind) : null;
+    const together = !alone && min > 0 && floorSqft != null && floorSqft >= min;
     points.push({
       ask: 'area',
       fromSqft: u?.carpetAreaSqft ?? null,
-      met: u
-        ? (u.carpetAreaMaxSqft ?? u.carpetAreaSqft) >= (query.areaMinSqft ?? 0) &&
-          u.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER)
-        : null,
+      wantedSqft: query.areaMinSqft ?? null,
+      largestSqft: u ? largest(u) : null,
+      floorSqft,
+      acrossFloor: together,
+      met: u ? alone || together : null,
     });
   }
   if (query.priceMinInr != null || query.priceMaxInr != null) {
@@ -130,10 +155,14 @@ function unitPoints(
 }
 
 /** The unit that answers best: one that passes outright before any higher-scoring near miss. */
-function bestUnit(configs: ConfigurationRow[], query: ProjectQuery): MatchPoint[] {
-  if (!configs.length) return unitPoints(null, configs, query);
+function bestUnit(
+  configs: ConfigurationRow[],
+  query: ProjectQuery,
+  floors: FloorGroupRow[],
+): MatchPoint[] {
+  if (!configs.length) return unitPoints(null, configs, query, floors);
   const tried = configs.map((u) => {
-    const points = unitPoints(u, configs, query);
+    const points = unitPoints(u, configs, query, floors);
     return { points, strict: points.every(passes), score: scoreOf(points, query) };
   });
   tried.sort((a, b) => Number(b.strict) - Number(a.strict) || b.score - a.score);
@@ -195,6 +224,15 @@ function projectPoints(c: Catalog, p: ProjectRow, query: ProjectQuery): MatchPoi
       points.push({ ask: 'feature', feature, met: amenities.length ? have.has(feature) : null });
     }
   }
+  if (query.handover) {
+    const have = handoversOf(p.facts?.fit_out);
+    points.push({
+      ask: 'handover',
+      wanted: query.handover,
+      have,
+      met: have.length ? have.includes(query.handover) : null,
+    });
+  }
   if (query.maxMetroKm != null) {
     const metro = c.nearby
       .filter((n) => n.projectId === p.id && n.category === 'metro')
@@ -221,7 +259,11 @@ function projectPoints(c: Catalog, p: ProjectRow, query: ProjectQuery): MatchPoi
 
 export function assess(c: Catalog, p: ProjectRow, query: ProjectQuery): Assessment {
   const points = [
-    ...bestUnit(configsOf(c, p.id, query.mode), query),
+    ...bestUnit(
+      configsOf(c, p.id, query.mode),
+      query,
+      c.floorGroups.filter((f) => f.projectId === p.id),
+    ),
     ...projectPoints(c, p, query),
   ];
   return { points, strict: points.every(passes), score: scoreOf(points, query) };

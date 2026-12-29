@@ -16,6 +16,7 @@ const EMPTY: DeviceSnapshot = Object.freeze({
   verification: null,
   contact: null,
   finderAskedAt: null,
+  assistantToldAt: null,
 }) as DeviceSnapshot;
 
 function parse(raw: string | null): DeviceSnapshot {
@@ -43,6 +44,7 @@ function parse(raw: string | null): DeviceSnapshot {
       contact:
         v.contact && typeof v.contact.consentVersion === 'string' ? (v.contact as Contact) : null,
       finderAskedAt: typeof v.finderAskedAt === 'string' ? v.finderAskedAt : null,
+      assistantToldAt: typeof v.assistantToldAt === 'string' ? v.assistantToldAt : null,
     };
   } catch {
     return EMPTY;
@@ -151,6 +153,10 @@ export function createLocalStorageDeviceStore(): DeviceStore {
     noteFinderAsked() {
       load();
       commit({ ...snapshot, finderAskedAt: new Date().toISOString() });
+    },
+    noteAssistantTold() {
+      load();
+      commit({ ...snapshot, assistantToldAt: new Date().toISOString() });
     },
   };
 }

@@ -19,7 +19,7 @@ import { formatDate, formatInr } from '@/lib/format';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 import { useAffixes } from './affixes';
-import { FieldRow } from './field-row';
+import { FieldRow } from '@/components/ui/field-row';
 import { ListFields } from './list-fields';
 import { CalculatorResult, useShow, useWords } from './result';
 

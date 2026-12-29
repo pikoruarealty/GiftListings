@@ -100,6 +100,18 @@ public/placeholders/ clearly marked placeholder images
 - Listing rules live once, in `data/catalog`; never write a second copy as SQL. Nothing from an unpublished project is loaded, and availability never travels with open rows (`bun run test:db` checks both).
 - A schema change is a new migration (`db:generate`) plus `docs/db-schema.md`. If the UI needs a field the schema lacks (or vice versa), record it in `docs/ui-data-needs.md` under mismatches.
 
+**Large and custom requirements** (user, 2026-12-29)
+
+- `/requirements` is its own page for large offices and custom needs: offices and shops only, no
+  Residential side. Home and search stay as they were; its link is small, centred under the Home search (user, 2026-12-29).
+  The visitor stays on the site: answers are matches on the same page. No form is sent and nothing is stored.
+- Its answers are the listings address (`lib/listings-params`), matched by `data/catalog/match`.
+- Its look is its own (user, 2026-12-29: premium, a wow effect, not a form): words on a dark wall beside a
+  full-height picture, nothing laid over it; an opening screen, one question to a screen, then a wide spread per building (`components/requirements`). The spread is the one
+  exception to the one project card.
+- Its headline "Space for your whole team" is the user's choice (2026-12-29) and claims nothing; keep it that way.
+- A floor's size adds up its units at their smallest (floor tables). Never word it as free or available.
+
 **Alerts** (user, 2026-12-26)
 
 - An alert is a listing search. A project is sent once, only when it newly matches; at most one message
@@ -126,10 +138,18 @@ public/placeholders/ clearly marked placeholder images
 - Guide text lives in `lib/config/guide/`, a page per topic, three languages alike (a test compares them),
   each with its sources and the day they were read. It is what the assistant knows (tax pages excepted),
   with the published listings; never add a fact without a source.
+  It is also told what screen the visitor is on (`data/assistant-page`: looked up, never the address's
+  own words).
 - Tax and regulatory explainers carry `review` and stay off the live site until a qualified professional
   is named there (user, 2026-12-28). They name no rate, amount or exemption.
+- The assistant answers only about GIFT City, its property and this site (user, 2026-12-29: it once
+  wrote C programs). Anything else gets our own refusal, and an answer with code in it is never shown.
 - The assistant's answers are checked before they show (`lib/ai/assistant` `unsafe`). Conversations are not
-  stored. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
+  stored on the server; the visitor's device keeps one for 24 hours after its last message, with
+  "New chat" (user, 2026-12-29; `lib/chat-history`). A question can be spoken (user, 2026-12-29):
+  the browser's own speech recognition, no audio to our server, no button where it has none. It is off unless `OPENROUTER_ASSISTANT_MODEL` is set.
+- The assistant is a round button at the bottom right of every public screen that opens a small chat
+  (user, 2026-12-29; `components/assistant`). Anything new fixed to the foot of a screen needs its `lift`.
 
 **Calculators** (user, 2026-12-26)
 

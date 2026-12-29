@@ -144,30 +144,44 @@ export function SideCard({
         'lg:sticky lg:top-[92px] lg:flex lg:max-h-[calc(100dvh-108px)] lg:flex-col lg:gap-lg lg:overflow-y-auto',
       )}
     >
-      <Price project={project} />
-      <WorkItOut project={project} />
-      <div className="grid grid-cols-2 gap-sm">
-        <CallLink
-          label="Call now"
-          accessibleName={`${t('Call now')} ${phone}`}
-          to={advisor}
-          variant="primary"
-          className="col-span-2 min-h-[52px]"
-        />
-        <div className="col-span-2">
-          <VisitButton />
-        </div>
-        <WhatsAppLink
-          message={message}
-          to={advisor}
-          className={project.hasBrochure ? '' : 'col-span-2'}
-        />
-        {project.hasBrochure ? <BrochureButton project={project} /> : null}
+      <div className="flex flex-col gap-md">
+        <Price project={project} />
+        <WorkItOut project={project} />
       </div>
-      <p className="text-body-sm text-on-surface-variant">
-        {advisor.name}, {t('Project advisor')}
-        <span className="block text-on-surface tabular-nums">{phone}</span>
-      </p>
+      {/* Who answers, then the ways to reach them: talk or write side by side, a visit below. */}
+      <div className="flex flex-col gap-md border-t border-outline-variant pt-lg">
+        <div className="flex items-center gap-md">
+          <span
+            aria-hidden="true"
+            className="flex size-[48px] shrink-0 items-center justify-center rounded-full bg-primary-container text-title-md text-on-primary-container"
+          >
+            {advisor.name.charAt(0)}
+          </span>
+          <p className="min-w-0 text-body-sm text-on-surface-variant">
+            <span className="block text-title-sm text-on-surface">{advisor.name}</span>
+            {t('Project advisor')}
+            <span className="block text-on-surface tabular-nums">{phone}</span>
+          </p>
+        </div>
+        <div className="mt-xs grid grid-cols-2 gap-sm">
+          <CallLink
+            label="Call now"
+            accessibleName={`${t('Call now')} ${phone}`}
+            to={advisor}
+            variant="primary"
+            className="min-h-[52px] px-sm"
+          />
+          <WhatsAppLink message={message} to={advisor} className="min-h-[52px] px-sm" />
+          <div className="col-span-2">
+            <VisitButton />
+          </div>
+          {project.hasBrochure ? (
+            <div className="col-span-2">
+              <BrochureButton project={project} />
+            </div>
+          ) : null}
+        </div>
+      </div>
     </aside>
   );
 }

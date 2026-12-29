@@ -139,7 +139,7 @@ export function HomeSearch({
     <form
       role="search"
       onSubmit={submit}
-      className="max-lg:divide-y max-lg:divide-outline-variant lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center lg:divide-x lg:divide-outline-variant"
+      className="max-lg:divide-y max-lg:divide-outline-variant lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center lg:divide-x lg:divide-outline-variant lg:py-sm"
     >
       <div
         className="relative min-w-0 p-[6px]"
@@ -151,7 +151,7 @@ export function HomeSearch({
           if (e.key === 'Escape') setFocused(false);
         }}
       >
-        <div className="flex min-h-[56px] flex-wrap items-center gap-sm rounded-md px-md py-xs focus-within:bg-surface-container-low hover:bg-surface-container-low">
+        <div className="flex min-h-[56px] flex-wrap items-center gap-sm rounded-md px-md py-xs focus-within:bg-surface-container-low hover:bg-surface-container-low lg:min-h-[64px]">
           <Search className="size-5 shrink-0 text-on-surface-variant" aria-hidden="true" />
           {picked.map((slug) => {
             const name = blocks.find((b) => b.slug === slug)?.name ?? slug;

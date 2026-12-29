@@ -1,13 +1,17 @@
 'use client';
 
 /** Two header controls, language and currency: each icon opens its own list of choices. */
-import { Check, Coins, Languages } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useCurrency } from '@/components/providers/currency-provider';
 import { useChooseLanguage } from '@/components/ui/language-select';
 import { LANGUAGE_NAMES, routing, type Locale } from '@/i18n/routing';
 import { useT } from '@/i18n/t';
-import { CURRENCIES, CURRENCY_LABEL } from '@/lib/money';
+import { CURRENCIES, CURRENCY_LABEL, type Currency } from '@/lib/money';
+
+/** What the header shows for the choice in force. */
+const LANGUAGE_MARK: Record<Locale, string> = { en: 'EN', hi: 'HI', gu: 'GU' };
+const CURRENCY_MARK: Record<Currency, string> = { INR: '₹', AED: 'د.إ', USD: '$' };
 
 export function LanguagePriceMenu() {
   const t = useT();
@@ -19,7 +23,7 @@ export function LanguagePriceMenu() {
       <IconMenu
         id="header-language"
         label={t('Language')}
-        icon={<Languages className="size-5" aria-hidden="true" />}
+        face={LANGUAGE_MARK[locale]}
         value={locale}
         options={routing.locales.map((code) => ({
           value: code,
@@ -33,7 +37,7 @@ export function LanguagePriceMenu() {
         <IconMenu
           id="header-currency"
           label={t('Currency')}
-          icon={<Coins className="size-5" aria-hidden="true" />}
+          face={CURRENCY_MARK[currency]}
           value={currency}
           options={CURRENCIES.map((c) => ({ value: c, label: CURRENCY_LABEL[c] }))}
           onChoose={setCurrency}
@@ -50,14 +54,15 @@ export function LanguagePriceMenu() {
 function IconMenu<T extends string>({
   id,
   label,
-  icon,
+  face,
   value,
   options,
   onChoose,
 }: {
   id: string;
   label: string;
-  icon: React.ReactNode;
+  /** What the button shows: the choice in force. */
+  face: React.ReactNode;
   value: T;
   options: { value: T; label: string; lang?: string }[];
   onChoose: (value: T) => void;
@@ -68,12 +73,12 @@ function IconMenu<T extends string>({
       <button
         type="button"
         popoverTarget={id}
-        aria-label={label}
+        aria-label={`${label}: ${options.find((o) => o.value === value)?.label}`}
         title={label}
         style={{ anchorName: anchor }}
-        className="inline-flex size-[44px] items-center justify-center rounded-md hover:bg-surface-container-low"
+        className="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-xs rounded-md px-sm text-label-lg hover:bg-surface-container-low"
       >
-        {icon}
+        {face}
       </button>
       <div
         id={id}

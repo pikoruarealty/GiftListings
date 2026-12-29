@@ -18,6 +18,7 @@ import { QuickFilters } from '@/components/listings/quick-filters';
 import { ListingSearch } from '@/components/listings/listing-search';
 import { SortSelect } from '@/components/listings/sort-select';
 import { FinderButton } from '@/components/match/finder-button';
+import { RequirementsLink } from '@/components/requirements/requirements-link';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { buttonVariants, LinkButton } from '@/components/ui/button';
@@ -247,6 +248,9 @@ export default async function ListingsPage({ searchParams }: Props) {
             </div>
           </>
         )}
+
+        {/* Nothing matched: the fuller questions are the next step. */}
+        {total === 0 && p.mode === 'commercial' ? <RequirementsLink className="mt-10" /> : null}
 
         {pages > 1 ? (
           <nav aria-label={t('Pagination')} className="mt-14 grid grid-cols-3 items-center">

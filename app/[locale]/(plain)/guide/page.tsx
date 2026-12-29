@@ -1,12 +1,9 @@
-import { MessageCircleQuestion } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
-import { LinkButton } from '@/components/ui/button';
 import { LinkRow, LinkSection } from '@/components/ui/link-rows';
 import { getT } from '@/i18n/server';
-import { assistantOn } from '@/lib/ai/assistant';
 import { isLanguage } from '@/lib/config/consent';
 import { GUIDE_GROUPS, visibleGuide, type GuideGroup } from '@/lib/config/guide';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -40,13 +37,6 @@ export default async function GuidePage() {
         <p className="mt-sm text-body-md text-on-surface-variant">
           {t('Terms and rules in plain words, with where each comes from.')}
         </p>
-        {assistantOn() ? (
-          <LinkButton href="/guide/ask" className="mt-md">
-            <MessageCircleQuestion className="size-4" aria-hidden="true" />
-            {t('Ask a question')}
-          </LinkButton>
-        ) : null}
-
         {groups.map(({ group, topics }) => (
           <LinkSection key={group} id={`group-${group}`} title={GUIDE_GROUPS[group][language]}>
             {topics.map((entry) => (

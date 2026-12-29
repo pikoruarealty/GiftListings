@@ -15,6 +15,7 @@
 
 import type { ProjectFacts } from '@/lib/config/project-facts';
 import type { Feature } from '@/lib/match/features';
+import type { Handover } from '@/lib/match/handover';
 
 import type { Language } from '@/lib/config/consent';
 
@@ -437,7 +438,17 @@ export type MatchPoint = { met: boolean | null } & (
   | { ask: 'bedrooms'; wanted: number[]; have: number[] }
   | { ask: 'kind'; wanted: UnitKind[]; have: UnitKind[] }
   | { ask: 'budget'; monthly: boolean; fromInr: number | null }
-  | { ask: 'area'; fromSqft: number | null }
+  | {
+      ask: 'area';
+      fromSqft: number | null;
+      /** The least asked for, and the most any unit or one floor's units come to. */
+      wantedSqft: number | null;
+      largestSqft: number | null;
+      floorSqft: number | null;
+      /** Met only by several units on one floor. */
+      acrossFloor: boolean;
+    }
+  | { ask: 'handover'; wanted: Handover; have: Handover[] }
   | { ask: 'stage'; stage: Stage }
   | { ask: 'block'; block: string }
   | { ask: 'developer'; developer: string }
@@ -582,6 +593,8 @@ export interface FilterOptions {
   unitKinds: UnitKind[];
   /** Features at least one project in the mode has. */
   features: Feature[];
+  /** Handover conditions some project in the mode states. */
+  handovers: Handover[];
   /** SEZ / DTA values present. Always empty in Residential mode. */
   zones: Exclude<RegZone, 'unknown'>[];
   hasSalePrices: boolean;
@@ -610,6 +623,9 @@ export interface ProjectQuery {
   /** Carpet area range; a project matches when any of its unit types falls inside. */
   areaMinSqft?: number;
   areaMaxSqft?: number;
+  /** The size may be made up of units on one floor, not one unit alone. */
+  areaAcrossFloor?: boolean;
+  handover?: Handover;
   /** Possession on or before this date. Ready-to-move projects always match. */
   possessionBy?: IsoDate;
   /** Every listed amenity (catalogue id) must be present. */

@@ -28,6 +28,7 @@ export function BackHeader({
   const t = useT();
   return (
     <header
+      data-site-header
       className={cn(
         'sticky top-0 z-30 flex h-14 items-center gap-xs border-b border-outline-variant bg-surface-container-lowest px-sm lg:hidden',
         className,

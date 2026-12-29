@@ -47,6 +47,39 @@ Needed from the user (before launch):
 
 ## Open
 
+### Large office and custom requirements (asked 2026-12-29; built, to review)
+
+"create a seperate experience/page for the two demographic of clients, regular and for those who want large
+office spaces or those who have custom requirements". "Mostly go with option 1 [own page, same site], but we
+dont want to send the users to PIKORUA, they have to stay in this website. We need to handle all their
+requirements". Audience: offices and custom. Outcome: "Matches only" (no new form). Branch
+`feature/requirements`, on top of `ui/refresh`.
+
+- [x] 1. Page `/requirements` in three languages, answered on the same page.
+- [x] 2. A whole floor's units can answer a large space; handover condition can be asked for.
+- [x] 3. Ways in: Home under the search, menu, footer, a search with no results; alert when nothing fits.
+- [x] 4. After review (user): no residential option; the Home link moved into the photo, above the search.
+  Moved again (user, 2026-12-29): centred under the search, see-through on desktop; it reads "Got specific office needs? Tell us".
+  Also (user, 2026-12-29): the assistant is a floating chat on every public screen; cookie bar is full width.
+- [x] 5. "premium luxury experience ... a Wow effect" (user): rebuilt as the turning gallery, picked from
+      sketches (`.impeccable/`, product facts in `PRODUCT.md`): one question at a time, then spreads.
+- [x] 6. After review (user): the dark "window" sketch instead of the turning gallery; headline "Space for
+      your whole team"; header shows EN / HI / GU and the currency symbol, no icons.
+- [x] 7. After review (user): questions given room and group names, headline on two lines, header dark over
+      the dark section and light after it.
+- [x] 8. "still does not look that premium" (user): the city photo deep in the wall, one grade over every
+      picture, a fine mount around the window, and no grey box for a building without photos.
+- [x] 9. "Take reference from the window-dark page" (user): the mock's scale and layout; the frame, wall
+      photo and tint of 8 removed.
+- [x] 10. "still something feels wrong ... text is too much on the image, the questions on the right feel wrong"
+      (user): words one side, picture the other, nothing over it; an opening screen, then one question each.
+- [ ] Gallery needs better pictures: several are renders or weak photos, some buildings have none. Licensed
+      photos of real GIFT City buildings are still to be found (user agreed).
+- [ ] From the user: review. A native reader checks the Hindi and Gujarati.
+- [ ] Alert offer not seen working: it shows only when the alert keys are set.
+- [ ] Merging: `feature/project-updates` (Bhavarth, 2026-12-28) edits some of the same files. Merge one,
+      then bring `main` into the other and run the checks again.
+
 ### UI redesign (asked 2026-12-26)
 
 "WE GOTTA UNSLOP THE SHIT OUT OF THE UI". Picked (2026-12-26): the new mockup

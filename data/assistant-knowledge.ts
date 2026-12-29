@@ -1,5 +1,6 @@
 /** What the assistant is told about the published listings. Server only. */
-import { formatArea, formatInrRange, formatMonthYear } from '@/lib/format';
+import { factRows } from '@/lib/config/project-facts';
+import { formatAcres, formatArea, formatInrRange, formatMonthYear } from '@/lib/format';
 import { FEATURES, featuresOf } from '@/lib/match/features';
 import { STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
 import { regZoneTag } from '@/lib/rules/reg-zone';
@@ -11,6 +12,22 @@ import type { DeveloperRepository } from './repositories/developer-repository';
 import type { Mode, ProjectDetail } from './types';
 
 const MODES: Mode[] = ['residential', 'commercial'];
+
+/** The building facts of the page's overview table, worked out the same way. */
+function buildingFacts(p: ProjectDetail): string[] {
+  const floors = p.towers.flatMap((t) => (t.floors == null ? [] : [t.floors]));
+  const towers = p.towers.length || p.facts.towers;
+  const tallest = floors.length ? Math.max(...floors) : p.facts.floors;
+  return [
+    towers ? `towers: ${towers}` : null,
+    tallest ? `floors: ${tallest}` : null,
+    p.totalUnits ? `total units: ${p.totalUnits}` : null,
+    p.landAreaAcres ? `project area ${formatAcres(p.landAreaAcres)}` : null,
+    ...factRows(p.facts, p.projectType)
+      .filter((f) => f.key !== 'towers' && f.key !== 'floors')
+      .map((f) => `${f.label.toLowerCase()}: ${f.value}`),
+  ].filter((v): v is string => !!v);
+}
 
 /** One published project on one line: only what its own page shows openly. */
 export function listingLine(p: ProjectDetail): string {
@@ -37,6 +54,7 @@ export function listingLine(p: ProjectDetail): string {
     `Block ${p.block.blockNo}, Zone ${p.block.zoneNo}`,
     zone,
     `by ${p.developer.name}`,
+    ...buildingFacts(p),
     units.length ? `units: ${[...new Set(units)].slice(0, 12).join(', ')}` : null,
     offers ? `offered: ${offers}` : null,
     p.priceMinInr == null
@@ -45,6 +63,7 @@ export function listingLine(p: ProjectDetail): string {
     p.metroKm != null ? `metro ${p.metroKm} km` : null,
     p.possessionDate ? `possession ${formatMonthYear(p.possessionDate)}` : null,
     p.reraRegistrationNo ? 'RERA registered' : null,
+    p.certified ? 'GCD Certified' : null,
     features.length ? `has: ${features.join(', ')}` : null,
   ]
     .filter(Boolean)

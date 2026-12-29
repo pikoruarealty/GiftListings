@@ -4,6 +4,7 @@ import { offerModesForMode } from '@/lib/rules/offer-modes';
 import { journeyTimes } from '@/lib/geo/travel-times';
 import { FEATURES, featuresOf, type Feature } from '@/lib/match/features';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
+import { HANDOVERS, handoversOf, type Handover } from '@/lib/match/handover';
 import type { ProjectRepository } from '../repositories/project-repository';
 import type {
   FeaturedSlot,
@@ -293,7 +294,9 @@ export function createProjectRepository(
           c.projectAmenities.filter((a) => ids.has(a.projectId)),
         ),
       );
+      const handovers = new Set(rows.flatMap((p) => handoversOf(p.facts?.fit_out)));
       return {
+        handovers: (Object.keys(HANDOVERS) as Handover[]).filter((h) => handovers.has(h)),
         features: (Object.keys(FEATURES) as Feature[]).filter((f) => features.has(f)),
         amenities: c.amenities
           .filter((a) => amenityIds.has(a.id))

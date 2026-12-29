@@ -26,7 +26,7 @@ const TAB_SCREENS = ['/', '/search', '/blocks', '/saved'];
 
 /** Someone is filling something in, or a sheet is open. */
 const busyWithAForm = () =>
-  !!document.querySelector('dialog[open], [aria-modal="true"]') ||
+  !!document.querySelector('dialog[open], [aria-modal="true"], [data-assistant-teaser]') ||
   !!document.activeElement?.matches('input, select, textarea');
 
 const Open = createContext<() => void>(() => {});
@@ -67,13 +67,15 @@ export function FinderProvider({ children }: { children: React.ReactNode }) {
       {children}
       {offered && here ? (
         <aside
+          data-finder-offer
           aria-label={t('Help me choose')}
           className={cn(
             'fixed inset-x-0 z-40 border-t border-outline-variant bg-surface-container-lowest p-md shadow-lg',
-            'lg:inset-x-auto lg:right-lg lg:bottom-lg lg:w-[360px] lg:rounded-lg lg:border',
+            'lg:inset-x-auto lg:right-lg lg:bottom-[96px] lg:w-[360px] lg:rounded-lg lg:border',
             TAB_SCREENS.includes(path)
               ? 'bottom-[calc(var(--tab-bar-height)+env(safe-area-inset-bottom))]'
-              : 'bottom-0 pb-safe',
+              : // The card's own padding, plus room for a phone's home bar.
+                'bottom-0 pb-[calc(var(--spacing-md)+env(safe-area-inset-bottom))]',
           )}
         >
           <p className="text-title-sm text-on-surface">

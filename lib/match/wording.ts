@@ -5,6 +5,7 @@ import type { AreaUnit, MatchPoint, OfferMode } from '@/data/types';
 import { english, type Values } from '@/i18n/key';
 import { localPlace, localWords } from '@/i18n/words';
 import { FEATURES } from './features';
+import { HANDOVERS } from './handover';
 
 /** A translator; code with no visitor's language writes English. */
 type T = (text: string, values?: Values) => string;
@@ -62,13 +63,24 @@ export function matchWording(
           );
         }
         break;
-      case 'area':
-        if (p.met) fits.push(t('Size fits'));
-        else if (p.fromSqft) {
+      case 'area': {
+        const size = (sqft: number) => ({ size: localWords(formatArea(sqft, unit), t) });
+        const most = Math.max(p.largestSqft ?? 0, p.floorSqft ?? 0);
+        if (p.acrossFloor) fits.push(t('{size} across units on one floor', size(p.floorSqft!)));
+        else if (p.met) fits.push(t('Size fits'));
+        else if (p.wantedSqft && most && most < p.wantedSqft) {
+          const onFloor = most === p.floorSqft && most !== p.largestSqft;
           differs.push(
-            t('Sizes from {size}', { size: localWords(formatArea(p.fromSqft, unit), t) }),
+            t(onFloor ? 'Largest floor adds up to {size}' : 'Largest unit {size}', size(most)),
           );
-        } else differs.push(t('Sizes not listed'));
+        } else if (p.fromSqft) differs.push(t('Sizes from {size}', size(p.fromSqft)));
+        else differs.push(t('Sizes not listed'));
+        break;
+      }
+      case 'handover':
+        if (p.met) fits.push(t(HANDOVERS[p.wanted]));
+        else if (p.met === false) differs.push(p.have.map((h) => t(HANDOVERS[h])).join(', '));
+        else differs.push(t('Handover not stated'));
         break;
       case 'stage':
         (p.met ? fits : differs).push(t(STAGE_LABEL[p.stage]));

@@ -164,5 +164,12 @@ mock file or placeholder is unmarked, or a marked file is missing from this list
 | `lib/config/guide/index.ts`                    | Guide text written from official sources; Hindi and Gujarati not checked by a native reader; tax pages not reviewed (hidden live) | A native reader; re-read the sources before launch                      |
 | `lib/config/privacy.ts`                        | PIKORUA's legal name, address, privacy email, contact person and hosting place are not filled in                                  | The real details, before launch                                         |
 
+## Requirements page (2026-12-29)
+
+No new columns. Two things are read from data not shaped for it: the handover condition from the free
+text `project.facts.fit_out` (`lib/match/handover`; words it does not know count as not stated), and a
+floor's size from `floor_group` (units per floor x smallest carpet). A space over several floors cannot be
+answered: the floor tables do not say what is free. The "typical floor plate" fact is free text and is not used.
+
 Schema column the UI no longer reads (2026-12-24): `block.map_geometry` (the drawn block map).
 A block now sits where its projects are.

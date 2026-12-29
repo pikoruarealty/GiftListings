@@ -42,7 +42,7 @@ export function Hero({ count, children }: { count: number; children: React.React
           )}
         </p>
       </div>
-      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-[150px] lg:px-8 lg:pt-0 lg:pb-12">
+      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-[120px] lg:px-8 lg:pt-0 lg:pb-20">
         {children}
       </div>
     </section>

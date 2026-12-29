@@ -387,6 +387,30 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* A chat message rising into place, and the dots while the answer is being written. */
+.bubble-in {
+  animation: bubble-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.typing-dot {
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.97;
+  }
+}
+
+@keyframes typing-dot {
+  30% {
+    opacity: 1;
+    translate: 0 -4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -425,4 +449,64 @@
 :is(:lang(hi), :lang(gu)) :is(.text-display, .text-headline-lg, .text-headline-md) {
   line-height: 1.3;
   letter-spacing: 0;
+}
+
+/*
+ * A page that opens on a dark section (`data-dark-hero`) has a dark header while that section is
+ * behind it; `data-past-hero` on the body, set by the page once it has scrolled by, gives it back.
+ */
+[data-site-header] {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+/* The theme's colour classes hold the colour itself, so each part is named here. */
+body:has([data-dark-hero]):not([data-past-hero]) [data-site-header] {
+  background-color: color-mix(in srgb, var(--color-indigo) 30%, black);
+  border-color: color-mix(in srgb, white 14%, transparent);
+  color: white;
+
+  & :is(a, button, p) {
+    color: white;
+  }
+
+  & :is(a, button):hover {
+    background-color: color-mix(in srgb, white 10%, transparent);
+    color: var(--color-marigold);
+  }
+
+  /* The call button keeps an outline, without its white fill. */
+  & a[href^='tel:'] {
+    border-color: color-mix(in srgb, white 40%, transparent);
+    background-color: transparent;
+  }
+
+  /* The current section's line under the desktop links. */
+  & nav a[aria-current='page'] {
+    border-bottom-color: var(--color-marigold);
+    color: var(--color-marigold);
+  }
+
+  /* The language and currency lists open as the light lists they are everywhere. */
+  & [popover] {
+    color: var(--color-on-surface);
+
+    & button {
+      color: var(--color-on-surface);
+    }
+
+    & button:hover {
+      background-color: var(--color-surface-container-low);
+    }
+  }
+
+  & :focus-visible {
+    outline-color: white;
+  }
+
+  & [popover] :focus-visible {
+    outline-color: var(--color-primary);
+  }
 }

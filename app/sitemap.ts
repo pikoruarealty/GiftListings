@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed = [
     '/',
     '/listings',
+    '/requirements',
     '/blocks',
     '/developers',
     '/search',
