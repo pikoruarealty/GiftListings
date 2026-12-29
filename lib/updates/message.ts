@@ -74,6 +74,10 @@ export function updateEmail(
       link: { label: t('View project'), href: page(language, `/projects/${project.slug}`) },
     },
     {
+      text: t('This is information, not investment advice.'),
+      link: { label: t('Disclaimer'), href: page(language, '/legal/disclaimer') },
+    },
+    {
       text: t('PIKORUA Realty sends this because you follow this project.'),
       link: { label: t('Stop these updates'), href: page(language, `/follow/${id}`) },
     },

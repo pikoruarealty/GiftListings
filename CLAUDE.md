@@ -202,6 +202,13 @@ public/placeholders/ clearly marked placeholder images
   It has no RERA check (user, 2026-12-29: no "read in the last 90 days"); publishing already needs a
   registration or a reason.
 
+**Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
+
+- The Disclaimer page is `lib/config/disclaimer.ts`, three languages per line, draft until a lawyer reads
+  it. A change to what the site shows or how a figure is made changes it too.
+- A screen or message with figures, matches or answers carries its own short line saying it is not
+  investment advice (`components/ui/disclaimer-line`).
+
 **Content**
 
 - A project's and developer's own words are translated in the admin (Names screen, project Languages tab),

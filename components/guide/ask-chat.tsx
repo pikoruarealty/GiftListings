@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CallLink, WhatsAppLink } from '@/components/project/contact-links';
 import { Chip } from '@/components/ui/chip';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { ProjectRow } from '@/components/ui/project-row';
 import { askAssistantAction, type AssistantReply } from '@/data/assistant-actions';
 import { Link } from '@/i18n/navigation';
@@ -125,7 +126,7 @@ export function AskChat({
     <div className="flex flex-col gap-lg">
       <p className="mt-sm text-body-md text-on-surface-variant">
         {t(
-          'Answers come from our guide and listings, and can be wrong. Nothing is saved. Do not type your name or number.',
+          'Answers come from our guide and listings. Nothing is saved. Do not type your name or number.',
         )}
       </p>
 
@@ -197,6 +198,12 @@ export function AskChat({
             <ArrowRight className="size-5" aria-hidden="true" />
           </button>
         </div>
+        {/* Stays in view beside every answer. */}
+        <DisclaimerLine
+          text={t('Answers can be wrong and are not investment advice.')}
+          newTab
+          className="mt-xs text-label-md"
+        />
       </form>
     </div>
   );

@@ -6,10 +6,10 @@ import { IfscaNumbers, ReportFigures, SideTotals } from '@/components/insights/f
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { LinkButton } from '@/components/ui/button';
+import { DisclaimerLine } from '@/components/ui/disclaimer-line';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ModeTabs } from '@/components/ui/mode-tabs';
 import type { Mode } from '@/data/types';
-import { Link } from '@/i18n/navigation';
 import { getT } from '@/i18n/server';
 import { totalsOf } from '@/lib/insights';
 import type { RawParams } from '@/lib/listings-params';
@@ -54,17 +54,12 @@ export default async function InsightsPage({ searchParams }: Props) {
         <p className="max-w-[60ch] text-body-md text-on-surface-variant lg:mt-xs">
           {t('Booking figures for projects and numbers about GIFT City, each with its date.')}
         </p>
-        <p className="mt-sm max-w-[70ch] text-body-sm text-on-surface-variant">
-          {t(
+        <DisclaimerLine
+          text={t(
             'Figures are as the named source gave them, on the date shown. This is not investment advice, and says nothing about future prices or returns.',
-          )}{' '}
-          <Link
-            href="/legal/disclaimer"
-            className="text-primary underline underline-offset-4 hover:text-primary-hover"
-          >
-            {t('Disclaimer')}
-          </Link>
-        </p>
+          )}
+          className="mt-sm text-body-sm"
+        />
 
         <ModeTabs
           mode={mode}

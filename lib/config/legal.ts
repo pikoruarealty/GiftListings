@@ -25,12 +25,9 @@ export interface LegalSection {
 /** The day the wording below was last changed. */
 export const LEGAL_UPDATED = '2026-12-29';
 
-/** Short disclaimer used in the footer and at the end of project pages. */
-export const SHORT_DISCLAIMER =
-  'Project details are shared for information and may change without notice. Images are artist impressions or placeholders. Please confirm all details with the developer and on the official RERA website before making a decision.';
-
 /** The one-line version in the footer, followed by a "Read more" link. */
-export const FOOTER_DISCLAIMER = 'Information is indicative and prices and availability change.';
+export const FOOTER_DISCLAIMER =
+  'Information is indicative and prices and availability change. Not investment advice.';
 
 const or = (value: string | null) => value ?? TO_BE_PUBLISHED;
 
@@ -42,7 +39,8 @@ const WHO = [
   `Privacy and grievance contact: ${or(PRIVACY.contactPerson)}, ${or(PRIVACY.email)}.`,
 ];
 
-export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
+/** The disclaimer is in `./disclaimer`, in all three languages. */
+export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSection[]> = {
   privacy: [
     {
       text: [
@@ -245,23 +243,6 @@ export const LEGAL_PAGE_BODY: Record<LegalSlug, LegalSection[]> = {
       heading: 'Responsibility and law',
       text: [
         'We take care with the information but do not promise it is free of errors, and are not responsible for decisions made on it, as far as the law allows. Indian law applies, and the courts of Gujarat.',
-      ],
-    },
-  ],
-  disclaimer: [
-    { text: [SHORT_DISCLAIMER] },
-    {
-      heading: 'Units, bookings and figures',
-      list: [
-        'Unit lists and booked counts are copied from each developer’s latest quarterly filing on GujRERA, with the date of that filing. We do not check them on site.',
-        '“Not booked” is what the filing says on that date. It is not an offer to sell or let, the unit may since have been booked, and resales do not show.',
-        'A floor or tower is read from the unit number, and is left out where the number does not say.',
-      ],
-    },
-    {
-      heading: 'Not investment advice',
-      text: [
-        'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns. PIKORUA Realty is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
       ],
     },
   ],
