@@ -2,7 +2,6 @@ import { Download } from 'lucide-react';
 import { BringInAll } from '@/components/admin/bring-in-all';
 import { Field, UploadForm } from '@/components/admin/form';
 import { Block, Page } from '@/components/admin/page';
-import { importAction } from '@/data/admin/actions';
 import { requireAdmin } from '@/data/auth/session';
 
 export const metadata = { title: 'Import' };
@@ -23,7 +22,7 @@ export default async function ImportPage() {
       </Block>
       <Block title="One project">
         <UploadForm
-          action={importAction}
+          to={{ what: 'rera' }}
           submit="Import as draft"
           icon={<Download aria-hidden="true" />}
           accept="application/pdf"

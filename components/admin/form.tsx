@@ -5,6 +5,7 @@
  * it under `name`, so a form posts straight to a server action.
  */
 import { useActionState, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Check, Eye, EyeOff, Upload } from 'lucide-react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -13,10 +14,10 @@ import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { FileInput } from '@astryxdesign/core/FileInput';
 import { HStack } from '@astryxdesign/core/HStack';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Selector } from '@astryxdesign/core/Selector';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
 import { MAX_UPLOAD_BYTES, megabytes } from '@/lib/upload-limit';
@@ -164,7 +165,7 @@ export function Tick({
   return <CheckboxInput label={label} htmlName={name} value={on} onChange={(v) => setOn(v)} />;
 }
 
-export type ActionState = { error: string | null; done?: string };
+export type ActionState = { error: string | null; done?: string; next?: string };
 
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
@@ -234,9 +235,37 @@ export function ActionForm({
   );
 }
 
+/** What a file form makes: a project's file, a new project, or one from GujRERA. */
+export type Upload = { what: 'file'; projectId: string } | { what: 'project' } | { what: 'rera' };
+
+/** Sends a form, saying how much of it has gone (0 to 100). */
+function send(to: Upload, form: FormData, onSent: (percent: number) => void) {
+  return new Promise<ActionState>((resolve) => {
+    const query = new URLSearchParams({ what: to.what });
+    if (to.what === 'file') query.set('project', to.projectId);
+    const request = new XMLHttpRequest();
+    const failed = () =>
+      resolve({ error: 'The upload did not finish. Check the connection and try again.' });
+    request.open('POST', `/admin/upload?${query}`);
+    request.setRequestHeader('x-admin-upload', '1');
+    request.responseType = 'json';
+    request.upload.onprogress = (e) => {
+      if (e.lengthComputable) onSent(Math.floor((e.loaded / e.total) * 100));
+    };
+    request.upload.onload = () => onSent(100);
+    request.onload = () => {
+      const state = request.response as ActionState | null;
+      if (state) resolve(state);
+      else failed();
+    };
+    request.onerror = request.onabort = failed;
+    request.send(form);
+  });
+}
+
 /** Astryx's file box holds the file itself, so it is added to the form as it is sent. */
 export function UploadForm({
-  action,
+  to,
   children,
   label = 'File (25 MB at most)',
   hint,
@@ -245,7 +274,7 @@ export function UploadForm({
   icon,
   onDone,
 }: {
-  action: Action;
+  to: Upload;
   children: React.ReactNode;
   label?: string;
   hint?: string;
@@ -254,20 +283,38 @@ export function UploadForm({
   icon?: React.ReactNode;
   onDone?: () => void;
 }) {
-  const { state, run, busy, round } = useRound(action, onDone);
+  const router = useRouter();
+  const [state, setState] = useState<ActionState>({ error: null });
+  // Null when nothing is being sent.
+  const [sent, setSent] = useState<number | null>(null);
+  const busy = sent !== null;
+  // How many have been taken: the fields start again after each.
+  const [round, setRound] = useState(0);
   // Cleared once the server has taken it, and kept when it says no.
   const [held, setHeld] = useState<{ file: File; round: number } | null>(null);
   const file = held?.round === round ? held.file : null;
   // Checked here: past the limit the server drops the connection and the page breaks.
   const tooBig = !!file && file.size > MAX_UPLOAD_BYTES;
+
+  const submitForm = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy || tooBig) return;
+    const form = new FormData(event.currentTarget);
+    if (file) form.set('file', file);
+    setState({ error: null });
+    setSent(0);
+    const next = await send(to, form, setSent);
+    setState(next);
+    if (next.next) return router.push(next.next);
+    setSent(null);
+    if (next.error) return;
+    setRound((n) => n + 1);
+    onDone?.();
+    router.refresh();
+  };
+
   return (
-    <form
-      action={(form) => {
-        if (tooBig) return;
-        if (file) form.set('file', file);
-        run(form);
-      }}
-    >
+    <form onSubmit={submitForm}>
       <VStack gap={4}>
         <FileInput
           label={label}
@@ -291,10 +338,16 @@ export function UploadForm({
           />
         ) : null}
         {busy && file ? (
-          <Text type="supporting">
-            Sending {megabytes(file.size)}. On a slow connection this takes minutes: keep this
-            window open.
-          </Text>
+          sent < 100 ? (
+            <ProgressBar
+              label={`Uploading ${megabytes(file.size)}. Keep this window open.`}
+              value={sent}
+              hasValueLabel
+            />
+          ) : (
+            // All sent: the server is saving it, and may be reading a brochure.
+            <ProgressBar label="Uploaded. Saving, keep this window open." isIndeterminate />
+          )
         ) : null}
         <HStack>
           <Button

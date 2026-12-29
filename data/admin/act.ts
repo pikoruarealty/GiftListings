@@ -3,7 +3,12 @@ import { revalidatePath } from 'next/cache';
 import { InputError } from '@/lib/admin-input';
 import { requireAdmin } from '../auth/session';
 
-export type ActionState = { error: string | null; done?: string };
+export type ActionState = {
+  error: string | null;
+  done?: string;
+  /** The screen to go to, for the forms that post to /admin/upload. */
+  next?: string;
+};
 
 /** Guards, runs, and refreshes the public pages. Only our own messages reach the screen. */
 export async function act(work: () => Promise<string | void>): Promise<ActionState> {

@@ -57,8 +57,7 @@ export async function createProjectAction(_: ActionState, form: FormData) {
     const id = await store.createProject({ ...basics(form), blockNo: blockNo(form) });
     next = await withBrochure(id, brochure);
   });
-  if (result.error) return result;
-  redirect(next);
+  return result.error ? result : { ...result, next };
 }
 
 export async function saveBasicsAction(id: string, _: ActionState, form: FormData) {
@@ -404,8 +403,7 @@ export async function importAction(_: ActionState, form: FormData) {
     const { id } = await importFromRera(input, int(form, 'blockNo', 'Block number'));
     next = await withBrochure(id, brochure);
   });
-  if (result.error) return result;
-  redirect(next);
+  return result.error ? result : { ...result, next };
 }
 
 export async function findGiftAction(): Promise<{

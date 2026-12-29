@@ -2,7 +2,6 @@ import { Check } from 'lucide-react';
 import { Field, Pick, UploadForm } from '@/components/admin/form';
 import { STAGE_OPTIONS, TYPE_OPTIONS } from '@/components/admin/options';
 import { Block, Page } from '@/components/admin/page';
-import { createProjectAction } from '@/data/admin/actions';
 import { listDevelopers } from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 
@@ -20,7 +19,7 @@ export default async function NewProjectPage() {
     >
       <Block>
         <UploadForm
-          action={createProjectAction}
+          to={{ what: 'project' }}
           submit="Create draft"
           icon={<Check aria-hidden="true" />}
           accept="application/pdf"

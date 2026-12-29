@@ -2,7 +2,6 @@
 
 /** The upload form, offering only the kinds of file its tab holds. */
 import { useState } from 'react';
-import { uploadAction } from '@/data/admin/actions';
 import type { AdminProject } from '@/data/admin/projects';
 import { PHOTO_SECTIONS } from '@/lib/gallery';
 import { Field, Pick, Tick, UploadForm } from './form';
@@ -26,7 +25,7 @@ export function AddFile({
   const options = FILE_OPTIONS.filter((o) => DOCUMENT_KINDS.includes(o.value) === !!documents);
   const [kind, setKind] = useState(options[0]!.value);
   return (
-    <UploadForm action={uploadAction.bind(null, projectId)} onDone={onDone}>
+    <UploadForm to={{ what: 'file', projectId }} onDone={onDone}>
       <Fields min={260}>
         <Pick label="What it is" name="kind" options={options} onPick={setKind} />
         <Field label="Title (optional)" name="title" />
