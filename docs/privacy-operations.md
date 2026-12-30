@@ -13,7 +13,7 @@ retention values the site shows.
 | Project follow: number or address, project, topics, sent | Send updates on that project        | `follow`, `follow_sent`  | As alerts                                                         |
 | Name, phone, email (if corrected)                        | Answer a download or visit request  | `customer`               | 2 years after last contact                                        |
 | Enquiries and visits, campaign tags                      | Follow up; know which advert worked | `enquiry`, `site_visit`  | 2 years after last contact                                        |
-| Browsing record, only after "Accept"                     | See how the site is used; lead tier | `browsing_event`         | 13 months, or with the person when erased                         |
+| Pages, time and taps, only after "Accept"                | See how the site is used; lead tier | `browsing_event`         | 13 months, or with the person when erased                         |
 | Ticks, wording version, language, time, page, browser    | Proof of consent                    | `consent_log`            | Kept without name and number after erasure                        |
 | One-time code (scrambled) and number                     | Confirm the number                  | `otp_challenge`          | About 2 days                                                      |
 | Privacy requests and answers                             | Meet the person's rights            | `privacy_request`        | With the person's record                                          |

@@ -35,7 +35,7 @@ import type {
   FollowTopic,
   ConstructionReading,
 } from '../types';
-import type { BrowsingEventName, Device, Screen } from '../../lib/browsing';
+import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -923,7 +923,7 @@ export const reraUnitCounts = pgTable(
 // ---------------------------------------------------------------- the browsing record
 
 /**
- * Which screens a browser opened, only after "Accept" (lib/browsing). No name, number, address
+ * What a browser did, only after "Accept" (lib/analytics). No name, number, address
  * of a page, typed words, internet address or browser name. Removed after 13 months, and with
  * the person whose request came from that browser.
  */
@@ -935,10 +935,14 @@ export const browsingEvents = pgTable(
     /** A random number the browser keeps; `visitId` changes after 30 quiet minutes. */
     visitorId: uuid().notNull(),
     visitId: uuid().notNull(),
-    name: text().$type<BrowsingEventName>().notNull(),
+    name: text().$type<EventName>().notNull(),
     screen: text().$type<Screen>().notNull(),
     /** A project, developer, block, calculator or guide topic by its short name. */
     item: text(),
+    /** What was tapped, or which request (`ACTIONS`). */
+    action: text().$type<Action>(),
+    /** Time the screen was in front and in use, on a `time` event. */
+    seconds: integer(),
     source: text(),
     device: text().$type<Device>().notNull(),
   },

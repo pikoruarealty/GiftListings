@@ -3,11 +3,13 @@
  * and every caller has already passed `requireAdmin`.
  */
 import { count, desc, eq, inArray } from 'drizzle-orm';
-import { HOT_DAYS, tierOf } from '../../lib/lead-tier';
+import { RECENT_DAYS, tierOf } from '../../lib/lead-tier';
 import type { AdminLead, FollowUp } from '../types';
-import { browsingOf } from './browsing';
+import { browsingOf } from './analytics';
 import { getDb } from './client';
 import * as t from './schema';
+
+type Ranking = Pick<AdminLead, 'tier' | 'tierPoints' | 'tierReasons' | 'looked' | 'spentSeconds'>;
 
 /** The newest of each kind that one screen holds. */
 export const LEAD_LIMIT = 500;
@@ -67,13 +69,13 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
   const now = new Date();
   const browsed = await browsingOf(
     browsers,
-    new Date(now.getTime() - HOT_DAYS * 24 * 60 * 60_000),
+    new Date(now.getTime() - RECENT_DAYS * 24 * 60 * 60_000),
     url,
   );
   const ranked = new Map(
-    people.map((id): [string, Pick<AdminLead, 'tier' | 'tierReasons' | 'looked'>] => {
+    people.map((id): [string, Ranking] => {
       if (persons.get(id)!.doNotContactAt) {
-        return [id, { tier: null, tierReasons: [], looked: [] }];
+        return [id, { tier: null, tierPoints: 0, tierReasons: [], looked: [], spentSeconds: null }];
       }
       const theirs = [
         ...asked
@@ -94,8 +96,17 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
           })),
       ];
       const seen = browsed.get(id) ?? null;
-      const { tier, reasons } = tierOf(theirs, seen, now);
-      return [id, { tier, tierReasons: reasons, looked: seen?.projects ?? [] }];
+      const { tier, points, reasons } = tierOf(theirs, seen, now);
+      return [
+        id,
+        {
+          tier,
+          tierPoints: points,
+          tierReasons: reasons,
+          looked: seen?.projects ?? [],
+          spentSeconds: seen?.seconds ?? null,
+        },
+      ];
     }),
   );
 
@@ -127,6 +138,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
     },
     consents: agreed(person.id),
     doNotContact: !!person.doNotContactAt,
+    visitorId: r.visitorId,
     ...ranked.get(person.id)!,
   });
 

@@ -1,6 +1,6 @@
 // MOCK-DATA: browser-side swap point. Codes and leads are handled on the server; the visitor's
 // own list of enquiries is still kept on the device.
-import { visitorRef } from '@/lib/track';
+import { visitorRef } from '@/lib/analytics/track';
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
 import {
   cancelEnquiryAction,

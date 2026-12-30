@@ -27,6 +27,7 @@ export function SaveButton({
   return (
     <button
       type="button"
+      data-track="save"
       aria-pressed={saved}
       aria-label={
         saved

@@ -2,15 +2,15 @@
  * One line of the browsing record. The browser sends it only after "Accept". Nothing about the
  * sender is stored beyond the event: no address, no browser name.
  */
-import { saveBrowsingEvent } from '@/data/browsing';
-import { deviceOf, isAutomated, readBrowsingEvent } from '@/lib/browsing';
+import { saveEvent } from '@/data/analytics';
+import { deviceOf, isAutomated, readEvent } from '@/lib/analytics/events';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_BYTES = 1_000;
-const byCaller = createRateLimiter(120, 60_000);
-const overall = createRateLimiter(3000, 60_000);
+const byCaller = createRateLimiter(300, 60_000);
+const overall = createRateLimiter(6000, 60_000);
 /** Staff looking at their own site are not visitors. */
 const STAFF = 'better-auth.session_token=';
 
@@ -25,16 +25,16 @@ export async function POST(request: Request) {
   if (raw.length > MAX_BYTES) return done();
   let event = null;
   try {
-    event = readBrowsingEvent(JSON.parse(raw));
+    event = readEvent(JSON.parse(raw));
   } catch {
     return done();
   }
   const caller = callerKey(headers);
   if (!event || (caller && !byCaller.allow(caller)) || !overall.allow('all')) return done();
   try {
-    await saveBrowsingEvent({ ...event, device: deviceOf(userAgent) });
+    await saveEvent({ ...event, device: deviceOf(userAgent) });
   } catch {
-    console.error('browsing event not saved');
+    console.error('analytics event not saved');
   }
   return done();
 }

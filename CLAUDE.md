@@ -266,12 +266,14 @@ public/placeholders/ clearly marked placeholder images
   collected also changes `lib/config/legal.ts`.
 - No "Operated by" line in the footer (user decision 2026-12-22). A RERA agent registration number is likely needed somewhere before launch.
 - Footer is short (user, 2026-12-26): the indigo advisor band, then Explore, Yours and Legal. No lists of search links. Social links and support email come from `lib/config/site.ts`; never invent them.
-- Browsing record and lead tiers (user, 2026-12-30): "Accept" covers campaign tracking and the browsing
-  record, each switchable in Cookie settings. An event (`lib/browsing`) carries a kind of screen and a
-  public short name, never a page address (alert and follow links are secrets), typed words, a name or a
-  number; staff signed in are not counted. A lead's tier (Hot, Warm, Early, with reasons) comes from fixed
-  rules in `lib/lead-tier`, worked out when read, shown only in our admin and never sent to the CRM. Someone
-  who opted out has none. Alerts and follows are not used for it: their consent covers messages only.
+- Analytics and lead tiers (user, 2026-12-30: port PropCompare's module; a lead is someone who gave a number
+  through a button, its level comes from how much they did and how long they spent): "Accept" covers
+  campaign tracking and the browsing record, each switchable in Cookie settings. An event (`lib/analytics`)
+  carries a kind of screen, an action from a fixed list, seconds and a public short name, never a page
+  address (alert and follow links are secrets), typed or button words, a name or a number; staff signed in
+  are not counted. Time counts only while the page is in front and in use. Tiers are points from fixed rules
+  in `lib/lead-tier`, worked out when read, shown only in our admin and never sent to the CRM. Someone who
+  opted out has none. Alerts and follows are not used for it: their consent covers messages only.
 - Saved, Recently viewed and Preferences live on the device (localStorage via `DeviceStore`). No login. No seeded fake saved/recent/enquiry data.
 - Contact values (PIKORUA phone/WhatsApp, advisor name) live only in `lib/config/site.ts`.
 

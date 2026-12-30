@@ -218,6 +218,13 @@
       "when": 1798633316292,
       "tag": "0030_browsing_record",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798636769252,
+      "tag": "0031_event_detail",
+      "breakpoints": true
     }
   ]
 }

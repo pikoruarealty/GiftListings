@@ -1,19 +1,42 @@
 /**
- * How ready a lead looks: Hot, Warm or Early, by fixed rules and always with the reasons
- * (user, 2026-12-30). For our admin only, never sent to the CRM. Worked out when it is read, so
- * a change here applies to every lead at once. Change the rules here and nowhere else.
+ * How ready a lead looks: Hot, Warm or Early (user, 2026-12-30). A lead is someone who gave a
+ * number through a button on the site; the level comes from how much they did and how long they
+ * spent. Points by fixed rules, always with the reasons, for our admin only, never sent to the
+ * CRM. Worked out when read, so a change here applies to every lead at once. Change the rules
+ * here and nowhere else.
  */
-import type { EnquiryKind, EnquiryStatus, SiteVisitStatus } from '@/data/types';
+import type { EnquiryKind, EnquiryStatus, SiteVisitStatus } from '../data/types';
+import { duration } from './analytics/format';
 
 export type Tier = 'hot' | 'warm' | 'early';
 
-/** A request this recent is Hot; an older one is Warm. */
-export const HOT_DAYS = 30;
-/** Separate days on the site that count as coming back, and as coming back often. */
-export const RETURN_DAYS = 2;
-export const OFTEN_DAYS = 3;
-/** Views of one project that show a real interest in it. */
-export const REPEAT_VIEWS = 3;
+export const HOT_POINTS = 12;
+export const WARM_POINTS = 5;
+/** Requests this recent count in full, and browsing is read this far back. */
+export const RECENT_DAYS = 30;
+
+export const POINTS = {
+  /** A site visit, quotation or virtual tour asked for: each kind once. */
+  request: 5,
+  oldRequest: 2,
+  /** A price sheet or unit list opened. */
+  prices: 3,
+  /** A brochure or a question, when nothing above. */
+  other: 1,
+  /** Each project asked about after the first, up to `projects` of them. */
+  project: 2,
+  projects: 2,
+  /** Each day they came back after the first, up to `days` of them. */
+  day: 2,
+  days: 3,
+  /** One point for this many project pages opened or taps on them, up to `max`. */
+  views: { each: 2, max: 4 },
+  taps: { each: 4, max: 4 },
+  /** A tap on Call or WhatsApp. */
+  contact: 3,
+  /** One point for this many seconds on the site, up to `max`. */
+  time: { each: 120, max: 8 },
+};
 
 export interface TierLead {
   /** Null for a site visit. */
@@ -27,19 +50,23 @@ export interface TierLead {
 export interface TierBrowsing {
   /** Separate India dates with anything on them. */
   days: number;
-  /** Project pages opened, most viewed first. */
-  projects: { name: string; views: number }[];
-  /** Taps on Call or WhatsApp. */
+  seconds: number;
+  /** Projects looked at, the longest first. */
+  projects: { name: string; views: number; seconds: number }[];
+  /** Taps on a project's own things: save, share, photos, files, units. */
   taps: number;
+  /** Taps on Call or WhatsApp. */
+  contacts: number;
 }
 
 export interface Ranked {
   tier: Tier;
+  points: number;
   reasons: string[];
 }
 
 const DAY_MS = 24 * 60 * 60_000;
-/** Requests taken back, or closed as not wanted, say nothing about readiness. */
+/** Requests taken back, or closed as not wanted, count for nothing. */
 const DROPPED = ['cancelled', 'closed_lost', 'spam'];
 
 const ASKS = [
@@ -51,44 +78,49 @@ const OPENED_PRICES: (EnquiryKind | null)[] = ['price_details', 'units'];
 
 export function tierOf(leads: TierLead[], browsing: TierBrowsing | null, now: Date): Ranked {
   const live = leads.filter((l) => !DROPPED.includes(l.status));
-  if (!live.length) {
-    return {
-      tier: 'early',
-      reasons: ['Every request was cancelled or closed as not wanted'],
-    };
-  }
-  const recent = (l: TierLead) => now.getTime() - Date.parse(l.createdAt) <= HOT_DAYS * DAY_MS;
+  const recent = (l: TierLead) => now.getTime() - Date.parse(l.createdAt) <= RECENT_DAYS * DAY_MS;
+  let points = 0;
+  const reasons: string[] = [];
+  const add = (n: number, why: string) => {
+    if (n < 1) return;
+    points += n;
+    reasons.push(`+${n} ${why}`);
+  };
 
-  const hot: string[] = [];
-  const warm: string[] = [];
+  if (!live.length) reasons.push('Every request was cancelled or closed as not wanted');
   for (const ask of ASKS) {
     const made = live.filter(ask.is);
     if (!made.length) continue;
-    if (made.some(recent)) hot.push(`Asked for ${ask.what} in the last ${HOT_DAYS} days`);
-    else warm.push(`Asked for ${ask.what} more than ${HOT_DAYS} days ago`);
+    if (made.some(recent)) add(POINTS.request, `Asked for ${ask.what}`);
+    else add(POINTS.oldRequest, `Asked for ${ask.what} over ${RECENT_DAYS} days ago`);
   }
-
-  const prices = live.filter((l) => OPENED_PRICES.includes(l.kind));
-  const often = !!browsing && browsing.days >= OFTEN_DAYS;
-  if (prices.length) {
-    if (often && prices.some(recent)) {
-      hot.push(`Opened prices or units and came on ${browsing.days} days`);
-    } else warm.push('Opened a price sheet or unit list');
+  if (live.some((l) => OPENED_PRICES.includes(l.kind))) {
+    add(POINTS.prices, 'Opened a price sheet or unit list');
   }
-
+  if (!points && live.length) add(POINTS.other, 'Opened a brochure or asked a question');
   const projects = new Set(live.map((l) => l.projectSlug)).size;
-  if (projects > 1) warm.push(`Asked about ${projects} projects`);
+  add(Math.min(projects - 1, POINTS.projects) * POINTS.project, `Asked about ${projects} projects`);
 
-  if (browsing) {
-    if (browsing.days >= RETURN_DAYS)
-      warm.push(`Came on ${browsing.days} separate days in the last ${HOT_DAYS}`);
-    for (const p of browsing.projects.filter((p) => p.views >= REPEAT_VIEWS)) {
-      warm.push(`Looked at ${p.name} ${p.views} times`);
-    }
-    if (browsing.taps) warm.push('Tapped Call or WhatsApp');
+  if (!browsing) {
+    reasons.push(`No browsing record in the last ${RECENT_DAYS} days: only requests count`);
+  } else {
+    const views = browsing.projects.reduce((sum, p) => sum + p.views, 0);
+    add(
+      Math.min(Math.floor(browsing.seconds / POINTS.time.each), POINTS.time.max),
+      `Spent ${duration(browsing.seconds)} on the site`,
+    );
+    add(Math.min(browsing.days - 1, POINTS.days) * POINTS.day, `Came on ${browsing.days} days`);
+    add(
+      Math.min(Math.floor(views / POINTS.views.each), POINTS.views.max),
+      `Opened project pages ${views} times`,
+    );
+    add(
+      Math.min(Math.floor(browsing.taps / POINTS.taps.each), POINTS.taps.max),
+      `Tapped ${browsing.taps} times on projects`,
+    );
+    if (browsing.contacts) add(POINTS.contact, 'Tapped Call or WhatsApp');
   }
 
-  if (hot.length) return { tier: 'hot', reasons: [...hot, ...warm] };
-  if (warm.length) return { tier: 'warm', reasons: warm };
-  return { tier: 'early', reasons: ['Opened a brochure or asked a question, nothing more yet'] };
+  const tier = points >= HOT_POINTS ? 'hot' : points >= WARM_POINTS ? 'warm' : 'early';
+  return { tier, points, reasons };
 }

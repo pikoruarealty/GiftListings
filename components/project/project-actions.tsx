@@ -34,6 +34,7 @@ export function ShareButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={share}
+      data-track="share"
       aria-label={t('Share {name}', { name: title })}
       className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low"
     >

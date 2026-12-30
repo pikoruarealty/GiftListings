@@ -6,7 +6,7 @@
  */
 import { headers } from 'next/headers';
 import { after } from 'next/server';
-import { deviceOf, readVisitorRef } from '@/lib/browsing';
+import { deviceOf, readVisitorRef } from '@/lib/analytics/events';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from '@/lib/lead-input';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sendWaitingToCrm } from './crm';

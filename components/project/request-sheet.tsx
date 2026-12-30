@@ -21,7 +21,7 @@ import type { OfferMode, RequestKind, SavedEnquiry, SpaceFit } from '@/data/type
 import { formatArea, formatInteger } from '@/lib/format';
 import { localWords } from '@/i18n/words';
 import { formatPhone } from '@/lib/phone';
-import { track } from '@/lib/track';
+import { track } from '@/lib/analytics/track';
 import { useT } from '@/i18n/t';
 
 const WORDS = {
@@ -86,7 +86,7 @@ export default function RequestSheet({
   const [unitId, setUnitId] = useState('');
   const [remarks, setRemarks] = useState('');
   const [sent, setSent] = useState<SavedEnquiry | null>(null);
-  useEffect(() => track('form', project.slug), [project.slug]);
+  useEffect(() => track('form', { item: project.slug, action: kind }), [project.slug, kind]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

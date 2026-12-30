@@ -25,8 +25,9 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
+import { duration } from '@/lib/analytics/format';
 import { formatIndiaDateTime } from '@/lib/format';
-import type { Tier } from '@/lib/lead-tier';
+import { HOT_POINTS, WARM_POINTS, type Tier } from '@/lib/lead-tier';
 import { isRequest } from '@/lib/enquiry';
 import { formatPhone } from '@/lib/phone';
 import { stageOf, type LeadStage } from '@/lib/crm/status';
@@ -216,6 +217,9 @@ function Detail({ lead }: { lead: AdminLead }) {
         <VStack gap={1}>
           <Text weight="semibold">Lead tier</Text>
           <Status of={TIER[lead.tier]} />
+          <Text type="supporting">
+            {lead.tierPoints} points. Hot from {HOT_POINTS}, Warm from {WARM_POINTS}.
+          </Text>
           {lead.tierReasons.map((reason) => (
             <Text key={reason} type="supporting">
               {reason}
@@ -240,15 +244,27 @@ function Detail({ lead }: { lead: AdminLead }) {
           </MetadataListItem>
         ) : null}
         {lead.note ? <MetadataListItem label="Note">{lead.note}</MetadataListItem> : null}
+        {lead.spentSeconds !== null ? (
+          <MetadataListItem label="Time on the site, last 30 days">
+            {duration(lead.spentSeconds)}
+          </MetadataListItem>
+        ) : null}
         {lead.looked.length ? (
           <MetadataListItem label="Looked at, last 30 days">
             <VStack gap={0}>
               {lead.looked.map((p) => (
                 <Text key={p.name}>
-                  {p.name}, {p.views} {p.views === 1 ? 'time' : 'times'}
+                  {p.name}, {p.views} {p.views === 1 ? 'time' : 'times'}, {duration(p.seconds)}
                 </Text>
               ))}
             </VStack>
+          </MetadataListItem>
+        ) : null}
+        {lead.visitorId ? (
+          <MetadataListItem label="Visits">
+            <Link href={`/admin/analytics/visitors/${lead.visitorId}`}>
+              See everything they did
+            </Link>
           </MetadataListItem>
         ) : null}
         <MetadataListItem label="Received">{formatIndiaDateTime(lead.createdAt)}</MetadataListItem>

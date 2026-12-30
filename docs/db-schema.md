@@ -34,9 +34,10 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   A brochure reading in `source_record.data` has `floors`; one of floors alone has no `units`.
 - `nearby_place.distance_source` ("openstreetmap" when routed; the page then credits it).
 - `popular_search` and `commute_destination` tables.
-- Browsing record (2026-12-30, migration `0030`): `browsing_event` (at, visitor_id, visit_id, name: view,
-  form, code, sent, call, whatsapp; screen; item: a project's or page's short name; source; device). Written
-  only after "Accept"; no address, typed words or browser name; removed after 13 months and with the person.
+- Browsing record (2026-12-30, migrations `0030`, `0031`): `browsing_event` (at, visitor_id, visit_id, name:
+  view, time, click, form, code, sent, call, whatsapp; screen; item: a project's or page's short name;
+  action: what was tapped or which request; seconds on a `time` event; source; device). Written only after
+  "Accept"; no address, typed words or browser name; removed after 13 months and with the person.
   `enquiry` and `site_visit` have `visitor_id`, the browser that sent them, never passed to the CRM. A
   lead's tier is worked out when it is read (`lib/lead-tier`), never stored.
 - Leads copy the project's id, slug and name and have no constraint to the catalogue, so a reseed

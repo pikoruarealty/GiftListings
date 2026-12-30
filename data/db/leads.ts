@@ -12,9 +12,9 @@ import type {
   VisitChange,
 } from '../types';
 import { FINAL_STATUSES, LEAD_STATUSES } from '@/lib/crm/status';
-import type { Device, VisitorRef } from '@/lib/browsing';
+import type { Action, Device, VisitorRef } from '@/lib/analytics/events';
 import { isRequest, REQUEST_KINDS } from '@/lib/enquiry';
-import { saveBrowsingEvent } from './browsing';
+import { saveEvent } from './analytics';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -123,22 +123,24 @@ async function ownBrowser(tx: Tx, customerId: string, context: LeadContext) {
 }
 
 /** Marks the visit as one that sent a request. Never allowed to fail the request itself. */
-async function noteSent(projectSlug: string, context: LeadContext, url?: string) {
+async function noteSent(projectSlug: string, action: Action, context: LeadContext, url?: string) {
   if (!context.browser) return;
   try {
-    await saveBrowsingEvent(
+    await saveEvent(
       {
         ...context.browser,
         name: 'sent',
         screen: 'project',
         item: projectSlug,
+        action,
+        seconds: null,
         source: null,
         device: context.device ?? 'computer',
       },
       url,
     );
   } catch {
-    console.error('browsing event not saved');
+    console.error('analytics event not saved');
   }
 }
 
@@ -186,7 +188,8 @@ export function createDbLeadStore(url?: string) {
           .returning({ id: t.enquiries.id, number: t.enquiries.number });
         return { id: row!.id, reference: `GL-${row!.number}` };
       });
-      if (!saved.already) await noteSent(input.projectSlug, context, url);
+      const asked = isRequest(input.kind) ? input.kind : 'document';
+      if (!saved.already) await noteSent(input.projectSlug, asked, context, url);
       return saved;
     },
 
@@ -205,7 +208,7 @@ export function createDbLeadStore(url?: string) {
           .returning({ id: t.siteVisits.id, number: t.siteVisits.number });
         return { id: row!.id, reference: `SV-${row!.number}` };
       });
-      await noteSent(input.projectSlug, context, url);
+      await noteSent(input.projectSlug, 'site_visit', context, url);
       return saved;
     },
 

@@ -85,7 +85,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
           ],
           [
             'You accept the browsing record',
-            'Which kinds of page you open and which project, developer or topic they are about, when you open a form, ask for a code or tap Call or WhatsApp, whether you use a phone or a computer, under a random number your browser keeps. Not what you type, the page’s address, your internet address or your browser’s name. If you send a request, the record is joined to it.',
+            'Which kinds of page you open and which project, developer or topic they are about, how long each is in front of you, what you tap (the kind of button or link), when you open a form, ask for a code or tap Call or WhatsApp, whether you use a phone or a computer, under a random number your browser keeps. Not what you type, the page’s address, your internet address or your browser’s name. If you send a request, the record is joined to it.',
           ],
           [
             'You use the site',
@@ -105,7 +105,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
         'To see how the site is used, what people look for and where they give up: only if you accept the browsing record.',
-        'To decide which requests to call first: your requests are sorted, by fixed rules, into those that look ready now and those that do not, using what you asked for and, only if you accepted it, the browsing record. Nothing is refused or priced differently because of it, and our staff can see the reasons. You may object.',
+        'To decide which requests to call first: your requests are sorted, by fixed rules, into those that look ready now and those that do not, using what you asked for and, only if you accepted it, how much you looked at, how long you spent and what you tapped. Nothing is refused or priced differently because of it, and our staff can see the reasons. You may object.',
       ],
     },
     {
@@ -202,7 +202,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
           ],
           [
             'giftcitydekho_visitor_v1',
-            'A random number for this browser, used to count the pages you open (the browsing record).',
+            'A random number for this browser, under which the pages you open, time spent and taps are recorded (the browsing record).',
             'Until you turn it off or clear it. The record itself is kept 13 months.',
           ],
         ],

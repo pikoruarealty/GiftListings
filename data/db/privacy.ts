@@ -205,6 +205,8 @@ export async function personData(customerId: string, url?: string) {
       what: b.name,
       screen: b.screen,
       about: b.item,
+      tapped: b.action,
+      seconds: b.seconds,
     })),
   };
 }

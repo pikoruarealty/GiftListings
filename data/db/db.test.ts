@@ -20,7 +20,7 @@ import { createDbCrmStore } from './crm';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
-import { saveBrowsingEvent } from './browsing';
+import { saveEvent as saveAnalyticsEvent } from './analytics';
 import { saveEvent } from './events';
 import { keepLive } from './live';
 import {
@@ -1002,22 +1002,33 @@ describe.skipIf(!process.env.DATABASE_URL)('the browsing record and lead tiers',
       screen: 'project' as const,
       item: 'aurelia-skyline-residences',
       source: null,
+      action: null,
+      seconds: null,
       device: 'phone' as const,
     };
-    for (let i = 0; i < 3; i += 1) await saveBrowsingEvent(view);
+    for (let i = 0; i < 3; i += 1) await saveAnalyticsEvent(view);
+    await saveAnalyticsEvent({ ...view, name: 'time', seconds: 1500 });
     const store = createDbLeadStore();
     await store.saveEnquiry(lead(phones[0]), context);
-    expect((await held()).map((e) => e.name).sort()).toEqual(['sent', 'view', 'view', 'view']);
+    expect((await held()).map((e) => e.name).sort()).toEqual([
+      'sent',
+      'time',
+      'view',
+      'view',
+      'view',
+    ]);
 
     // The same browser, another number: a shared device. Its browsing is not theirs.
     await store.saveEnquiry(lead(phones[1]), context);
     const first = await mine(phones[0]);
-    expect(first.tier).toBe('warm');
-    expect(first.looked).toEqual([{ name: 'Aurelia Skyline Residences', views: 3 }]);
+    // Prices opened (3), 25 minutes (8) and a project seen three times (1).
+    expect(first).toMatchObject({ tier: 'hot', tierPoints: 12 });
+    expect(first.looked).toEqual([{ name: 'Aurelia Skyline Residences', views: 3, seconds: 1500 }]);
+    expect(first.spentSeconds).toBe(1500);
     expect((await mine(phones[1])).looked).toEqual([]);
 
     const data = (await personDataByPhone(phones[0]))!;
-    expect(data.browsing).toHaveLength(5);
+    expect(data.browsing).toHaveLength(6);
 
     const [person] = await getDb()
       .db.select()

@@ -20,7 +20,7 @@ import type { VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { formatPhone } from '@/lib/phone';
 import { offeredDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
-import { track } from '@/lib/track';
+import { track } from '@/lib/analytics/track';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 
@@ -46,7 +46,7 @@ export default function SiteVisitSheet({
   const days = now ? offeredDays(now, crmSlots) : [];
   const lead = useVerifiedLead('site_visit');
   const person = usePerson();
-  useEffect(() => track('form', project.slug), [project.slug]);
+  useEffect(() => track('form', { item: project.slug, action: 'site_visit' }), [project.slug]);
 
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');

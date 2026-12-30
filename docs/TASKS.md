@@ -3,8 +3,8 @@
 ## Resume here
 
 **F2, visitor analytics and lead tiers**, is built on `feature/visitor-tiers` (2026-12-30), not merged: to
-review. Merging needs migration `0030` (the deploy runs it) and asks every visitor to answer the cookie
-banner and the consent ticks again. Next phase: F3, news, rules and events.
+review. Merging needs migrations `0030` and `0031` (the deploy runs them) and asks every visitor to answer
+the cookie banner and the consent ticks again. Next phase: F3, news, rules and events.
 
 Umang's `feature/requirements-link-above` was merged to `main` on 2026-12-30; F2 is rebased onto it.
 
@@ -216,8 +216,12 @@ Needed from the user (before launch):
 - [x] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or
       typed text in events; admin screen (visits, most viewed, where people stop); each lead gets a tier (Hot,
       Warm, Early) with its reasons, from fixed rules, in our admin only, never sent to the CRM; privacy, cookie and consent wording as new versions.
-      Built 2026-12-30 (`feature/visitor-tiers`, migration `0030`); rules in `lib/lead-tier.ts`.
-  - [ ] From the user: review, and confirm the tier rules. A native reader checks the Hindi and Gujarati;
+      Built 2026-12-30 (`feature/visitor-tiers`, migrations `0030`, `0031`). The user then asked for
+      PropCompare's whole module ("it measures all that interaction clicks, median time") and said the tier
+      comes from how much a lead interacted and how long they spent: ported to `lib/analytics` and admin
+      "Analytics" (dashboard, visitors, each visitor's history, CSV); points in `lib/lead-tier.ts`.
+      Not ported: compare, sign-in, ratings, budget bands, catalogue filters, print, live refresh, reset.
+  - [ ] From the user: review, and confirm the tier points. A native reader checks the Hindi and Gujarati;
         the lawyer checks the new consent and privacy wording and the sorting of leads.
   - [ ] On the server: the 13-month removal runs in `privacy:retention`, whose crontab line is still to
         add (`docs/deployment.md`).
@@ -1107,8 +1111,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
-- Visitors who accept are counted: the admin's new Visitors screen shows visits, where people stop and the
-  most viewed projects, and each enquiry is marked Hot, Warm or Early with the reasons (on a branch).
+- Visitors who accept are counted: the admin's new Analytics screen shows visitors, median time, taps, where
+  people stop, each project and each visitor's history, and each enquiry is Hot, Warm or Early by how much
+  the person did and how long they spent (on a branch).
 - Home: the office needs button sits above the search and is more see-through; the search example is lighter
   and ends in "…" (branch `feature/requirements-link-above`, as is the rest of this day).
 - Search: Buy is no longer applied unless picked (Home and "Help me choose"), so lease-only buildings show:

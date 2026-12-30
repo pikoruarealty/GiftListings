@@ -147,6 +147,7 @@ export function ChatLauncher({
           <button
             ref={button}
             type="button"
+            data-track="assistant"
             aria-label={t('Ask about GIFT City')}
             aria-haspopup="dialog"
             onClick={start}

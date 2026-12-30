@@ -31,7 +31,12 @@ export function FiltersButton({
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <Button
+        variant="secondary"
+        data-track="filters"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+      >
         <SlidersHorizontal className="size-4" aria-hidden="true" />
         {t('Filters')}
         {count ? (

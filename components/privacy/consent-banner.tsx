@@ -42,7 +42,7 @@ export function ConsentBanner({
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-sm px-5 py-md lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-8">
         <p className="text-body-sm text-on-surface">
           {t(
-            'This site keeps what you save on your device. May it also note which advert or website brought you here, and which pages you look at? If you send us a request, we see those pages with it.',
+            'This site keeps what you save on your device. May it also note which advert or website brought you here, and what you look at, for how long and what you tap? If you send us a request, we see that record with it.',
           )}{' '}
           <Link href="/legal/cookies" className="text-primary underline">
             {t('Cookie policy')}

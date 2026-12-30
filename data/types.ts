@@ -928,9 +928,14 @@ export interface AdminLead {
   crmError: string | null;
   /** How ready this person looks (lib/lead-tier). Null once they opted out. */
   tier: Tier | null;
+  tierPoints: number;
   tierReasons: string[];
-  /** Project pages they opened in the last 30 days, where they accepted the browsing record. */
-  looked: { name: string; views: number }[];
+  /** Projects they looked at in the last 30 days, where they accepted the browsing record. */
+  looked: { name: string; views: number; seconds: number }[];
+  /** Time on the site in those days; null without a record. */
+  spentSeconds: number | null;
+  /** The browser this request came from, to read its visits. */
+  visitorId: string | null;
   attribution: Attribution;
   consents: {
     purpose: ConsentPurpose;

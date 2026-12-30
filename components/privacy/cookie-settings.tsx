@@ -43,7 +43,7 @@ export default function CookieSettings({ onClose }: { onClose: () => void }) {
         <CheckboxField
           label={t('Browsing record')}
           description={t(
-            'Which pages you open here, under a random number. If you send a request, we see them with it. Kept 13 months.',
+            'Which pages you open here, how long you spend and what you tap, under a random number. If you send a request, we see it with it. Kept 13 months.',
           )}
           checked={analytics}
           onChange={setAnalytics}
