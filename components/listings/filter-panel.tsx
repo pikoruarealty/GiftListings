@@ -509,7 +509,9 @@ export default function FilterPanel({
           </Button>
           <Button type="submit" size="lg" aria-live="polite">
             <Check className="size-4" aria-hidden="true" />
-            {t(count === 1 ? 'Show {count} project' : 'Show {count} projects', { count })}
+            {count
+              ? t(count === 1 ? 'Show {count} project' : 'Show {count} projects', { count })
+              : t('See the closest')}
           </Button>
         </div>
       </form>

@@ -64,6 +64,13 @@ describe('English sentences', () => {
   });
 
   it('reads sizes in any unit', () => {
+    for (const spelled of ['square ft', 'sq. ft.', 'sqfeet', 'square feet']) {
+      expect(read(`20000 ${spelled}`)).toMatchObject({
+        minAreaSqft: 17000,
+        maxAreaSqft: 23000,
+        rest: [],
+      });
+    }
     expect(read('office above 2000 sq ft')).toMatchObject({ minAreaSqft: 2000, rest: [] });
     expect(read('shop 1000-1500 sqft')).toMatchObject({ minAreaSqft: 1000, maxAreaSqft: 1500 });
     expect(read('flat of 100 sq m')).toMatchObject({ minAreaSqft: 915, maxAreaSqft: 1237 });

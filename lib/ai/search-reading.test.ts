@@ -42,6 +42,17 @@ describe('the search reader', () => {
     expect(cleanSearch({ note: 'hello' }, vocabulary)).toBeNull();
   });
 
+  it('reads a single size as about that size', () => {
+    expect(cleanSearch({ minAreaSqft: 20000, maxAreaSqft: 20000 }, vocabulary)).toMatchObject({
+      minAreaSqft: 17000,
+      maxAreaSqft: 23000,
+    });
+    expect(cleanSearch({ minAreaSqft: 1000, maxAreaSqft: 1500 }, vocabulary)).toMatchObject({
+      minAreaSqft: 1000,
+      maxAreaSqft: 1500,
+    });
+  });
+
   it('sends no number or email, and refuses providers that keep data', async () => {
     expect(redact('call me on +91 98765 43210 or a@b.com about 15000000')).toBe(
       'call me on or about 15000000',

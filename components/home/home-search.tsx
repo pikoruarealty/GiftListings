@@ -61,7 +61,10 @@ export function HomeSearch({
   const router = useRouter();
   const { recentSearches } = useDevice();
   const run = useRunSearch();
-  const [offer, setOffer] = useState<OfferMode>('buy');
+  // No choice until made: a preset Buy would hide everything that is only for lease.
+  const [chosen, setOffer] = useState<OfferMode>();
+  // Amounts are sale prices until Rent or Lease is picked.
+  const offer = chosen ?? 'buy';
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [kinds, setKinds] = useState<UnitKind[]>([]);
@@ -77,6 +80,8 @@ export function HomeSearch({
   const setMin = (value: string) => setBudget({ offer, min: value, max });
   const setMax = (value: string) => setBudget({ offer, min, max: value });
   const q = text.trim();
+  // A sale budget says Buy by itself.
+  const selected = chosen ?? (min || max ? 'buy' : undefined);
 
   useEffect(() => {
     if (!q) return;
@@ -109,11 +114,12 @@ export function HomeSearch({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams({ mode, offer });
+    const params = new URLSearchParams({ mode });
     if (picked.length) params.set('block', picked.join(','));
     if (bedrooms.length) params.set('bedrooms', bedrooms.join(','));
     if (kinds.length) params.set('kind', kinds.join(','));
     const [lo, hi] = orderedRange(Number(min) || undefined, Number(max) || undefined);
+    if (selected) params.set('offer', selected);
     if (lo) params.set('minPrice', String(lo));
     if (hi) params.set('maxPrice', String(hi));
     if (!q) return router.push(`/listings?${params.toString()}`);
@@ -185,11 +191,11 @@ export function HomeSearch({
               setText(e.target.value);
               setFocused(true);
             }}
-            placeholder={picked.length ? t('Add more…') : searchExample(mode, t)}
+            placeholder={picked.length ? t('Add more…') : `${searchExample(mode, t)}…`}
             onClick={() => setFocused(true)}
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 max-sm:placeholder:text-[0.9375rem] focus:outline-none"
+            className="min-h-[40px] w-0 min-w-[7rem] flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-placeholder focus:ring-0 max-sm:placeholder:text-[0.9375rem] focus:outline-none"
           />
         </div>
 
@@ -366,8 +372,9 @@ export function HomeSearch({
       <div className="flex gap-sm p-sm">
         <SegmentedControl<OfferMode>
           label={t('I want to')}
-          value={offer}
-          onChange={setOffer}
+          value={selected}
+          // Tapped again, it goes back to either.
+          onChange={(o) => setOffer(o === chosen ? undefined : o)}
           options={offerModesForMode(mode).map((o) => ({
             value: o,
             label: t(OFFER_MODE_LABEL[o]),

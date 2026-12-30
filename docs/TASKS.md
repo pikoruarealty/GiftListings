@@ -939,6 +939,26 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ## Session log
 
+### 2026-12-30
+
+- Home: the office needs button sits above the search and is more see-through; the search example is lighter
+  and ends in "…" (branch `feature/requirements-link-above`, as is the rest of this day).
+- Search: Buy is no longer applied unless picked (Home and "Help me choose"), so lease-only buildings show:
+  "10000 sq ft office" finds LIC. Same branch.
+- "No exact match" now reads "These come the closest" (three languages). Same branch.
+- "square ft" and similar are read as sizes (15% either way, AI reader too); the closest are always shown when nothing
+  matches, however far off (user: never say there is nothing). Same branch.
+- Home's office needs button opens in a new tab. Same branch.
+- Dark header (/requirements): hover colours the words only, no box. Same branch.
+- Project overview is easier to scan: four key facts first, then grouped name and value rows. Same branch.
+- Project page: no description under the overview; Property type names the spaces. Same branch.
+- Project overview order (user): plot size, towers, storeys, total units; spaces by kind (number, sizes,
+  floors, price); possession; then the rest. Same branch.
+- Home: new hero photo, supplied by the user; the old photo and its credit are gone. Same branch.
+- Open: the new hero photo has no photographer or licence recorded; get both before it is relied on.
+- Open: check the odd one-off "homes" from the GujRERA import (Janaadhar Mangala 20,820; Prana 5,985 and
+  23,524 sq ft). The user asked for no work on this for now.
+
 ### 2026-12-29
 
 - Planned unit inventory, investor insights, price history and disclaimers.

@@ -70,7 +70,7 @@ export default async function RequirementsPage({ searchParams }: Props) {
   let found = await projects.list(query);
   // Words that name nothing would hide everything: they are set aside, and said to be.
   let ignored = '';
-  if (p.q && !found.total && !found.closest?.length) {
+  if (p.q && found.textUnmatched) {
     ignored = p.q;
     p.q = undefined;
     found = await projects.list({ ...query, text: undefined });
@@ -109,11 +109,11 @@ export default async function RequirementsPage({ searchParams }: Props) {
               ? t(found.total === 1 ? '{count} project fits' : '{count} projects fit', {
                   count: found.total,
                 })
-              : t(items.length ? 'No exact match' : 'No projects match')}
+              : t(items.length ? 'These come the closest' : 'No projects listed yet')}
           </h2>
-          {!found.total && items.length ? (
+          {!found.total && items.some((i) => i.match?.some((m) => m.met !== true)) ? (
             <p className="mt-sm text-body-md text-on-surface-variant">
-              {t('These come closest. Each says what differs.')}
+              {t('Each says what differs.')}
             </p>
           ) : null}
           {p.oneFloor && items.length ? (

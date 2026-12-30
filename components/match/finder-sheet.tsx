@@ -67,7 +67,9 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
   const { money } = useCurrency();
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<Mode>('residential');
-  const [offer, setOffer] = useState<OfferMode>('buy');
+  // No choice until made: a preset Buy would hide everything that is only for lease.
+  const [chosen, setOffer] = useState<OfferMode>();
+  const offer = chosen ?? 'buy';
   const [bedrooms, setBedrooms] = useState<number[]>([]);
   const [kinds, setKinds] = useState<UnitKind[]>([]);
   const [budget, setBudget] = useState('');
@@ -91,13 +93,13 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
   const pickMode = (next: Mode) => {
     if (next === mode) return;
     setMode(next);
-    setOffer('buy');
+    setOffer(undefined);
     setBedrooms([]);
     setKinds([]);
     setBudget('');
   };
   const pickOffer = (next: OfferMode) => {
-    setOffer(next);
+    setOffer(next === chosen ? undefined : next);
     setBudget('');
   };
 
@@ -106,7 +108,8 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
     router.push(
       listingsHref({
         ...parseListingsParams({ mode }),
-        offer,
+        // A sale budget says Buy by itself.
+        offer: chosen ?? (budget ? 'buy' : undefined),
         bedrooms,
         kinds,
         maxPriceInr: Number(budget) || undefined,
@@ -143,7 +146,7 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
             </Question>
             <Question title={t('I want to')}>
               {offerModesForMode(mode).map((o) => (
-                <Choice key={o} selected={offer === o} onClick={() => pickOffer(o)}>
+                <Choice key={o} selected={chosen === o} onClick={() => pickOffer(o)}>
                   {t(OFFER_MODE_LABEL[o])}
                 </Choice>
               ))}

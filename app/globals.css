@@ -75,6 +75,8 @@
   --color-on-surface-variant: #555c73;
   /* Decorative borders and icons only (4.3:1 on white). Never for text. */
   --color-outline: #71778c;
+  /* Example text in a box: the lightest grey still readable on white (4.6:1). */
+  --color-placeholder: #6e7489;
   /* The edge of anything that can be typed in or pressed. */
   --color-control: #c4c9da;
   /* Edges of boxes to type or pick in: 3:1 on white. */
@@ -472,8 +474,10 @@ body:has([data-dark-hero]):not([data-past-hero]) [data-site-header] {
     color: white;
   }
 
+  /* Hover changes the colour of the words only, with no box behind them (user, 2026-12-30). The
+     fill is cleared because the light header's own would show. */
   & :is(a, button):hover {
-    background-color: color-mix(in srgb, white 10%, transparent);
+    background-color: transparent;
     color: var(--color-marigold);
   }
 

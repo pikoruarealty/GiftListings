@@ -194,6 +194,7 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Full floors', 'पूरे फ़्लोर', 'આખા ફ્લોર'],
   ['Managed offices', 'मैनेज्ड ऑफ़िस', 'મેનેજ્ડ ઑફિસ'],
   ['Shops', 'दुकानें', 'દુકાનો'],
+  ['Shops and showrooms', 'दुकानें और शोरूम', 'દુકાનો અને શોરૂમ'],
   ['Serviced units', 'सर्विस्ड यूनिट', 'સર્વિસ્ડ યુનિટ'],
   ['Managed', 'मैनेज्ड', 'મેનેજ્ડ'],
 
@@ -529,7 +530,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'सफ़र का समय सड़क से, बिना ट्रैफ़िक के है।',
     'મુસાફરીનો સમય રસ્તે, ટ્રાફિક વિનાનો છે.',
   ],
-  ['No projects match', 'कोई प्रोजेक्ट नहीं मिला', 'કોઈ પ્રોજેક્ટ મળ્યો નહીં'],
   [
     'Try removing a filter or searching for something broader.',
     'कोई फ़िल्टर हटाएँ या कुछ और खोजें।',
@@ -736,6 +736,14 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'GIFT City, ગાંધીનગરમાં રહેણાંક અને કોમર્શિયલ પ્રોજેક્ટ ધરાવતા ડેવલપર.',
   ],
   ['Website', 'वेबसाइट', 'વેબસાઇટ'],
+  ['Living here', 'यहाँ रहना', 'અહીં રહેવું'],
+  ['Plot size', 'प्लॉट का आकार', 'પ્લોટનું કદ'],
+  ['Storeys', 'मंज़िलें', 'માળ'],
+  ['Spaces', 'उपलब्ध जगहें', 'ઉપલબ્ધ જગ્યાઓ'],
+  ['Number', 'संख्या', 'સંખ્યા'],
+  ['Floor plates', 'फ़्लोर प्लेट', 'ફ્લોર પ્લેટ'],
+  ['Hotel units', 'होटल यूनिट', 'હોટેલ યુનિટ'],
+  ['More about the building', 'इमारत के बारे में और', 'ઇમારત વિશે વધુ'],
   ['No projects listed yet', 'अभी कोई प्रोजेक्ट नहीं है', 'હજી કોઈ પ્રોજેક્ટ નથી'],
   ['{name} gallery', '{name} गैलरी', '{name} ગૅલેરી'],
   ['Gallery', 'गैलरी', 'ગૅલેરી'],
@@ -1102,12 +1110,8 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
 
   // Search, matching and the three questions
   ['Not used: {words}.', 'इन शब्दों का उपयोग नहीं हुआ: {words}', 'આ શબ્દો વપરાયા નથી: {words}'],
-  ['No exact match', 'पूरी तरह मेल खाता कुछ नहीं', 'પૂરેપૂરું મળતું કંઈ નથી'],
-  [
-    'These come closest. Each says what differs.',
-    'ये सबसे क़रीब हैं। हर एक में लिखा है कि क्या अलग है।',
-    'આ સૌથી નજીક છે. દરેકમાં શું અલગ છે તે લખ્યું છે.',
-  ],
+  ['These come the closest', 'ये सबसे क़रीब हैं', 'આ સૌથી નજીક છે'],
+  ['Each says what differs.', 'हर एक में लिखा है कि क्या अलग है।', 'દરેકમાં શું અલગ છે તે લખ્યું છે.'],
   ['Matches your search', 'आपकी खोज से मेल', 'તમારી શોધ સાથે મળે છે'],
   ['Matches your search:', 'आपकी खोज से मेल:', 'તમારી શોધ સાથે મળે છે:'],
   ['To check:', 'जाँचने लायक:', 'તપાસવા જેવું:'],
@@ -1140,7 +1144,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'गिफ्ट सिटी क्लब के पास 5000 वर्ग फ़ुट ऑफिस',
     'ગિફ્ટ સિટી ક્લબ પાસે 5000 ચોરસ ફૂટ ઓફિસ',
   ],
-  ['No name matches.', 'इस नाम से कुछ नहीं मिला।', 'આ નામથી કંઈ મળ્યું નથી.'],
   ['Show projects for “{text}”', '“{text}” के प्रोजेक्ट दिखाएँ', '“{text}” માટે પ્રોજેક્ટ બતાવો'],
   ['Unit types not listed', 'यूनिट के प्रकार दर्ज नहीं', 'યુનિટના પ્રકાર નોંધાયા નથી'],
   ['{have}, not {wanted}', '{have} है, {wanted} नहीं', '{have} છે, {wanted} નહીં'],
@@ -1338,7 +1341,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   // The redesigned Home, listings and map
   ['Find your place in GIFT City', 'GIFT City में अपनी जगह ढूँढें', 'GIFT City માં તમારી જગ્યા શોધો'],
   ['GIFT City seen from the air', 'आसमान से GIFT City', 'આકાશમાંથી GIFT City'],
-  ['Photo: {name}', 'फ़ोटो: {name}', 'ફોટો: {name}'],
   [
     'Homes and offices in {count} building, listed by block and zone.',
     '{count} इमारत में घर और ऑफ़िस, ब्लॉक और ज़ोन के हिसाब से।',
@@ -1941,11 +1943,6 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Type a size', 'साइज़ लिखें', 'સાઇઝ લખો'],
   ['SEZ or DTA, either', 'SEZ या DTA, कोई भी', 'SEZ કે DTA, કોઈ પણ'],
   ['Any distance to the metro', 'मेट्रो से कितनी भी दूरी', 'મેટ્રોથી કોઈ પણ અંતર'],
-  [
-    'No exact match. These come closest.',
-    'पूरी तरह मेल खाता कुछ नहीं। ये सबसे क़रीब हैं।',
-    'બરાબર બંધબેસતું કંઈ નથી. આ સૌથી નજીક છે.',
-  ],
   ['See them now', 'अभी देखें', 'હમણાં જુઓ'],
   ['See your buildings', 'अपनी इमारतें देखें', 'તમારી ઇમારતો જુઓ'],
   ['Buildings that fit', 'मेल खाती इमारतें', 'બંધબેસતી ઇમારતો'],

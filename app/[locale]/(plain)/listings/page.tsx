@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/navigation';
 import {
@@ -22,7 +22,7 @@ import { FinderButton } from '@/components/match/finder-button';
 import { RequirementsLink } from '@/components/requirements/requirements-link';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
-import { buttonVariants, LinkButton } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { activeFilters } from '@/lib/active-filters';
 import { alertChannels } from '@/lib/alerts/config';
 import { commuteText } from '@/lib/commute-labels';
@@ -107,7 +107,6 @@ export default async function ListingsPage({ searchParams }: Props) {
       listingsHref(p, { sort: s === 'relevance' ? undefined : s }),
     ]),
   );
-  const clear = p.mode === 'commercial' ? '/listings?mode=commercial' : '/listings';
   // Switching side keeps what means the same on both; budgets, sizes and types do not.
   const modeHref = (mode: Mode) =>
     listingsHref({
@@ -151,7 +150,9 @@ export default async function ListingsPage({ searchParams }: Props) {
             </h1>
             <div className="mt-xs flex items-center justify-between gap-md">
               <p className="text-body-md text-on-surface-variant" aria-live="polite">
-                {t(total === 1 ? '{count} project' : '{count} projects', { count: total })}
+                {total
+                  ? t(total === 1 ? '{count} project' : '{count} projects', { count: total })
+                  : null}
               </p>
               <div className="lg:hidden">
                 <SortSelect value={p.sort} hrefs={sortHrefs} />
@@ -219,17 +220,7 @@ export default async function ListingsPage({ searchParams }: Props) {
         ) : null}
 
         {items.length === 0 && !closest.length ? (
-          <EmptyState
-            className="mt-lg"
-            title={t('No projects match')}
-            description={t('Try removing a filter or searching for something broader.')}
-            action={
-              <LinkButton href={clear} variant="secondary">
-                <X className="size-4" aria-hidden="true" />
-                {t('Clear filters')}
-              </LinkButton>
-            }
-          />
+          <EmptyState className="mt-lg" title={t('No projects listed yet')} />
         ) : (
           <>
             {items.length ? (
@@ -237,10 +228,14 @@ export default async function ListingsPage({ searchParams }: Props) {
             ) : (
               <div className="mt-lg flex flex-wrap items-center justify-between gap-sm">
                 <div>
-                  <h2 className="text-headline-md text-on-surface">{t('No exact match')}</h2>
-                  <p className="text-body-md text-on-surface-variant">
-                    {t('These come closest. Each says what differs.')}
-                  </p>
+                  <h2 className="text-headline-md text-on-surface">
+                    {t('These come the closest')}
+                  </h2>
+                  {closest.some((c) => c.match?.some((m) => m.met !== true)) ? (
+                    <p className="text-body-md text-on-surface-variant">
+                      {t('Each says what differs.')}
+                    </p>
+                  ) : null}
                 </div>
                 <FinderButton />
               </div>

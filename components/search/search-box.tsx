@@ -47,10 +47,10 @@ export function SearchBox({
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={searchExample(mode, t)}
+        placeholder={`${searchExample(mode, t)}…`}
         enterKeyHint="search"
         autoComplete="off"
-        className="min-h-[50px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 max-sm:placeholder:text-[0.9375rem] focus:outline-none"
+        className="min-h-[50px] min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-placeholder focus:ring-0 focus:outline-none max-sm:placeholder:text-[0.9375rem]"
       />
       <button
         type="submit"

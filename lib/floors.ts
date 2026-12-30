@@ -14,7 +14,7 @@ export type FloorRun = Pick<
 >;
 
 /** Where a floor sits in the building. "12A" is what a tower calls its 13th floor. */
-function level(floor: string): number {
+export function floorLevel(floor: string): number {
   if (floor === 'GF') return 0;
   const lettered = /^(\d+)A$/.exec(floor);
   return lettered ? Number(lettered[1]) + 1 : Number(floor);
@@ -45,7 +45,7 @@ export function groupFloors(floors: RegisteredFloor[]): FloorRun[] {
     });
     const shape = rows.map((r) => `${r.unitKind}:${r.unitsPerFloor}`).join();
 
-    if (last && last.shape === shape && level(floor) === last.level + 1) {
+    if (last && last.shape === shape && floorLevel(floor) === last.level + 1) {
       open.forEach((row, i) => {
         row.floorTo = floor;
         row.carpetMinSqft = Math.min(row.carpetMinSqft, rows[i]!.carpetMinSqft);
@@ -55,7 +55,7 @@ export function groupFloors(floors: RegisteredFloor[]): FloorRun[] {
       open = rows;
       out.push(...rows);
     }
-    last = { level: level(floor), shape };
+    last = { level: floorLevel(floor), shape };
   }
   return out;
 }

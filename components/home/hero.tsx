@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import { useT } from '@/i18n/t';
 
-/** Aerial view of GIFT City by Vivek Doshi, March 2023, under the Unsplash License. */
-const PHOTO = '/photos/gift-city-aerial.jpg';
+/** Aerial view of GIFT City, supplied by the user (2026-12-30). */
+const PHOTO = '/photos/gift-city-hero.jpg';
 
 /**
  * The top of the Home page: the city in a full-width photo, the headline in its sky and the
@@ -19,15 +19,12 @@ export function Hero({ count, children }: { count: number; children: React.React
           alt={t('GIFT City seen from the air')}
           fill
           priority
-          sizes="(min-width: 1024px) 100vw, 750px"
+          sizes="(min-width: 1024px) 100vw, 832px"
           // Phones see a narrow slice of it: the one with the tallest towers.
-          className="object-cover object-[22%_50%] lg:object-[50%_40%]"
+          className="object-cover object-[18%_50%] lg:object-[50%_50%]"
         />
         {/* Keeps the white words readable on any part of the sky. */}
         <div className="absolute inset-0 bg-gradient-to-b from-indigo/85 via-indigo/55 to-indigo/30 lg:from-indigo/80 lg:via-indigo/15" />
-        <p className="absolute right-sm bottom-xs text-label-md text-on-primary/80 max-lg:hidden">
-          {t('Photo: {name}', { name: 'Vivek Doshi' })}
-        </p>
       </div>
       <div className="relative mx-auto w-full max-w-[1280px] px-5 pt-8 text-on-primary lg:px-8 lg:pt-14">
         <h1 className="max-w-[16ch] text-display lg:max-w-none lg:text-[56px] lg:leading-[1.1]">
@@ -42,7 +39,7 @@ export function Hero({ count, children }: { count: number; children: React.React
           )}
         </p>
       </div>
-      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-[120px] lg:px-8 lg:pt-0 lg:pb-20">
+      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-[52px] lg:px-8 lg:pt-0 lg:pb-20">
         {children}
       </div>
     </section>

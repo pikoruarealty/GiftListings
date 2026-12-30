@@ -782,6 +782,8 @@ export interface Page<T> {
   journeysUnavailable?: boolean;
   /** Nothing matched everything: what comes nearest, best first. Never counted in `total`. */
   closest?: T[];
+  /** The words searched for name nothing: `closest` was chosen without them. */
+  textUnmatched?: boolean;
 }
 
 /** A popular search: a label plus the /listings URL params it applies. */

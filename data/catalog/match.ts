@@ -47,6 +47,17 @@ export interface Assessment {
 const passes = (point: MatchPoint) =>
   point.met === true || (point.met === null && point.ask === 'budget');
 
+/** How far a size is from the range asked, as a share of the end it misses; 0 inside it. */
+function sizeOff(point: Extract<MatchPoint, { ask: 'area' }>, query: ProjectQuery): number {
+  const most = Math.max(point.largestSqft ?? 0, point.floorSqft ?? 0);
+  const { areaMinSqft: min, areaMaxSqft: max } = query;
+  if (min != null && most < min) return (min - most) / min;
+  if (max != null && point.fromSqft != null && point.fromSqft > max) {
+    return (point.fromSqft - max) / max;
+  }
+  return 0;
+}
+
 /** What a point is worth: all of it when met, a part when unknown or nearly met. */
 function worth(point: MatchPoint, query: ProjectQuery): number {
   if (point.met === true) return 1;
@@ -58,11 +69,8 @@ function worth(point: MatchPoint, query: ProjectQuery): number {
   if (point.ask === 'budget' && point.fromInr != null && query.priceMaxInr != null) {
     return point.fromInr <= query.priceMaxInr * (1 + NEAR_BUDGET) ? 0.4 : 0;
   }
-  // The nearer the biggest space comes, the higher it ranks among the near misses.
-  if (point.ask === 'area' && point.wantedSqft) {
-    const have = Math.max(point.largestSqft ?? 0, point.floorSqft ?? 0);
-    return 0.4 * Math.min(1, have / point.wantedSqft);
-  }
+  // The nearer the size comes, the higher it ranks among the near misses.
+  if (point.ask === 'area') return 0.4 / (1 + sizeOff(point, query));
   if (point.ask === 'metro' && point.km != null) {
     return point.km <= point.withinKm * NEAR_METRO ? 0.4 : 0;
   }

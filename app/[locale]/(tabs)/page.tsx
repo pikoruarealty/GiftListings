@@ -85,6 +85,7 @@ export default async function HomePage({
       <JsonLd data={siteJsonLd()} />
       <HomeBar />
       <Hero count={count}>
+        <RequirementsHeroLink className="mb-md" />
         {/* One frame: the tabs head the search they switch. */}
         <div className="rounded-lg bg-surface shadow-raised">
           <div className="flex items-center justify-between gap-lg border-b border-outline-variant pr-[6px] pl-[18px]">
@@ -97,7 +98,6 @@ export default async function HomePage({
           </div>
           <HomeSearch key={mode} mode={mode} blocks={options.blocks} popular={popular} />
         </div>
-        <RequirementsHeroLink className="mt-md" />
       </Hero>
       <section className="mx-auto w-full max-w-[1280px] px-5 pt-sm pb-12 lg:px-8 lg:pt-12 lg:pb-16">
         <FinderButton className="-ml-lg sm:hidden" />

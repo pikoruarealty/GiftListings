@@ -79,6 +79,8 @@ export function cleanSearch(raw: unknown, vocabulary: Vocabulary): Understood | 
     metro: text(data.metroKm),
     has: list(data.features),
   });
+  // A single size means about that size, as the reader's own rules have it (lib/match/parse).
+  const exact = p.minAreaSqft != null && p.minAreaSqft === p.maxAreaSqft;
   const offer = data.offer === 'buy' || data.offer === 'rent' || data.offer === 'lease';
   const reading: Understood = {
     mode: data.mode === 'residential' || data.mode === 'commercial' ? data.mode : undefined,
@@ -87,8 +89,8 @@ export function cleanSearch(raw: unknown, vocabulary: Vocabulary): Understood | 
     bedrooms: p.bedrooms,
     minPriceInr: p.minPriceInr,
     maxPriceInr: p.maxPriceInr,
-    minAreaSqft: p.minAreaSqft,
-    maxAreaSqft: p.maxAreaSqft,
+    minAreaSqft: exact ? Math.round(p.minAreaSqft! * 0.85) : p.minAreaSqft,
+    maxAreaSqft: exact ? Math.round(p.maxAreaSqft! * 1.15) : p.maxAreaSqft,
     stages: p.stages,
     blockSlugs: blocks,
     developerSlug: vocabulary.developers.find((d) => d.slug === data.developer)?.slug,

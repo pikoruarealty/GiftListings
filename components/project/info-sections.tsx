@@ -6,8 +6,18 @@ import {
   formatDistanceKm,
   formatInteger,
   formatMonthYear,
+  PRICE_ON_REQUEST,
 } from '@/lib/format';
-import { CONSTRUCTION_LABEL, NEARBY_LABEL, PROJECT_TYPE_LABEL, STAGE_LABEL } from '@/lib/rules';
+import {
+  CONSTRUCTION_LABEL,
+  NEARBY_LABEL,
+  OFFER_MODE_LABEL,
+  PROJECT_TYPE_LABEL,
+  STAGE_LABEL,
+} from '@/lib/rules';
+import { floorRangeLabel } from '@/lib/floors';
+import { spacesOf, type Space } from '@/lib/spaces';
+import { MoneyRange, RateNote } from '@/components/ui/money';
 import { factRows } from '@/lib/config/project-facts';
 import { asOf } from '@/lib/rules/sources';
 import { HOME_ELIGIBILITY, HOME_TENURE } from '@/lib/config/gift-city';
@@ -17,7 +27,7 @@ import { AmenityIcon } from '@/components/ui/amenity-icon';
 import { AreaRange } from '@/components/ui/area-text';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { buttonVariants } from '@/components/ui/button';
-import type { ProjectDetail } from '@/data/types';
+import type { ProjectDetail, UnitKind } from '@/data/types';
 import { ProjectMap } from './project-map';
 import { ProjectSection } from './project-section';
 import { useT } from '@/i18n/t';
@@ -25,63 +35,183 @@ import { localWords } from '@/i18n/words';
 
 /** Read-only sections that describe the project from the outside in. */
 
-/** One fact, label over value, with no box around it. */
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+type Row = [label: string, value: React.ReactNode];
+
+const known = (rows: Row[]) => rows.filter(([, value]) => value != null);
+
+/** A named list of facts, one to a line: name on the left, value on the right. */
+function FactGroup({
+  title,
+  level: Heading = 'h3',
+  rows,
+}: {
+  title: string;
+  level?: 'h3' | 'h4';
+  rows: Row[];
+}) {
+  if (!rows.length) return null;
   return (
     <div className="min-w-0">
-      <dt className="text-body-sm text-on-surface-variant">{label}</dt>
-      <dd className="text-title-lg break-words text-on-surface tabular-nums">{children}</dd>
+      <Heading className="pb-sm text-title-md text-on-surface">{title}</Heading>
+      <dl className="divide-y divide-outline-variant border-t border-outline-variant">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-md py-md">
+            <dt className="text-body-md text-on-surface-variant">{label}</dt>
+            <dd className="text-body-md font-semibold break-words text-on-surface tabular-nums">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
+/** A few facts large, two to a row: what is read first. */
+function KeyFacts({ rows }: { rows: Row[] }) {
+  if (!rows.length) return null;
+  return (
+    <dl className="grid grid-cols-2 gap-x-lg gap-y-9">
+      {rows.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-body-sm text-on-surface-variant">{label}</dt>
+          <dd className="mt-sm text-title-lg break-words text-on-surface tabular-nums lg:text-headline-md">
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const SPACE_TITLE: Record<UnitKind, string> = {
+  office: 'Offices',
+  retail_showroom: 'Shops and showrooms',
+  full_floor_plate: 'Floor plates',
+  coworking_managed: 'Managed offices',
+  apartment: 'Apartments',
+  penthouse: 'Penthouses',
+  hospitality_unit: 'Hotel units',
+};
+
+/**
+ * In the order asked for (user, 2026-12-30): plot, towers, storeys and units; then each kind of
+ * space with its number, sizes, floors and price; then possession. The rest follows.
+ */
 export function OverviewSection({ project }: { project: ProjectDetail }) {
   const t = useT();
   const units = project.configurations;
-  const carpet = minMax(units.flatMap((u) => [u.carpetAreaSqft, u.carpetAreaMaxSqft]));
   const superBuilt = minMax(units.map((u) => u.superBuiltUpAreaSqft));
   const floors = project.towers.flatMap((t) => (t.floors == null ? [] : [t.floors]));
   const hasHomes = units.some((u) => MODE_UNIT_KINDS.residential.includes(u.unitKind));
-  const facts: [string, React.ReactNode][] = [
+  const spaces = spacesOf(units, project.floorGroups);
+  const date = localWords(formatMonthYear(project.possessionDate), t);
+  const ready = project.stage === 'ready_to_move';
+  // A typical floor's size, as the brochure gives it, where no floor plate is listed as a unit.
+  const plate = spaces.some((s) => s.kind === 'full_floor_plate')
+    ? null
+    : (project.facts.floor_plate ?? null);
+
+  const lead = known([
     [
-      t(units.every((u) => u.areaIsCarpet) ? 'Carpet area' : 'Area'),
-      carpet.min != null ? <AreaRange min={carpet.min} max={carpet.max} /> : null,
+      t('Plot size'),
+      project.landAreaAcres ? localWords(formatAcres(project.landAreaAcres), t) : null,
     ],
+    [t('Towers'), project.towers.length || project.facts.towers || null],
+    [t('Storeys'), floors.length ? Math.max(...floors) : (project.facts.floors ?? null)],
+    [t('Total units'), project.totalUnits ? formatInteger(project.totalUnits) : null],
+  ]);
+
+  const rowsOf = (s: Space): Row[] =>
+    known([
+      [
+        t('Type'),
+        s.units.some((u) => u.bedrooms != null)
+          ? unitTypesText(unitTypesOf(s.units.filter((u) => u.bedrooms != null)), t)
+          : null,
+      ],
+      [t('Number'), s.count == null ? null : formatInteger(s.count)],
+      [
+        t(s.areaIsCarpet ? 'Carpet area' : 'Area'),
+        <AreaRange key="size" min={s.sizeMin} max={s.sizeMax} />,
+      ],
+      [t('Floors'), s.floors ? floorRangeLabel(s.floors.from, s.floors.to) : null],
+      [
+        t('Price'),
+        s.forSale ? (
+          s.sale ? (
+            <MoneyRange key="price" min={s.sale.min} max={s.sale.max} />
+          ) : (
+            t(PRICE_ON_REQUEST)
+          )
+        ) : null,
+      ],
+      [
+        t('{offer} per month', {
+          offer: s.monthly.map((m) => t(OFFER_MODE_LABEL[m])).join(' / '),
+        }),
+        s.monthly.length ? (
+          s.rent ? (
+            <MoneyRange key="rent" min={s.rent.min} max={s.rent.max} />
+          ) : (
+            t(PRICE_ON_REQUEST)
+          )
+        ) : null,
+      ],
+    ]);
+
+  const about = known([
+    [
+      t('Property type'),
+      [
+        t(PROJECT_TYPE_LABEL[project.projectType]),
+        spaces.map((s) => t(SPACE_TITLE[s.kind])).join(', '),
+      ]
+        .filter(Boolean)
+        .join(': '),
+    ],
+    // Without a date, Possession already says the stage.
+    [t('Status'), date && !ready ? t(STAGE_LABEL[project.stage]) : null],
+    ...factRows(project.facts, project.projectType)
+      .filter((f) => !['towers', 'floors', 'floor_plate'].includes(f.key))
+      .map((f): Row => [t(f.label), t(f.value)]),
     [
       t('Super built-up area'),
       superBuilt.min != null ? <AreaRange min={superBuilt.min} max={superBuilt.max} /> : null,
     ],
-    [t('Unit types'), unitTypesText(unitTypesOf(units), t) || null],
-    [t('Status'), t(STAGE_LABEL[project.stage])],
-    [t('Possession'), localWords(formatMonthYear(project.possessionDate), t)],
     [t('Launch date'), localWords(formatMonthYear(project.launchDate), t)],
+  ]);
+  const living = known([
     [t('Tenure'), hasHomes ? t(HOME_TENURE) : null],
     [t('Who can live here'), hasHomes ? t(HOME_ELIGIBILITY) : null],
-    [t('Total units'), project.totalUnits ? formatInteger(project.totalUnits) : null],
-    [t('Towers'), project.towers.length || project.facts.towers || null],
-    [t('Floors'), floors.length ? Math.max(...floors) : (project.facts.floors ?? null)],
-    [
-      t('Project area'),
-      project.landAreaAcres ? localWords(formatAcres(project.landAreaAcres), t) : null,
-    ],
-    ...factRows(project.facts, project.projectType)
-      .filter((f) => f.key !== 'towers' && f.key !== 'floors')
-      .map((f): [string, React.ReactNode] => [t(f.label), t(f.value)]),
-    [t('Property type'), t(PROJECT_TYPE_LABEL[project.projectType])],
-  ];
+  ]);
 
   return (
     <ProjectSection id="overview" title={t('Project overview')} aside={<AreaUnitToggle />}>
-      <p className="max-w-[44rem] text-body-md text-on-surface">{project.overview}</p>
-      <dl className="grid grid-cols-2 gap-x-lg gap-y-xl sm:grid-cols-3">
-        {facts
-          .filter(([, value]) => value != null)
-          .map(([label, value]) => (
-            <Fact key={label} label={label}>
-              {value}
-            </Fact>
-          ))}
-      </dl>
+      <KeyFacts rows={lead} />
+      {spaces.length || plate ? (
+        <div className="mt-md">
+          <h3 className="pb-lg text-title-lg text-on-surface">{t('Spaces')}</h3>
+          <div className="grid items-start gap-x-12 gap-y-9 lg:grid-cols-2">
+            {spaces.map((s) => (
+              <FactGroup key={s.kind} level="h4" title={t(SPACE_TITLE[s.kind])} rows={rowsOf(s)} />
+            ))}
+            {plate ? (
+              <FactGroup level="h4" title={t('Floor plates')} rows={[[t('Size'), t(plate)]]} />
+            ) : null}
+          </div>
+          {spaces.some((s) => s.sale || s.rent) ? <RateNote className="mt-md" /> : null}
+        </div>
+      ) : null}
+      <div className="mt-md">
+        <KeyFacts
+          rows={[[t('Possession'), ready || !date ? t(STAGE_LABEL[project.stage]) : date]]}
+        />
+      </div>
+      <div className="mt-md grid items-start gap-x-12 gap-y-9 lg:grid-cols-2">
+        <FactGroup title={t('More about the building')} rows={about} />
+        <FactGroup title={t('Living here')} rows={living} />
+      </div>
     </ProjectSection>
   );
 }

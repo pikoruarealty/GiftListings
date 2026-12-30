@@ -139,7 +139,6 @@ export function SearchScreen({
           <h2 className="text-title-md text-on-surface">{t('Results')}</h2>
           {results.length === 0 ? (
             <p className="py-md text-body-md text-on-surface-variant">
-              {t('No name matches.')}{' '}
               <button
                 type="button"
                 onClick={() => go(query)}

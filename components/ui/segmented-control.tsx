@@ -20,7 +20,8 @@ export function SegmentedControl<T extends string>({
   wrap?: boolean;
   label: string;
   options: SegmentedOption<T>[];
-  value: T;
+  /** Nothing is highlighted while there is no choice yet. */
+  value: T | undefined;
   onChange: (value: T) => void;
   className?: string;
 }) {

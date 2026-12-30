@@ -21,8 +21,8 @@ export function RequirementsLink({ className }: { className?: string }) {
 }
 
 /**
- * The same way in, small, centred under the Home search. On desktop it lies on the photo, so its
- * white lets the picture through; on phones it is below the photo, on the page, so it is tinted.
+ * The same way in, small, centred above the Home search. It lies on the photo, so its white is
+ * see-through and lets the picture show. It opens in a new tab (user, 2026-12-30).
  */
 export function RequirementsHeroLink({ className }: { className?: string }) {
   const t = useT();
@@ -30,14 +30,17 @@ export function RequirementsHeroLink({ className }: { className?: string }) {
     <div className={cn('flex justify-center', className)}>
       <Link
         href="/requirements"
+        target="_blank"
+        rel="noopener"
         className={cn(
           buttonVariants({ variant: 'inverse', size: 'lg' }),
           'max-lg:w-full lg:min-h-[56px] lg:px-10',
-          'bg-primary/10 lg:bg-white/80 lg:backdrop-blur-sm lg:hover:bg-white',
+          'bg-white/65 backdrop-blur-sm hover:bg-white/90',
         )}
       >
         <ClipboardList className="size-5" aria-hidden="true" />
         {t('Got specific office needs? Tell us')}
+        <span className="sr-only"> ({t('opens in a new tab')})</span>
       </Link>
     </div>
   );

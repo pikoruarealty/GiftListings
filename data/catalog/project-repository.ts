@@ -148,25 +148,27 @@ export function createProjectRepository(
   return {
     async list(query) {
       const c = await load();
-      const all = candidates(c, query);
-      let rows = all.filter((a) => a.found.strict);
-      // Near misses, only when nothing matches and something was asked that could be relaxed.
-      let near = rows.length ? [] : all.filter((a) => a.found.score > 0 && a.found.points.length);
+      const named = candidates(c, query);
+      // Words that name nothing are set aside, so there is still something close to show.
+      const textUnmatched = !!query.text && !named.length;
+      const all = textUnmatched ? candidates(c, { ...query, text: undefined }) : named;
+      let rows = textUnmatched ? [] : all.filter((a) => a.found.strict);
 
       const { commute } = query;
       const journeys = commute
         ? await journeysTo(
-            (rows.length ? rows : near).map((a) => a.row),
+            all.map((a) => a.row),
             commute,
             travel,
           )
         : null;
       const max = commute?.maxMinutes;
-      if (journeys && max != null) {
-        const within = (a: Candidate) => (journeys.get(a.row.id)?.minutes ?? Infinity) <= max;
-        rows = rows.filter(within);
-        near = near.filter(within);
-      }
+      const within = (a: Candidate) =>
+        !journeys || max == null || (journeys.get(a.row.id)?.minutes ?? Infinity) <= max;
+      rows = rows.filter(within);
+      // Nothing matches: the closest are shown, however far off (user, 2026-12-30). Never none.
+      let near: Candidate[] = [];
+      if (!rows.length) near = all.some(within) ? all.filter(within) : all;
 
       const summary = ({ row, found }: Candidate): ProjectSummary => ({
         ...toSummary(c, row, query.mode),
@@ -174,7 +176,9 @@ export function createProjectRepository(
         ...(found.points.length ? { match: found.points } : {}),
       });
       const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
-      const page = Math.max(1, query.page ?? 1);
+      // A page past the last one shows the last.
+      const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+      const page = Math.min(pages, Math.max(1, query.page ?? 1));
       const items = sortProjects(c, rows, query)
         .slice((page - 1) * pageSize, page * pageSize)
         .map(summary);
@@ -185,6 +189,7 @@ export function createProjectRepository(
           .slice(0, CLOSEST)
           .map(summary);
       }
+      if (textUnmatched) result.textUnmatched = true;
       return commute && !journeys ? { ...result, journeysUnavailable: true } : result;
     },
 
