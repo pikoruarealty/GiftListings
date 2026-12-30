@@ -1,8 +1,10 @@
 'use server';
 
 /** The admin forms for a project's FAQs, towers, payment plans and places, and the Home page. */
-import { InputError, date, int, need, num, oneOf, text } from '@/lib/admin-input';
+import { InputError, date, int, need, num, oneOf, text, ticked } from '@/lib/admin-input';
 import { SEARCH_AREA } from '@/lib/config/maps';
+import { floorLabel } from '@/lib/floors';
+import { floorLevel } from '@/lib/rera/floor';
 import { searchPlaces } from '@/lib/geo/places';
 import { readSteps } from '@/lib/payment-steps';
 import { todayInIndia } from '@/lib/dates';
@@ -16,12 +18,15 @@ import type { Mode, PlaceSuggestion, SourceKind } from '../types';
 import { act, type ActionState } from './act';
 import { driveTo } from './places';
 import { getProject, listProjects } from './projects';
+import { copyReadFloors } from './reading';
 
 /** FAQs and plan notes may not say what the site never publishes. */
 function checkWording(...texts: (string | null)[]) {
   const word = bannedWord(...texts);
   if (word) throw new InputError(`Take out "${word}": the site never says it.`);
 }
+
+const FLOOR_BASES = ['carpet', 'built_up', 'super_built_up', 'not_stated'] as const;
 
 const step = (direction: unknown): -1 | 1 => (direction === -1 ? -1 : 1);
 
@@ -230,4 +235,69 @@ export async function saveSourceAction(
 
 export async function deleteSourceAction(projectId: string, kind: string) {
   return act(() => parts.deleteSource(projectId, kind));
+}
+
+export async function saveFloorAction(
+  projectId: string,
+  floorId: string | null,
+  _: ActionState,
+  form: FormData,
+) {
+  return act(async () => {
+    const floor = (name: string, label: string) => {
+      const value = floorLabel(need(form, name, label, 20));
+      if (!value) throw new InputError(`${label}: a floor number, "12A", "GF" or "B1".`);
+      return value;
+    };
+    const floorFrom = floor('floorFrom', 'From floor');
+    const floorTo = floor('floorTo', 'To floor');
+    if (floorLevel(floorFrom) > floorLevel(floorTo)) {
+      throw new InputError('"From floor" is above "To floor".');
+    }
+    const unitsPerFloor = int(form, 'unitsPerFloor', 'Units a floor') || null;
+    const carpetMinSqft = num(form, 'carpetMinSqft', 'Smallest carpet area') || null;
+    const carpetMaxSqft = num(form, 'carpetMaxSqft', 'Largest carpet area') || carpetMinSqft;
+    if (carpetMinSqft == null && carpetMaxSqft != null) {
+      throw new InputError('Give the smallest carpet area too.');
+    }
+    if (carpetMinSqft != null && carpetMaxSqft! < carpetMinSqft) {
+      throw new InputError('The largest carpet area is under the smallest.');
+    }
+    const floorSqft = num(form, 'floorSqft', 'Whole floor') || null;
+    const answer = text(form, 'partAnswer');
+    const partAnswer =
+      answer === 'agrees' || answer === 'refused' ? answer : (null as null | 'agrees' | 'refused');
+    const partAnsweredOn = date(form, 'partAnsweredOn', 'Date of the answer');
+    if (partAnswer && !partAnsweredOn) {
+      throw new InputError('Give the day the owner answered.');
+    }
+    await parts.saveFloor(projectId, floorId, {
+      floorFrom,
+      floorTo,
+      unitKind: oneOf(form, 'unitKind', t.unitKind.enumValues, 'use'),
+      unitsPerFloor,
+      carpetMinSqft,
+      carpetMaxSqft,
+      floorSqft,
+      floorAreaBasis: floorSqft ? oneOf(form, 'floorAreaBasis', FLOOR_BASES, 'kind of area') : null,
+      partAnswer,
+      partMinSqft:
+        partAnswer === 'agrees' ? num(form, 'partMinSqft', 'Smallest part') || null : null,
+      partAnsweredOn: partAnswer ? partAnsweredOn : null,
+      floorPlanMediaId: text(form, 'floorPlanMediaId'),
+    });
+  });
+}
+
+export async function deleteFloorAction(projectId: string, floorId: string) {
+  return act(() => parts.deleteFloor(projectId, floorId));
+}
+
+export async function copyFloorsAction(projectId: string, _: ActionState, form: FormData) {
+  return act(async () => {
+    const copied = await copyReadFloors(projectId, ticked(form, 'floor-').map(Number));
+    return copied
+      ? `Copied ${copied}. Publish the project to show them.`
+      : 'Nothing copied. The table is as it was.';
+  });
 }

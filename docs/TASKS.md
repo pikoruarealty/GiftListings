@@ -4,7 +4,11 @@
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
-deploy finishes, and not yet reviewed there (migration `0028`). Next: F1b.
+deploy finishes, and not yet reviewed there (migration `0028`).
+
+**F1b, floors and large spaces, is built** on `feature/floors-large-spaces` (2026-12-30), waiting for review
+(migration `0029`). After it is merged: run `bun run floors:read` on the server (`docs/deployment.md`, "Floors
+from brochures"), then copy and publish per project. Next phase: F2.
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
@@ -153,7 +157,7 @@ Needed from the user (before launch):
       enquiries"; admin filters; sent to the CRM as "general" saying what it is. A cancelled one already in the CRM
       cannot be told there: the admin says so.
   - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
-- [ ] F1b. Floors and large spaces (after F1, whose request form it uses):
+- [x] F1b. Floors and large spaces (after F1, whose request form it uses):
   - Brochure reader, commercial and mixed: for each floor or run of floors, its use (office, shop, showroom,
     restaurant, other), units per floor, and the whole floor's size only if printed, with its kind of area (carpet,
     built-up, super built-up) and page. Read from the plans too; an unlabelled space is a doubt, never a guess.
@@ -172,6 +176,21 @@ Needed from the user (before launch):
     commercial or mixed project already has there, for floors only. Shows the list and cost first, `--limit 2` for a
     trial, skips what is done, can be stopped and run again, and only adds suggestions, so
     published pages do not change until a person ticks them and presses "Publish changes".
+  - Being built on `feature/floors-large-spaces` (2026-12-30). Read this way (tell the user): a large ask is
+    5,000 sq ft or more; "about that size" is up to a quarter over; units on one floor and whole floors
+    count without the tick from 5,000; a printed floor size that is not carpet is shown as a near miss,
+    never as a fit; a part-of-floor suggestion stays in results, marked, and is left out of alerts.
+  - [x] a. Data: "restaurant" use, floor sizes, owner's answer (migration `0029`), publish copy
+  - [x] b. Matching and wording, with tests
+  - [x] c. Brochure reader for floors (not yet tried on a real brochure: paid)
+  - [x] d. Admin floor table, brochure beside it
+  - [x] e. "Ask for this space" on `/requirements`, assistant
+  - [x] f. Backfill script, docs, checks (admin floor tab, `/requirements`, project page and the send
+        itself tried in Chrome at 390 and 1440 on a throwaway database copy)
+  - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
+  - [ ] Not tried: the brochure reader on a real brochure and the assistant with its model (both paid).
+  - Known: whole floors that add up come before a part suggestion, so a building with many small offices
+    answers "N whole floors come to X". The typed search reads "restaurant" as an amenity, not a use.
 - [ ] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or
       typed text in events; admin screen (visits, most viewed, where people stop); each lead gets a tier (Hot,
       Warm, Early) with its reasons, from fixed rules, in our admin only, never sent to the CRM; privacy, cookie and consent wording as new versions.
@@ -1061,6 +1080,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
+- A large space search now answers with whole floors, units on one floor, or "we can ask the owner about part
+  of it", with "Ask for this space"; staff edit the floor table, record the owner's answer and take floors read
+  from brochures (on a branch).
 - A visitor can request a quotation or a virtual tour from a project page and cancel it in "My enquiries"; staff see
   each kind apart (sent live).
 - The insights page is gone: no page, links, IFSCA reading or admin screen (sent live).

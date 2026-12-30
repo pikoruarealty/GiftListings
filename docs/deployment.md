@@ -239,6 +239,22 @@ The GIFT City assistant (`/guide/ask`) is off until `OPENROUTER_ASSISTANT_MODEL`
 memory, so also set a credit limit on the key in OpenRouter. Behind Cloudflare set
 `TRUST_CLOUDFLARE_IP=1`, so the per-visitor limit sees each visitor.
 
+## Floors from brochures
+
+Commercial and mixed projects whose brochure is already on the server can have it read for what is
+on which floor. Paid (about US$0.10 to US$0.15 a brochure, needs `OPENROUTER_API_KEY`). Run after
+migration `0029`.
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read                  # list and cost
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read --run --limit 2  # try two
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read --run            # the rest
+```
+
+It only adds suggestions, keeps each as it arrives (stop and run again at will) and skips what is
+done. In the admin, each project then shows "Floors have been read from the brochure": check them
+against the table, copy what is right and press "Publish changes".
+
 ## Never on the server
 
 - `bun run db:seed` wipes the catalogue and reloads only what is in git (zones, blocks and two projects).

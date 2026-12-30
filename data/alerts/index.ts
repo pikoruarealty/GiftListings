@@ -61,7 +61,7 @@ export function createAlertDeps(env: NodeJS.ProcessEnv = process.env): AlertDeps
       params.developerSlug ? developers.getBySlug(params.developerSlug) : null,
       projects.listFilterOptions(params.mode),
     ]);
-    const { items, journeysUnavailable } = await projects.list({
+    const { items: listed, journeysUnavailable } = await projects.list({
       ...toProjectQuery(params, {
         blockIds: picked.flatMap((b) => (b ? [b.id] : [])),
         developerId: developer?.id,
@@ -69,6 +69,10 @@ export function createAlertDeps(env: NodeJS.ProcessEnv = process.env): AlertDeps
       page: 1,
       pageSize: 500,
     });
+    // A part of a floor is a question for the owner, not yet a match worth a message.
+    const items = listed.filter(
+      (p) => !p.match?.some((point) => point.ask === 'area' && point.fit?.kind === 'part'),
+    );
     return { params, projects: items, names, unmeasured: journeysUnavailable };
   }
 

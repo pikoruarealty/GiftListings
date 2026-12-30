@@ -45,6 +45,7 @@ export type UnitKind =
   | 'full_floor_plate'
   | 'coworking_managed'
   | 'retail_showroom'
+  | 'restaurant'
   | 'hospitality_unit';
 
 /**
@@ -280,12 +281,42 @@ export interface FloorGroup {
   floorFrom: string;
   floorTo: string;
   unitKind: UnitKind;
-  unitsPerFloor: number;
-  carpetMinSqft: number;
-  carpetMaxSqft: number;
+  /** Null, with the carpet sizes, where a document gives only the floor's size. */
+  unitsPerFloor: number | null;
+  carpetMinSqft: number | null;
+  carpetMaxSqft: number | null;
+  /** The whole floor's size, only as a document prints it, with the kind of area it is. */
+  floorSqft?: number | null;
+  floorAreaBasis?: FloorAreaBasis | null;
   floorPlanMediaId: Id | null;
   sort: number;
 }
+
+export type FloorAreaBasis = 'carpet' | 'built_up' | 'super_built_up' | 'not_stated';
+
+/** What an owner said when asked about taking part of a whole floor. None: not asked. */
+export type PartAnswer = 'agrees' | 'refused';
+
+/**
+ * How a project's space answers a large ask (`data/catalog/space`). `part` is only a suggestion
+ * to ask the owner: nobody has offered to split anything.
+ */
+export type SpaceFit =
+  /** One unit of about the size asked. */
+  | { kind: 'space' }
+  | { kind: 'floors'; floors: number; sqft: number }
+  | { kind: 'units'; units: number; sqft: number }
+  | {
+      kind: 'part';
+      /** "5", "2 – 9": the floors it may be asked about. */
+      floors: string;
+      floorSqft: number;
+      basis: FloorAreaBasis;
+      /** The size the visitor asked for. */
+      wantedSqft: number;
+    }
+  /** One unit, more than was asked. Units are never split. */
+  | { kind: 'larger'; sqft: number };
 
 export interface ProjectAmenity {
   /** Catalogue id, or null for a free-text "additional amenity". */
@@ -448,8 +479,8 @@ export type MatchPoint = { met: boolean | null } & (
       wantedSqft: number | null;
       largestSqft: number | null;
       floorSqft: number | null;
-      /** Met only by several units on one floor. */
-      acrossFloor: boolean;
+      /** Null: nothing here answers it. */
+      fit: SpaceFit | null;
     }
   | { ask: 'handover'; wanted: Handover; have: Handover[] }
   | { ask: 'stage'; stage: Stage }

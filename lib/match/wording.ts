@@ -1,7 +1,7 @@
 /** A project's answer to a search, in words: what fits, and what differs. */
 import { formatArea, formatDistanceKm, formatInr, formatMonthYear } from '@/lib/format';
 import { STAGE_LABEL, UNIT_KIND_LABEL } from '@/lib/rules';
-import type { AreaUnit, MatchPoint, OfferMode } from '@/data/types';
+import type { AreaUnit, FloorAreaBasis, MatchPoint, OfferMode } from '@/data/types';
 import { english, type Values } from '@/i18n/key';
 import { localPlace, localWords } from '@/i18n/words';
 import { FEATURES } from './features';
@@ -14,6 +14,14 @@ export const NOT_OFFERED: Record<OfferMode, string> = {
   buy: 'Not for sale',
   rent: 'Not for rent',
   lease: 'Not for lease',
+};
+
+const PART_LINE: Record<FloorAreaBasis, string> = {
+  carpet: 'The whole floor is {size}. We can ask the owner about part of it',
+  built_up: 'The whole floor is {size} built-up. We can ask the owner about part of it',
+  super_built_up: 'The whole floor is {size} super built-up. We can ask the owner about part of it',
+  not_stated:
+    'The whole floor is {size}, not stated as carpet area. We can ask the owner about part of it',
 };
 
 export interface MatchWording {
@@ -66,9 +74,22 @@ export function matchWording(
       case 'area': {
         const size = (sqft: number) => ({ size: localWords(formatArea(sqft, unit), t) });
         const most = Math.max(p.largestSqft ?? 0, p.floorSqft ?? 0);
-        if (p.acrossFloor) fits.push(t('{size} across units on one floor', size(p.floorSqft!)));
-        else if (p.met) fits.push(t('Size fits'));
-        else if (p.wantedSqft && most && most < p.wantedSqft) {
+        const fit = p.fit;
+        if (fit?.kind === 'space') fits.push(t('Size fits'));
+        else if (fit?.kind === 'units') {
+          fits.push(t('{size} across units on one floor', size(fit.sqft)));
+        } else if (fit?.kind === 'floors') {
+          fits.push(
+            fit.floors === 1
+              ? t('The whole floor is {size}', size(fit.sqft))
+              : t('{count} whole floors come to {size}', { count: fit.floors, ...size(fit.sqft) }),
+          );
+        } else if (fit?.kind === 'part') {
+          // A question for the owner: never said to be offered or free.
+          differs.push(t(PART_LINE[fit.basis], size(fit.floorSqft)));
+        } else if (fit?.kind === 'larger') {
+          differs.push(t('Smallest space {size}, more than you asked', size(fit.sqft)));
+        } else if (p.wantedSqft && most && most < p.wantedSqft) {
           const onFloor = most === p.floorSqft && most !== p.largestSqft;
           differs.push(
             t(onFloor ? 'Largest floor adds up to {size}' : 'Largest unit {size}', size(most)),

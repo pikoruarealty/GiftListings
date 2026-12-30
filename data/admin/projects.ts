@@ -3,7 +3,7 @@
  * and every caller has already passed `requireAdmin`.
  */
 import 'server-only';
-import { and, asc, desc, eq, inArray, like } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, like, sql } from 'drizzle-orm';
 import { checklistOf } from '@/lib/admin-checklist';
 import { InputError, slugify } from '@/lib/admin-input';
 import { GIFT_METRO } from '@/lib/config/gift-city';
@@ -52,7 +52,11 @@ export async function listForReview() {
       .orderBy(asc(t.projects.name)),
     db().select().from(t.configurations),
     db().select({ projectId: t.media.projectId, kind: t.media.kind }).from(t.media),
-    db().select({ projectId: t.sourceRecords.projectId }).from(t.sourceRecords),
+    // Whole readings only: floors read alone are not a description of the project.
+    db()
+      .select({ projectId: t.sourceRecords.projectId })
+      .from(t.sourceRecords)
+      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'units')`),
     db().select({ projectId: t.projectAmenities.projectId }).from(t.projectAmenities),
     db().select({ projectId: t.reraRegistrations.projectId }).from(t.reraRegistrations),
   ]);
@@ -361,14 +365,6 @@ export async function deleteMedia(projectId: string, mediaId: string) {
   await db().delete(t.media).where(mine);
   // The version on the site may still show it: the file goes when that is replaced.
   await removeUnused(projectId, [row.url]);
-  await touch(projectId);
-}
-
-export async function setFloorPlan(projectId: string, groupId: string, mediaId: string | null) {
-  await db()
-    .update(t.floorGroups)
-    .set({ floorPlanMediaId: mediaId })
-    .where(and(eq(t.floorGroups.id, groupId), eq(t.floorGroups.projectId, projectId)));
   await touch(projectId);
 }
 

@@ -36,6 +36,8 @@ export interface Knowledge {
   viewing?: string | null;
   /** The full details of the projects the question names. */
   named?: string;
+  /** The site's own matching of the size the question asks for, a building to a line. */
+  matches?: string;
 }
 
 export interface Answer {
@@ -70,6 +72,8 @@ Answer in the language the visitor writes in (if unclear, ${LANGUAGE[language]})
 
 Never say or imply: that anyone can buy or live in a home; anything about tax, GST, stamp duty, returns, rental yield, price appreciation or investment value; or the word "freehold". An answer that contains any of those words is thrown away, even a refusal: to decline, say only that you cannot advise on that, without naming it. Never give phone numbers, links or email addresses. For who may buy or live in a home, say it depends on the building and to ask the advisor.
 
+Never add, divide or compare areas yourself, and never say a floor or an office is free, offered or can be split. An office, shop or showroom is never split. At most, where MATCHER says so, we can ask an owner about part of a whole floor, and they may not agree.
+
 Answer with JSON only:
 {"answer": string,
  "guide": [ids of the GUIDE entries you used],
@@ -88,6 +92,10 @@ ${guideText()}
 LISTINGS (slug | name | details). "price on request" means no price is published:
 ${knowledge.listings.join('\n')}${
     knowledge.named ? `\n\nMORE ON THE PROJECTS THE QUESTION NAMES:\n${knowledge.named}` : ''
+  }${
+    knowledge.matches
+      ? `\n\nMATCHER (the site's answer on the size asked for; repeat what it says, work out nothing more):\n${knowledge.matches}`
+      : ''
   }${
     knowledge.viewing
       ? `

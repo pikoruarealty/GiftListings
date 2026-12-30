@@ -11,6 +11,7 @@ import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
+import { LARGE_SQFT } from '@/lib/space';
 import { useT } from '@/i18n/t';
 import type { FilterOptions, ProjectSummary, UnitKind } from '@/data/types';
 import { formatArea, SQFT_PER_SQM } from '@/lib/format';
@@ -322,17 +323,20 @@ export function BriefStage({
                         ))}
                       </Group>
                     </div>
-                    <button
-                      type="button"
-                      aria-pressed={!!p.oneFloor}
-                      onClick={() => pick({ oneFloor: p.oneFloor ? undefined : true })}
-                      className={styles.tick}
-                    >
-                      <span className={styles.box}>
-                        {p.oneFloor ? <Check className="size-4" aria-hidden="true" /> : null}
-                      </span>
-                      {t('Several units on one floor will do')}
-                    </button>
+                    {/* From a large size up, units on one floor count without being asked. */}
+                    {(p.minAreaSqft ?? 0) < LARGE_SQFT ? (
+                      <button
+                        type="button"
+                        aria-pressed={!!p.oneFloor}
+                        onClick={() => pick({ oneFloor: p.oneFloor ? undefined : true })}
+                        className={styles.tick}
+                      >
+                        <span className={styles.box}>
+                          {p.oneFloor ? <Check className="size-4" aria-hidden="true" /> : null}
+                        </span>
+                        {t('Several units on one floor will do')}
+                      </button>
+                    ) : null}
                   </>
                 ) : null}
 

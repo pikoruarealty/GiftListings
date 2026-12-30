@@ -25,6 +25,7 @@ const KINDS: UnitKind[] = [
   'full_floor_plate',
   'coworking_managed',
   'retail_showroom',
+  'restaurant',
   'hospitality_unit',
 ];
 const SORTS: SortKey[] = ['relevance', 'newest', 'price_asc', 'price_desc', 'possession'];

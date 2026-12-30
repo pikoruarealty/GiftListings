@@ -1,13 +1,21 @@
 import { LayoutPanelTop } from 'lucide-react';
-import { AreaRange } from '@/components/ui/area-text';
+import { Area, AreaRange } from '@/components/ui/area-text';
 import { floorRangeLabel } from '@/lib/floors';
 import { unitGroup } from '@/lib/project';
 import { cn } from '@/lib/utils';
-import type { FloorGroup, MediaItem } from '@/data/types';
+import type { FloorAreaBasis, FloorGroup, MediaItem } from '@/data/types';
 import { useT } from '@/i18n/t';
 
 const HEAD = 'py-sm pr-sm text-left align-bottom text-body-sm font-normal text-on-surface-variant';
 const CELL = 'py-sm pr-sm align-middle';
+
+/** The kind of area a printed floor size is, never left to be taken for carpet. */
+const FLOOR_SIZE: Record<FloorAreaBasis, string> = {
+  carpet: 'Whole floor, carpet',
+  built_up: 'Whole floor, built-up',
+  super_built_up: 'Whole floor, super built-up',
+  not_stated: 'Whole floor, area kind not stated',
+};
 
 /**
  * A commercial building floor by floor: which floors, what use, how many units on each and their
@@ -25,6 +33,8 @@ export function FloorTable({
   const t = useT();
   const planOf = (g: FloorGroup) => plans.find((m) => m.id === g.floorPlanMediaId);
   const hasPlans = groups.some(planOf);
+  // A register gives units and carpet areas; a floor's own size comes from a document.
+  const printed = groups.some((g) => g.floorSqft || g.carpetMinSqft == null);
 
   return (
     <div className="mt-lg flex flex-col gap-sm">
@@ -69,9 +79,18 @@ export function FloorTable({
                     t,
                   )}
                 </td>
-                <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor}</td>
+                <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor ?? '—'}</td>
                 <td className={cn(CELL, 'pl-sm tabular-nums')}>
-                  <AreaRange min={g.carpetMinSqft} max={g.carpetMaxSqft} />
+                  {g.carpetMinSqft != null ? (
+                    <AreaRange min={g.carpetMinSqft} max={g.carpetMaxSqft} />
+                  ) : g.floorSqft ? null : (
+                    '—'
+                  )}
+                  {g.floorSqft ? (
+                    <span className="block text-body-sm text-on-surface-variant">
+                      {t(FLOOR_SIZE[g.floorAreaBasis ?? 'not_stated'])} <Area sqft={g.floorSqft} />
+                    </span>
+                  ) : null}
                 </td>
                 {hasPlans ? (
                   <td className="relative">
@@ -94,7 +113,11 @@ export function FloorTable({
         </tbody>
       </table>
       <p className="text-body-sm text-on-surface-variant">
-        {t('Unit counts and carpet areas as registered with GujRERA.')}
+        {t(
+          printed
+            ? "Floors as registered with GujRERA or as the developer's brochure prints them."
+            : 'Unit counts and carpet areas as registered with GujRERA.',
+        )}
       </p>
     </div>
   );

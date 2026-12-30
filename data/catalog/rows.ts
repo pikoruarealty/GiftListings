@@ -10,6 +10,7 @@ import type {
   LandUse,
   MediaItem,
   OfferMode,
+  PartAnswer,
   PaymentPlan,
   ProjectCharge,
   ProjectDocument,
@@ -164,7 +165,13 @@ export interface NearbyRow {
   distanceSource: 'openstreetmap' | null;
   measuredOn?: IsoDate | null;
 }
-export type FloorGroupRow = FloorGroup;
+/** The owner's answer is the admin's and the matcher's: it is not sent with the open project. */
+export type FloorGroupRow = FloorGroup & {
+  partAnswer?: PartAnswer | null;
+  /** The smallest part the owner agreed to. */
+  partMinSqft?: number | null;
+  partAnsweredOn?: IsoDate | null;
+};
 export interface FaqRow {
   id: Id;
   projectId: Id | null;

@@ -8,10 +8,12 @@
  */
 import { featuresOf } from '@/lib/match/features';
 import { handoversOf } from '@/lib/match/handover';
+import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import type { MatchPoint, ProjectQuery } from '../types';
 import { configsOf } from './assemble';
 import type { Catalog } from './catalog';
 import type { ConfigurationRow, FloorGroupRow, ProjectAmenityRow, ProjectRow } from './rows';
+import { FIT_RANK, floorCarpet, spaceFor } from './space';
 
 const WEIGHT: Record<MatchPoint['ask'], number> = {
   offer: 4,
@@ -60,6 +62,8 @@ function worth(point: MatchPoint, query: ProjectQuery): number {
   }
   // The nearer the biggest space comes, the higher it ranks among the near misses.
   if (point.ask === 'area' && point.wantedSqft) {
+    // A floor the owner may be asked about, though its size is not stated as carpet.
+    if (point.fit?.kind === 'part') return 0.8;
     const have = Math.max(point.largestSqft ?? 0, point.floorSqft ?? 0);
     return 0.4 * Math.min(1, have / point.wantedSqft);
   }
@@ -82,14 +86,6 @@ function unitPrice(u: ConfigurationRow, monthly: boolean): [number, number] | nu
 }
 
 const largest = (u: ConfigurationRow) => u.carpetAreaMaxSqft ?? u.carpetAreaSqft;
-
-/** What one floor's units of this kind come to, at their smallest; null without a floor plan. */
-function floorArea(floors: FloorGroupRow[], kind: ConfigurationRow['unitKind']): number | null {
-  const sizes = floors
-    .filter((f) => f.unitKind === kind)
-    .map((f) => f.unitsPerFloor * f.carpetMinSqft);
-  return sizes.length ? Math.round(Math.max(...sizes)) : null;
-}
 
 /** The unit-level asks, answered by one unit; `null` stands for a project that lists no units. */
 function unitPoints(
@@ -118,20 +114,25 @@ function unitPoints(
     });
   }
   if (query.areaMinSqft != null || query.areaMaxSqft != null) {
-    const min = query.areaMinSqft ?? 0;
-    const alone = u
-      ? largest(u) >= min && u.carpetAreaSqft <= (query.areaMaxSqft ?? Number.MAX_SAFE_INTEGER)
+    const space = u
+      ? spaceFor(
+          { unitKind: u.unitKind, carpetSqft: u.carpetAreaSqft, largestSqft: largest(u) },
+          floors,
+          {
+            minSqft: query.areaMinSqft ?? null,
+            maxSqft: query.areaMaxSqft ?? null,
+            together: !!query.areaAcrossFloor,
+          },
+        )
       : null;
-    const floorSqft = u && query.areaAcrossFloor ? floorArea(floors, u.unitKind) : null;
-    const together = !alone && min > 0 && floorSqft != null && floorSqft >= min;
     points.push({
       ask: 'area',
-      fromSqft: u?.carpetAreaSqft ?? null,
+      fromSqft: u?.carpetAreaSqft || null,
       wantedSqft: query.areaMinSqft ?? null,
-      largestSqft: u ? largest(u) : null,
-      floorSqft,
-      acrossFloor: together,
-      met: u ? alone || together : null,
+      largestSqft: u ? largest(u) || null : null,
+      floorSqft: space?.floorSqft ?? null,
+      fit: space?.fit ?? null,
+      met: space ? space.met : null,
     });
   }
   if (query.priceMinInr != null || query.priceMaxInr != null) {
@@ -165,8 +166,56 @@ function bestUnit(
     const points = unitPoints(u, configs, query, floors);
     return { points, strict: points.every(passes), score: scoreOf(points, query) };
   });
-  tried.sort((a, b) => Number(b.strict) - Number(a.strict) || b.score - a.score);
+  tried.sort(
+    (a, b) =>
+      Number(b.strict) - Number(a.strict) ||
+      b.score - a.score ||
+      fitRank(a.points) - fitRank(b.points),
+  );
   return tried[0]!.points;
+}
+
+/** Where a project's space comes in the order of fits; 0 when no size was asked. */
+export function fitRank(points: MatchPoint[]): number {
+  const area = points.find((p) => p.ask === 'area');
+  if (!area || area.ask !== 'area') return 0;
+  return area.fit ? FIT_RANK[area.fit.kind] : Object.keys(FIT_RANK).length;
+}
+
+/**
+ * A floor table can name a use that no unit type does (a restaurant floor, say). It stands in as
+ * a unit with no price, offered as the project's other units are, and only where that use or a
+ * size is asked for: an unpriced floor must not let a project past a budget its units fail.
+ */
+function floorOnly(
+  configs: ConfigurationRow[],
+  floors: FloorGroupRow[],
+  query: ProjectQuery,
+): ConfigurationRow[] {
+  const listed = new Set(configs.map((u) => u.unitKind));
+  const offerModes = [...new Set(configs.flatMap((u) => u.offerModes))];
+  const budget = query.priceMinInr != null || query.priceMaxInr != null;
+  const wanted = (f: FloorGroupRow) =>
+    query.unitKinds?.includes(f.unitKind) || (query.areaMinSqft != null && !budget);
+  if (!configs.length) return [];
+  return floors
+    .filter(
+      (f) =>
+        !listed.has(f.unitKind) && MODE_UNIT_KINDS[query.mode].includes(f.unitKind) && wanted(f),
+    )
+    .map((f) => ({
+      ...configs[0]!,
+      unitKind: f.unitKind,
+      bedrooms: null,
+      carpetAreaSqft: f.unitsPerFloor === 1 ? (floorCarpet(f) ?? 0) : (f.carpetMinSqft ?? 0),
+      carpetAreaMaxSqft: f.unitsPerFloor === 1 ? null : f.carpetMaxSqft,
+      offerModes,
+      priceMinInr: null,
+      priceMaxInr: null,
+      priceOnRequest: true,
+      rentMinInr: null,
+      rentMaxInr: null,
+    }));
 }
 
 /** An amenity's name, from the catalogue or as typed on the project. */
@@ -258,12 +307,10 @@ function projectPoints(c: Catalog, p: ProjectRow, query: ProjectQuery): MatchPoi
 }
 
 export function assess(c: Catalog, p: ProjectRow, query: ProjectQuery): Assessment {
+  const floors = c.floorGroups.filter((f) => f.projectId === p.id);
+  const configs = configsOf(c, p.id, query.mode);
   const points = [
-    ...bestUnit(
-      configsOf(c, p.id, query.mode),
-      query,
-      c.floorGroups.filter((f) => f.projectId === p.id),
-    ),
+    ...bestUnit([...configs, ...floorOnly(configs, floors, query)], query, floors),
     ...projectPoints(c, p, query),
   ];
   return { points, strict: points.every(passes), score: scoreOf(points, query) };

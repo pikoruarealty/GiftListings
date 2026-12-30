@@ -84,6 +84,11 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
               ))}
             </Block>
           ) : null}
+          {reading.floors?.length ? (
+            <Words>
+              It also says what is on which floor. Review that under the project&apos;s Floor table.
+            </Words>
+          ) : null}
           {reading.units.length ? (
             <Block title="Unit types">
               {reading.units.map((u, i) => (

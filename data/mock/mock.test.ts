@@ -70,7 +70,7 @@ describe('seed integrity', () => {
         const rows = db.floorGroups.filter(
           (f) => f.projectId === projectId && f.unitKind === u.unitKind,
         );
-        const sizes = rows.flatMap((f) => [f.carpetMinSqft, f.carpetMaxSqft]);
+        const sizes = rows.flatMap((f) => [f.carpetMinSqft!, f.carpetMaxSqft!]);
         expect(Math.min(...sizes), u.id).toBe(u.carpetAreaSqft);
         expect(Math.max(...sizes), u.id).toBe(u.carpetAreaMaxSqft ?? u.carpetAreaSqft);
       }

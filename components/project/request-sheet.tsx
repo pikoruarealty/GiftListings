@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Send } from 'lucide-react';
+import { useAreaUnit } from '@/components/providers/device-provider';
 import {
   attribution,
   consentRecord,
@@ -16,7 +17,9 @@ import { TextAreaField } from '@/components/ui/fields';
 import { SelectField } from '@/components/ui/select-field';
 import { Sheet } from '@/components/ui/sheet';
 import { getLeadService } from '@/data/client';
-import type { RequestKind, SavedEnquiry } from '@/data/types';
+import type { OfferMode, RequestKind, SavedEnquiry, SpaceFit } from '@/data/types';
+import { formatArea, formatInteger } from '@/lib/format';
+import { localWords } from '@/i18n/words';
 import { formatPhone } from '@/lib/phone';
 import { useT } from '@/i18n/t';
 
@@ -37,20 +40,46 @@ const WORDS = {
   },
 } as const;
 
+/** A part of a whole floor: a quotation that says what to ask the owner. */
+const SPACE_WORDS = {
+  title: 'Ask for this space',
+  unit: '',
+  send: 'Ask about this space',
+  sent: 'We have your request. Our advisor will ask the owner and contact you.',
+  intro: 'This is a question for the owner, who may not agree to part of a floor.',
+} as const;
+
+export interface AskedSpace {
+  part: Extract<SpaceFit, { kind: 'part' }>;
+  /** To buy, rent or lease. */
+  offer: OfferMode;
+}
+
+const TAKE: Record<OfferMode, string> = { buy: 'To buy', rent: 'To rent', lease: 'To lease' };
+
+/** What the staff read with the request, in English whatever the visitor's language. */
+const spaceNote = ({ part, offer }: AskedSpace) =>
+  `Part of a floor: about ${formatInteger(part.wantedSqft)} sq ft of a whole floor of ${formatInteger(part.floorSqft)} sq ft ${part.basis.replaceAll('_', ' ')} (floor ${part.floors}), to ${offer}.`;
+
 /** A quotation or a virtual tour: who is asking and for what. Loaded on first open. */
 export default function RequestSheet({
   kind,
   project,
   units,
+  space,
   onClose,
 }: {
   kind: RequestKind;
   project: LeadProject;
   units: LeadUnit[];
+  /** Asking about part of a floor rather than a listed unit. */
+  space?: AskedSpace;
   onClose: () => void;
 }) {
   const t = useT();
-  const words = WORDS[kind];
+  const [areaUnit] = useAreaUnit();
+  const area = (sqft: number) => localWords(formatArea(sqft, areaUnit), t) ?? '';
+  const words = space ? SPACE_WORDS : WORDS[kind];
   const lead = useVerifiedLead('enquiry');
   const person = usePerson();
   const [unitId, setUnitId] = useState('');
@@ -73,7 +102,8 @@ export default function RequestSheet({
         kind,
         name: who.contact.name,
         email: null,
-        message: remarks.trim() || null,
+        message:
+          [space ? spaceNote(space) : null, remarks.trim()].filter(Boolean).join(' ') || null,
         consent: consentRecord('enquiry', who.contact, who.marketing),
         attribution: attribution(),
       });
@@ -94,6 +124,15 @@ export default function RequestSheet({
     >
       {lead.step === 'details' ? (
         <form onSubmit={submit} noValidate className="flex flex-col gap-md">
+          {space ? (
+            <p className="text-body-md text-on-surface">
+              {t('About {size} of a floor of {floor}.', {
+                size: area(space.part.wantedSqft),
+                floor: area(space.part.floorSqft),
+              })}{' '}
+              {t(TAKE[space.offer])}.
+            </p>
+          ) : null}
           {words.intro ? (
             <p className="text-body-md text-on-surface-variant">{t(words.intro)}</p>
           ) : null}

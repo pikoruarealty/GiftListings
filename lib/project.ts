@@ -20,6 +20,7 @@ const PLURAL: Record<UnitKind, string> = {
   full_floor_plate: 'full floors',
   coworking_managed: 'managed workspaces',
   retail_showroom: 'retail spaces',
+  restaurant: 'restaurants',
   hospitality_unit: 'hospitality units',
 };
 
@@ -46,6 +47,7 @@ const TYPE_WORD: Record<UnitKind, string> = {
   full_floor_plate: 'Full floors',
   coworking_managed: 'Managed offices',
   retail_showroom: 'Shops',
+  restaurant: 'Restaurants',
   hospitality_unit: 'Serviced units',
 };
 

@@ -1,11 +1,18 @@
 /** Keeps what was read from a brochure, and copies the ticked parts into the project. */
 import 'server-only';
-import { desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
-import { readBrochure, type Reading } from '@/lib/ai/brochure-reading';
+import { statedFloor } from '@/lib/floors';
+import {
+  readBrochure,
+  readFloors,
+  type FloorReading,
+  type ReadFloor,
+  type Reading,
+} from '@/lib/ai/brochure-reading';
 import { outranked, sameUnit } from '@/lib/units/match';
 import { getDb } from '../db/client';
-import { recordSource } from '../db/project-parts';
+import { copyFloors, recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { getBrochure } from './brochure';
 import {
@@ -31,17 +38,103 @@ export async function readIntoSuggestion(projectId: string, mediaId: string) {
     .values({ projectId, source: 'brochure', data: { ...reading, model } });
 }
 
-export async function latestReading(
-  projectId: string,
-): Promise<(Reading & { model: string }) | null> {
+/** The newest reading of a project's brochure that holds `part`. */
+async function newest(projectId: string, part: 'units' | 'floors') {
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;
   const [row] = await getDb()
     .db.select()
     .from(t.sourceRecords)
-    .where(eq(t.sourceRecords.projectId, projectId))
+    .where(
+      and(
+        eq(t.sourceRecords.projectId, projectId),
+        sql`jsonb_exists(${t.sourceRecords.data}, ${part})`,
+      ),
+    )
     .orderBy(desc(t.sourceRecords.createdAt))
     .limit(1);
+  return row ?? null;
+}
+
+export async function latestReading(
+  projectId: string,
+): Promise<(Reading & { model: string }) | null> {
+  const row = await newest(projectId, 'units');
   return (row?.data as (Reading & { model: string }) | undefined) ?? null;
+}
+
+// ---------------------------------------------------------------- floors
+
+export type StoredFloors = Pick<FloorReading, 'doubts'> & {
+  floors: ReadFloor[];
+  model: string;
+  /** A person has been through them. */
+  reviewed?: boolean;
+};
+
+/** What the newest reading says is on each floor, from a whole reading or one of floors alone. */
+export async function latestFloors(projectId: string): Promise<StoredFloors | null> {
+  const row = await newest(projectId, 'floors');
+  return (row?.data as StoredFloors | undefined) ?? null;
+}
+
+/** Commercial and mixed projects with a brochure that nothing has read floors from. */
+export async function brochuresWithoutFloors() {
+  const { db } = getDb();
+  const [files, done] = await Promise.all([
+    db
+      .select({
+        projectId: t.projects.id,
+        name: t.projects.name,
+        mediaId: t.media.id,
+        url: t.media.url,
+      })
+      .from(t.media)
+      .innerJoin(t.projects, eq(t.media.projectId, t.projects.id))
+      .where(
+        and(eq(t.media.kind, 'brochure'), inArray(t.projects.projectType, ['commercial', 'mixed'])),
+      )
+      .orderBy(asc(t.projects.name), asc(t.media.sort)),
+    db
+      .select({ projectId: t.sourceRecords.projectId })
+      .from(t.sourceRecords)
+      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'floors')`),
+  ]);
+  const read = new Set(done.map((r) => r.projectId));
+  const first = new Map(
+    files
+      .filter((f) => !read.has(f.projectId) && /^\/private\/[\w-]+\.pdf$/.test(f.url ?? ''))
+      .reverse()
+      .map((f) => [f.projectId, f]),
+  );
+  return [...first.values()].reverse();
+}
+
+/** Reads floors alone and keeps them as a suggestion. Nothing in the listing changes. */
+export async function readFloorsIntoSuggestion(projectId: string, mediaId: string) {
+  const found = await getBrochure(mediaId);
+  if (!found || found.media.projectId !== projectId) throw new InputError('No such brochure.');
+  const project = (await getProject(projectId))!.project;
+  const { reading, model } = await readFloors(found.bytes, project.projectType);
+  await getDb()
+    .db.insert(t.sourceRecords)
+    .values({ projectId, source: 'brochure', data: { ...reading, model } });
+  return reading;
+}
+
+export async function copyReadFloors(projectId: string, picked: number[]): Promise<number> {
+  const row = await newest(projectId, 'floors');
+  if (!row) throw new InputError('No floors have been read for this project.');
+  const data = row.data as StoredFloors;
+  const copied = await copyFloors(
+    projectId,
+    data.floors.filter((_, i) => picked.includes(i)).map(statedFloor),
+  );
+  await getDb()
+    .db.update(t.sourceRecords)
+    .set({ data: { ...data, reviewed: true } })
+    .where(eq(t.sourceRecords.id, row.id));
+  if (copied) await recordSource(projectId, 'brochure', ['sizes']);
+  return copied;
 }
 
 export interface Picks {

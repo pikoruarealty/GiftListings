@@ -32,6 +32,8 @@ import {
 import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
 import { TowerTab } from '@/components/admin/tower-tab';
+import { FloorsTab } from '@/components/admin/floors-tab';
+import { latestFloors } from '@/data/admin/reading';
 import { FilesTab } from '@/components/admin/files-tab';
 import { PhotosTab } from '@/components/admin/photos-tab';
 import { UnitTab } from '@/components/admin/unit-tab';
@@ -47,7 +49,6 @@ import {
   saveFactsAction,
   saveLocationAction,
   saveTextAction,
-  setFloorPlanAction,
 } from '@/data/admin/actions';
 import {
   getParts,
@@ -62,8 +63,9 @@ import { todayInIndia } from '@/lib/dates';
 import { certification, certificationFacts, CERTIFIED_NAME, CRITERIA } from '@/lib/rules/certified';
 import { asOf, projectSources } from '@/lib/rules/sources';
 import { factsFor } from '@/lib/config/project-facts';
-import { floorRangeLabel } from '@/lib/floors';
+import { compareFloor, statedFloor } from '@/lib/floors';
 import { pluralise } from '@/lib/format';
+import { areaToSqft } from '@/lib/units/measurements';
 import { RERA_EXEMPTION_LABEL } from '@/lib/rules/publish';
 import { RERA_DOCUMENTS } from '@/lib/rera/documents';
 
@@ -88,6 +90,12 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const review = reviewed.find((r) => r.id === id)!;
   const missing = new Set(review.items.filter((i) => !i.done).map((i) => i.tab));
   const { project: p, block, configurations, rera, media, floorGroups } = found;
+  const floorReading = p.projectType === 'residential' ? null : await latestFloors(id);
+  // Read and not yet gone through, with something the table does not say.
+  const floorsWaiting =
+    !!floorReading &&
+    !floorReading.reviewed &&
+    floorReading.floors.some((f) => compareFloor(statedFloor(f), floorGroups).state !== 'same');
   const published = p.publishStatus === 'published';
   const { pending } = review;
   const chosen = new Set(found.amenities.flatMap((a) => (a.amenityId ? [a.amenityId] : [])));
@@ -124,7 +132,9 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
     { value: 'charges', label: 'Charges', count: p.charges.length },
     { value: 'faqs', label: 'FAQs', count: parts.faqs.length },
     { value: 'files', label: 'Files', count: documents.length },
-    ...(floorGroups.length ? [{ value: 'floors', label: 'Floor table' }] : []),
+    ...(floorGroups.length || p.projectType !== 'residential'
+      ? [{ value: 'floors', label: 'Floor table', count: floorGroups.length }]
+      : []),
     { value: 'sources', label: 'Sources', count: p.sources.length },
     { value: 'languages', label: 'Languages' },
   ];
@@ -159,6 +169,15 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
       }
     >
       {pending.length ? <Waiting parts={pending} /> : null}
+
+      {floorsWaiting ? (
+        <Notice
+          title="Floors have been read from the brochure"
+          text="Check them against the table and copy in what is right."
+          href={`/admin/projects/${p.id}?tab=floors`}
+          label="Review them"
+        />
+      ) : null}
 
       {review.brochure === 'review' ? (
         <Notice
@@ -481,27 +500,13 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
         {tab === 'sources' ? <SourceTab projectId={p.id} sources={p.sources} /> : null}
 
         {tab === 'floors' ? (
-          <Block title="Plan of each floor group">
-            {plans.length ? null : (
-              <Words>Add floor plans under Photos first, then choose them here.</Words>
-            )}
-            {floorGroups.map((g) => (
-              <ActionForm
-                key={g.id}
-                action={setFloorPlanAction.bind(null, p.id, g.id)}
-                submit="Set plan"
-                variant="secondary"
-              >
-                <Pick
-                  label={`Floors ${floorRangeLabel(g.floorFrom, g.floorTo)}: ${g.unitsPerFloor} a floor`}
-                  name="mediaId"
-                  blank="No plan"
-                  options={plans.map((m) => ({ value: m.id, label: m.title }))}
-                  defaultValue={g.floorPlanMediaId}
-                />
-              </ActionForm>
-            ))}
-          </Block>
+          <FloorsTab
+            projectId={p.id}
+            floors={floorGroups}
+            plans={plans.map((m) => ({ id: m.id, title: m.title }))}
+            reading={floorReading}
+            plotSqft={p.landAreaAcres ? areaToSqft(p.landAreaAcres, 'acre') : null}
+          />
         ) : null}
       </WithAside>
     </Page>

@@ -13,6 +13,8 @@ import type {
 } from '../types';
 import type { PaymentStep } from '@/lib/payment-steps';
 import { todayInIndia } from '@/lib/dates';
+import { compareFloor, type statedFloor } from '@/lib/floors';
+import { floorLevel } from '@/lib/rera/floor';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -409,4 +411,90 @@ export async function setFeatured(mode: Mode, projectIds: string[]) {
         .values(projectIds.map((projectId, sort) => ({ projectId, segment: mode, sort })));
     }
   });
+}
+
+// ---------------------------------------------------------------- floor table
+
+export type FloorValues = Omit<
+  typeof t.floorGroups.$inferInsert,
+  'id' | 'seq' | 'projectId' | 'sort'
+>;
+
+const floorsOf = (projectId: string) =>
+  db()
+    .select()
+    .from(t.floorGroups)
+    .where(eq(t.floorGroups.projectId, projectId))
+    .orderBy(asc(t.floorGroups.sort), asc(t.floorGroups.seq));
+
+/** The table reads from the bottom of the building up, whatever order it was typed in. */
+async function orderFloors(projectId: string) {
+  const rows = await floorsOf(projectId);
+  rows.sort((a, b) => floorLevel(a.floorFrom) - floorLevel(b.floorFrom));
+  for (const [i, row] of rows.entries()) {
+    if (row.sort !== i + 1) {
+      await db()
+        .update(t.floorGroups)
+        .set({ sort: i + 1 })
+        .where(eq(t.floorGroups.id, row.id));
+    }
+  }
+  await touch(projectId);
+}
+
+export async function saveFloor(projectId: string, floorId: string | null, values: FloorValues) {
+  if (floorId) {
+    await db()
+      .update(t.floorGroups)
+      .set(values)
+      .where(and(eq(t.floorGroups.id, floorId), eq(t.floorGroups.projectId, projectId)));
+  } else {
+    await db()
+      .insert(t.floorGroups)
+      .values({ ...values, projectId });
+  }
+  await orderFloors(projectId);
+}
+
+export async function deleteFloor(projectId: string, floorId: string) {
+  await db()
+    .delete(t.floorGroups)
+    .where(and(eq(t.floorGroups.id, floorId), eq(t.floorGroups.projectId, projectId)));
+  await touch(projectId);
+}
+
+export type FloorStated = ReturnType<typeof statedFloor>;
+
+/** Takes what a brochure states into the table. Returns how many of them were taken. */
+export async function copyFloors(projectId: string, picked: FloorStated[]): Promise<number> {
+  let copied = 0;
+  for (const read of picked) {
+    const table = await floorsOf(projectId);
+    const { rows, canCopy } = compareFloor(read, table);
+    if (!canCopy) continue;
+    const stated = {
+      ...(read.floorSqft ? { floorSqft: read.floorSqft, floorAreaBasis: read.floorAreaBasis } : {}),
+    };
+    if (!rows.length) {
+      await db()
+        .insert(t.floorGroups)
+        .values({ ...read, projectId });
+    }
+    for (const row of rows) {
+      const recounted = read.unitsPerFloor != null && read.unitsPerFloor !== row.unitsPerFloor;
+      await db()
+        .update(t.floorGroups)
+        .set({
+          ...stated,
+          // Sizes of the units as they were counted before would add up to the wrong floor.
+          ...(recounted
+            ? { unitsPerFloor: read.unitsPerFloor, carpetMinSqft: null, carpetMaxSqft: null }
+            : {}),
+        })
+        .where(eq(t.floorGroups.id, row.id));
+    }
+    copied += 1;
+  }
+  if (copied) await orderFloors(projectId);
+  return copied;
 }

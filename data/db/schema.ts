@@ -81,6 +81,7 @@ export const unitKind = pgEnum('unit_kind', [
   'coworking_managed',
   'retail_showroom',
   'hospitality_unit',
+  'restaurant',
 ]);
 export const offerMode = pgEnum('offer_mode', ['buy', 'rent', 'lease']);
 export const amenityCategory = pgEnum('amenity_category', [
@@ -314,9 +315,16 @@ export const floorGroups = pgTable('floor_group', {
   floorFrom: text().notNull(),
   floorTo: text().notNull(),
   unitKind: unitKind().notNull(),
-  unitsPerFloor: integer().notNull(),
-  carpetMinSqft: area().notNull(),
-  carpetMaxSqft: area().notNull(),
+  unitsPerFloor: integer(),
+  carpetMinSqft: area(),
+  carpetMaxSqft: area(),
+  /** The whole floor, only as a document prints it. */
+  floorSqft: area(),
+  floorAreaBasis: text().$type<'carpet' | 'built_up' | 'super_built_up' | 'not_stated'>(),
+  /** The owner's answer to taking part of the floor; null: not asked. */
+  partAnswer: text().$type<'agrees' | 'refused'>(),
+  partMinSqft: area(),
+  partAnsweredOn: date(),
   /** A media id, like configuration.floor_plan_media_id. */
   floorPlanMediaId: uuid(),
   sort: integer().notNull().default(0),

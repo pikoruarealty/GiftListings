@@ -12,6 +12,7 @@ import type {
   BlockRef,
   BlockSummary,
   Configuration,
+  FloorGroup,
   Mode,
   OfferMode,
   PaymentPlan,
@@ -21,7 +22,14 @@ import type {
   MediaItem,
 } from '../types';
 import type { Catalog } from './catalog';
-import type { BlockRow, ConfigurationRow, DocumentRow, MediaRow, ProjectRow } from './rows';
+import type {
+  BlockRow,
+  ConfigurationRow,
+  DocumentRow,
+  FloorGroupRow,
+  MediaRow,
+  ProjectRow,
+} from './rows';
 
 /** Slug for a block: "block-41-zone-4". */
 export function blockSlug(c: Catalog, row: BlockRow): string {
@@ -72,6 +80,16 @@ export function configsOf(c: Catalog, projectId: string, mode?: Mode): Configura
       (u) => u.projectId === projectId && (!mode || MODE_UNIT_KINDS[mode].includes(u.unitKind)),
     )
     .sort((a, b) => a.sort - b.sort);
+}
+
+/** The owner's answer about taking part of a floor stays on the server. */
+function toFloorGroup(f: FloorGroupRow): FloorGroup {
+  const { partAnswer, partMinSqft, partAnsweredOn, floorSqft, floorAreaBasis, ...open } = f;
+  void partAnswer;
+  void partMinSqft;
+  void partAnsweredOn;
+  // Only where a document gave the floor's size.
+  return floorSqft ? { ...open, floorSqft, floorAreaBasis } : open;
 }
 
 export function toConfiguration(u: ConfigurationRow): Configuration {
@@ -269,7 +287,10 @@ export function toDetail(c: Catalog, p: ProjectRow): ProjectDetail {
     reraRegistrations: c.rera.filter((r) => r.projectId === p.id),
     towers: c.towers.filter((t) => t.projectId === p.id).sort((a, b) => a.sort - b.sort),
     configurations: configsOf(c, p.id).map(toConfiguration),
-    floorGroups: c.floorGroups.filter((f) => f.projectId === p.id).sort((a, b) => a.sort - b.sort),
+    floorGroups: c.floorGroups
+      .filter((f) => f.projectId === p.id)
+      .sort((a, b) => a.sort - b.sort)
+      .map(toFloorGroup),
     amenities,
     nearbyPlaces: c.nearby
       .filter((n) => n.projectId === p.id)

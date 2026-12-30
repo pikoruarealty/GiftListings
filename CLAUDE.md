@@ -116,6 +116,21 @@ public/placeholders/ clearly marked placeholder images
 - Its headline "Space for your whole team" is the user's choice (2026-12-29) and claims nothing; keep it that way.
 - A floor's size adds up its units at their smallest (floor tables). Never word it as free or available.
 
+**Floors and large spaces** (user, 2026-12-30)
+
+- How a size is answered lives once, in `data/catalog/space`, for filters, `/requirements` and the
+  assistant, in this order: a space of about that size (up to a quarter over); whole floors together;
+  units on one floor; part of a whole floor. From 5,000 sq ft (`lib/space`) floors and units that add
+  up count unasked.
+- An office, shop or showroom is never split. A whole floor sold as one space may be asked about, from a
+  quarter of it and at least 5,000 sq ft, and never where the owner said no.
+- Say only that we can ask the owner, never that part is offered or free. The part stays in results,
+  marked, and is left out of alerts. Carpet area is never added to or passed off as another kind.
+- The owner's answer is on the floor row and is never sent with the open project.
+- A brochure's floors are suggestions (`bun run floors:read` on the server): a person copies them in the
+  admin and publishes. A floor larger than its plot is questioned there.
+- The assistant is given the matcher's lines on a size and does no area sums of its own.
+
 **Alerts** (user, 2026-12-26)
 
 - An alert is a listing search. A project is sent once, only when it newly matches; at most one message

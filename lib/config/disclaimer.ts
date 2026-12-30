@@ -96,9 +96,14 @@ const SECTIONS: Section[] = [
         gu: 'સાઇઝ ફાઇલ કે પ્રકાશિત થયા મુજબ છે. કાર્પેટ એરિયા અને સેલેબલ એરિયા એક નથી.',
       },
       {
-        en: 'Where a large space is answered by a floor, its size adds up that floor’s units. It does not mean they are free together.',
-        hi: 'जहाँ बड़ी जगह के लिए पूरी मंज़िल दिखाई जाती है, वहाँ उसका साइज़ उस मंज़िल की यूनिट का जोड़ है। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
-        gu: 'જ્યાં મોટી જગ્યા માટે આખો માળ બતાવાય છે, ત્યાં તેની સાઇઝ તે માળના યુનિટનો સરવાળો છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',
+        en: 'Where a large space is answered by several units or floors, their sizes are added up. It does not mean they are free together.',
+        hi: 'जहाँ बड़ी जगह के लिए कई यूनिट या मंज़िलें दिखाई जाती हैं, वहाँ उनके साइज़ जोड़े जाते हैं। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
+        gu: 'જ્યાં મોટી જગ્યા માટે ઘણા યુનિટ કે માળ બતાવાય છે, ત્યાં તેમની સાઇઝનો સરવાળો થાય છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',
+      },
+      {
+        en: 'Where we say we can ask an owner about part of a floor, nobody has offered it, and the owner may say no. A floor’s size from a developer’s brochure may not be carpet area.',
+        hi: 'जहाँ लिखा है कि हम मंज़िल के हिस्से के लिए मालिक से पूछ सकते हैं, वहाँ किसी ने इसकी पेशकश नहीं की है, और मालिक मना कर सकते हैं। डेवलपर के ब्रोशर से लिया गया मंज़िल का साइज़ कार्पेट एरिया न भी हो सकता है।',
+        gu: 'જ્યાં લખ્યું છે કે અમે માળના ભાગ માટે માલિકને પૂછી શકીએ, ત્યાં કોઈએ તેની ઑફર કરી નથી, અને માલિક ના પાડી શકે. ડેવલપરના બ્રોશરમાંથી લીધેલી માળની સાઇઝ કાર્પેટ એરિયા ન પણ હોય.',
       },
       {
         en: 'Distances and travel times are estimates from map data, without traffic. A pin shows about where a project is, not its plot boundary.',

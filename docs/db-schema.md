@@ -26,6 +26,12 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - `floor_group` (commercial floor table: `floor_from` and `floor_to` as labels such as "GF" and
   "12A", `unit_kind`, `units_per_floor`, `carpet_min_sqft`, `carpet_max_sqft`,
   `floor_plan_media_id`). It replaces the planned `configuration.floor_from` / `floor_to`.
+  Since 2026-12-30 (migration `0029`): `units_per_floor` and the carpet sizes can be empty;
+  `floor_sqft` and `floor_area_basis` (carpet, built_up, super_built_up, not_stated) hold a whole
+  floor's size as a document prints it; `part_answer` (agrees, refused; empty is not asked),
+  `part_min_sqft` and `part_answered_on` hold the owner's answer to taking part of a floor, which
+  is never sent with the open project. `unit_kind` also takes `restaurant`.
+  A brochure reading in `source_record.data` has `floors`; one of floors alone has no `units`.
 - `nearby_place.distance_source` ("openstreetmap" when routed; the page then credits it).
 - `popular_search` and `commute_destination` tables.
 - Leads copy the project's id, slug and name and have no constraint to the catalogue, so a reseed
