@@ -11,6 +11,10 @@ and not yet reviewed there (migration `0029`). On the server: run `bun run floor
 (`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
 Next phase: F2.
 
+**Floor reading on the server** (2026-12-30): the user ran it for all 11. The first two (Accolade, Dalal Street)
+gave no floor rows, and the record did not keep why. `fix/floor-reading-notes` keeps what the model said, prints
+why a line was dropped and adds `--again` for the empty ones; waiting to be merged.
+
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
 **Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet

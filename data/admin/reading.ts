@@ -77,8 +77,11 @@ export async function latestFloors(projectId: string): Promise<StoredFloors | nu
   return (row?.data as StoredFloors | undefined) ?? null;
 }
 
-/** Commercial and mixed projects with a brochure that nothing has read floors from. */
-export async function brochuresWithoutFloors() {
+/**
+ * Commercial and mixed projects with a brochure that nothing has read floors from. With `again`,
+ * also those whose readings found none.
+ */
+export async function brochuresWithoutFloors(again = false) {
   const { db } = getDb();
   const [files, done] = await Promise.all([
     db
@@ -97,7 +100,12 @@ export async function brochuresWithoutFloors() {
     db
       .select({ projectId: t.sourceRecords.projectId })
       .from(t.sourceRecords)
-      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'floors')`),
+      .where(
+        and(
+          sql`jsonb_exists(${t.sourceRecords.data}, 'floors')`,
+          again ? sql`jsonb_array_length(${t.sourceRecords.data} -> 'floors') > 0` : undefined,
+        ),
+      ),
   ]);
   const read = new Set(done.map((r) => r.projectId));
   const first = new Map(

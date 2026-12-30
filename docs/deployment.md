@@ -252,7 +252,8 @@ docker compose -f compose.prod.yml run --rm -T app bun run floors:read --run    
 ```
 
 It only adds suggestions, keeps each as it arrives (stop and run again at will) and skips what is
-done. In the admin, each project then shows "Floors have been read from the brochure": check them
+done, a brochure that gave no floors included: add `--again` to read those again. It prints why any
+line was left out. In the admin, each project then shows "Floors have been read from the brochure": check them
 against the table, copy what is right and press "Publish changes".
 
 ## Never on the server

@@ -111,7 +111,11 @@ describe('floors in a brochure', () => {
         page: null,
       },
     ]);
-    expect(out.doubts).toHaveLength(2);
+    // What was dropped is said, in the words the model used.
+    expect(out.doubts).toEqual([
+      'Floor "Typical" (page 7): the number is not clear, so left out.',
+      'Floor 11: "other" is not office, shop or restaurant, so left out.',
+    ]);
     expect(cleanReading({ floors }, 'residential').floors).toEqual([]);
   });
 

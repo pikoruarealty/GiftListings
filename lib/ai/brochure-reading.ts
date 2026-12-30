@@ -57,6 +57,8 @@ export interface ReadFloor {
 
 export interface FloorReading {
   floors: ReadFloor[];
+  /** The floors as the model gave them, so a line the clean-up drops can be looked at. */
+  given: unknown[];
   doubts: string[];
   /** US dollars, as OpenRouter reports it. */
   cost: number | null;
@@ -187,12 +189,16 @@ export function cleanFloors(raw: unknown, doubts: string[]): ReadFloor[] {
     const page = Number.isInteger(Number(f.page)) && Number(f.page) > 0 ? Number(f.page) : null;
     const where = page ? ` (page ${page})` : '';
     if (!from || !to) {
-      doubts.push(`A floor whose number is not clear${where} is left out.`);
+      const said = [...new Set([f.from, f.to].map((v) => String(v ?? '').slice(0, 40)))];
+      doubts.push(`Floor "${said.join('" to "')}"${where}: the number is not clear, so left out.`);
       return [];
     }
     const unitKind = FLOOR_USES[String(f.use)];
     if (!unitKind) {
-      doubts.push(`Floor ${from}${where}: a use that is not office, shop or restaurant.`);
+      const use = String(f.use ?? '').slice(0, 40);
+      doubts.push(
+        `Floor ${from}${where}: "${use}" is not office, shop or restaurant, so left out.`,
+      );
       return [];
     }
     const count = Number(f.unitsPerFloor);
@@ -360,5 +366,6 @@ export async function readFloors(
   const { data, model, cost } = await ask(pdf, floorsPromptFor(type), env);
   const answer = record(data) ?? {};
   const doubts = list(answer.doubts, 8, 240);
-  return { reading: { floors: cleanFloors(answer.floors, doubts), doubts, cost }, model };
+  const given = Array.isArray(answer.floors) ? answer.floors.slice(0, 100) : [];
+  return { reading: { floors: cleanFloors(given, doubts), given, doubts, cost }, model };
 }
