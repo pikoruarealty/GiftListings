@@ -13,7 +13,8 @@ Next phase: F2.
 
 **Floor reading on the server** (2026-12-30): the user ran it for all 11. The first two (Accolade, Dalal Street)
 gave no floor rows, and the record did not keep why. `fix/floor-reading-notes` keeps what the model said, prints
-why a line was dropped and adds `--again` for the empty ones; waiting to be merged.
+why a line was dropped and adds `--again` for the empty ones; merged to `main` on 2026-12-30 (user). Next: on the
+server, `floors:read --again --run`, then fix the clean-up from what it prints.
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
