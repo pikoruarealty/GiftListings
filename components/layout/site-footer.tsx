@@ -1,11 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { ArrowUp, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
-import {
-  getEventRepository,
-  getInsightsRepository,
-  getInventoryRepository,
-  getProjectRepository,
-} from '@/data';
+import { getEventRepository, getInventoryRepository, getProjectRepository } from '@/data';
 import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { buttonVariants } from '@/components/ui/button';
@@ -99,11 +94,10 @@ function Column({
 /** Site footer: the advisor band, then three short columns and the legal line. */
 export async function SiteFooter() {
   const t = await getT();
-  const [slugs, events, hasUnits, hasInsights] = await Promise.all([
+  const [slugs, events, hasUnits] = await Promise.all([
     getProjectRepository().listAllSlugs(),
     getEventRepository().listUpcoming(),
     getInventoryRepository().hasAny(),
-    getInsightsRepository().hasAny(),
   ]);
   const updated = formatDate(
     slugs
@@ -116,7 +110,6 @@ export async function SiteFooter() {
   const explore = [
     all!,
     ...(hasUnits ? [{ label: 'Units', href: '/units' }] : []),
-    ...(hasInsights ? [{ label: 'Insights', href: '/insights' }] : []),
     ...others,
     ...(events.length ? [{ label: 'Events', href: '/events' }] : []),
   ];

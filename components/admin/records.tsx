@@ -42,7 +42,6 @@ export function Records<T extends { id: string }>({
   extra,
   empty,
   width = 720,
-  removeNote,
 }: {
   title: string;
   addLabel: string;
@@ -59,8 +58,6 @@ export function Records<T extends { id: string }>({
   extra?: (item: T) => React.ReactNode;
   empty: string;
   width?: number;
-  /** What removing does, when the row is not part of a project. */
-  removeNote?: string;
 }) {
   // null: closed. '': adding. Otherwise the row being changed.
   const [editing, setEditing] = useState<string | null>(null);
@@ -176,7 +173,6 @@ export function Records<T extends { id: string }>({
         onClose={close}
         form={() => form(open, close)}
         leaving={leaving ? nameOf(leaving) : null}
-        removeNote={removeNote}
         onKeep={() => setLeaving(null)}
         onRemove={() => {
           const id = leaving!.id;
@@ -198,7 +194,6 @@ export function RecordDialogs({
   onKeep,
   onRemove,
   width = 720,
-  removeNote = 'It is taken off the project at once. This cannot be undone.',
 }: {
   /** null: closed. */
   editing: string | null;
@@ -210,7 +205,6 @@ export function RecordDialogs({
   onKeep: () => void;
   onRemove: () => void;
   width?: number;
-  removeNote?: string;
 }) {
   return (
     <>
@@ -233,7 +227,7 @@ export function RecordDialogs({
         isOpen={leaving !== null}
         onOpenChange={(o) => !o && onKeep()}
         title={leaving === null ? 'Remove' : `Remove ${leaving}?`}
-        description={removeNote}
+        description="It is taken off the project at once. This cannot be undone."
         actionLabel="Remove"
         onAction={onRemove}
       />

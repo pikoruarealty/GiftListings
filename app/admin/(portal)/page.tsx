@@ -1,6 +1,8 @@
 import { Download, Plus } from 'lucide-react';
+import { DueList } from '@/components/admin/due-list';
 import { Page, PageLink } from '@/components/admin/page';
 import { ProjectsTable } from '@/components/admin/projects-table';
+import { dueForCheck } from '@/data/admin/due';
 import { listForReview } from '@/data/admin/projects';
 import { requireAdmin } from '@/data/auth/session';
 import { progressOf } from '@/lib/admin-checklist';
@@ -10,7 +12,7 @@ export const metadata = { title: 'Projects' };
 
 export default async function AdminHomePage() {
   await requireAdmin();
-  const projects = await listForReview();
+  const [projects, due] = await Promise.all([listForReview(), dueForCheck()]);
   return (
     <Page
       title="Projects"
@@ -32,6 +34,7 @@ export default async function AdminHomePage() {
         </>
       }
     >
+      <DueList items={due} />
       <ProjectsTable
         projects={projects.map((p) => ({
           id: p.id,

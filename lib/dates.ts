@@ -11,3 +11,9 @@ export const addDays = (date: string, days: number): string =>
 /** Whole days from one date to another; negative when `to` is earlier. */
 export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / DAY_MS);
+
+/** A government rate a person typed is due a re-check against its source after this long. */
+export const RECHECK_DAYS = 183;
+
+export const recheckDue = (checkedOn: string, today: string, days = RECHECK_DAYS): boolean =>
+  daysBetween(checkedOn, today) > days;

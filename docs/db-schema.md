@@ -51,10 +51,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   WhatsApp taps, visit times and advisors are not stored.
 - Calculators (2026-12-26): `project.charges` (jsonb list of `{id, label, basis: sqft | percent | fixed,
   amount, tax: unit | service | none, inAgreement}`, live with publish) and the table `site_setting`
-  (key, value jsonb, updated_at). Keys: `calc_rates`; `job:<key>` (how each job last ran);
-  `ifsca_figures` (`{readOn, figures: [{key, value, amount, basis: as_on | during, period}]}`, written by
-  the `ifsca` job); `report_figures` (list of `{id, label: {en, hi, gu}, value, sourceName, sourceUrl,
-  asOf, checkedOn, side: both | residential | commercial}`, typed in the admin). Insights (2026-12-29) added no table.
+  (key, value jsonb, updated_at). Keys: `calc_rates`; `job:<key>` (how each job last ran).
+  `ifsca_figures`, `report_figures` and `job:ifsca` are left from the insights page, removed 2026-12-30:
+  nothing reads them.
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and

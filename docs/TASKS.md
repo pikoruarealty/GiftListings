@@ -2,14 +2,11 @@
 
 ## Resume here
 
-**Phases 4 and 5 of "Investor insights and unit inventory" (disclaimers, sale rates) were merged to
-`main` on 2026-12-29** (user), so live, and not yet reviewed there. That plan has no further phase. The
-deploy runs migration `0027`; nothing else to set up. Open: should the insights page show past sale rates
-(proposed: by project name, latest year, with filing dates, old filings apart, no ranking or rise)?
+**The insights page is removed** (user, 2026-12-30): built and checked on `feature/remove-insights`, committed and
+pushed there, not merged (user: more features to go first), so `/insights` is still live. No migration.
 
-**Phase 3, the insights page,** was merged to `main` on 2026-12-29 (user), so live, and not yet reviewed
-there. Nothing to set up: no migration, and the `jobs` service reads IFSCA by itself. In the admin,
-"Insights": add any report figures. Open: which other reasons should suggest a project (3.3).
+**Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet
+reviewed there. That plan has no further phase.
 
 **Upload that keeps spinning on the live admin** (user, 2026-12-29; "nvm"): not reproduced and not
 explained. If it happens again: the file's size, the browser's Network tab and the server's `app` log.
@@ -65,6 +62,22 @@ Needed from the user (before launch):
 - RERA agent registration number, and reviewed legal and consent wording.
 
 ## Open
+
+### Remove the insights page (asked 2026-12-30; built, merge waits)
+
+"i dont see any point of the insights page here, so i think we should remove it". "yeah remove the insights
+page".
+
+- [x] 1. `/insights` and its links (header, footer, menu, sitemap) removed. The Saved and phone labels show
+      from 1200px again; the tighter header spacing stays (the old spacing overran at 1200px).
+- [x] 2. The IFSCA weekly job, typed report figures, shortlists, admin "Insights" screen, their tests, text
+      lines and Disclaimer section removed.
+- [x] 3. The due re-check list (calculator rates, published prices) is on the admin's Projects screen, shown
+      only when something is due.
+- [x] 4. The stored figures stay in `site_setting`, unread (there were no insights tables).
+- [x] 5. Booking status, past sale rates and `/units` kept. `CLAUDE.md` and the docs updated.
+- [x] 6. Typecheck, lint, tests, database tests, production build, browser at 390 and 1440 (header also at
+      1024, 1200 and 1280).
 
 ### Large office and custom requirements (asked 2026-12-29; built, to review)
 
@@ -194,7 +207,7 @@ were in within 7 days, 128 within 10, one took over a month.
 - [x] 2. Inventory: `/units` across projects (size, floor, project, developer, block, stage, completion
       year, booked or not), a "Booking status" section on each project, and the floor-by-floor view behind
       the code. Old filings are marked and left out of totals. The admin marks a job "Overdue".
-- [x] 3. Insights page: built 2026-12-29, to review ("Phase 3: insights page" below).
+- [x] 3. Insights page: built 2026-12-29, removed 2026-12-30.
 - [x] 4. Disclaimers: built 2026-12-29, to review. A fuller Disclaimer page in three languages; a line on
       insights, inventory, assistant answers, calculators, the alert page, alert and update emails and the
       footer. Privacy pages unchanged (nothing new is collected). Price history gets its line with 5.
@@ -211,37 +224,7 @@ were in within 7 days, 128 within 10, one took over a month.
         be 41 and 283; rates unchanged) until its next filing, or on the server:
         `bun run inventory:check --accept "Regalia II"`.
 
-#### Phase 3: insights page (asked 2026-12-29: "define the task and then start working")
-
-"keeep in minid, just as we update gujrera details periodically, we would also need to keep updating these
-price data, reports data and all that with source and date mentioned" (user, 2026-12-29)
-
-Every figure on the page shows its source, a link and its date. What a machine can read is a job that
-refreshes it; what a person types is flagged in the admin when it is due a re-check.
-
-- [x] 3.1 `/insights`, Residential / Commercial, three languages, its own "not investment advice" line,
-      linked from header, footer, menu and sitemap only when it has something to show.
-- [x] 3.2 How much of each published project is booked, with the filing's date; a filing over a year old is
-      marked and kept out of totals and shortlists.
-- [x] 3.3 Shortlists, each with its rule and the project's reason shown: ready to move with units not
-      booked; under construction with half or more not booked. A project needs five units on that side; an
-      empty list is hidden. Listed by name. "Mostly booked" was removed (user: "just because some property
-      is 75% sold out is no reason to suggest it to others").
-- [x] 3.8 Totals per side from GujRERA; IFSC figures on Commercial only; a report figure shows on one side
-      or both (user, 2026-12-29: "different resedential and commercial specific numbers").
-- [ ] From the user: which other reasons should suggest a project (proposed: due within a year, near GIFT
-      City Metro), and whether "wide choice" stays.
-- [x] 3.4 IFSCA's "GIFT IFSC key highlights" read weekly by a job, each with IFSCA's own period. A read that
-      looks wrong keeps the last good figures and shows as failed in the admin.
-- [x] 3.5 Admin "Insights": a person types a report figure (words in three languages, value, report, link,
-      date); edit and remove.
-- [x] 3.6 The same screen lists what is due a re-check: typed figures and calculator rates over six months
-      old, published prices over 90 days old (assumed limits). Saving a figure again marks it checked.
-- [x] 3.7 Docs, tests, database tests, production build, browser at 390 and 1440. The header's labels beside
-      Saved and the phone number now show from 1280px, to fit the new link.
-- [ ] From the user: review; confirm the shortlist limits and the re-check periods.
-- [ ] A native reader checks the insights page's Hindi and Gujarati.
-- [ ] For the lawyer: quoting IFSCA's and report figures (no reuse terms found on IFSCA's site).
+Phase 3, the insights page, was built and merged on 2026-12-29 and removed on 2026-12-30 (above).
 
 **Decided** (user, 2026-12-29)
 
@@ -264,8 +247,8 @@ refreshes it; what a person types is flagged in the admin when it is due a re-ch
 **Before launch**
 
 - [ ] PIKORUA's GujRERA agent registration number on the site.
-- [ ] A lawyer: publishing sale rates and estimates, the insights page, the disclaimers, report quotations.
-- [ ] Publish the drafts: inventory and insights show published projects only.
+- [ ] A lawyer: publishing sale rates and estimates, and the disclaimers.
+- [ ] Publish the drafts: inventory shows published projects only.
 - [ ] From the user: spot-check a few floors against the buildings or brochures. Floors and towers are
       read from unit numbers (GujRERA sends neither); Sobha numbers them differently and is read so.
 - [ ] A native reader checks the units pages' Hindi and Gujarati.
@@ -939,6 +922,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-30
+
+- The insights page is gone: no page, links, IFSCA reading or admin screen (on a branch, not merged).
+- The admin's opening screen lists calculator rates and prices due a re-check.
 
 ### 2026-12-29
 

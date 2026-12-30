@@ -8,7 +8,6 @@ import { isDue, type JobState } from '@/lib/ops/schedule';
 import { readSetting, writeSetting } from './db/settings';
 import { checkInventory, summaryText } from './inventory/check';
 import { dueRegistrations } from './inventory/due';
-import { checkIfsca } from './insights/ifsca';
 import { checkDeps, checkPublished } from './updates/check';
 
 export interface Job {
@@ -48,13 +47,6 @@ export const JOBS: Job[] = [
       };
     },
   },
-  {
-    // The insights page's IFSC figures, with IFSCA's own periods (user, 2026-12-29).
-    key: 'ifsca',
-    label: 'IFSCA key highlights',
-    everyHours: 24 * 7,
-    run: () => checkIfsca(),
-  },
 ];
 
 const settingKey = (job: Job) => `job:${job.key}`;
@@ -63,24 +55,18 @@ export async function jobState(job: Job): Promise<JobState | null> {
   return (await readSetting(settingKey(job))) as JobState | null;
 }
 
-/** Runs one and notes how it went, so the admin shows it. `run` is a person's version of it. */
-export async function runJob(job: Job, run = job.run, now = () => new Date()) {
-  let result: { ok: boolean; summary: string };
-  try {
-    result = await run();
-  } catch (cause) {
-    result = { ok: false, summary: cause instanceof Error ? cause.message : 'unknown' };
-  }
-  await writeSetting(settingKey(job), { ...result, ranAt: now().toISOString() });
-  return result;
-}
-
 /** Runs what is due, one at a time. One that fails does not stop the rest. */
 export async function runDueJobs(jobs: Job[] = JOBS, now = () => new Date()): Promise<string[]> {
   const done: string[] = [];
   for (const job of jobs) {
     if (!isDue(await jobState(job), job.everyHours, now())) continue;
-    const result = await runJob(job, job.run, now);
+    let result: { ok: boolean; summary: string };
+    try {
+      result = await job.run();
+    } catch (cause) {
+      result = { ok: false, summary: cause instanceof Error ? cause.message : 'unknown' };
+    }
+    await writeSetting(settingKey(job), { ...result, ranAt: now().toISOString() });
     done.push(`${job.label}: ${result.summary}`);
   }
   return done;

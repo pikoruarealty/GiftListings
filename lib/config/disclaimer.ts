@@ -152,25 +152,6 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    heading: {
-      en: 'Insights and market figures',
-      hi: 'इनसाइट्स और बाज़ार के आँकड़े',
-      gu: 'ઇનસાઇટ્સ અને બજારના આંકડા',
-    },
-    list: [
-      {
-        en: 'Figures from IFSCA and from market reports are quoted with their source and date. We do not check them, and quoting one does not mean its publisher endorses this site.',
-        hi: 'IFSCA और बाज़ार रिपोर्टों के आँकड़े उनके स्रोत और तारीख़ के साथ दिए जाते हैं। हम उन्हें जाँचते नहीं, और किसी आँकड़े को दिखाने का मतलब यह नहीं कि उसका प्रकाशक इस साइट का समर्थन करता है।',
-        gu: 'IFSCA અને બજાર અહેવાલોના આંકડા તેમના સ્રોત અને તારીખ સાથે અપાય છે. અમે તે તપાસતા નથી, અને કોઈ આંકડો બતાવવાનો અર્થ એ નથી કે તેનો પ્રકાશક આ સાઇટને સમર્થન આપે છે.',
-      },
-      {
-        en: 'A shortlist follows the rule written beside it and is listed by name. Being on one, or having many units booked, is not a recommendation.',
-        hi: 'हर छोटी सूची उसके पास लिखे नियम से बनती है और नाम के क्रम में होती है। किसी सूची में होना या ज़्यादा यूनिट बुक होना सिफ़ारिश नहीं है।',
-        gu: 'દરેક ટૂંકી યાદી તેની બાજુમાં લખેલા નિયમથી બને છે અને નામના ક્રમમાં હોય છે. કોઈ યાદીમાં હોવું કે ઘણાં યુનિટ બુક હોવાં એ ભલામણ નથી.',
-      },
-    ],
-  },
-  {
     heading: { en: 'Our two stamps', hi: 'हमारी दो मुहरें', gu: 'અમારા બે સ્ટૅમ્પ' },
     list: [
       {
