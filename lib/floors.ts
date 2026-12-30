@@ -204,3 +204,57 @@ export const statedFloor = (f: ReadFloor) => ({
   floorSqft: f.floorSqft,
   floorAreaBasis: f.areaBasis,
 });
+
+/** Everything a row says apart from which floors it is. */
+type Said = Run &
+  Pick<
+    FloorGroup,
+    | 'unitKind'
+    | 'unitsPerFloor'
+    | 'carpetMinSqft'
+    | 'carpetMaxSqft'
+    | 'floorSqft'
+    | 'floorAreaBasis'
+    | 'floorPlanMediaId'
+  > & { partAnswer?: string | null; partMinSqft?: number | null; partAnsweredOn?: string | null };
+
+/**
+ * The rows of a floor table that say the same thing, to show as one line: lines from the bottom of
+ * the building up, and each line's rows likewise. Only for showing; the rows stay as they are.
+ */
+export function sameFloors<R extends Said>(rows: R[]): R[][] {
+  const lines = new Map<string, R[]>();
+  for (const row of [...rows].sort((a, b) => floorLevel(a.floorFrom) - floorLevel(b.floorFrom))) {
+    const said = JSON.stringify([
+      row.unitKind,
+      row.unitsPerFloor,
+      row.carpetMinSqft,
+      row.carpetMaxSqft,
+      row.floorSqft ?? null,
+      // Without a size the kind of area says nothing.
+      row.floorSqft ? (row.floorAreaBasis ?? 'not_stated') : null,
+      row.floorPlanMediaId,
+      row.partAnswer ?? null,
+      row.partMinSqft ?? null,
+      row.partAnsweredOn ?? null,
+    ]);
+    const line = lines.get(said);
+    if (line) line.push(row);
+    else lines.set(said, [row]);
+  }
+  return [...lines.values()];
+}
+
+/** "4 – 6", "10", "14": a line's floors, neighbouring rows run together. */
+export function floorRanges(line: Run[]): string[] {
+  const runs: Run[] = [];
+  for (const row of line) {
+    const last = runs.at(-1);
+    if (last && floorLevel(row.floorFrom) === floorLevel(last.floorTo) + 1) {
+      last.floorTo = row.floorTo;
+    } else {
+      runs.push({ floorFrom: row.floorFrom, floorTo: row.floorTo });
+    }
+  }
+  return runs.map((r) => floorRangeLabel(r.floorFrom, r.floorTo));
+}

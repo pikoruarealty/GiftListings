@@ -9,8 +9,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { copyFloorsAction, deleteFloorAction, saveFloorAction } from '@/data/admin/part-actions';
 import type { StoredFloors } from '@/data/admin/reading';
 import type { FloorAreaBasis, FloorGroup, PartAnswer } from '@/data/types';
-import { formatDate, formatInteger, pluralise } from '@/lib/format';
-import { compareFloor, floorRangeLabel, statedFloor } from '@/lib/floors';
+import { formatDate, formatInteger } from '@/lib/format';
+import { compareFloor, floorRangeLabel, floorRanges, sameFloors, statedFloor } from '@/lib/floors';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 import { ActionForm, DateField, Field, Pick, Tick } from './form';
 import { KIND_OPTIONS } from './options';
@@ -247,7 +247,8 @@ export function FloorsTab({
     <Stack>
       <Note>
         What is on each floor. Visitors see this table and large searches are matched against it.
-        Changes show when the project is published.
+        Floors that say the same share a line: open it to change one range. Changes show when the
+        project is published.
       </Note>
       {big.map((f) => (
         <Words key={f.id}>
@@ -256,19 +257,33 @@ export function FloorsTab({
         </Words>
       ))}
       <Records
-        title={floors.length ? pluralise(floors.length, 'row') : 'Floor table'}
+        title="Floor table"
         addLabel="Add floors"
         empty="No floors listed yet"
         items={floors}
+        lines={sameFloors}
         nameOf={(f) => `${floorsOf(f).toLowerCase()}, ${UNIT_KIND_LABEL[f.unitKind]}`}
         remove={deleteFloorAction.bind(null, projectId)}
         columns={[
           {
             key: 'floors',
             header: 'Floors',
-            cell: (f) => <Text weight="semibold">{floorRangeLabel(f.floorFrom, f.floorTo)}</Text>,
+            share: 2,
+            cell: (_, line) => (
+              <Text weight="semibold">
+                {/* A list of floors wraps between ranges, never inside one. */}
+                {floorRanges(line)
+                  .map((range) => range.replaceAll(' ', '\u00a0'))
+                  .join(', ')}
+              </Text>
+            ),
           },
-          { key: 'use', header: 'Use', cell: (f) => UNIT_KIND_LABEL[f.unitKind] },
+          {
+            key: 'use',
+            header: 'Use',
+            width: 120,
+            cell: (f) => UNIT_KIND_LABEL[f.unitKind],
+          },
           { key: 'units', header: 'A floor', cell: (f) => f.unitsPerFloor ?? '–' },
           { key: 'carpet', header: 'Carpet, a unit', cell: carpet },
           {

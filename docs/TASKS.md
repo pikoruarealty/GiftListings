@@ -11,10 +11,15 @@ and not yet reviewed there (migration `0029`). On the server: run `bun run floor
 (`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
 Next phase: F2.
 
-**Floor reading on the server** (2026-12-30): the user ran it for all 11. The first two (Accolade, Dalal Street)
-gave no floor rows, and the record did not keep why. `fix/floor-reading-notes` keeps what the model said, prints
-why a line was dropped and adds `--again` for the empty ones; merged to `main` on 2026-12-30 (user). Next: on the
-server, `floors:read --again --run`, then fix the clean-up from what it prints.
+**Floor reading on the server** (2026-12-30): all 11 brochures are read (US$1.47). Floors for Narmada,
+Regalia, Shilp Centrica, Shivalik Curv, The Ganga and The Identity (not yet checked against their pages);
+none printed for Accolade, Marina, Prana and Savvy Pragya-1; Dalal Street names no floor numbers (add by
+hand). Left: the user copies and publishes. Press "Fetch from GujRERA" (or `rera:refresh <names>`) before
+copying: GujRERA fills only an empty floor table.
+
+**Floor lines** (user, 2026-12-30: "merge the ones having the same numbers"): floors that say the same
+share one line on the project page and in the admin (which opens into its ranges). On
+`feature/floor-lines`, pushed, **not merged** (user: "dont merge it in main rn").
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
@@ -1094,6 +1099,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
+- A floor table shows floors with the same use and figures on one line, on the site and in the admin
+  (branch `feature/floor-lines`, not merged).
 - Home: the office needs button sits above the search and is more see-through; the search example is lighter
   and ends in "…" (branch `feature/requirements-link-above`, as is the rest of this day).
 - Search: Buy is no longer applied unless picked (Home and "Help me choose"), so lease-only buildings show:

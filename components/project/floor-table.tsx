@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 import { LayoutPanelTop } from 'lucide-react';
 import { Area, AreaRange } from '@/components/ui/area-text';
-import { floorRangeLabel } from '@/lib/floors';
+import { floorRanges, sameFloors } from '@/lib/floors';
 import { unitGroup } from '@/lib/project';
 import { cn } from '@/lib/utils';
 import type { FloorAreaBasis, FloorGroup, MediaItem } from '@/data/types';
@@ -19,7 +20,8 @@ const FLOOR_SIZE: Record<FloorAreaBasis, string> = {
 
 /**
  * A commercial building floor by floor: which floors, what use, how many units on each and their
- * carpet areas. The plan column appears only when some row has a drawing.
+ * carpet areas. Floors that say the same share a line. The plan column appears only when some row
+ * has a drawing.
  */
 export function FloorTable({
   groups,
@@ -64,13 +66,24 @@ export function FloorTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-outline-variant">
-          {groups.map((g) => {
-            const floors = floorRangeLabel(g.floorFrom, g.floorTo);
+          {sameFloors(groups).map((line) => {
+            const g = line[0]!;
+            const ranges = floorRanges(line);
+            const floors = ranges.join(', ');
             const plan = planOf(g);
             return (
               <tr key={g.id} className="h-[44px]">
                 <th scope="row" className={cn(CELL, 'text-left font-semibold tabular-nums')}>
-                  {floors}
+                  {/* A list of floors wraps between ranges, never inside one. */}
+                  {ranges.map((range, i) => (
+                    <Fragment key={range}>
+                      {i ? ' ' : null}
+                      <span className="whitespace-nowrap">
+                        {range}
+                        {i < ranges.length - 1 ? ',' : null}
+                      </span>
+                    </Fragment>
+                  ))}
                 </th>
                 {/* The same short names as the chips above. */}
                 <td className={CELL}>

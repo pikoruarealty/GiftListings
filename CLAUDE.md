@@ -130,6 +130,8 @@ public/placeholders/ clearly marked placeholder images
 - A brochure's floors are suggestions (`bun run floors:read` on the server): a person copies them in the
   admin and publishes. A floor larger than its plot is questioned there.
 - The assistant is given the matcher's lines on a size and does no area sums of its own.
+- A floor table shows floors that say the same on one line, on the project page and in the admin
+  (`lib/floors` `sameFloors`; user, 2026-12-30). The stored rows are never joined for it.
 
 **Alerts** (user, 2026-12-26)
 

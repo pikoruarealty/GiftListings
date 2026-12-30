@@ -16,7 +16,8 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout';
 import { StackItem } from '@astryxdesign/core/Stack';
-import { pixel, proportional, Table } from '@astryxdesign/core/Table';
+import { pixel, proportional, Table, useTableRowExpansion } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { ActionState } from './form';
 
@@ -25,10 +26,16 @@ export interface Column<T> {
   header: string;
   /** Its share of the table; 1 unless the column holds names. */
   share?: number;
-  cell: (item: T) => React.ReactNode;
+  /** A fixed width in pixels, for a column whose words must not break. */
+  width?: number;
+  /** `line` is the records shown on this row, more than one only where the table groups them. */
+  cell: (item: T, line: T[]) => React.ReactNode;
 }
 
 type Row = Record<string, unknown> & { id: string };
+
+/** A row's name is written to follow "Edit" or "Remove"; on a line of its own it starts one. */
+const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 export function Records<T extends { id: string }>({
   title,
@@ -42,6 +49,7 @@ export function Records<T extends { id: string }>({
   extra,
   empty,
   width = 720,
+  lines,
 }: {
   title: string;
   addLabel: string;
@@ -58,6 +66,11 @@ export function Records<T extends { id: string }>({
   extra?: (item: T) => React.ReactNode;
   empty: string;
   width?: number;
+  /**
+   * Shows records that say the same as one row, which opens into them to change or remove one.
+   * Not for a table whose order is set by hand.
+   */
+  lines?: (items: T[]) => T[][];
 }) {
   // null: closed. '': adding. Otherwise the row being changed.
   const [editing, setEditing] = useState<string | null>(null);
@@ -71,6 +84,59 @@ export function Records<T extends { id: string }>({
   const index = new Map(items.map((item, i) => [item.id, i]));
   const of = (row: Row) => items[index.get(row.id)!]!;
   const open = items.find((i) => i.id === editing);
+
+  // A grouped row goes by the id of its first record.
+  const grouped = lines ? lines(items) : items.map((item) => [item]);
+  const lineOf = new Map(grouped.map((line) => [line[0]!.id, line]));
+  const rows = grouped.map((line) => line[0]!) as unknown as Row[];
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const buttons = (item: T) => (
+    <HStack gap={1} hAlign="end" vAlign="center">
+      {extra?.(item)}
+      <Button
+        label={`Edit ${nameOf(item)}`}
+        tooltip="Edit"
+        variant="ghost"
+        isIconOnly
+        icon={<Pencil aria-hidden="true" />}
+        onClick={() => setEditing(item.id)}
+      />
+      <Button
+        label={`Remove ${nameOf(item)}`}
+        tooltip="Remove"
+        variant="ghost"
+        isIconOnly
+        icon={<Trash2 aria-hidden="true" />}
+        isDisabled={busy}
+        onClick={() => setLeaving(item)}
+      />
+    </HStack>
+  );
+  const expansion = useTableRowExpansion<Row>({
+    expandedKeys: expanded,
+    onToggle: (key) =>
+      setExpanded((held) => {
+        const next = new Set(held);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+    getRowKey: (row) => row.id,
+    getRowLabel: (row) => (lineOf.get(row.id) ?? []).map(nameOf).join('; '),
+    getIsItemExpandable: (row) => (lineOf.get(row.id)?.length ?? 0) > 1,
+    renderExpanded: (row) => (
+      <VStack gap={1}>
+        {lineOf.get(row.id)?.map((item) => (
+          <HStack key={item.id} gap={2} vAlign="center">
+            {/* The buttons stay beside the name: at the far end a phone would hide them. */}
+            <div style={{ minWidth: '11rem' }}>
+              <Text>{capitalised(nameOf(item))}</Text>
+            </div>
+            {buttons(item)}
+          </HStack>
+        ))}
+      </VStack>
+    ),
+  });
 
   const table = [
     ...(move
@@ -111,7 +177,8 @@ export function Records<T extends { id: string }>({
       header: c.header,
       // The floor keeps a name whole: a narrow screen scrolls the table sideways instead.
       ...(c.share ? { width: proportional(c.share, { minWidth: 180 }) } : {}),
-      renderCell: (row: Row) => c.cell(of(row)),
+      ...(c.width ? { width: pixel(c.width) } : {}),
+      renderCell: (row: Row) => c.cell(of(row), lineOf.get(row.id) ?? [of(row)]),
     })),
     {
       key: 'actions',
@@ -119,28 +186,8 @@ export function Records<T extends { id: string }>({
       align: 'end' as const,
       // Fixed, so the buttons never wrap when a name column takes a larger share.
       width: pixel(extra ? 180 : 112),
-      renderCell: (row: Row) => (
-        <HStack gap={1} hAlign="end" vAlign="center">
-          {extra?.(of(row))}
-          <Button
-            label={`Edit ${nameOf(of(row))}`}
-            tooltip="Edit"
-            variant="ghost"
-            isIconOnly
-            icon={<Pencil aria-hidden="true" />}
-            onClick={() => setEditing(row.id)}
-          />
-          <Button
-            label={`Remove ${nameOf(of(row))}`}
-            tooltip="Remove"
-            variant="ghost"
-            isIconOnly
-            icon={<Trash2 aria-hidden="true" />}
-            isDisabled={busy}
-            onClick={() => setLeaving(of(row))}
-          />
-        </HStack>
-      ),
+      // A grouped row is changed one record at a time, from the list it opens into.
+      renderCell: (row: Row) => ((lineOf.get(row.id)?.length ?? 1) > 1 ? null : buttons(of(row))),
     },
   ];
 
@@ -160,7 +207,13 @@ export function Records<T extends { id: string }>({
         </HStack>
         {error ? <Banner status="error" title={error} /> : null}
         {items.length ? (
-          <Table data={items as unknown as Row[]} columns={table} idKey="id" hasHover />
+          <Table
+            data={rows}
+            columns={table}
+            idKey="id"
+            hasHover
+            plugins={grouped.some((line) => line.length > 1) ? { expansion } : undefined}
+          />
         ) : (
           <EmptyState title={empty} isCompact />
         )}

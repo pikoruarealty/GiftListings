@@ -3,8 +3,10 @@ import {
   compareFloor,
   cutFloors,
   floorRangeLabel,
+  floorRanges,
   groupFloors,
   joinFloors,
+  sameFloors,
   statedFloor,
   type RegisteredFloor,
 } from './floors';
@@ -132,5 +134,45 @@ describe('floors read from a brochure', () => {
     const cut = cutFloors(read('14', '18', 1), [row('11', '14', 8)], ['12A']);
     expect(cut.parts[0]!.rest).toEqual([{ floorFrom: '11', floorTo: '12A' }]);
     expect(cut.gaps).toEqual([{ floorFrom: '15', floorTo: '18' }]);
+  });
+});
+
+describe('sameFloors', () => {
+  const row = (floorFrom: string, floorTo: string, unitsPerFloor: number) => ({
+    floorFrom,
+    floorTo,
+    unitKind: 'office' as const,
+    unitsPerFloor,
+    carpetMinSqft: null,
+    carpetMaxSqft: null,
+    floorPlanMediaId: null,
+  });
+  const floors = (rows: ReturnType<typeof row>[]) =>
+    sameFloors(rows).map((line) => [line[0]!.unitsPerFloor, floorRanges(line).join(', ')]);
+
+  it('makes one line of the floors that say the same, from the bottom up', () => {
+    const rows = [row('10', '10', 11), row('7', '9', 12), row('4', '6', 11), row('11', '13', 12)];
+    expect(floors(rows)).toEqual([
+      [11, '4 – 6, 10'],
+      [12, '7 – 9, 11 – 13'],
+    ]);
+  });
+
+  it('runs neighbouring rows together', () => {
+    expect(floors([row('15', '17', 12), row('18', '18', 12)])).toEqual([[12, '15 – 18']]);
+  });
+
+  it('keeps apart rows that differ in a size or in the owner answer', () => {
+    const rows = [
+      row('2', '2', 4),
+      { ...row('3', '3', 4), carpetMinSqft: 500 },
+      { ...row('4', '4', 4), partAnswer: 'refused' },
+    ];
+    expect(sameFloors(rows)).toHaveLength(3);
+  });
+
+  it('ignores the kind of area where there is no size', () => {
+    const rows = [{ ...row('2', '2', 4), floorAreaBasis: 'not_stated' as const }, row('4', '4', 4)];
+    expect(sameFloors(rows)).toHaveLength(1);
   });
 });
