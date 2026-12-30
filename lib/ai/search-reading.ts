@@ -30,7 +30,7 @@ export const redact = (text: string): string =>
 export function filterShape(vocabulary: Vocabulary): string {
   return `{"mode": "residential"|"commercial",
  "offer": "buy"|"rent"|"lease",
- "kinds": ["apartment"|"penthouse"|"office"|"full_floor_plate"|"coworking_managed"|"retail_showroom"|"hospitality_unit"],
+ "kinds": ["apartment"|"penthouse"|"office"|"full_floor_plate"|"coworking_managed"|"retail_showroom"|"restaurant"|"hospitality_unit"],
  "bedrooms": [number],
  "minPriceInr": number, "maxPriceInr": number (whole rupees; monthly for rent or lease),
  "minAreaSqft": number, "maxAreaSqft": number,

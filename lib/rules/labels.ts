@@ -34,6 +34,7 @@ export const UNIT_KIND_LABEL: Record<UnitKind, string> = {
   full_floor_plate: 'Full floor',
   coworking_managed: 'Managed workspace',
   retail_showroom: 'Retail / showroom',
+  restaurant: 'Restaurant',
   hospitality_unit: 'Hospitality unit',
 };
 

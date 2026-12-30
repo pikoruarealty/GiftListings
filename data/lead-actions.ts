@@ -102,6 +102,18 @@ export async function changeVisitAction(
   return changed;
 }
 
+/** Takes back a quotation or virtual tour request. Null without a database. */
+export async function cancelEnquiryAction(
+  token: VerificationToken,
+  id: string,
+): Promise<boolean | null> {
+  const store = getLeadStore();
+  if (!store) return null;
+  const { phoneE164 } = await guard(token);
+  if (typeof id !== 'string' || !UUID.test(id)) return false;
+  return store.cancelEnquiry(id, phoneE164);
+}
+
 /** The CRM's visit times, for choosing a new one. Null: the browser uses our own hours. */
 export async function visitSlotsAction(): Promise<string[] | null> {
   return crmVisitSlots();

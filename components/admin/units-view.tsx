@@ -29,7 +29,7 @@ type Row = AdminUnitReading & Record<string, unknown> & { no: number };
 
 const count = (value: number | null) => <Text>{value === null ? '–' : formatInteger(value)}</Text>;
 
-export function Job({ job }: { job: AdminJob }) {
+function Job({ job }: { job: AdminJob }) {
   return (
     <HStack gap={3} vAlign="center" wrap="wrap">
       <Status

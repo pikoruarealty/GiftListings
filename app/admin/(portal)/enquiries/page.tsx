@@ -19,7 +19,7 @@ export default async function EnquiriesPage({ searchParams }: Props) {
   return (
     <Page
       title="Enquiries"
-      lead={`Brochure views and site visits, newest first. ${crm}`}
+      lead={`Quotations, virtual tours, brochure views and site visits, newest first. ${crm}`}
       width="100%"
     >
       <EnquiriesView

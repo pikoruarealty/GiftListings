@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { CalendarClock, CalendarX, UserX } from 'lucide-react';
+import { CalendarClock, CalendarX, UserX, X } from 'lucide-react';
 import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -11,10 +11,12 @@ import { getLeadService, getOtpService } from '@/data/client';
 import type { EnquiryRecord, VerificationToken } from '@/data/types';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useNow } from '@/hooks/use-now';
-import { enquirySummary } from '@/lib/enquiry';
+import { enquirySummary, isRequest } from '@/lib/enquiry';
+import { stageOf } from '@/lib/crm/status';
 import { formatPhone } from '@/lib/phone';
 import { useT } from '@/i18n/t';
 
+const CancelRequestSheet = dynamic(() => import('./cancel-request-sheet'), { ssr: false });
 const VisitChangeSheet = dynamic(() => import('./visit-change-sheet'), { ssr: false });
 
 /** Only a visit still to happen can be moved or cancelled. */
@@ -27,6 +29,9 @@ function canChange(r: EnquiryRecord, now: Date | null): boolean {
     Date.parse(r.scheduledAt) > now.getTime()
   );
 }
+
+/** A quotation or tour still open. */
+const canCancel = (r: EnquiryRecord) => isRequest(r.kind) && stageOf(r.status) !== 'closed';
 
 // The form library only loads for someone who still has to confirm a number.
 const VerifyNumber = dynamic(() => import('./verify-number'), {
@@ -51,6 +56,7 @@ function EnquiryList({
     visit: EnquiryRecord;
     want: 'move' | 'cancel';
   } | null>(null);
+  const [cancelling, setCancelling] = useState<EnquiryRecord | null>(null);
   const [changes, setChanges] = useState(0);
   const now = useNow();
 
@@ -128,6 +134,14 @@ function EnquiryList({
                   </Button>
                 </div>
               ) : null}
+              {canCancel(r) ? (
+                <div className="mt-xs -ml-sm">
+                  <Button variant="tertiary" className="px-sm" onClick={() => setCancelling(r)}>
+                    <X className="size-4" aria-hidden="true" />
+                    {t('Cancel request')}
+                  </Button>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -136,6 +150,17 @@ function EnquiryList({
           {t('Nothing asked for with this number yet.')}
         </p>
       )}
+      {cancelling ? (
+        <CancelRequestSheet
+          request={cancelling}
+          token={token}
+          onClose={() => setCancelling(null)}
+          onCancelled={() => {
+            setCancelling(null);
+            setChanges((n) => n + 1);
+          }}
+        />
+      ) : null}
       {changing ? (
         <VisitChangeSheet
           {...changing}
@@ -180,7 +205,7 @@ export function MyEnquiries() {
         <>
           {/* Here, not in the form, so it does not wait for the form library. */}
           <p className="text-body-md text-on-surface-variant">
-            {t('Enter your mobile number to see your brochures and site visits.')}
+            {t('Enter your mobile number to see your requests, brochures and site visits.')}
           </p>
           <VerifyNumber />
         </>

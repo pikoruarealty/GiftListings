@@ -7,11 +7,9 @@ import { createBlockRepository } from './catalog/block-repository';
 import { createCommuteService } from './catalog/commute-service';
 import { createDeveloperRepository } from './catalog/developer-repository';
 import { createEventRepository } from './catalog/event-repository';
-import { createInsightsRepository } from './catalog/insights-repository';
 import { createInventoryRepository } from './catalog/inventory-repository';
 import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
-import { readIfsca, readReportFigures } from './db/insights';
 import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
 import { createDbChallengeStore } from './db/otp';
@@ -22,7 +20,6 @@ import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { EventRepository } from './repositories/event-repository';
-import type { InsightsRepository } from './repositories/insights-repository';
 import type { InventoryRepository } from './repositories/inventory-repository';
 import type { ProjectRepository } from './repositories/project-repository';
 import type { VerificationToken } from './types';
@@ -93,14 +90,6 @@ const inventory = createInventoryRepository(
   tokenHolds,
 );
 
-const insights = createInsightsRepository(
-  inventory,
-  process.env.DATABASE_URL
-    ? { ifsca: cache(readIfsca), reports: cache(readReportFigures) }
-    : { ifsca: async () => null, reports: async () => [] },
-  pageLanguage,
-);
-
 /** Null without a database: there is nowhere lasting to keep a lead. */
 const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
 
@@ -127,10 +116,6 @@ export function getEventRepository(): EventRepository {
 
 export function getInventoryRepository(): InventoryRepository {
   return inventory;
-}
-
-export function getInsightsRepository(): InsightsRepository {
-  return insights;
 }
 
 export function getCommuteService(): CommuteService {

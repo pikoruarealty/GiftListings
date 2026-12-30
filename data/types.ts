@@ -45,6 +45,7 @@ export type UnitKind =
   | 'full_floor_plate'
   | 'coworking_managed'
   | 'retail_showroom'
+  | 'restaurant'
   | 'hospitality_unit';
 
 /**
@@ -63,8 +64,10 @@ export type MediaKind =
 export type AccessTier = 'open' | 'otp';
 export type PaymentPlanType = 'construction_linked' | 'time_linked' | 'possession_linked' | 'other';
 
+/** What a visitor asks PIKORUA for with a form of its own, and can take back. */
+export type RequestKind = 'quotation' | 'virtual_tour';
 export type EnquiryKind =
-  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general';
+  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general' | RequestKind;
 export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -278,12 +281,42 @@ export interface FloorGroup {
   floorFrom: string;
   floorTo: string;
   unitKind: UnitKind;
-  unitsPerFloor: number;
-  carpetMinSqft: number;
-  carpetMaxSqft: number;
+  /** Null, with the carpet sizes, where a document gives only the floor's size. */
+  unitsPerFloor: number | null;
+  carpetMinSqft: number | null;
+  carpetMaxSqft: number | null;
+  /** The whole floor's size, only as a document prints it, with the kind of area it is. */
+  floorSqft?: number | null;
+  floorAreaBasis?: FloorAreaBasis | null;
   floorPlanMediaId: Id | null;
   sort: number;
 }
+
+export type FloorAreaBasis = 'carpet' | 'built_up' | 'super_built_up' | 'not_stated';
+
+/** What an owner said when asked about taking part of a whole floor. None: not asked. */
+export type PartAnswer = 'agrees' | 'refused';
+
+/**
+ * How a project's space answers a large ask (`data/catalog/space`). `part` is only a suggestion
+ * to ask the owner: nobody has offered to split anything.
+ */
+export type SpaceFit =
+  /** One unit of about the size asked. */
+  | { kind: 'space' }
+  | { kind: 'floors'; floors: number; sqft: number }
+  | { kind: 'units'; units: number; sqft: number }
+  | {
+      kind: 'part';
+      /** "5", "2 – 9": the floors it may be asked about. */
+      floors: string;
+      floorSqft: number;
+      basis: FloorAreaBasis;
+      /** The size the visitor asked for. */
+      wantedSqft: number;
+    }
+  /** One unit, more than was asked. Units are never split. */
+  | { kind: 'larger'; sqft: number };
 
 export interface ProjectAmenity {
   /** Catalogue id, or null for a free-text "additional amenity". */
@@ -446,8 +479,8 @@ export type MatchPoint = { met: boolean | null } & (
       wantedSqft: number | null;
       largestSqft: number | null;
       floorSqft: number | null;
-      /** Met only by several units on one floor. */
-      acrossFloor: boolean;
+      /** Null: nothing here answers it. */
+      fit: SpaceFit | null;
     }
   | { ask: 'handover'; wanted: Handover; have: Handover[] }
   | { ask: 'stage'; stage: Stage }
@@ -577,8 +610,6 @@ export interface InventoryRow extends FilingDates {
   project: ProjectSummary;
   total: number;
   booked: number;
-  /** Filed as not booked; a unit whose filing does not say counts in neither. */
-  notBooked: number;
   matching: number;
   matchingMinSqft: number;
   matchingMaxSqft: number;
@@ -631,22 +662,6 @@ export interface InventoryBuilding {
 
 export interface UnitList extends FilingDates {
   buildings: InventoryBuilding[];
-}
-
-/** Which side of the insights page a typed figure shows on. */
-export type FigureSide = Mode | 'both';
-
-/** A figure a person typed from a named report, in the visitor's language. */
-export interface ReportFigure {
-  id: Id;
-  label: string;
-  /** As the source writes it: "25,000+". */
-  value: string;
-  sourceName: string;
-  sourceUrl: string;
-  /** The source's own date. */
-  asOf: IsoDate;
-  side: FigureSide;
 }
 
 /** What the unit filters can offer on one side: only what some listed project has. */
@@ -855,6 +870,13 @@ export interface SiteVisitInput {
   notes: string | null;
   consent: ConsentRecord;
   attribution: Attribution;
+}
+
+export interface SavedEnquiry {
+  id: Id;
+  reference: string;
+  /** Asked for before and still open: this is that request, and nothing new was stored. */
+  already?: boolean;
 }
 
 /** A visitor's new time for a visit, or calling it off. */

@@ -52,7 +52,11 @@ export function UnitsSection({
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
   const groups = ['All', ...new Set(units.map((u) => unitGroup(u)))];
   const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
-  const visibleFloors = floorGroups.filter((f) => visible.some((u) => u.unitKind === f.unitKind));
+  // All of them under "All": a floor's use need not have a unit type of its own.
+  const visibleFloors =
+    group === 'All'
+      ? floorGroups
+      : floorGroups.filter((f) => visible.some((u) => u.unitKind === f.unitKind));
   const hasPlans = [...units, ...floorGroups].some((x) =>
     floorPlans.some((m) => m.id === x.floorPlanMediaId),
   );

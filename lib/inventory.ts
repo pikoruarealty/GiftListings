@@ -13,6 +13,7 @@ export const USE_OF: Record<UnitKind, InventoryUse> = {
   full_floor_plate: 'office',
   coworking_managed: 'office',
   retail_showroom: 'shop',
+  restaurant: 'shop',
 };
 
 export const USE_LABEL: Record<InventoryUse, string> = {
@@ -31,7 +32,10 @@ const BANDS: Record<InventoryUse, number[]> = {
   shop: [0, 500, 1000, 2500, 5000],
 };
 
-export function bandOf(use: InventoryUse, sqft: number): Pick<SizeBandCount, 'minSqft' | 'maxSqft'> {
+export function bandOf(
+  use: InventoryUse,
+  sqft: number,
+): Pick<SizeBandCount, 'minSqft' | 'maxSqft'> {
   const starts = BANDS[use];
   const at = starts.findLastIndex((start) => sqft >= start);
   const next = starts[at + 1];
@@ -39,5 +43,4 @@ export function bandOf(use: InventoryUse, sqft: number): Pick<SizeBandCount, 'mi
 }
 
 /** A floor as a height: ground is 0. Null when the unit states no floor. */
-export const heightOf = (floor: string | null): number | null =>
-  floor ? floorLevel(floor) : null;
+export const heightOf = (floor: string | null): number | null => (floor ? floorLevel(floor) : null);

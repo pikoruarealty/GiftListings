@@ -1,5 +1,18 @@
 /** What the CRM sync reads and notes. Every field is personal data: nothing here logs. */
-import { and, asc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { LeadToSend } from '@/lib/crm/payload';
 import { FINAL_STATUSES, isStatus } from '@/lib/crm/status';
 import type { EnquiryStatus, SiteVisitStatus } from '../types';
@@ -29,7 +42,7 @@ export function createDbCrmStore(url?: string) {
   return {
     /** Waiting to go, oldest first. Nobody who has since asked not to be contacted. */
     async pendingLeads(limit: number): Promise<LeadToSend[]> {
-      const waiting = <T extends typeof t.enquiries | typeof t.siteVisits>(table: T) =>
+      const waiting = <T extends typeof t.enquiries | typeof t.siteVisits>(table: T, also?: SQL) =>
         db()
           .select()
           .from(table as typeof t.enquiries)
@@ -39,11 +52,16 @@ export function createDbCrmStore(url?: string) {
               eq(table.crmSyncStatus, 'pending'),
               isNull(t.customers.doNotContactAt),
               isNull(t.customers.erasedAt),
+              also,
             ),
           )
           .orderBy(asc(table.createdAt))
           .limit(limit);
-      const [asked, visits] = await Promise.all([waiting(t.enquiries), waiting(t.siteVisits)]);
+      const [asked, visits] = await Promise.all([
+        // One taken back before it was sent is not sent.
+        waiting(t.enquiries, isNull(t.enquiries.cancelledAt)),
+        waiting(t.siteVisits),
+      ]);
       const people = [...new Set([...asked, ...visits].map((r) => r.customer.id))];
       const consents = people.length
         ? await db()

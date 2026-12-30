@@ -2,13 +2,14 @@
  * A project's spaces by kind, for the project overview: how many, what sizes, which floors and
  * what price. Only what the record holds: a figure that is not there is left null, never guessed.
  */
-import { floorLevel } from '@/lib/floors';
+import { floorLevel } from '@/lib/rera/floor';
 import type { Configuration, FloorGroup, UnitKind } from '@/data/types';
 
 /** The order shown: offices, shops and floor plates first (user, 2026-12-30), then the rest. */
 const ORDER: UnitKind[] = [
   'office',
   'retail_showroom',
+  'restaurant',
   'full_floor_plate',
   'coworking_managed',
   'apartment',

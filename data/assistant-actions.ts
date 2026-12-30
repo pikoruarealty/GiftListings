@@ -9,7 +9,9 @@ import { assistantOn, createAssistant, type Turn } from '@/lib/ai/assistant';
 import { isLanguage } from '@/lib/config/consent';
 import { listingsHref, parseListingsParams, toProjectQuery } from '@/lib/listings-params';
 import { merge } from '@/lib/match/understand';
-import type { Understood } from '@/lib/match/parse';
+import { parseSentence, type Understood } from '@/lib/match/parse';
+import { matchWording } from '@/lib/match/wording';
+import { LARGE_SQFT } from '@/lib/space';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { readKnowledge } from './assistant-knowledge';
 import { describePage, describeProject, namedIn } from './assistant-page';
@@ -21,6 +23,8 @@ const ask = createAssistant();
 const perTenMinutes = createRateLimiter(10, 10 * 60_000);
 const perDay = createRateLimiter(40, 24 * 60 * 60_000);
 const CARDS = 3;
+/** How many buildings the model is told about when a size is asked for. */
+const SIZED = 8;
 
 export type AssistantReply =
   | {
@@ -38,7 +42,7 @@ export type AssistantReply =
   | { ok: false; problem: string };
 
 /** What matches the filters the question asked for, else the nearest. */
-async function matching(found: Understood) {
+async function matching(found: Understood, repository = getProjectRepository(), count = CARDS) {
   const params = merge(parseListingsParams({}), found);
   const blocks = await Promise.all(
     params.blockSlugs.map((slug) => getBlockRepository().getBySlug(slug, params.mode)),
@@ -46,18 +50,32 @@ async function matching(found: Understood) {
   const developer = params.developerSlug
     ? await getDeveloperRepository().getBySlug(params.developerSlug)
     : null;
-  const page = await getProjectRepository().list({
+  const page = await repository.list({
     ...toProjectQuery(params, {
       blockIds: blocks.flatMap((b) => (b ? [b.id] : [])),
       developerId: developer?.id,
     }),
     page: 1,
-    pageSize: CARDS,
+    pageSize: count,
   });
   return {
-    projects: page.items.length ? page.items : (page.closest ?? []).slice(0, CARDS),
+    projects: page.items.length ? page.items : (page.closest ?? []).slice(0, count),
     href: listingsHref(params),
   };
+}
+
+/** The matcher's own words on a size asked for, so the model never does sums about floors. */
+async function sizeAnswers(found: Understood, repository: ReturnType<typeof getProjectRepository>) {
+  if (found.minAreaSqft == null) return '';
+  // A size that large is an office or a shop, whether or not the words said so.
+  const mode = found.mode ?? (found.minAreaSqft >= LARGE_SQFT ? 'commercial' : undefined);
+  const { projects } = await matching({ ...found, mode }, repository, SIZED);
+  return projects
+    .map((p) => {
+      const { fits, differs } = matchWording(p.match ?? []);
+      return `${p.slug} | ${p.name}: ${[...fits, ...differs].join('; ')}`;
+    })
+    .join('\n');
 }
 
 export async function askAssistantAction(
@@ -94,7 +112,16 @@ export async function askAssistantAction(
   const named = (await Promise.all(slugs.map((slug) => english.getBySlug(slug))))
     .flatMap((p) => (p ? [describeProject(p)] : []))
     .join('\n\n');
-  const asked = await ask(String(question), past, { ...knowledge, viewing, named }, language);
+  const matches = await sizeAnswers(
+    parseSentence(String(question).slice(0, 500), knowledge.vocabulary),
+    english,
+  );
+  const asked = await ask(
+    String(question),
+    past,
+    { ...knowledge, viewing, named, matches },
+    language,
+  );
 
   if ('problem' in asked) {
     if (asked.problem === 'off_topic') {

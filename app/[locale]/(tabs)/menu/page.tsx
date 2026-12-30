@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getEventRepository, getInsightsRepository, getInventoryRepository } from '@/data';
+import { getEventRepository, getInventoryRepository } from '@/data';
 import {
   BadgeCheck,
   BookOpen,
@@ -7,7 +7,6 @@ import {
   Building2,
   Calculator,
   CalendarDays,
-  ChartColumn,
   ClipboardList,
   FileText,
   Layers,
@@ -44,10 +43,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default async function MenuPage() {
-  const [events, hasUnits, hasInsights] = await Promise.all([
+  const [events, hasUnits] = await Promise.all([
     getEventRepository().listUpcoming(),
     getInventoryRepository().hasAny(),
-    getInsightsRepository().hasAny(),
   ]);
   const t = await getT();
   return (
@@ -72,14 +70,6 @@ export default async function MenuPage() {
               icon={<Layers className={ICON} aria-hidden="true" />}
               title={t('Units')}
               detail={t('Booked and not booked, floor by floor')}
-            />
-          ) : null}
-          {hasInsights ? (
-            <LinkRow
-              href="/insights"
-              icon={<ChartColumn className={ICON} aria-hidden="true" />}
-              title={t('Insights')}
-              detail={t('Bookings and GIFT City figures, with dates')}
             />
           ) : null}
           <LinkRow

@@ -30,7 +30,7 @@ import {
   toSummary,
 } from './assemble';
 import type { Catalog, LoadCatalog } from './catalog';
-import { amenityNames, assess, type Assessment } from './match';
+import { amenityNames, assess, fitRank, type Assessment } from './match';
 import type { ProjectRow } from './rows';
 
 const DEFAULT_PAGE_SIZE = 12;
@@ -109,8 +109,10 @@ function sortProjects(c: Catalog, rows: Candidate[], query: ProjectQuery): Candi
       case 'price_desc':
         return (price.get(b.row.id) ?? -1) - (price.get(a.row.id) ?? -1);
       default:
-        // Known prices before "on request", then nearer the metro if that was asked.
+        // A space that fits before floors or units that add up, then known prices before "on
+        // request", then nearer the metro if that was asked.
         return (
+          fitRank(a.found.points) - fitRank(b.found.points) ||
           unpriced(a) - unpriced(b) ||
           metroOf(a) - metroOf(b) ||
           b.row.updatedAt.localeCompare(a.row.updatedAt)

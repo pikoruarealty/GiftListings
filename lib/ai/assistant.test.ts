@@ -29,6 +29,14 @@ describe('the assistant', () => {
     expect(prompt).toContain('aurelia | Aurelia');
     expect(prompt).toContain('Hindi');
     expect(prompt).toContain('"bedrooms"');
+    expect(prompt).not.toContain('MATCHER (');
+  });
+
+  it("passes on the site's own answer about a size, and forbids its own sums", () => {
+    const matches = 'aurelia | Aurelia: The whole floor is 1,00,000 sq ft. We can ask the owner';
+    const prompt = systemPrompt({ ...knowledge, matches }, 'en');
+    expect(prompt).toContain(matches);
+    expect(prompt).toContain('Never add, divide or compare areas yourself');
   });
 
   it('keeps only sources and filters the site knows', () => {

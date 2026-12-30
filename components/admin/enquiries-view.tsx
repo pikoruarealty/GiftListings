@@ -26,6 +26,7 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
 import { formatIndiaDateTime } from '@/lib/format';
+import { isRequest } from '@/lib/enquiry';
 import { formatPhone } from '@/lib/phone';
 import { stageOf, type LeadStage } from '@/lib/crm/status';
 import { TabMarks } from './marks';
@@ -38,6 +39,16 @@ const KIND: Record<EnquiryKind, string> = {
   callback: 'Call back',
   whatsapp: 'WhatsApp',
   general: 'Question',
+  quotation: 'Quotation',
+  virtual_tour: 'Virtual tour',
+};
+/** The kinds staff filter by. Everything opened behind the code counts as a brochure. */
+const GROUPS: Record<string, { label: string; has(lead: AdminLead): boolean }> = {
+  all: { label: 'Everything', has: () => true },
+  quotation: { label: 'Quotations', has: (l) => l.kind === 'quotation' },
+  virtual_tour: { label: 'Virtual tours', has: (l) => l.kind === 'virtual_tour' },
+  site_visit: { label: 'Visits', has: (l) => l.type === 'site_visit' },
+  other: { label: 'Brochures', has: (l) => l.type === 'enquiry' && !isRequest(l.kind) },
 };
 const FOLLOW = {
   new: { label: 'New', variant: 'accent' },
@@ -63,13 +74,15 @@ const STAGE: Record<LeadStage, string> = { new: 'New', open: 'In progress', clos
 
 /** Where a lead stands: the CRM's word once it is there, the staff's own tick until then. */
 const stage = (lead: AdminLead): LeadStage =>
-  lead.crm === 'synced'
+  lead.crm === 'synced' || lead.status === 'cancelled'
     ? stageOf(lead.status)
     : lead.followUp === 'contacted'
       ? 'open'
       : lead.followUp;
 const state = (lead: AdminLead) =>
-  lead.crm === 'synced' ? CRM_STATUS[lead.status] : FOLLOW[lead.followUp];
+  lead.crm === 'synced' || lead.status === 'cancelled'
+    ? CRM_STATUS[lead.status]
+    : FOLLOW[lead.followUp];
 const CRM = {
   pending: { label: 'Not sent', variant: 'neutral' },
   synced: { label: 'In CRM', variant: 'success' },
@@ -151,7 +164,16 @@ function Detail({ lead }: { lead: AdminLead }) {
         </HStack>
       )}
 
-      {lead.crm === 'synced' ? (
+      {isRequest(lead.kind) && lead.status === 'cancelled' ? (
+        <Banner
+          status="warning"
+          title={
+            lead.crm === 'synced'
+              ? 'The visitor cancelled this request. The CRM cannot be told, so tell the advisor.'
+              : 'The visitor cancelled this request.'
+          }
+        />
+      ) : lead.crm === 'synced' ? (
         <VStack gap={1}>
           <Text weight="semibold">Status, from the CRM</Text>
           <Status of={CRM_STATUS[lead.status]} />
@@ -258,7 +280,7 @@ export function EnquiriesView({
   const rows = leads.filter(
     (l) =>
       (follow === 'all' || stage(l) === follow) &&
-      (type === 'all' || l.type === type) &&
+      GROUPS[type]!.has(l) &&
       (!q ||
         `${l.name ?? ''} ${l.projectName} ${l.reference}`.toLowerCase().includes(q) ||
         (!!digits && l.phone.includes(digits))),
@@ -269,7 +291,7 @@ export function EnquiriesView({
     return (
       <EmptyState
         title="No enquiries yet"
-        description="Brochure views and site visits from the site appear here."
+        description="Quotations, tours, brochure views and site visits from the site appear here."
       />
     );
   }
@@ -393,9 +415,9 @@ export function EnquiriesView({
       </TabList>
       <HStack gap={3} vAlign="center" wrap="wrap">
         <SegmentedControl label="Kind" value={type} onChange={setType}>
-          <SegmentedControlItem value="all" label="Everything" />
-          <SegmentedControlItem value="site_visit" label="Visits" />
-          <SegmentedControlItem value="enquiry" label="Brochures" />
+          {Object.entries(GROUPS).map(([value, group]) => (
+            <SegmentedControlItem key={value} value={value} label={group.label} />
+          ))}
         </SegmentedControl>
         <StackItem size="fill">
           <Text color="secondary">

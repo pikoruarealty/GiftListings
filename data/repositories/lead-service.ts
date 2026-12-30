@@ -1,6 +1,7 @@
 import type {
   EnquiryInput,
   EnquiryRecord,
+  SavedEnquiry,
   SiteVisitInput,
   VerificationToken,
   VisitChange,
@@ -12,7 +13,9 @@ import type {
  * the browser only. A verified token is REQUIRED for every method.
  */
 export interface LeadService {
-  submitEnquiry(input: EnquiryInput): Promise<{ id: string; reference: string }>;
+  submitEnquiry(input: EnquiryInput): Promise<SavedEnquiry>;
+  /** Takes back one's own quotation or virtual tour request. False when it cannot be. */
+  cancelEnquiry(token: VerificationToken, id: string): Promise<boolean>;
   requestSiteVisit(input: SiteVisitInput): Promise<{ id: string; reference: string }>;
   /** Moves or cancels one's own visit. False when it can no longer be changed. */
   changeSiteVisit(token: VerificationToken, id: string, change: VisitChange): Promise<boolean>;

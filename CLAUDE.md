@@ -19,7 +19,7 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, reviews, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26, unit inventory, investor insights and past sale rates on 2026-12-29 (user).
+- Out of v1: compare, video/reels, reviews, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26, unit inventory and past sale rates on 2026-12-29 (user). The insights page (bookings, shortlists, IFSCA and report figures) was removed on 2026-12-30 (user: no point to it): don't bring it back unasked.
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -54,7 +54,6 @@ data/                the ONLY place that knows where data comes from
   otp/               one-time code rules
   auth/              admin sign-in (Better Auth): config, guard, actions
   admin/             what the admin reads and writes (drafts included)
-  insights/          reading IFSCA's figures
 uploads/             pictures added in the admin, served by app/media (not in git)
 private-files/       gated files, served by app/files through signed links
   index.ts           factory: the single place that picks sample files vs database
@@ -93,6 +92,7 @@ public/placeholders/ clearly marked placeholder images
 
 - No component, page or hook imports `data/mock`, `data/seed`, `data/real` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
+- Every form that asks who someone is uses `components/lead/person-fields`.
 - One-time codes are checked on the server (`data/otp`, signed session in `lib/session`). Without `SMS_PROVIDER` they are in test mode: nothing sent, sessions prove no number, "My enquiries" stays on the device. `LeadService` stores leads in the database. No CRM calls yet.
 - Gated files live in `private-files/` and never leave the server (user, 2026-12-26): a verified visitor
   reads them at `/projects/<slug>/view/<file>` as pictures of the pages, through short-lived signed
@@ -115,6 +115,21 @@ public/placeholders/ clearly marked placeholder images
   exception to the one project card.
 - Its headline "Space for your whole team" is the user's choice (2026-12-29) and claims nothing; keep it that way.
 - A floor's size adds up its units at their smallest (floor tables). Never word it as free or available.
+
+**Floors and large spaces** (user, 2026-12-30)
+
+- How a size is answered lives once, in `data/catalog/space`, for filters, `/requirements` and the
+  assistant, in this order: a space of about that size (up to a quarter over); whole floors together;
+  units on one floor; part of a whole floor. From 5,000 sq ft (`lib/space`) floors and units that add
+  up count unasked.
+- An office, shop or showroom is never split. A whole floor sold as one space may be asked about, from a
+  quarter of it and at least 5,000 sq ft, and never where the owner said no.
+- Say only that we can ask the owner, never that part is offered or free. The part stays in results,
+  marked, and is left out of alerts. Carpet area is never added to or passed off as another kind.
+- The owner's answer is on the floor row and is never sent with the open project.
+- A brochure's floors are suggestions (`bun run floors:read` on the server): a person copies them in the
+  admin and publishes. A floor larger than its plot is questioned there.
+- The assistant is given the matcher's lines on a size and does no area sums of its own.
 
 **Alerts** (user, 2026-12-26)
 
@@ -160,18 +175,10 @@ public/placeholders/ clearly marked placeholder images
 - A filing over a year old is marked and left out of totals (`lib/inventory`).
 - Anything else that keeps itself up to date is a job in `data/jobs.ts`, never a new crontab line.
 
-**Insights** (user, 2026-12-29)
+**Re-checks** (user, 2026-12-29: figures stay up to date, with source and date)
 
-- Every figure shows its source, a link where there is one, and its date. Figures are kept up to date
-  like the GujRERA ones: what a machine can read is a job, what a person types is flagged in the admin
-  when due a re-check (report figures and calculator rates after six months, prices after 90 days).
-- IFSCA's highlights are read weekly (`lib/ifsca`, named figures only, IFSCA's own periods). A read
-  that looks wrong keeps the last good one until a person accepts it. Research reports are never read
-  by a machine: a person types the figure, with the report and its date.
-- Shortlists are rules shown with each project's reason (`lib/insights`), listed by name. No ranking by
-  return, no predicted return, always "not investment advice". A booked share is shown as information
-  and is never a reason to suggest a project.
-- Totals are per side. IFSCA's figures are not split by property type: they show on Commercial only.
+- What a machine can read is a job; what a person types is listed on the admin's opening screen when due:
+  calculator rates after six months, published prices after 90 days (`data/admin/due`).
 
 **CRM** (user, 2026-12-26)
 
@@ -301,7 +308,7 @@ public/placeholders/ clearly marked placeholder images
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).
 - Named spacing tokens (`--spacing-xs..2xl`) collide with Tailwind's named sizes: `max-w-sm`, `w-lg`, `size-md` etc. resolve to 4-32px, not container widths. Never use named sizes for width/height; use `max-w-[24rem]` or a number. A test (`lib/tailwind-names.test.ts`) enforces it.
 - Scrollbars: the usual grey (not teal), no track or arrows, thin until hovered, then full width. Dropdown lists are drawn by the site, not the operating system. Both are styled once, in `app/globals.css` (the list's own bar in `app/layout.tsx`, because the CSS optimiser drops that selector). Don't set `scrollbar-width` or `scrollbar-color` on an element: it brings back the system bar.
-- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / View (opens the file's page in a new tab: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
+- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit, Request quotation (under the price) and Virtual tour (on the photos; no time asked, PIKORUA calls to fix one; user, 2026-12-30), Brochure / View (opens the file's page in a new tab: number, consent and code). No callback form. One open quotation and one tour per person and project (`REQUEST_KINDS` in `lib/enquiry`); each can be cancelled in "My enquiries". Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
 - Home (user, 2026-12-28): a full-width photo of GIFT City (`components/home/hero`), the headline in its sky

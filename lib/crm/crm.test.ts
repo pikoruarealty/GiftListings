@@ -100,6 +100,21 @@ describe('what the CRM is sent', () => {
     });
     expect(visit).not.toHaveProperty('kind');
   });
+
+  it('says what was asked for when the CRM has no kind for it', () => {
+    expect(leadPayload({ ...lead, kind: 'quotation', message: 'Two offices' })).toMatchObject({
+      kind: 'general',
+      message: 'Quotation requested. Two offices',
+    });
+    expect(leadPayload({ ...lead, kind: 'virtual_tour' })).toMatchObject({
+      kind: 'general',
+      message: 'Virtual tour requested: contact them to fix a time',
+    });
+    expect(leadPayload({ ...lead, kind: 'units' })).toMatchObject({
+      kind: 'general',
+      message: 'Viewed the unit list',
+    });
+  });
 });
 
 describe('a report from the CRM', () => {

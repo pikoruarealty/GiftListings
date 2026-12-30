@@ -26,6 +26,12 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - `floor_group` (commercial floor table: `floor_from` and `floor_to` as labels such as "GF" and
   "12A", `unit_kind`, `units_per_floor`, `carpet_min_sqft`, `carpet_max_sqft`,
   `floor_plan_media_id`). It replaces the planned `configuration.floor_from` / `floor_to`.
+  Since 2026-12-30 (migration `0029`): `units_per_floor` and the carpet sizes can be empty;
+  `floor_sqft` and `floor_area_basis` (carpet, built_up, super_built_up, not_stated) hold a whole
+  floor's size as a document prints it; `part_answer` (agrees, refused; empty is not asked),
+  `part_min_sqft` and `part_answered_on` hold the owner's answer to taking part of a floor, which
+  is never sent with the open project. `unit_kind` also takes `restaurant`.
+  A brochure reading in `source_record.data` has `floors`; one of floors alone has no `units`.
 - `nearby_place.distance_source` ("openstreetmap" when routed; the page then credits it).
 - `popular_search` and `commute_destination` tables.
 - Leads copy the project's id, slug and name and have no constraint to the catalogue, so a reseed
@@ -51,10 +57,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   WhatsApp taps, visit times and advisors are not stored.
 - Calculators (2026-12-26): `project.charges` (jsonb list of `{id, label, basis: sqft | percent | fixed,
   amount, tax: unit | service | none, inAgreement}`, live with publish) and the table `site_setting`
-  (key, value jsonb, updated_at). Keys: `calc_rates`; `job:<key>` (how each job last ran);
-  `ifsca_figures` (`{readOn, figures: [{key, value, amount, basis: as_on | during, period}]}`, written by
-  the `ifsca` job); `report_figures` (list of `{id, label: {en, hi, gu}, value, sourceName, sourceUrl,
-  asOf, checkedOn, side: both | residential | commercial}`, typed in the admin). Insights (2026-12-29) added no table.
+  (key, value jsonb, updated_at). Keys: `calc_rates`; `job:<key>` (how each job last ran).
+  `ifsca_figures`, `report_figures` and `job:ifsca` are left from the insights page, removed 2026-12-30:
+  nothing reads them.
 - Alerts (2026-12-26): `alert` (channel: whatsapp or email; `customer_id` or `email`, one each and never
   both; `query` = the listing page's filters; language; `pending` = an email change waiting for its link;
   confirmed_at, consent version, page and browser, consented_at, stopped_at, last_sent_at) and
@@ -76,6 +81,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr, `filed_on` = the
   filing the figure was worked out from; groups under 5 are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
   No buyer, phone or unit value is stored anywhere.
+- `enquiry_kind` has `quotation` and `virtual_tour`, and `enquiry.cancelled_at` (2026-12-30, migration `0028`): requests a
+  visitor can take back. One open per person, project and kind, kept by the code, not by an index. The CRM has no such
+  kinds, so they go as `general`.
 - `enquiry_kind` has `units` (2026-12-29): a verified number opened a project's unit list. The CRM has no
   such kind, so it is sent as `general` with the message "Viewed the unit list".
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It

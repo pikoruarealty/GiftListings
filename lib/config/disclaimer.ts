@@ -96,9 +96,14 @@ const SECTIONS: Section[] = [
         gu: 'સાઇઝ ફાઇલ કે પ્રકાશિત થયા મુજબ છે. કાર્પેટ એરિયા અને સેલેબલ એરિયા એક નથી.',
       },
       {
-        en: 'Where a large space is answered by a floor, its size adds up that floor’s units. It does not mean they are free together.',
-        hi: 'जहाँ बड़ी जगह के लिए पूरी मंज़िल दिखाई जाती है, वहाँ उसका साइज़ उस मंज़िल की यूनिट का जोड़ है। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
-        gu: 'જ્યાં મોટી જગ્યા માટે આખો માળ બતાવાય છે, ત્યાં તેની સાઇઝ તે માળના યુનિટનો સરવાળો છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',
+        en: 'Where a large space is answered by several units or floors, their sizes are added up. It does not mean they are free together.',
+        hi: 'जहाँ बड़ी जगह के लिए कई यूनिट या मंज़िलें दिखाई जाती हैं, वहाँ उनके साइज़ जोड़े जाते हैं। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
+        gu: 'જ્યાં મોટી જગ્યા માટે ઘણા યુનિટ કે માળ બતાવાય છે, ત્યાં તેમની સાઇઝનો સરવાળો થાય છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',
+      },
+      {
+        en: 'Where we say we can ask an owner about part of a floor, nobody has offered it, and the owner may say no. A floor’s size from a developer’s brochure may not be carpet area.',
+        hi: 'जहाँ लिखा है कि हम मंज़िल के हिस्से के लिए मालिक से पूछ सकते हैं, वहाँ किसी ने इसकी पेशकश नहीं की है, और मालिक मना कर सकते हैं। डेवलपर के ब्रोशर से लिया गया मंज़िल का साइज़ कार्पेट एरिया न भी हो सकता है।',
+        gu: 'જ્યાં લખ્યું છે કે અમે માળના ભાગ માટે માલિકને પૂછી શકીએ, ત્યાં કોઈએ તેની ઑફર કરી નથી, અને માલિક ના પાડી શકે. ડેવલપરના બ્રોશરમાંથી લીધેલી માળની સાઇઝ કાર્પેટ એરિયા ન પણ હોય.',
       },
       {
         en: 'Distances and travel times are estimates from map data, without traffic. A pin shows about where a project is, not its plot boundary.',
@@ -148,25 +153,6 @@ const SECTIONS: Section[] = [
         en: 'A floor or tower is read from the unit number, and is left out where the number does not say.',
         hi: 'मंज़िल या टावर यूनिट नंबर से पढ़ा जाता है, और जहाँ नंबर से पता न चले वहाँ नहीं दिया जाता।',
         gu: 'માળ કે ટાવર યુનિટ નંબર પરથી વંચાય છે, અને નંબર પરથી ખબર ન પડે ત્યાં અપાતો નથી.',
-      },
-    ],
-  },
-  {
-    heading: {
-      en: 'Insights and market figures',
-      hi: 'इनसाइट्स और बाज़ार के आँकड़े',
-      gu: 'ઇનસાઇટ્સ અને બજારના આંકડા',
-    },
-    list: [
-      {
-        en: 'Figures from IFSCA and from market reports are quoted with their source and date. We do not check them, and quoting one does not mean its publisher endorses this site.',
-        hi: 'IFSCA और बाज़ार रिपोर्टों के आँकड़े उनके स्रोत और तारीख़ के साथ दिए जाते हैं। हम उन्हें जाँचते नहीं, और किसी आँकड़े को दिखाने का मतलब यह नहीं कि उसका प्रकाशक इस साइट का समर्थन करता है।',
-        gu: 'IFSCA અને બજાર અહેવાલોના આંકડા તેમના સ્રોત અને તારીખ સાથે અપાય છે. અમે તે તપાસતા નથી, અને કોઈ આંકડો બતાવવાનો અર્થ એ નથી કે તેનો પ્રકાશક આ સાઇટને સમર્થન આપે છે.',
-      },
-      {
-        en: 'A shortlist follows the rule written beside it and is listed by name. Being on one, or having many units booked, is not a recommendation.',
-        hi: 'हर छोटी सूची उसके पास लिखे नियम से बनती है और नाम के क्रम में होती है। किसी सूची में होना या ज़्यादा यूनिट बुक होना सिफ़ारिश नहीं है।',
-        gu: 'દરેક ટૂંકી યાદી તેની બાજુમાં લખેલા નિયમથી બને છે અને નામના ક્રમમાં હોય છે. કોઈ યાદીમાં હોવું કે ઘણાં યુનિટ બુક હોવાં એ ભલામણ નથી.',
       },
     ],
   },

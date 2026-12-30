@@ -370,15 +370,6 @@ export async function applyReadingAction(projectId: string, _: ActionState, form
   });
 }
 
-export async function setFloorPlanAction(
-  projectId: string,
-  groupId: string,
-  _: ActionState,
-  form: FormData,
-) {
-  return act(() => store.setFloorPlan(projectId, groupId, text(form, 'mediaId')));
-}
-
 export async function publishAction(id: string, published: boolean) {
   return act(async () => {
     await store.setPublished(id, published);

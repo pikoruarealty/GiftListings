@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanReading, promptFor, readBrochure } from './brochure-reading';
+import { cleanReading, floorsPromptFor, promptFor, readBrochure } from './brochure-reading';
 
 const answer = {
   overview: 'A commercial building with offices.',
@@ -62,5 +62,67 @@ describe('brochure reading', () => {
     await expect(readBrochure(new Uint8Array(), 'mixed', { NODE_ENV: 'test' })).rejects.toThrow(
       'OPENROUTER',
     );
+  });
+});
+
+describe('floors in a brochure', () => {
+  const floors = [
+    { from: 'Ground Floor', to: 'GF', use: 'showroom', unitsPerFloor: 6, page: 4 },
+    {
+      from: '9th',
+      to: '2nd',
+      use: 'office',
+      unitsPerFloor: 1,
+      wholeFloor: { size: 2322.6, unit: 'sq m', kind: 'saleable?' },
+    },
+    { from: '10', use: 'restaurant', unitsPerFloor: null, wholeFloor: { size: 9000, unit: '' } },
+    { from: 'Typical', to: 'Typical', use: 'office', page: 7 },
+    { from: '11', use: 'other' },
+  ];
+
+  it('keeps labelled floors, converts sizes and never guesses the kind of area', () => {
+    const out = cleanReading({ floors, units: [] }, 'commercial');
+    expect(out.floors).toEqual([
+      {
+        floorFrom: 'GF',
+        floorTo: 'GF',
+        unitKind: 'retail_showroom',
+        unitsPerFloor: 6,
+        floorSqft: null,
+        areaBasis: null,
+        page: 4,
+      },
+      {
+        floorFrom: '2',
+        floorTo: '9',
+        unitKind: 'office',
+        unitsPerFloor: 1,
+        floorSqft: 25000,
+        areaBasis: 'not_stated',
+        page: null,
+      },
+      {
+        floorFrom: '10',
+        floorTo: '10',
+        unitKind: 'restaurant',
+        unitsPerFloor: null,
+        floorSqft: null,
+        areaBasis: null,
+        page: null,
+      },
+    ]);
+    // What was dropped is said, in the words the model used.
+    expect(out.doubts).toEqual([
+      'Floor "Typical" (page 7): the number is not clear, so left out.',
+      'Floor 11: "other" is not office, shop or restaurant, so left out.',
+    ]);
+    expect(cleanReading({ floors }, 'residential').floors).toEqual([]);
+  });
+
+  it('asks for floors only of workplaces', () => {
+    // Homes already have a "floors" fact: the table is told apart by what it asks of each.
+    expect(promptFor('commercial')).toContain('"wholeFloor"');
+    expect(promptFor('residential')).not.toContain('"wholeFloor"');
+    expect(floorsPromptFor('mixed')).not.toContain('"amenities"');
   });
 });

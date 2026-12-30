@@ -1,5 +1,6 @@
 import type { Attribution, ConsentRecord, EnquiryInput, SiteVisitInput } from '@/data/types';
 import { CONSENT_VERSION, isLanguage } from '@/lib/config/consent';
+import { isRequest, REQUEST_KINDS } from '@/lib/enquiry';
 import { isValidMobileE164 } from '@/lib/phone';
 import { visitDays, type VisitDay } from '@/lib/visit-slots';
 
@@ -15,7 +16,15 @@ export interface KnownProject {
   configurations: { id: string; label: string }[];
 }
 
-const KINDS = ['price_details', 'brochure', 'units', 'callback', 'whatsapp', 'general'];
+const KINDS = [
+  'price_details',
+  'brochure',
+  'units',
+  'callback',
+  'whatsapp',
+  'general',
+  ...REQUEST_KINDS,
+];
 const PURPOSES = ['enquiry', 'site_visit'];
 
 export class LeadInputError extends Error {}
@@ -80,10 +89,12 @@ function common(input: EnquiryInput | SiteVisitInput, project: KnownProject | nu
 
 export function checkEnquiry(input: EnquiryInput, project: KnownProject | null): EnquiryInput {
   if (!KINDS.includes(input.kind)) refuse('kind');
+  const name = clip(input.name, 100);
+  if (isRequest(input.kind) && !name) refuse('name');
   return {
     ...common(input, project),
     kind: input.kind,
-    name: clip(input.name, 100),
+    name,
     message: clip(input.message, 1000),
   };
 }

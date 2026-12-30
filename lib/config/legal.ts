@@ -59,6 +59,10 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
           ],
           ['You book a site visit', 'The same, with your name, the time you chose and the unit.'],
           [
+            'You request a quotation or a virtual tour',
+            'The same, with your name, the unit and your remarks, and when you cancel it.',
+          ],
+          [
             'You ask for a one-time code',
             'Your number and a scrambled copy of the code, removed within about two days.',
           ],
@@ -204,7 +208,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
     {
       text: [
         'We ask before we take your details, and never tick a box for you.',
-        'A request (opening a brochure or a unit list, or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; nothing you ask for depends on it.',
+        'A request (opening a brochure or a unit list, asking for a quotation or a virtual tour, or booking a site visit) has two boxes. The first lets us contact you about that request and confirms you are 18 or older; without it we cannot answer. The second is for other projects and offers; nothing you ask for depends on it.',
       ],
     },
     {

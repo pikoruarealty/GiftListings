@@ -9,7 +9,9 @@
 import { InputError } from '@/lib/admin-input';
 import { cleanFacts, factsFor, type ProjectFacts } from '@/lib/config/project-facts';
 import { areaToSqft, parseAreaUnit } from '@/lib/units/measurements';
-import type { ProjectType, UnitKind } from '@/data/types';
+import { floorLabel, joinFloors } from '@/lib/floors';
+import { floorLevel } from '@/lib/rera/floor';
+import type { FloorAreaBasis, ProjectType, UnitKind } from '@/data/types';
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6';
@@ -22,6 +24,7 @@ const WORKPLACES: UnitKind[] = [
   'full_floor_plate',
   'coworking_managed',
   'retail_showroom',
+  'restaurant',
   'hospitality_unit',
 ];
 export const unitKindsFor = (type: ProjectType): UnitKind[] =>
@@ -40,6 +43,27 @@ export interface ReadUnit {
   page: number | null;
 }
 
+/** One floor, or a run of like floors, with one use. */
+export interface ReadFloor {
+  floorFrom: string;
+  floorTo: string;
+  unitKind: UnitKind;
+  unitsPerFloor: number | null;
+  /** The whole floor, only as printed, with the kind of area it is. */
+  floorSqft: number | null;
+  areaBasis: FloorAreaBasis | null;
+  page: number | null;
+}
+
+export interface FloorReading {
+  floors: ReadFloor[];
+  /** The floors as the model gave them, so a line the clean-up drops can be looked at. */
+  given: unknown[];
+  doubts: string[];
+  /** US dollars, as OpenRouter reports it. */
+  cost: number | null;
+}
+
 export interface Reading {
   /** The name the brochure prints, to catch a wrong file. */
   projectName: string;
@@ -50,6 +74,8 @@ export interface Reading {
   specifications: { title: string; lines: string[] }[];
   facts: ProjectFacts;
   units: ReadUnit[];
+  /** Commercial and mixed buildings. Readings kept from before floors were asked for have none. */
+  floors?: ReadFloor[];
   /** What the reader could not settle: shown to the reviewer. */
   doubts: string[];
   /** US dollars, as OpenRouter reports it. */
@@ -58,6 +84,32 @@ export interface Reading {
 
 const HOME_UNITS = `A unit is a whole home with its own front door; a room, a floor plan of the whole floor or a key plan is not one. Homes are one type only when their layouts and every printed size match (or mirror). "bedrooms" is the number the brochure states (3 for "3 BHK"), else null. "label" is the name printed for that home type, such as "3 BHK Type A".`;
 const WORK_UNITS = `A unit is an office, shop, showroom or whole floor a business can take. List the types or size ranges the brochure prints, not every unit number. A table of sizes by floor gives one row per distinct use and size range. "label" is what the brochure calls it, such as "Office" or "Ground floor shop".`;
+
+const FLOORS_SHAPE = `"floors": [{"from": string, "to": string, "use": "office"|"shop"|"showroom"|"restaurant"|"other",
+   "unitsPerFloor": number|null,
+   "wholeFloor": {"size": number, "unit": string, "kind": "carpet"|"built_up"|"super_built_up"|"not_stated"}|null, "page": number}]`;
+
+const FLOORS_RULES = `- "floors": what is on which floor of offices, shops, showrooms and restaurants, read from the floor plans as well as the text. One entry for each floor, or run of floors with the same use and layout; "from" and "to" are floor labels as printed ("GF", "1", "12A"). A floor with two uses has an entry for each. Leave out floors of homes, parking and services.
+- "unitsPerFloor" is how many separate units of that use one such floor has, only where a plan or the text shows it; 1 where the whole floor is one space. Else null.
+- "wholeFloor" is the size of the entire floor (floor plate), only where the brochure prints that figure. Never add up unit sizes or measure a plan. "kind" is what the brochure calls it; "super_built_up" for saleable; "not_stated" when it only says area or floor plate.
+- A cafeteria, canteen, food court or lounge the building provides for its own occupants is an amenity, not a restaurant: leave it out.
+- A space on a plan that is not labelled gets no use: say so in "doubts" with its page.`;
+
+const NEVER = `- Never include prices, rents, rates, payment plans, tax, stamp duty, returns, investment claims, "upcoming" infrastructure, phone numbers, email addresses or websites.`;
+
+/** Floors alone, for a brochure whose details are already in the listing. */
+export function floorsPromptFor(type: ProjectType): string {
+  return `This is a property developer's brochure for a ${type === 'mixed' ? 'mixed-use building' : 'commercial building'} in GIFT City, India.
+Answer with JSON only, no markdown:
+{${FLOORS_SHAPE},
+ "doubts": string[] (at most 8: anything unreadable, unlabelled, contradictory or possibly wrong about floors, with its page)}
+
+Rules:
+- The brochure is the only source. Copy what is printed; never fill a gap from what is usual, from counting other floors or from another building.
+- Sizes exactly as printed, with the printed unit ("sq ft", "sq m", "sq yd"). Never convert or round.
+${FLOORS_RULES}
+${NEVER}`;
+}
 
 export function promptFor(type: ProjectType, amenityNames: string[] = []): string {
   const kinds = unitKindsFor(type);
@@ -81,7 +133,7 @@ Answer with JSON only, no markdown:
  "facts": {only the ones printed: ${facts}},
  "units": [{"label": string, "unitKind": ${kinds.map((k) => `"${k}"`).join('|')}, "bedrooms": number|null,
    "carpet": {"min": number, "max": number|null, "unit": string}|null,
-   "superBuiltUp": {"min": number, "max": number|null, "unit": string}|null, "page": number}],
+   "superBuiltUp": {"min": number, "max": number|null, "unit": string}|null, "page": number}],${type === 'residential' ? '' : `\n ${FLOORS_SHAPE},`}
  "doubts": string[] (at most 8: anything unreadable, contradictory or possibly wrong, with its page)}
 
 Rules:
@@ -91,7 +143,7 @@ Rules:
 - Read the plans and tables drawn as pictures, not only the text.
 - A heading printed over several units is not one unit's name.
 - Amenities are facilities only: not gates, ducts, shafts, parking numbers or nearby places.
-${amenityNames.length ? `- When an amenity is one of these, use this name: ${amenityNames.join(', ')}.\n` : ''}- Never include prices, rents, rates, payment plans, tax, stamp duty, returns, investment claims, "upcoming" infrastructure, phone numbers, email addresses or websites.`;
+${amenityNames.length ? `- When an amenity is one of these, use this name: ${amenityNames.join(', ')}.\n` : ''}${type === 'residential' ? '' : `${FLOORS_RULES}\n`}${NEVER}`;
 }
 
 /** Claims the site must not repeat, and contact details. */
@@ -113,12 +165,60 @@ const rows = (v: unknown) =>
   (Array.isArray(v) ? v : []).map(record).filter((x): x is Record<string, unknown> => !!x);
 
 /** A printed size in square feet, or null when it has no unit we know or is not believable. */
-function sqft(value: unknown, unit: unknown): number | null {
+function sqft(value: unknown, unit: unknown, most = 200_000): number | null {
   const known = parseAreaUnit(unit);
   const n = Number(value);
   if (!known || !Number.isFinite(n)) return null;
   const converted = Math.round(areaToSqft(n, known));
-  return converted >= 50 && converted <= 200_000 ? converted : null;
+  return converted >= 50 && converted <= most ? converted : null;
+}
+
+const FLOOR_USES: Record<string, UnitKind> = {
+  office: 'office',
+  shop: 'retail_showroom',
+  showroom: 'retail_showroom',
+  restaurant: 'restaurant',
+};
+
+const BASES: FloorAreaBasis[] = ['carpet', 'built_up', 'super_built_up', 'not_stated'];
+
+export function cleanFloors(raw: unknown, doubts: string[]): ReadFloor[] {
+  const read = rows(raw).flatMap((f): ReadFloor[] => {
+    const from = floorLabel(f.from);
+    const to = floorLabel(f.to ?? f.from);
+    const page = Number.isInteger(Number(f.page)) && Number(f.page) > 0 ? Number(f.page) : null;
+    const where = page ? ` (page ${page})` : '';
+    if (!from || !to) {
+      const said = [...new Set([f.from, f.to].map((v) => String(v ?? '').slice(0, 40)))];
+      doubts.push(`Floor "${said.join('" to "')}"${where}: the number is not clear, so left out.`);
+      return [];
+    }
+    const unitKind = FLOOR_USES[String(f.use)];
+    if (!unitKind) {
+      const use = String(f.use ?? '').slice(0, 40);
+      doubts.push(
+        `Floor ${from}${where}: "${use}" is not office, shop or restaurant, so left out.`,
+      );
+      return [];
+    }
+    const count = Number(f.unitsPerFloor);
+    const whole = record(f.wholeFloor);
+    const floorSqft = whole ? sqft(whole.size, whole.unit, 1_000_000) : null;
+    const basis = String(whole?.kind) as FloorAreaBasis;
+    const [floorFrom, floorTo] = floorLevel(from) <= floorLevel(to) ? [from, to] : [to, from];
+    return [
+      {
+        floorFrom,
+        floorTo,
+        unitKind,
+        unitsPerFloor: Number.isInteger(count) && count > 0 && count <= 200 ? count : null,
+        floorSqft,
+        areaBasis: floorSqft ? (BASES.includes(basis) ? basis : 'not_stated') : null,
+        page,
+      },
+    ];
+  });
+  return joinFloors(read).slice(0, 60);
 }
 
 export function cleanReading(raw: unknown, type: ProjectType): Reading {
@@ -180,6 +280,7 @@ export function cleanReading(raw: unknown, type: ProjectType): Reading {
       type,
     ),
     units,
+    floors: type === 'residential' ? [] : cleanFloors(data.floors, doubts),
     doubts,
     cost: null,
   };
@@ -187,12 +288,12 @@ export function cleanReading(raw: unknown, type: ProjectType): Reading {
 
 export const readingAvailable = (env: NodeJS.ProcessEnv = process.env) => !!env.OPENROUTER_API_KEY;
 
-export async function readBrochure(
+/** Sends the PDF with a question and returns the JSON the model answered with. */
+async function ask(
   pdf: Uint8Array,
-  type: ProjectType,
-  env: NodeJS.ProcessEnv = process.env,
-  amenityNames: string[] = [],
-): Promise<{ reading: Reading; model: string }> {
+  prompt: string,
+  env: NodeJS.ProcessEnv,
+): Promise<{ data: unknown; model: string; cost: number | null }> {
   if (!env.OPENROUTER_API_KEY) throw new InputError('Set OPENROUTER_API_KEY to read brochures.');
   if (pdf.byteLength > MAX_BYTES) {
     throw new InputError('That brochure is over 30 MB: remove pages or save it smaller first.');
@@ -219,7 +320,7 @@ export async function readBrochure(
                 file_data: `data:application/pdf;base64,${Buffer.from(pdf).toString('base64')}`,
               },
             },
-            { type: 'text', text: promptFor(type, amenityNames) },
+            { type: 'text', text: prompt },
           ],
         },
       ],
@@ -241,9 +342,30 @@ export async function readBrochure(
   // Some models wrap the JSON in a code fence despite being asked not to.
   const json = content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1);
   try {
-    const reading = cleanReading(JSON.parse(json), type);
-    return { reading: { ...reading, cost: body.usage?.cost ?? null }, model };
+    return { data: JSON.parse(json), model, cost: body.usage?.cost ?? null };
   } catch {
     throw new InputError('The AI answer could not be read. Try again.');
   }
+}
+
+export async function readBrochure(
+  pdf: Uint8Array,
+  type: ProjectType,
+  env: NodeJS.ProcessEnv = process.env,
+  amenityNames: string[] = [],
+): Promise<{ reading: Reading; model: string }> {
+  const { data, model, cost } = await ask(pdf, promptFor(type, amenityNames), env);
+  return { reading: { ...cleanReading(data, type), cost }, model };
+}
+
+export async function readFloors(
+  pdf: Uint8Array,
+  type: ProjectType,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<{ reading: FloorReading; model: string }> {
+  const { data, model, cost } = await ask(pdf, floorsPromptFor(type), env);
+  const answer = record(data) ?? {};
+  const doubts = list(answer.doubts, 8, 240);
+  const given = Array.isArray(answer.floors) ? answer.floors.slice(0, 100) : [];
+  return { reading: { floors: cleanFloors(given, doubts), given, doubts, cost }, model };
 }

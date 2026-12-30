@@ -1,10 +1,12 @@
 'use client';
 
-import { ArrowUpRight, Check, Info } from 'lucide-react';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { ArrowUpRight, Check, Info, MessageSquare } from 'lucide-react';
 import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { AreaRange } from '@/components/ui/area-text';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { DistanceText, PlaceText, TypesText, WhenText } from '@/components/ui/project-facts';
 import { ProjectImage } from '@/components/ui/project-image';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -15,6 +17,9 @@ import type { MatchPoint, OfferMode, ProjectSummary } from '@/data/types';
 import { matchWording } from '@/lib/match/wording';
 import { cn } from '@/lib/utils';
 import styles from './requirements.module.css';
+
+// The sheet (and the form library behind it) loads the first time it is opened.
+const RequestSheet = dynamic(() => import('@/components/project/request-sheet'), { ssr: false });
 
 /** A figure under its name. */
 const TERM = 'text-label-lg text-on-surface-variant';
@@ -74,6 +79,10 @@ export function Spread({
   commuteNote?: string | null;
 }) {
   const t = useT();
+  const [asking, setAsking] = useState(false);
+  const part = project.match?.flatMap((point) =>
+    point.ask === 'area' && point.fit?.kind === 'part' ? [point.fit] : [],
+  )[0];
   return (
     <article className="grid items-center gap-lg lg:grid-cols-12 lg:gap-12">
       <div className={cn(styles.spread, 'lg:col-span-8', flip && 'lg:order-2')}>
@@ -138,17 +147,34 @@ export function Spread({
         </dl>
         {commuteNote ? <p className="mt-lg text-body-md">{commuteNote}</p> : null}
         {project.match ? <Answers points={project.match} /> : null}
-        <div className="mt-xl flex items-center gap-sm">
+        <div className="mt-xl flex flex-wrap items-center gap-sm">
+          {part ? (
+            // On its own line: three controls do not fit side by side in this column.
+            <Button size="lg" fullWidth onClick={() => setAsking(true)}>
+              <MessageSquare className="size-4" aria-hidden="true" />
+              {t('Ask for this space')}
+            </Button>
+          ) : null}
           <ProjectLink
             slug={project.slug}
             mode="commercial"
-            className={buttonVariants({ variant: 'primary', size: 'lg' })}
+            // One lead button: asking about the floor, where that is the way in.
+            className={buttonVariants({ variant: part ? 'secondary' : 'primary', size: 'lg' })}
           >
             <ArrowUpRight className="size-4" aria-hidden="true" />
             {t('View building')}
           </ProjectLink>
           <SaveButton projectId={project.id} projectName={project.name} tone="plain" />
         </div>
+        {part && asking ? (
+          <RequestSheet
+            kind="quotation"
+            project={{ id: project.id, slug: project.slug, name: project.name }}
+            units={[]}
+            space={{ part, offer: offer ?? 'lease' }}
+            onClose={() => setAsking(false)}
+          />
+        ) : null}
       </div>
     </article>
   );

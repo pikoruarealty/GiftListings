@@ -1,4 +1,4 @@
-import type { EnquiryKind, EnquiryRecord } from '@/data/types';
+import type { EnquiryKind, EnquiryRecord, RequestKind } from '@/data/types';
 import { formatClock, formatDate } from '@/lib/format';
 import { english, type Values } from '@/i18n/key';
 import { localWords } from '@/i18n/words';
@@ -12,7 +12,15 @@ const KIND_LABEL: Record<EnquiryKind, string> = {
   general: 'Document',
   callback: 'Callback request',
   whatsapp: 'WhatsApp',
+  quotation: 'Quotation',
+  virtual_tour: 'Virtual tour',
 };
+
+/** The kinds with a form of their own: one open at a time per project, and can be cancelled. */
+export const REQUEST_KINDS: RequestKind[] = ['quotation', 'virtual_tour'];
+
+export const isRequest = (kind: unknown): kind is RequestKind =>
+  REQUEST_KINDS.includes(kind as RequestKind);
 
 const IST_MS = (5 * 60 + 30) * 60_000;
 

@@ -87,6 +87,7 @@ function KeyFacts({ rows }: { rows: Row[] }) {
 const SPACE_TITLE: Record<UnitKind, string> = {
   office: 'Offices',
   retail_showroom: 'Shops and showrooms',
+  restaurant: 'Restaurants',
   full_floor_plate: 'Floor plates',
   coworking_managed: 'Managed offices',
   apartment: 'Apartments',

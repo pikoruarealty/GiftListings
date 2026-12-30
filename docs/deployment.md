@@ -209,11 +209,8 @@ The `jobs` service in `compose.prod.yml` starts with every deploy and needs no s
 | ------------------------------------------------ | -------------------------- |
 | Units, booking counts and sale figures (GujRERA) | at once, unless held       |
 | Construction progress and site photos (GujRERA)  | when a person publishes it |
-| IFSCA's figures on the Insights page (weekly)    | at once, unless held       |
 
-An IFSCA read that finds little, or a figure less than half or more than double the last, keeps the old
-figures and shows as failed in the admin ("Insights"), with a button to use the new ones. The two
-GujRERA rows come from the same quarterly return, so they are read together, once a day, but only for the
+Both come from the same quarterly return, so they are read together, once a day, but only for the
 registrations whose turn it is (`lib/rera/filing-schedule`):
 
 | Case                                         | Next read                                        |
@@ -241,6 +238,23 @@ The GIFT City assistant (`/guide/ask`) is off until `OPENROUTER_ASSISTANT_MODEL`
 `OPENROUTER_API_KEY` are set. `ASSISTANT_DAILY_USD` caps a day's spend (1 when empty); it is counted in
 memory, so also set a credit limit on the key in OpenRouter. Behind Cloudflare set
 `TRUST_CLOUDFLARE_IP=1`, so the per-visitor limit sees each visitor.
+
+## Floors from brochures
+
+Commercial and mixed projects whose brochure is already on the server can have it read for what is
+on which floor. Paid (about US$0.10 to US$0.15 a brochure, needs `OPENROUTER_API_KEY`). Run after
+migration `0029`.
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read                  # list and cost
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read --run --limit 2  # try two
+docker compose -f compose.prod.yml run --rm -T app bun run floors:read --run            # the rest
+```
+
+It only adds suggestions, keeps each as it arrives (stop and run again at will) and skips what is
+done, a brochure that gave no floors included: add `--again` to read those again. It prints why any
+line was left out. In the admin, each project then shows "Floors have been read from the brochure": check them
+against the table, copy what is right and press "Publish changes".
 
 ## Never on the server
 

@@ -16,11 +16,9 @@ const NAV = [
 export function MainNav({
   hasEvents = false,
   hasUnits = false,
-  hasInsights = false,
 }: {
   hasEvents?: boolean;
   hasUnits?: boolean;
-  hasInsights?: boolean;
 }) {
   const t = useT();
   const pathname = usePathname();
@@ -28,7 +26,6 @@ export function MainNav({
   const links = [
     projects,
     ...(hasUnits ? [{ href: '/units', label: 'Units' }] : []),
-    ...(hasInsights ? [{ href: '/insights', label: 'Insights' }] : []),
     ...rest,
     ...(hasEvents ? [{ href: '/events', label: 'Events' }] : []),
   ];

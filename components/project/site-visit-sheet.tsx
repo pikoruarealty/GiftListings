@@ -5,23 +5,18 @@ import { Check, Send } from 'lucide-react';
 import {
   attribution,
   consentRecord,
-  newContact,
   type LeadProject,
   type LeadUnit,
 } from '@/components/lead/lead-record';
-import { AgreedLine, ConsentFields, useConsent } from '@/components/lead/consent-fields';
 import { CodeStep, LeadError } from '@/components/lead/lead-steps';
+import { PersonFields, usePerson, type Person } from '@/components/lead/person-fields';
 import { useVerifiedLead } from '@/components/lead/use-verified-lead';
 import { VisitTimeFields } from '@/components/lead/visit-time-fields';
-import { useContact, useVerification } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
-import { TextField } from '@/components/ui/fields';
-import { PhoneField, usePhone } from '@/components/ui/phone-field';
 import { SelectField } from '@/components/ui/select-field';
 import { Sheet } from '@/components/ui/sheet';
 import { getLeadService } from '@/data/client';
-import type { Contact } from '@/data/repositories/device-store';
-import type { ConsentRecord, VerificationToken } from '@/data/types';
+import type { VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { formatPhone } from '@/lib/phone';
 import { offeredDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
@@ -49,22 +44,12 @@ export default function SiteVisitSheet({
   const now = useNow();
   const days = now ? offeredDays(now, crmSlots) : [];
   const lead = useVerifiedLead('site_visit');
-  const [verification] = useVerification();
-  const [contact, setContact] = useContact();
-  const [editing, setEditing] = useState(false);
+  const person = usePerson();
 
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [unitId, setUnitId] = useState(initialUnitId ?? '');
-  const [name, setName] = useState(() => contact?.name ?? '');
-  const phone = usePhone();
-  const consent = useConsent(contact);
-  const [tried, setTried] = useState(false);
   const [booked, setBooked] = useState<{ reference: string; when: string } | null>(null);
-
-  // A visitor who has been through this before is not asked again.
-  const known = !editing && verification && contact ? { verification, contact } : null;
-  const askName = !known?.contact.name;
 
   // A choice that has since passed falls forward to the next one still open.
   const day = days.find((d) => d.date === date) ?? days[0];
@@ -76,8 +61,7 @@ export default function SiteVisitSheet({
   async function book(
     token: VerificationToken,
     choice: { day: VisitDay; slot: VisitSlot },
-    given: Contact,
-    marketing: ConsentRecord['marketing'],
+    { contact: given, marketing }: Person,
   ): Promise<string | null> {
     if (!stillOpen(choice.slot.iso)) return PASSED;
     const unit = units.find((u) => u.id === unitId);
@@ -95,7 +79,7 @@ export default function SiteVisitSheet({
       consent: consentRecord('site_visit', given, marketing),
       attribution: attribution(),
     });
-    setContact(given);
+    person.remember(given);
     setBooked({
       reference: result.reference,
       when: `${localWords(t(choice.day.label), t)}, ${choice.slot.label}`,
@@ -105,19 +89,9 @@ export default function SiteVisitSheet({
 
   function submitDetails(e: React.FormEvent) {
     e.preventDefault();
-    setTried(true);
-    if (!day || !slot) return;
-    if (askName && name.trim().length < 2) return;
-    if (!known && (!phone.valid || !consent.agreed)) return;
-    const fullName = known?.contact.name ?? name.trim();
-    const given = known
-      ? { ...known.contact, name: fullName }
-      : newContact(fullName, { language: consent.language, offers: consent.offers });
-    const marketing = known ? undefined : consent.marketing();
-    const choice = { day, slot };
-    lead.send(known?.verification.phoneE164 ?? phone.e164, (token) =>
-      book(token, choice, given, marketing),
-    );
+    const who = person.check();
+    if (!who || !day || !slot) return;
+    lead.send(who.phoneE164, (token) => book(token, { day, slot }, who));
   }
 
   return (
@@ -153,38 +127,7 @@ export default function SiteVisitSheet({
               options={units.map((u) => ({ value: u.id, label: u.label }))}
             />
           ) : null}
-          {askName ? (
-            <TextField
-              label={t('Your name')}
-              value={name}
-              onChange={setName}
-              autoComplete="name"
-              isRequired
-              error={tried && name.trim().length < 2 ? t('Enter your name') : null}
-            />
-          ) : null}
-          {known ? (
-            <>
-              <p className="text-body-md text-on-surface">
-                {t('Booking as')} {known.contact.name ? `${known.contact.name}, ` : ''}
-                <span className="whitespace-nowrap">
-                  {formatPhone(known.verification.phoneE164)}
-                </span>
-              </p>
-              <AgreedLine
-                contact={known.contact}
-                onChange={() => {
-                  consent.revisit();
-                  setEditing(true);
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <PhoneField phone={phone} tried={tried} />
-              <ConsentFields consent={consent} tried={tried} />
-            </>
-          )}
+          <PersonFields person={person} knownAs={t('Booking as')} />
           <LeadError message={lead.error} />
           <Button type="submit" size="lg" fullWidth disabled={lead.busy || !slot}>
             <Send className="size-4" aria-hidden="true" />
@@ -194,7 +137,11 @@ export default function SiteVisitSheet({
       ) : null}
 
       {lead.step === 'code' ? (
-        <CodeStep lead={lead} phone={formatPhone(phone.e164)} submitLabel={t('Verify and book')} />
+        <CodeStep
+          lead={lead}
+          phone={formatPhone(person.phone.e164)}
+          submitLabel={t('Verify and book')}
+        />
       ) : null}
 
       {lead.step === 'done' && booked ? (

@@ -13,6 +13,7 @@ export const MODE_UNIT_KINDS: Record<Mode, UnitKind[]> = {
     'office',
     'full_floor_plate',
     'retail_showroom',
+    'restaurant',
     'coworking_managed',
     'hospitality_unit',
   ],

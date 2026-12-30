@@ -21,6 +21,7 @@ import {
   type RawParams,
 } from '@/lib/listings-params';
 import { pageMetadata } from '@/lib/seo/metadata';
+import type { ProjectSummary } from '@/data/types';
 
 type Props = { searchParams: Promise<RawParams> };
 
@@ -36,6 +37,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     follow: true,
   });
 }
+
+/** The size was reached by putting units or floors together. */
+const addsUp = (points: ProjectSummary['match']) =>
+  !!points?.some((p) => p.ask === 'area' && (p.fit?.kind === 'units' || p.fit?.kind === 'floors'));
+
+/** Its only answer is part of a whole floor. */
+const isPart = (points: ProjectSummary['match']) =>
+  !!points?.some((p) => p.ask === 'area' && p.fit?.kind === 'part');
 
 /** A short piece of the address, shown back to the visitor. */
 const shown = (value: RawParams[string]) => (typeof value === 'string' ? value.slice(0, 200) : '');
@@ -78,6 +87,9 @@ export default async function RequirementsPage({ searchParams }: Props) {
 
   const t = await getT();
   const items = found.total ? found.items : (found.closest ?? []);
+  // A part of a floor is a question for an owner: it is not counted as something that fits.
+  const toAsk = found.total ? items.filter((i) => isPart(i.match)).length : 0;
+  const fit = found.total - toAsk;
   // The window opens on the sharpest pictures; a building without one comes last.
   const sharpness = (p: (typeof items)[number]) =>
     p.heroImage ? (p.heroImage.width ?? 1) * (p.heroImage.height ?? 1) : 0;
@@ -105,20 +117,30 @@ export default async function RequirementsPage({ searchParams }: Props) {
             id="matches-heading"
             className="text-[34px] leading-[1.1] font-light tracking-[-0.025em] text-on-surface lg:text-[52px]"
           >
-            {found.total
-              ? t(found.total === 1 ? '{count} project fits' : '{count} projects fit', {
-                  count: found.total,
-                })
-              : t(items.length ? 'These come the closest' : 'No projects listed yet')}
+            {fit
+              ? t(fit === 1 ? '{count} project fits' : '{count} projects fit', { count: fit })
+              : toAsk
+                ? t(
+                    toAsk === 1 ? '{count} project to ask about' : '{count} projects to ask about',
+                    {
+                      count: toAsk,
+                    },
+                  )
+                : t(items.length ? 'These come the closest' : 'No projects listed yet')}
           </h2>
           {!found.total && items.some((i) => i.match?.some((m) => m.met !== true)) ? (
             <p className="mt-sm text-body-md text-on-surface-variant">
               {t('Each says what differs.')}
             </p>
           ) : null}
-          {p.oneFloor && items.length ? (
+          {fit && toAsk ? (
+            <p className="mt-sm text-body-md text-on-surface-variant">
+              {t('Also shown: {count} where we can ask an owner.', { count: toAsk })}
+            </p>
+          ) : null}
+          {items.some((i) => addsUp(i.match)) ? (
             <p className="mt-xs text-body-sm text-on-surface-variant">
-              {t("A floor's size adds up its units. It does not mean they are free together.")}
+              {t('Sizes add up units or floors. It does not mean they are free together.')}
             </p>
           ) : null}
           {notChecked ? (

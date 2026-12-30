@@ -2,16 +2,22 @@
  * Writes leads: the person, the consent they gave, and the enquiry or visit. Callers check the
  * input first (data/lead-actions). Nothing here logs: every field is personal data.
  */
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type {
   ConsentRecord,
   EnquiryInput,
   EnquiryRecord,
+  SavedEnquiry,
   SiteVisitInput,
   VisitChange,
 } from '../types';
+import { FINAL_STATUSES, LEAD_STATUSES } from '@/lib/crm/status';
+import { isRequest, REQUEST_KINDS } from '@/lib/enquiry';
 import { getDb } from './client';
 import * as t from './schema';
+
+/** The statuses of an enquiry nothing more is expected of. */
+const CLOSED = LEAD_STATUSES.filter((s) => FINAL_STATUSES.includes(s));
 
 const IST_MS = (5 * 60 + 30) * 60_000;
 
@@ -105,10 +111,27 @@ const leadValues = (input: LeadInput, customerId: string) => ({
 
 export function createDbLeadStore(url?: string) {
   return {
-    async saveEnquiry(input: EnquiryInput, context: LeadContext) {
+    async saveEnquiry(input: EnquiryInput, context: LeadContext): Promise<SavedEnquiry> {
       return getDb(url).db.transaction(async (tx) => {
         const customerId = await saveCustomer(tx, input, context.verified);
         await saveConsent(tx, customerId, input.consent, context);
+        if (isRequest(input.kind)) {
+          // Saving the person above locks their row, so two taps cannot both find nothing here.
+          const [open] = await tx
+            .select({ id: t.enquiries.id, number: t.enquiries.number })
+            .from(t.enquiries)
+            .where(
+              and(
+                eq(t.enquiries.customerId, customerId),
+                eq(t.enquiries.projectId, input.projectId),
+                eq(t.enquiries.kind, input.kind),
+                isNull(t.enquiries.cancelledAt),
+                notInArray(t.enquiries.status, CLOSED),
+              ),
+            )
+            .limit(1);
+          if (open) return { id: open.id, reference: `GL-${open.number}`, already: true };
+        }
         const [row] = await tx
           .insert(t.enquiries)
           .values({ ...leadValues(input, customerId), kind: input.kind, message: input.message })
@@ -169,6 +192,31 @@ export function createDbLeadStore(url?: string) {
       return rows.length > 0;
     },
 
+    /** A visitor taking back their own quotation or virtual tour request. */
+    async cancelEnquiry(id: string, phoneE164: string): Promise<boolean> {
+      const { db } = getDb(url);
+      const at = new Date();
+      const rows = await db
+        .update(t.enquiries)
+        .set({ cancelledAt: at, updatedAt: at })
+        .where(
+          and(
+            eq(t.enquiries.id, id),
+            inArray(t.enquiries.kind, REQUEST_KINDS),
+            isNull(t.enquiries.cancelledAt),
+            inArray(
+              t.enquiries.customerId,
+              db
+                .select({ id: t.customers.id })
+                .from(t.customers)
+                .where(eq(t.customers.phoneE164, phoneE164)),
+            ),
+          ),
+        )
+        .returning({ id: t.enquiries.id });
+      return rows.length > 0;
+    },
+
     /** "My enquiries". Only ever call this for a number a real code has proved. */
     async listByPhone(phoneE164: string): Promise<EnquiryRecord[]> {
       const { db } = getDb(url);
@@ -201,7 +249,7 @@ export function createDbLeadStore(url?: string) {
           reference: `GL-${r.number}`,
           type: 'enquiry',
           kind: r.kind,
-          status: r.status,
+          status: r.cancelledAt ? 'cancelled' : r.status,
           scheduledAt: null,
         })),
         ...visits.map(({ site_visit: r }): EnquiryRecord => ({
