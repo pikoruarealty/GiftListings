@@ -6,9 +6,10 @@
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
 deploy finishes, and not yet reviewed there (migration `0028`).
 
-**F1b, floors and large spaces, is built** on `feature/floors-large-spaces` (2026-12-30), waiting for review
-(migration `0029`). After it is merged: run `bun run floors:read` on the server (`docs/deployment.md`, "Floors
-from brochures"), then copy and publish per project. Next phase: F2.
+**F1b, floors and large spaces**, was merged to `main` on 2026-12-30 (user), so live once the deploy finishes,
+and not yet reviewed there (migration `0029`). On the server: run `bun run floors:read --run --limit 2` first
+(`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
+Next phase: F2.
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
