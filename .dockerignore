@@ -13,3 +13,6 @@ screens
 *.tsbuildinfo
 next-env.d.ts
 backups
+.claude
+.impeccable
+PRODUCT.md
