@@ -9,7 +9,7 @@
 import { InputError } from '@/lib/admin-input';
 import { cleanFacts, factsFor, type ProjectFacts } from '@/lib/config/project-facts';
 import { areaToSqft, parseAreaUnit } from '@/lib/units/measurements';
-import { floorLabel } from '@/lib/floors';
+import { floorLabel, joinFloors } from '@/lib/floors';
 import { floorLevel } from '@/lib/rera/floor';
 import type { FloorAreaBasis, ProjectType, UnitKind } from '@/data/types';
 
@@ -90,6 +90,7 @@ const FLOORS_SHAPE = `"floors": [{"from": string, "to": string, "use": "office"|
 const FLOORS_RULES = `- "floors": what is on which floor of offices, shops, showrooms and restaurants, read from the floor plans as well as the text. One entry for each floor, or run of floors with the same use and layout; "from" and "to" are floor labels as printed ("GF", "1", "12A"). A floor with two uses has an entry for each. Leave out floors of homes, parking and services.
 - "unitsPerFloor" is how many separate units of that use one such floor has, only where a plan or the text shows it; 1 where the whole floor is one space. Else null.
 - "wholeFloor" is the size of the entire floor (floor plate), only where the brochure prints that figure. Never add up unit sizes or measure a plan. "kind" is what the brochure calls it; "super_built_up" for saleable; "not_stated" when it only says area or floor plate.
+- A cafeteria, canteen, food court or lounge the building provides for its own occupants is an amenity, not a restaurant: leave it out.
 - A space on a plan that is not labelled gets no use: say so in "doubts" with its page.`;
 
 const NEVER = `- Never include prices, rents, rates, payment plans, tax, stamp duty, returns, investment claims, "upcoming" infrastructure, phone numbers, email addresses or websites.`;
@@ -180,39 +181,38 @@ const FLOOR_USES: Record<string, UnitKind> = {
 const BASES: FloorAreaBasis[] = ['carpet', 'built_up', 'super_built_up', 'not_stated'];
 
 export function cleanFloors(raw: unknown, doubts: string[]): ReadFloor[] {
-  return rows(raw)
-    .flatMap((f): ReadFloor[] => {
-      const from = floorLabel(f.from);
-      const to = floorLabel(f.to ?? f.from);
-      const page = Number.isInteger(Number(f.page)) && Number(f.page) > 0 ? Number(f.page) : null;
-      const where = page ? ` (page ${page})` : '';
-      if (!from || !to) {
-        doubts.push(`A floor whose number is not clear${where} is left out.`);
-        return [];
-      }
-      const unitKind = FLOOR_USES[String(f.use)];
-      if (!unitKind) {
-        doubts.push(`Floor ${from}${where}: a use that is not office, shop or restaurant.`);
-        return [];
-      }
-      const count = Number(f.unitsPerFloor);
-      const whole = record(f.wholeFloor);
-      const floorSqft = whole ? sqft(whole.size, whole.unit, 1_000_000) : null;
-      const basis = String(whole?.kind) as FloorAreaBasis;
-      const [floorFrom, floorTo] = floorLevel(from) <= floorLevel(to) ? [from, to] : [to, from];
-      return [
-        {
-          floorFrom,
-          floorTo,
-          unitKind,
-          unitsPerFloor: Number.isInteger(count) && count > 0 && count <= 200 ? count : null,
-          floorSqft,
-          areaBasis: floorSqft ? (BASES.includes(basis) ? basis : 'not_stated') : null,
-          page,
-        },
-      ];
-    })
-    .slice(0, 60);
+  const read = rows(raw).flatMap((f): ReadFloor[] => {
+    const from = floorLabel(f.from);
+    const to = floorLabel(f.to ?? f.from);
+    const page = Number.isInteger(Number(f.page)) && Number(f.page) > 0 ? Number(f.page) : null;
+    const where = page ? ` (page ${page})` : '';
+    if (!from || !to) {
+      doubts.push(`A floor whose number is not clear${where} is left out.`);
+      return [];
+    }
+    const unitKind = FLOOR_USES[String(f.use)];
+    if (!unitKind) {
+      doubts.push(`Floor ${from}${where}: a use that is not office, shop or restaurant.`);
+      return [];
+    }
+    const count = Number(f.unitsPerFloor);
+    const whole = record(f.wholeFloor);
+    const floorSqft = whole ? sqft(whole.size, whole.unit, 1_000_000) : null;
+    const basis = String(whole?.kind) as FloorAreaBasis;
+    const [floorFrom, floorTo] = floorLevel(from) <= floorLevel(to) ? [from, to] : [to, from];
+    return [
+      {
+        floorFrom,
+        floorTo,
+        unitKind,
+        unitsPerFloor: Number.isInteger(count) && count > 0 && count <= 200 ? count : null,
+        floorSqft,
+        areaBasis: floorSqft ? (BASES.includes(basis) ? basis : 'not_stated') : null,
+        page,
+      },
+    ];
+  });
+  return joinFloors(read).slice(0, 60);
 }
 
 export function cleanReading(raw: unknown, type: ProjectType): Reading {

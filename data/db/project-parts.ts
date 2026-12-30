@@ -13,7 +13,7 @@ import type {
 } from '../types';
 import type { PaymentStep } from '@/lib/payment-steps';
 import { todayInIndia } from '@/lib/dates';
-import { compareFloor, type statedFloor } from '@/lib/floors';
+import { compareFloor, cutFloors, type statedFloor } from '@/lib/floors';
 import { floorLevel } from '@/lib/rera/floor';
 import { getDb } from './client';
 import * as t from './schema';
@@ -465,34 +465,44 @@ export async function deleteFloor(projectId: string, floorId: string) {
 
 export type FloorStated = ReturnType<typeof statedFloor>;
 
-/** Takes what a brochure states into the table. Returns how many of them were taken. */
-export async function copyFloors(projectId: string, picked: FloorStated[]): Promise<number> {
+/**
+ * Takes what a brochure states into the table. A row that reaches past the floors stated is cut,
+ * and keeps what it said on the rest. Returns how many of them were taken.
+ */
+export async function copyFloors(
+  projectId: string,
+  picked: FloorStated[],
+  labels: string[],
+): Promise<number> {
   let copied = 0;
   for (const read of picked) {
-    const table = await floorsOf(projectId);
-    const { rows, canCopy } = compareFloor(read, table);
+    const { rows, canCopy } = compareFloor(read, await floorsOf(projectId));
     if (!canCopy) continue;
-    const stated = {
-      ...(read.floorSqft ? { floorSqft: read.floorSqft, floorAreaBasis: read.floorAreaBasis } : {}),
-    };
-    if (!rows.length) {
-      await db()
-        .insert(t.floorGroups)
-        .values({ ...read, projectId });
-    }
-    for (const row of rows) {
+    const { parts, gaps } = cutFloors(read, rows, labels);
+    const added: (typeof t.floorGroups.$inferInsert)[] = rows.length
+      ? gaps.map((gap) => ({ ...read, ...gap, projectId }))
+      : [{ ...read, projectId }];
+    for (const { row, floorFrom, floorTo, rest } of parts) {
+      const { id, seq, ...was } = row;
+      void seq;
+      added.push(...rest.map((run) => ({ ...was, ...run })));
       const recounted = read.unitsPerFloor != null && read.unitsPerFloor !== row.unitsPerFloor;
       await db()
         .update(t.floorGroups)
         .set({
-          ...stated,
+          floorFrom,
+          floorTo,
+          ...(read.floorSqft
+            ? { floorSqft: read.floorSqft, floorAreaBasis: read.floorAreaBasis }
+            : {}),
           // Sizes of the units as they were counted before would add up to the wrong floor.
           ...(recounted
             ? { unitsPerFloor: read.unitsPerFloor, carpetMinSqft: null, carpetMaxSqft: null }
             : {}),
         })
-        .where(eq(t.floorGroups.id, row.id));
+        .where(eq(t.floorGroups.id, id));
     }
+    if (added.length) await db().insert(t.floorGroups).values(added);
     copied += 1;
   }
   if (copied) await orderFloors(projectId);

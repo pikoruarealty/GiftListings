@@ -217,7 +217,7 @@ function FromBrochure({
                   {held.length
                     ? `In the table: ${held.map((f) => `${floorsOf(f).toLowerCase()}, ${stated(f)}`).join('; ')}.`
                     : 'Not in the table.'}
-                  {canCopy ? '' : ' The floors do not line up: change the table by hand.'}
+                  {canCopy ? '' : ' This one cannot be copied: change the table by hand.'}
                 </Note>
               </Stack>
             );

@@ -128,6 +128,7 @@ export async function copyReadFloors(projectId: string, picked: number[]): Promi
   const copied = await copyFloors(
     projectId,
     data.floors.filter((_, i) => picked.includes(i)).map(statedFloor),
+    data.floors.flatMap((f) => [f.floorFrom, f.floorTo]),
   );
   await getDb()
     .db.update(t.sourceRecords)

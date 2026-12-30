@@ -188,7 +188,15 @@ Needed from the user (before launch):
   - [x] f. Backfill script, docs, checks (admin floor tab, `/requirements`, project page and the send
         itself tried in Chrome at 390 and 1440 on a throwaway database copy)
   - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
-  - [ ] Not tried: the brochure reader on a real brochure and the assistant with its model (both paid).
+  - [x] Reader tried on Regalia and Rajyash One (2026-12-30, US$0.19). Offices, shops and floor sizes matched
+        the plan pages; it took Regalia's canteen and cafeteria for restaurants (the prompt now says to leave
+        such amenities out; not re-run).
+  - [x] Admin comparison fixed: most lines showed as "change by hand". Like floors are joined, and a copy
+        cuts a grouped row.
+  - [ ] Check before copying: brochure and GujRERA differ (Regalia 16, 19 and 25 to 29: units a floor;
+        Rajyash One: GujRERA's floor numbers look one higher than the brochure's). A changed unit count drops
+        that floor's carpet sizes.
+  - [ ] Not tried: the assistant with its model (paid).
   - Known: whole floors that add up come before a part suggestion, so a building with many small offices
     answers "N whole floors come to X". The typed search reads "restaurant" as an amenity, not a use.
 - [ ] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or

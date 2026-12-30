@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { floorRangeLabel, groupFloors, type RegisteredFloor } from './floors';
+import {
+  compareFloor,
+  cutFloors,
+  floorRangeLabel,
+  groupFloors,
+  joinFloors,
+  statedFloor,
+  type RegisteredFloor,
+} from './floors';
 
 const floor = (name: string, ...sizes: number[]): RegisteredFloor => ({
   floor: name,
@@ -63,5 +71,66 @@ describe('groupFloors', () => {
   it('names the ground floor', () => {
     expect(floorRangeLabel('GF', '2')).toBe('Ground – 2');
     expect(floorRangeLabel('12A', '12A')).toBe('12A');
+  });
+});
+
+describe('floors read from a brochure', () => {
+  const read = (from: string, to: string, unitsPerFloor: number) => ({
+    floorFrom: from,
+    floorTo: to,
+    unitKind: 'office' as const,
+    unitsPerFloor,
+    floorSqft: null,
+    areaBasis: null,
+    page: 1,
+  });
+  const row = (floorFrom: string, floorTo: string, unitsPerFloor: number) => ({
+    floorFrom,
+    floorTo,
+    unitKind: 'office' as const,
+    unitsPerFloor,
+  });
+
+  it('joins neighbouring floors with the same on each, 12A included', () => {
+    const joined = joinFloors([
+      read('12', '12', 11),
+      read('11', '11', 11),
+      read('12A', '12A', 11),
+      read('14', '14', 2),
+      read('16', '16', 2),
+    ]);
+    expect(joined.map((f) => [f.floorFrom, f.floorTo])).toEqual([
+      ['11', '12A'],
+      ['14', '14'],
+      ['16', '16'],
+    ]);
+  });
+
+  it('has nothing to take from floors the table already groups', () => {
+    const table = [row('14', '17', 2)];
+    expect(compareFloor(statedFloor(read('15', '15', 2)), table).state).toBe('same');
+    expect(compareFloor(statedFloor(read('15', '15', 1)), table)).toMatchObject({
+      state: 'differs',
+      canCopy: true,
+    });
+  });
+
+  it('cuts a row at the floors stated and keeps the rest as it was', () => {
+    const { parts, gaps } = cutFloors(read('26', '26', 1), [row('25', '29', 8)]);
+    expect(parts[0]).toMatchObject({
+      floorFrom: '26',
+      floorTo: '26',
+      rest: [
+        { floorFrom: '25', floorTo: '25' },
+        { floorFrom: '27', floorTo: '29' },
+      ],
+    });
+    expect(gaps).toEqual([]);
+  });
+
+  it('names a cut as the building does, and adds the floors no row covered', () => {
+    const cut = cutFloors(read('14', '18', 1), [row('11', '14', 8)], ['12A']);
+    expect(cut.parts[0]!.rest).toEqual([{ floorFrom: '11', floorTo: '12A' }]);
+    expect(cut.gaps).toEqual([{ floorFrom: '15', floorTo: '18' }]);
   });
 });
