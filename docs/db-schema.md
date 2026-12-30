@@ -75,6 +75,9 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr, `filed_on` = the
   filing the figure was worked out from; groups under 5 are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
   No buyer, phone or unit value is stored anywhere.
+- `enquiry_kind` has `quotation` and `virtual_tour`, and `enquiry.cancelled_at` (2026-12-30, migration `0028`): requests a
+  visitor can take back. One open per person, project and kind, kept by the code, not by an index. The CRM has no such
+  kinds, so they go as `general`.
 - `enquiry_kind` has `units` (2026-12-29): a verified number opened a project's unit list. The CRM has no
   such kind, so it is sent as `general` with the message "Viewed the unit list".
 - Both lead tables have `follow_up` (new, contacted, closed): the staff's own tick in the admin. It

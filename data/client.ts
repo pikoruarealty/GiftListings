@@ -2,6 +2,7 @@
 // own list of enquiries is still kept on the device.
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
 import {
+  cancelEnquiryAction,
   changeVisitAction,
   listEnquiriesAction,
   storeEnquiryAction,
@@ -38,6 +39,7 @@ const leadService = createMockLeadService(
     siteVisit: storeSiteVisitAction,
     list: listEnquiriesAction,
     change: changeVisitAction,
+    cancel: cancelEnquiryAction,
   },
   (token) => new Date(token.expiresAt).getTime() > Date.now(),
 );

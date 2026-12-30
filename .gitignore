@@ -37,3 +37,8 @@ backups/
 
 # Pictures of gated pages, drawn when first viewed
 .cache/
+
+# Other companies' and apps' API documents: the repository is public
+GIFT_LISTINGS_API_CRM.md
+GIFT_CITY_PARTNER_API.md
+PROPSHORT_API_SPEC.md

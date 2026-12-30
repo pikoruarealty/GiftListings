@@ -167,6 +167,7 @@ export async function personData(customerId: string, url?: string) {
       reference: `GL-${r.number}`,
       kind: r.kind,
       message: r.message,
+      cancelledAt: r.cancelledAt?.toISOString() ?? null,
       ...lead(r),
     })),
     visits: visits.map((r) => ({

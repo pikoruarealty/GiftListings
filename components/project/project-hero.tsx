@@ -7,12 +7,15 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { cn } from '@/lib/utils';
 import type { MediaItem, Mode } from '@/data/types';
 import { FadeImage } from './fade-image';
+import { TourButton } from './lead-button';
 import { useT } from '@/i18n/t';
 
 const ROUND =
   'absolute top-1/2 inline-flex size-[44px] -translate-y-1/2 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface hover:text-primary';
-const VIEW_ALL =
-  'absolute right-md bottom-md inline-flex min-h-[44px] items-center gap-sm rounded-md bg-surface-container-lowest px-md text-label-lg text-on-surface hover:text-primary';
+const ON_PHOTO =
+  'absolute right-md inline-flex min-h-[44px] items-center gap-sm rounded-md bg-surface-container-lowest px-md text-label-lg text-on-surface hover:text-primary';
+const VIEW_ALL = `${ON_PHOTO} bottom-md`;
+const TOUR = `${ON_PHOTO} top-md`;
 const CHIP = 'absolute rounded-sm bg-scrim/70 px-sm py-[2px] text-label-md text-white tabular-nums';
 
 /**
@@ -35,14 +38,17 @@ export function ProjectHero({
   const count = photos.length;
   if (!count) {
     return (
-      <ProjectImage
-        media={null}
-        alt={t('No photos yet')}
-        ratio="5 / 2"
-        className="lg:rounded-lg"
-        sizes="100vw"
-        priority
-      />
+      <div className="relative">
+        <ProjectImage
+          media={null}
+          alt={t('No photos yet')}
+          ratio="5 / 2"
+          className="lg:rounded-lg"
+          sizes="100vw"
+          priority
+        />
+        <TourButton className={TOUR} />
+      </div>
     );
   }
 
@@ -88,6 +94,7 @@ export function ProjectHero({
             {swiped + 1} / {count}
           </p>
         ) : null}
+        <TourButton className={TOUR} />
         {viewAll}
       </div>
 
@@ -147,6 +154,7 @@ export function ProjectHero({
             <FadeImage media={photos[photo]} sizes="(min-width: 1280px) 300px, 25vw" />
           </button>
         ))}
+        <TourButton className={TOUR} />
         {viewAll}
       </div>
     </section>

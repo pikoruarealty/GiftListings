@@ -4,6 +4,7 @@ import type { LeadService } from '../repositories/lead-service';
 import type {
   EnquiryInput,
   EnquiryRecord,
+  SavedEnquiry,
   SiteVisitInput,
   VerificationToken,
   VisitChange,
@@ -48,16 +49,12 @@ function push(phone: string, record: EnquiryRecord): void {
   write(store);
 }
 
-interface Saved {
-  id: string;
-  reference: string;
-}
-
 /** The lasting store. Null answers mean there is none, or not for this visitor. */
 export interface LeadSink {
   list?(token: VerificationToken): Promise<EnquiryRecord[] | null>;
-  enquiry(input: EnquiryInput): Promise<Saved | null>;
-  siteVisit(input: SiteVisitInput): Promise<Saved | null>;
+  enquiry(input: EnquiryInput): Promise<SavedEnquiry | null>;
+  siteVisit(input: SiteVisitInput): Promise<SavedEnquiry | null>;
+  cancel?(token: VerificationToken, id: string): Promise<boolean | null>;
   change?(token: VerificationToken, id: string, change: VisitChange): Promise<boolean | null>;
 }
 
@@ -73,6 +70,7 @@ export const createMockLeadService = (
   async submitEnquiry(input) {
     if (!accepts(input.token)) throw new UnverifiedError();
     const saved = await sink?.enquiry(input);
+    if (saved?.already) return saved;
     const id = saved?.id ?? `enq-${Date.now()}`;
     const ref = saved?.reference ?? reference('GL');
     push(input.token.phoneE164, {
@@ -122,6 +120,17 @@ export const createMockLeadService = (
         : 'cancel' in change
           ? { ...r, status: 'cancelled' as const }
           : { ...r, status: 'requested' as const, scheduledAt: change.scheduledAt },
+    );
+    write(store);
+    return true;
+  },
+
+  async cancelEnquiry(token, id) {
+    if (!accepts(token)) throw new UnverifiedError();
+    if ((await sink?.cancel?.(token, id)) === false) return false;
+    const store = read();
+    store[token.phoneE164] = (store[token.phoneE164] ?? []).map((r) =>
+      r.id === id ? { ...r, status: 'cancelled' as const } : r,
     );
     write(store);
     return true;

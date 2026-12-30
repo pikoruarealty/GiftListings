@@ -63,8 +63,10 @@ export type MediaKind =
 export type AccessTier = 'open' | 'otp';
 export type PaymentPlanType = 'construction_linked' | 'time_linked' | 'possession_linked' | 'other';
 
+/** What a visitor asks PIKORUA for with a form of its own, and can take back. */
+export type RequestKind = 'quotation' | 'virtual_tour';
 export type EnquiryKind =
-  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general';
+  'price_details' | 'brochure' | 'units' | 'callback' | 'whatsapp' | 'general' | RequestKind;
 export type EnquiryStatus =
   'new' | 'contacted' | 'qualified' | 'visit_scheduled' | 'closed_won' | 'closed_lost' | 'spam';
 export type SiteVisitStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -835,6 +837,13 @@ export interface SiteVisitInput {
   notes: string | null;
   consent: ConsentRecord;
   attribution: Attribution;
+}
+
+export interface SavedEnquiry {
+  id: Id;
+  reference: string;
+  /** Asked for before and still open: this is that request, and nothing new was stored. */
+  already?: boolean;
 }
 
 /** A visitor's new time for a visit, or calling it off. */

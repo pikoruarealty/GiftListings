@@ -89,6 +89,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
       reference: `GL-${r.number}`,
       type: 'enquiry',
       kind: r.kind,
+      status: r.cancelledAt ? 'cancelled' : r.status,
       note: r.message,
       scheduledAt: null,
     })),

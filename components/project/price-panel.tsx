@@ -12,7 +12,7 @@ import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { cn } from '@/lib/utils';
 import type { Advisor, MonthlyOffer, ProjectDetail } from '@/data/types';
 import { CallLink, WhatsAppLink } from './contact-links';
-import { VisitButton } from './lead-button';
+import { QuotationButton, VisitButton } from './lead-button';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 
@@ -118,6 +118,7 @@ export function PricePanel({ project }: { project: ProjectDetail }) {
     >
       <Price project={project} />
       <WorkItOut project={project} />
+      <QuotationButton />
       {project.hasBrochure ? <BrochureButton project={project} /> : null}
     </section>
   );
@@ -147,6 +148,7 @@ export function SideCard({
       <div className="flex flex-col gap-md">
         <Price project={project} />
         <WorkItOut project={project} />
+        <QuotationButton />
       </div>
       {/* Who answers, then the ways to reach them: talk or write side by side, a visit below. */}
       <div className="flex flex-col gap-md border-t border-outline-variant pt-lg">

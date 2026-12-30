@@ -2,8 +2,11 @@
 
 ## Resume here
 
-**The insights page is removed** (user, 2026-12-30): built and checked on `feature/remove-insights`, committed and
-pushed there, not merged (user: more features to go first), so `/insights` is still live. No migration.
+**New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
+virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
+deploy finishes, and not yet reviewed there (migration `0028`). Next: F1b.
+
+**The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
 **Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet
 reviewed there. That plan has no further phase.
@@ -16,7 +19,7 @@ quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD C
 `0023` to `0026`). On the server: check "GujRERA units" in the admin for the job's first run, remove any
 `updates:check` crontab line, and set `BACKUP_PUBLIC_KEY` (the deploy warns that backups are not
 encrypted). In the admin: press "Fetch from GujRERA" per project, then publish; two GujRERA drafts
-(Regalia, Dream Heights) wait under "Updates". Impeccable and `PRODUCT.md` are not committed.
+(Regalia, Dream Heights) wait under "Updates".
 
 **UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
 the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
@@ -63,7 +66,140 @@ Needed from the user (before launch):
 
 ## Open
 
-### Remove the insights page (asked 2026-12-30; built, merge waits)
+### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F1 built)
+
+**The user's words**
+
+- "we want the same request quotation mechanism like the one propcompare has"
+- "add an option to schedule a virtual tour, where we just get the details from customer like we get in all
+  other cta and then say that our representative will get back to you for confirming timings and all that"
+- "integrate lead qualification for which we may need user interaction analytics like the one propcompare has,
+  through it, we can qualify the leads and categorise them in different tiers"
+- "a section for blogs which will help for seo, the blogs should be auto generated, relevant to gift city, new
+  topics everyday, auto write, find relevant real image, and upload it with sources, make ure we dont diverge
+  too much, and dont start posting ai slop triggeriing that google's review which took off traffic from many
+  websites due to regular ai generated content posting"
+- "integrate our GCD with propshort, which is a real estate news platform, also one of our apps, so you can
+  give me the specs for the apis needed to get all gift city related news from it"
+- "the section where we got the news and events related to gift city, i dont see it anywhere on the website, so
+  is that even working? and can also show it in an event calendar form"
+- "setup google rss alerts for all gift city related alerts to show in that page"
+- "if any regulatory updates are announced from goverment or IFSC, we can also show that, but need to figure
+  out source for that"
+- "newsletters can also be started in emails for the news that we get from above"
+- "start ad listings in the future so need to figure out space for that and make its integration in admin panel
+  to place ads at various places with banners and sponsored tags and all that, captions and stuff like a
+  regular website or setup google ads or something like that, not sure rn"
+
+- (added the same day) "when we read brochures for commercials, we need to see through the floor plans which floors
+  has offices, restaurants, shops, showrooms/retail spaces, if full floor plate sizes are mentioned then we can
+  also take that"
+- (added the same day) "in the custom requirements, i said i want a commercial space of 50000 sqft, it keeps
+  saying that we have one property offering 1lakh sqft, but it should be smart enough that if that property's
+  owner wants then he can sell/lease half floor (50k sqft) to this customer, so it should try to connect that
+  customer to that property through us"; "it shouldnt suggest splitting an office, bcz thats obvious, foor plates
+  is a different thing, offices are different"
+
+**Found** (2026-12-30)
+
+- Events: `/events` works on the live site but is empty (none entered in the admin), and its links hide while
+  it is empty. There has never been a news section.
+- Vibrant Gujarat Global Summit: 10 to 12 January 2027 in several news reports, with a GIFT City programme.
+  The official site blocks automated reading: a person confirms the dates there.
+- PropCompare's quotation is a request, not a priced document: property, unit type (optional), remarks; one
+  open request per property; the buyer can cancel; its own admin tab. It needs sign-in; here the code does it.
+- PropCompare has visitor analytics (named events, funnel, visitor pages) but no lead scoring was found. It
+  records unless the browser objects; this site's rule is stricter: nothing optional before "Accept".
+- The CRM's lead kinds have no quotation or virtual tour, and no field for a score. It ignores unknown fields.
+- Google's spam policy (read on its own page) names "using generative AI tools ... to generate many pages
+  without adding value", and scraping or translating feeds into pages. AI help itself is not barred.
+- IFSCA: no feed found, but its "New Section" page is readable and current (newest entry 2026-12-29); it mixes in
+  tenders and careers. Its reuse terms are not checked.
+- PIB (central government) has an RSS feed; its policy allows free reuse, accurate and with credit.
+- eGazette, the SEZ site and GujRERA answer, but their notice pages were not studied.
+- Google Alerts can deliver RSS. Whether its terms allow showing the feed on a business site is not confirmed.
+- PropShort stories are summaries under 60 words with a link to the source; some pictures are AI drawings.
+
+- Large spaces: the 1 lakh sq ft is Regalia II's "Typical floor plate", a line of text ("A corporate floor of
+  100,000 sq ft is offered as a single office"). The matcher cannot read it, and the assistant sees only that line,
+  not the floor table. Its plot is listed as 1.65 acres (about 71,900 sq ft), so one floor of 100,000 looks wrong or
+  is another kind of area: ask the developer before sending anyone.
+- The matcher joins units on one floor for a large ask but knows nothing of taking part of a floor, and calls any
+  larger space "Size fits".
+- The brochure reader returns unit types, not which floor has what. Floor tables come from GujRERA only, and the
+  admin can only attach plans to them. There is no "restaurant" use.
+
+**Decided** (user, 2026-12-30)
+
+- Events are not typed in: "google rss -> news -> events (redirect to event news/website if available),
+  everything with sources and as of dates". One approval publishes the news and its event.
+- Quotation: a request PIKORUA answers. Virtual tour: its own button, "find a good place for it".
+- Lead tiers Hot, Warm and Early, kept in our admin: "not send them to the crm for now". Browsing is recorded only
+  after "Accept".
+- IFSCA and PIB headlines go live by themselves (title, date, link); PropShort and Google Alerts items are approved.
+- Articles: one or two a week, English first, approved in the admin. Newsletter every two weeks.
+- Ads: anyone may advertise; managed in the admin.
+- Part of a floor: from a quarter of it and at least 5,000 sq ft, "but always say that this is a suggestion to ask,
+  not sure if the developer will agree to this". A whole floor sold as one office may be asked about; "dont split
+  normal offices".
+- Backfill: "make a script that i run on production to do all this new backfill think from brochure": more brochures
+  were uploaded and published there.
+
+**Phases** (stop after each)
+
+- [x] F0. Replaced: events come from the news (F3).
+- [x] F1. Request quotation (under the price) and virtual tour (on the photos): name, number, consent and code once;
+      unit and remarks optional; the tour asks for no time; one open request of each per project; cancel in "My
+      enquiries"; admin filters; sent to the CRM as "general" saying what it is. A cancelled one already in the CRM
+      cannot be told there: the admin says so.
+  - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
+- [ ] F1b. Floors and large spaces (after F1, whose request form it uses):
+  - Brochure reader, commercial and mixed: for each floor or run of floors, its use (office, shop, showroom,
+    restaurant, other), units per floor, and the whole floor's size only if printed, with its kind of area (carpet,
+    built-up, super built-up) and page. Read from the plans too; an unlabelled space is a doubt, never a guess.
+  - Admin: the floor table can be edited; brochure and GujRERA stand side by side where they differ, and a person
+    picks. A floor larger than its plot is questioned. New "restaurant" use and floor size fields (migration).
+  - Each whole floor carries "Part of a floor: owner agrees / does not / not asked", the smallest part and the date.
+  - Matching, once in `data/catalog/match`, for filters, `/requirements` and the assistant, in this order: a space
+    of about that size; whole floors together; units side by side on one floor; part of a whole floor. An office,
+    shop or showroom is never split. "Does not agree" is never suggested; kinds of area are never mixed.
+  - Wording: "The whole floor is X. We can ask the owner about part of it", never that it is offered or free.
+  - "Ask for this space" sends F1's request with the size, part and buy or lease filled in, so PIKORUA can ask the
+    owner; the answer is recorded on the floor. `/requirements` itself still stores nothing.
+  - The assistant is given the matcher's results and explains them; it does no sums of its own. Tests: 50,000
+    against a 100,000 floor, against a 100,000 office, and an owner who said no.
+  - Backfill script, run by the user on the server (paid, about $0.10 to $0.15 a brochure): reads the brochure each
+    commercial or mixed project already has there, for floors only. Shows the list and cost first, `--limit 2` for a
+    trial, skips what is done, can be stopped and run again, and only adds suggestions, so
+    published pages do not change until a person ticks them and presses "Publish changes".
+- [ ] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or
+      typed text in events; admin screen (visits, most viewed, where people stop); each lead gets a tier (Hot,
+      Warm, Early) with its reasons, from fixed rules, in our admin only, never sent to the CRM; privacy, cookie and consent wording as new versions.
+- [ ] F3. News, rules and events, one page with three parts. A job in `data/jobs.ts` reads Google Alerts, PropShort,
+      IFSCA and PIB; repeats are merged; what is not about GIFT City is dropped. When an item announces an event, AI
+      drafts it from that page (name, dates, venue, link): dates only if printed, else no event. Events show as a
+      month calendar and a list, with "Add to calendar", linked to the event's own site or else the news. Each item has
+      its source and "as of" date. A changed date updates the event as a draft. No page per news item.
+- [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
+      sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
+      when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
+- [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
+      presses send; stop link; nothing sent when there is nothing new.
+- [ ] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
+      counts). Never on forms or a project page, never changes search order or "GCD Certified".
+
+**Rules in `CLAUDE.md` that change if approved:** no "Get price" form (F1), events apart from news (F3), ads out
+of v1 (F6), what "Accept" covers (F2).
+
+**PropShort API** (checked 2026-12-30): its document is `GIFT_CITY_PARTNER_API.md` (not committed: the repo is
+public) and matches what F3 needs. The routes answer 404 on `api.propshort.com`, with the token too (`PROPSHORT_API_TOKEN`; its `/health` is up), so it is not
+deployed there yet. English only, the last 90 days at first, no event dates or venue as fields.
+
+**Needed from the user:** `PROPSHORT_API_SPEC.md` (not committed) to the PropShort developer; Google Alerts feed
+addresses; the CRM developer to add the kinds `quotation` and `virtual_tour`; Brevo keys; an AI model for drafts (paid);
+ask Regalia II's developer about its 100,000 sq ft floor.
+
+### Remove the insights page (asked 2026-12-30; merged 2026-12-30)
 
 "i dont see any point of the insights page here, so i think we should remove it". "yeah remove the insights
 page".
@@ -91,8 +227,8 @@ requirements". Audience: offices and custom. Outcome: "Matches only" (no new for
 - [x] 2. A whole floor's units can answer a large space; handover condition can be asked for.
 - [x] 3. Ways in: Home under the search, menu, footer, a search with no results; alert when nothing fits.
 - [x] 4. After review (user): no residential option; the Home link moved into the photo, above the search.
-  Moved again (user, 2026-12-29): centred under the search, see-through on desktop; it reads "Got specific office needs? Tell us".
-  Also (user, 2026-12-29): the assistant is a floating chat on every public screen; cookie bar is full width.
+      Moved again (user, 2026-12-29): centred under the search, see-through on desktop; it reads "Got specific office needs? Tell us".
+      Also (user, 2026-12-29): the assistant is a floating chat on every public screen; cookie bar is full width.
 - [x] 5. "premium luxury experience ... a Wow effect" (user): rebuilt as the turning gallery, picked from
       sketches (`.impeccable/`, product facts in `PRODUCT.md`): one question at a time, then spreads.
 - [x] 6. After review (user): the dark "window" sketch instead of the turning gallery; headline "Space for
@@ -925,7 +1061,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
-- The insights page is gone: no page, links, IFSCA reading or admin screen (on a branch, not merged).
+- A visitor can request a quotation or a virtual tour from a project page and cancel it in "My enquiries"; staff see
+  each kind apart (sent live).
+- The insights page is gone: no page, links, IFSCA reading or admin screen (sent live).
 - The admin's opening screen lists calculator rates and prices due a re-check.
 
 ### 2026-12-29

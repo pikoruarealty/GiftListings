@@ -224,6 +224,43 @@ describe.skipIf(!process.env.DATABASE_URL)('stored leads', () => {
     attribution: { utmSource: 'test' },
   };
 
+  it('keeps one open quotation or tour per project, and only its owner cancels it', async () => {
+    const { db } = getDb();
+    const mine = eq(t.customers.phoneE164, phone);
+    await db.delete(t.customers).where(mine);
+    const store = createDbLeadStore();
+    const context = { userAgent: 'test', verified: true };
+    const ask = (kind: 'quotation' | 'virtual_tour' | 'brochure') =>
+      store.saveEnquiry({ ...lead, kind, name: 'Test', message: 'Corner unit' }, context);
+    const waiting = async () => (await createDbCrmStore().pendingLeads(1000)).map((l) => l.id);
+    try {
+      // Two taps at once make one request.
+      const both = await Promise.all([ask('quotation'), ask('quotation')]);
+      expect(both[0].id).toBe(both[1].id);
+      expect(both.filter((r) => r.already)).toHaveLength(1);
+      const first = both[0];
+      const tour = await ask('virtual_tour');
+      expect(tour.already).toBeUndefined();
+      expect(await waiting()).toEqual(expect.arrayContaining([first.id, tour.id]));
+
+      expect(await store.cancelEnquiry(first.id, '+919000000001')).toBe(false);
+      expect(await store.cancelEnquiry((await ask('brochure')).id, phone)).toBe(false);
+      expect(await store.cancelEnquiry(first.id, phone)).toBe(true);
+      expect(await store.cancelEnquiry(first.id, phone)).toBe(false);
+      expect(await waiting()).not.toContain(first.id);
+      const listed = await store.listByPhone(phone);
+      expect(listed.find((r) => r.id === first.id)!.status).toBe('cancelled');
+      expect(listed.find((r) => r.id === tour.id)!.status).toBe('new');
+
+      // Cancelled, so asking again is a new request.
+      const again = await ask('quotation');
+      expect(again.id).not.toBe(first.id);
+      expect(again.already).toBeUndefined();
+    } finally {
+      await db.delete(t.customers).where(mine);
+    }
+  });
+
   it('keeps one person per number, each consent, and a reference per lead', async () => {
     const { db } = getDb();
     const mine = eq(t.customers.phoneE164, phone);

@@ -22,6 +22,13 @@ export interface LeadToSend {
   scheduledAt: Date | null;
 }
 
+/** Our kinds the CRM has none for (its spec lists five): sent as a general one that says so. */
+const AS_GENERAL: Partial<Record<EnquiryKind, string>> = {
+  units: 'Viewed the unit list',
+  quotation: 'Quotation requested',
+  virtual_tour: 'Virtual tour requested: contact them to fix a time',
+};
+
 export function leadPayload(lead: LeadToSend) {
   const visit = lead.type === 'site_visit';
   const attribution = Object.fromEntries(Object.entries(lead.attribution).filter(([, v]) => v));
@@ -47,9 +54,11 @@ export function leadPayload(lead: LeadToSend) {
     attribution: Object.keys(attribution).length ? attribution : null,
     ...(visit
       ? { scheduledAt: lead.scheduledAt!.toISOString(), notes: lead.message }
-      : lead.kind === 'units'
-        ? // The CRM has no kind for this (its spec lists five): a general one that says so.
-          { kind: 'general', message: lead.message ?? 'Viewed the unit list' }
+      : lead.kind && AS_GENERAL[lead.kind]
+        ? {
+            kind: 'general',
+            message: [AS_GENERAL[lead.kind], lead.message].filter(Boolean).join('. '),
+          }
         : { kind: lead.kind, message: lead.message }),
   };
 }

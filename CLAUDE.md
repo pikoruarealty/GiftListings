@@ -92,6 +92,7 @@ public/placeholders/ clearly marked placeholder images
 
 - No component, page or hook imports `data/mock`, `data/seed`, `data/real` or `data/db` (enforced by ESLint). Everything goes through typed repositories obtained from `data/index.ts`.
 - Gated data (price sheet, brochure URL, exact tower/unit availability) comes only from separate repository methods that need an OTP verification token. Open methods never return it.
+- Every form that asks who someone is uses `components/lead/person-fields`.
 - One-time codes are checked on the server (`data/otp`, signed session in `lib/session`). Without `SMS_PROVIDER` they are in test mode: nothing sent, sessions prove no number, "My enquiries" stays on the device. `LeadService` stores leads in the database. No CRM calls yet.
 - Gated files live in `private-files/` and never leave the server (user, 2026-12-26): a verified visitor
   reads them at `/projects/<slug>/view/<file>` as pictures of the pages, through short-lived signed
@@ -292,7 +293,7 @@ public/placeholders/ clearly marked placeholder images
 - Every indexable page sets `pageMetadata({ title, description, path })` (canonical + OG).
 - Named spacing tokens (`--spacing-xs..2xl`) collide with Tailwind's named sizes: `max-w-sm`, `w-lg`, `size-md` etc. resolve to 4-32px, not container widths. Never use named sizes for width/height; use `max-w-[24rem]` or a number. A test (`lib/tailwind-names.test.ts`) enforces it.
 - Scrollbars: the usual grey (not teal), no track or arrows, thin until hovered, then full width. Dropdown lists are drawn by the site, not the operating system. Both are styled once, in `app/globals.css` (the list's own bar in `app/layout.tsx`, because the CSS optimiser drops that selector). Don't set `scrollbar-width` or `scrollbar-color` on an element: it brings back the system bar.
-- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit (the only form), Brochure / View (opens the file's page in a new tab: number, consent and code). No "Get price" or callback form. Never add a button that opens the same thing as another.
+- One job per button: Call (talk now), WhatsApp (ask in writing), Book visit, Request quotation (under the price) and Virtual tour (on the photos; no time asked, PIKORUA calls to fix one; user, 2026-12-30), Brochure / View (opens the file's page in a new tab: number, consent and code). No callback form. One open quotation and one tour per person and project (`REQUEST_KINDS` in `lib/enquiry`); each can be cancelled in "My enquiries". Never add a button that opens the same thing as another.
 - Never ask a device twice for a number, name, consent or code (`DeviceStore` contact and verification). The consent wording covers all projects; changing it asks everyone to tick again.
 - Astryx's stylesheet is not in `globals.css` (it was 85% of the CSS on every page). Every `components/ui` file that renders an Astryx component must `import './astryx-styles'`, or it shows unstyled. The theme wrapper's few rules are in `globals.css`.
 - Home (user, 2026-12-28): a full-width photo of GIFT City (`components/home/hero`), the headline in its sky

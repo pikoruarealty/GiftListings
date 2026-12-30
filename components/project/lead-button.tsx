@@ -2,9 +2,10 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ReceiptIndianRupee, Video } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import type { LeadProject, LeadUnit } from '@/components/lead/lead-record';
+import type { RequestKind } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { earliestVisitText } from '@/lib/visit-slots';
@@ -14,9 +15,15 @@ import { localWords } from '@/i18n/words';
 // The sheet (and the form library behind it) loads the first time it is opened.
 const SiteVisitSheet = dynamic(() => import('./site-visit-sheet'), { ssr: false });
 
+const RequestSheet = dynamic(() => import('./request-sheet'), { ssr: false });
+
 type Open = (configurationId?: string) => void;
 
-const LeadContext = createContext<{ open: Open; crmSlots: string[] | null } | null>(null);
+const LeadContext = createContext<{
+  open: Open;
+  ask: (kind: RequestKind) => void;
+  crmSlots: string[] | null;
+} | null>(null);
 
 function useLead() {
   const lead = useContext(LeadContext);
@@ -24,7 +31,7 @@ function useLead() {
   return lead;
 }
 
-/** Owns the project page's visit form, so any button on the page can open it. */
+/** Owns the project page's request forms, so any button on the page can open them. */
 export function LeadProvider({
   project,
   units,
@@ -38,8 +45,9 @@ export function LeadProvider({
   children: React.ReactNode;
 }) {
   const [visit, setVisit] = useState<{ unitId?: string } | null>(null);
+  const [asking, setAsking] = useState<RequestKind | null>(null);
   const open = useCallback<Open>((unitId) => setVisit({ unitId }), []);
-  const value = useMemo(() => ({ open, crmSlots }), [open, crmSlots]);
+  const value = useMemo(() => ({ open, ask: setAsking, crmSlots }), [open, crmSlots]);
 
   return (
     <LeadContext.Provider value={value}>
@@ -53,6 +61,14 @@ export function LeadProvider({
           onClose={() => setVisit(null)}
         />
       ) : null}
+      {asking ? (
+        <RequestSheet
+          kind={asking}
+          project={project}
+          units={units}
+          onClose={() => setAsking(null)}
+        />
+      ) : null}
     </LeadContext.Provider>
   );
 }
@@ -64,6 +80,30 @@ export function LeadButton({
 }: Omit<ButtonProps, 'onClick'> & { configurationId?: string }) {
   const { open } = useLead();
   return <Button onClick={() => open(configurationId)} {...props} />;
+}
+
+/** Beside the price: PIKORUA answers with the quotation. */
+export function QuotationButton() {
+  const t = useT();
+  const { ask } = useLead();
+  return (
+    <Button variant="secondary" fullWidth onClick={() => ask('quotation')}>
+      <ReceiptIndianRupee className="size-4" aria-hidden="true" />
+      {t('Request quotation')}
+    </Button>
+  );
+}
+
+/** On the photos, where someone is already looking at the project. */
+export function TourButton({ className }: { className?: string }) {
+  const t = useT();
+  const { ask } = useLead();
+  return (
+    <button type="button" onClick={() => ask('virtual_tour')} className={className}>
+      <Video className="size-4" aria-hidden="true" />
+      {t('Virtual tour')}
+    </button>
+  );
 }
 
 /**

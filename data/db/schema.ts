@@ -509,6 +509,8 @@ export const enquiryKind = pgEnum('enquiry_kind', [
   'callback',
   'whatsapp',
   'general',
+  'quotation',
+  'virtual_tour',
 ]);
 export const enquiryStatus = pgEnum('enquiry_status', [
   'new',
@@ -604,6 +606,8 @@ export const enquiries = pgTable('enquiry', {
   number: integer().generatedAlwaysAsIdentity({ startWith: 1001 }).unique(),
   kind: enquiryKind().notNull(),
   message: text(),
+  /** The visitor took a quotation or virtual tour request back. The CRM has no such status. */
+  cancelledAt: time(),
   status: enquiryStatus().notNull().default('new'),
 });
 
