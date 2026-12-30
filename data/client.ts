@@ -1,5 +1,6 @@
 // MOCK-DATA: browser-side swap point. Codes and leads are handled on the server; the visitor's
 // own list of enquiries is still kept on the device.
+import { visitorRef } from '@/lib/track';
 import { createLocalStorageDeviceStore } from './device/local-storage-device-store';
 import {
   cancelEnquiryAction,
@@ -35,8 +36,9 @@ export function getOtpService(): OtpService {
 
 const leadService = createMockLeadService(
   {
-    enquiry: storeEnquiryAction,
-    siteVisit: storeSiteVisitAction,
+    // The browser's ids go with a request only where the browsing record was accepted.
+    enquiry: (input) => storeEnquiryAction(input, visitorRef()),
+    siteVisit: (input) => storeSiteVisitAction(input, visitorRef()),
     list: listEnquiriesAction,
     change: changeVisitAction,
     cancel: cancelEnquiryAction,

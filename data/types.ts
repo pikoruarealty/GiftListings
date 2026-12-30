@@ -13,6 +13,7 @@
  * `*Unlocked` types and comes only from methods that take a VerificationToken.
  */
 
+import type { Tier } from '@/lib/lead-tier';
 import type { ProjectFacts } from '@/lib/config/project-facts';
 import type { Feature } from '@/lib/match/features';
 import type { Handover } from '@/lib/match/handover';
@@ -925,6 +926,11 @@ export interface AdminLead {
   advisor: { name: string; phone: string | null } | null;
   /** Why the CRM refused it. */
   crmError: string | null;
+  /** How ready this person looks (lib/lead-tier). Null once they opted out. */
+  tier: Tier | null;
+  tierReasons: string[];
+  /** Project pages they opened in the last 30 days, where they accepted the browsing record. */
+  looked: { name: string; views: number }[];
   attribution: Attribution;
   consents: {
     purpose: ConsentPurpose;

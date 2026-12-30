@@ -6,6 +6,7 @@
  */
 import { headers } from 'next/headers';
 import { after } from 'next/server';
+import { deviceOf, readVisitorRef } from '@/lib/browsing';
 import { checkEnquiry, checkSiteVisit, type KnownProject } from '@/lib/lead-input';
 import { callerKey, createRateLimiter } from '@/lib/security/rate-limit';
 import { sendWaitingToCrm } from './crm';
@@ -24,7 +25,7 @@ const WINDOW_MS = 10 * 60_000;
 const byPhone = createRateLimiter(PER_WINDOW, WINDOW_MS);
 const byCaller = createRateLimiter(PER_WINDOW * 3, WINDOW_MS);
 
-async function guard(token: VerificationToken) {
+async function guard(token: VerificationToken, visitor?: unknown) {
   const session = getSession(token);
   if (!session) throw new Error('Not verified.');
   const request = await headers();
@@ -36,6 +37,8 @@ async function guard(token: VerificationToken) {
     userAgent: request.get('user-agent')?.slice(0, 300) ?? null,
     verified: session.verified,
     phoneE164: session.phoneE164,
+    browser: readVisitorRef(visitor),
+    device: deviceOf(request.get('user-agent')),
   };
 }
 
@@ -44,10 +47,10 @@ async function knownProject(slug: unknown): Promise<KnownProject | null> {
   return typeof slug === 'string' ? getProjectRepository({ english: true }).getBySlug(slug) : null;
 }
 
-export async function storeEnquiryAction(input: EnquiryInput) {
+export async function storeEnquiryAction(input: EnquiryInput, visitor?: unknown) {
   const store = getLeadStore();
   if (!store) return null;
-  const context = await guard(input.token);
+  const context = await guard(input.token, visitor);
   const saved = await store.saveEnquiry(
     checkEnquiry(input, await knownProject(input.projectSlug)),
     context,
@@ -57,10 +60,10 @@ export async function storeEnquiryAction(input: EnquiryInput) {
   return saved;
 }
 
-export async function storeSiteVisitAction(input: SiteVisitInput) {
+export async function storeSiteVisitAction(input: SiteVisitInput, visitor?: unknown) {
   const store = getLeadStore();
   if (!store) return null;
-  const context = await guard(input.token);
+  const context = await guard(input.token, visitor);
   const now = new Date();
   const checked = checkSiteVisit(
     input,

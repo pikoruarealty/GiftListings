@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import {
   Bell,
   Building2,
+  ChartColumn,
   Calculator,
   CalendarDays,
   Download,
@@ -26,6 +27,7 @@ import { SITE } from '@/lib/config/site';
 const LINKS = [
   { href: '/admin', label: 'Projects', icon: FolderKanban },
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
+  { href: '/admin/visitors', label: 'Visitors', icon: ChartColumn },
   { href: '/admin/alerts', label: 'Alerts', icon: Bell },
   { href: '/admin/updates', label: 'Updates', icon: Newspaper },
   { href: '/admin/units', label: 'GujRERA units', icon: Layers },

@@ -2,6 +2,12 @@
 
 ## Resume here
 
+**F2, visitor analytics and lead tiers**, is built on `feature/visitor-tiers` (2026-12-30), not merged: to
+review. Merging needs migration `0030` (the deploy runs it) and asks every visitor to answer the cookie
+banner and the consent ticks again. Next phase: F3, news, rules and events.
+
+Umang's `feature/requirements-link-above` was merged to `main` on 2026-12-30; F2 is rebased onto it.
+
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
 deploy finishes, and not yet reviewed there (migration `0028`).
@@ -9,12 +15,14 @@ deploy finishes, and not yet reviewed there (migration `0028`).
 **F1b, floors and large spaces**, was merged to `main` on 2026-12-30 (user), so live once the deploy finishes,
 and not yet reviewed there (migration `0029`). On the server: run `bun run floors:read --run --limit 2` first
 (`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
-Next phase: F2.
 
 **Floor reading on the server** (2026-12-30): the user ran it for all 11. The first two (Accolade, Dalal Street)
 gave no floor rows, and the record did not keep why. `fix/floor-reading-notes` keeps what the model said, prints
-why a line was dropped and adds `--again` for the empty ones; merged to `main` on 2026-12-30 (user). Next: on the
-server, `floors:read --again --run`, then fix the clean-up from what it prints.
+why a line was dropped and adds `--again` for the empty ones; merged to `main` on 2026-12-30 (user).
+All 11 are read (US$1.47): 6 gave floors (Narmada, Regalia, Shilp Centrica, Shivalik Curv, The Ganga, The
+Identity); Accolade, Marina, Prana and Savvy Pragya-1 show none; Dalal Street shows a typical floor (about
+18,600 sq ft, kind not stated) with no floor numbers, so add it by hand once the developer gives them. No
+clean-up fix is needed. Left: the user copies and publishes the floors in the admin.
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
@@ -76,7 +84,7 @@ Needed from the user (before launch):
 
 ## Open
 
-### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F1 built)
+### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F1 to F2 built)
 
 **The user's words**
 
@@ -205,9 +213,14 @@ Needed from the user (before launch):
   - [ ] Not tried: the assistant with its model (paid).
   - Known: whole floors that add up come before a part suggestion, so a building with many small offices
     answers "N whole floors come to X". The typed search reads "restaurant" as an amenity, not a use.
-- [ ] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or
+- [x] F2. Visitor analytics and lead tiers: our own, no outside service; after "Accept" only; no names or
       typed text in events; admin screen (visits, most viewed, where people stop); each lead gets a tier (Hot,
       Warm, Early) with its reasons, from fixed rules, in our admin only, never sent to the CRM; privacy, cookie and consent wording as new versions.
+      Built 2026-12-30 (`feature/visitor-tiers`, migration `0030`); rules in `lib/lead-tier.ts`.
+  - [ ] From the user: review, and confirm the tier rules. A native reader checks the Hindi and Gujarati;
+        the lawyer checks the new consent and privacy wording and the sorting of leads.
+  - [ ] On the server: the 13-month removal runs in `privacy:retention`, whose crontab line is still to
+        add (`docs/deployment.md`).
 - [ ] F3. News, rules and events, one page with three parts. A job in `data/jobs.ts` reads Google Alerts, PropShort,
       IFSCA and PIB; repeats are merged; what is not about GIFT City is dropped. When an item announces an event, AI
       drafts it from that page (name, dates, venue, link): dates only if printed, else no event. Events show as a
@@ -1094,6 +1107,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
+- Visitors who accept are counted: the admin's new Visitors screen shows visits, where people stop and the
+  most viewed projects, and each enquiry is marked Hot, Warm or Early with the reasons (on a branch).
 - Home: the office needs button sits above the search and is more see-through; the search example is lighter
   and ends in "…" (branch `feature/requirements-link-above`, as is the rest of this day).
 - Search: Buy is no longer applied unless picked (Home and "Help me choose"), so lease-only buildings show:

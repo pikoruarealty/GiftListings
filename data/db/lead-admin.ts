@@ -3,7 +3,9 @@
  * and every caller has already passed `requireAdmin`.
  */
 import { count, desc, eq, inArray } from 'drizzle-orm';
+import { HOT_DAYS, tierOf } from '../../lib/lead-tier';
 import type { AdminLead, FollowUp } from '../types';
+import { browsingOf } from './browsing';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -53,6 +55,50 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
     return [...latest.values()];
   };
 
+  // Each person's tier, from their requests and, where accepted, their browsing. Someone who
+  // opted out is not ranked: there is nobody to call first.
+  const rows = [...asked.map((r) => r.enquiry), ...visits.map((r) => r.site_visit)];
+  const persons = new Map([...asked, ...visits].map((r) => [r.customer.id, r.customer]));
+  const browsers = new Map<string, string[]>();
+  for (const r of rows) {
+    if (!r.visitorId || persons.get(r.customerId)!.doNotContactAt) continue;
+    browsers.set(r.customerId, [...(browsers.get(r.customerId) ?? []), r.visitorId]);
+  }
+  const now = new Date();
+  const browsed = await browsingOf(
+    browsers,
+    new Date(now.getTime() - HOT_DAYS * 24 * 60 * 60_000),
+    url,
+  );
+  const ranked = new Map(
+    people.map((id): [string, Pick<AdminLead, 'tier' | 'tierReasons' | 'looked'>] => {
+      if (persons.get(id)!.doNotContactAt) {
+        return [id, { tier: null, tierReasons: [], looked: [] }];
+      }
+      const theirs = [
+        ...asked
+          .filter((r) => r.customer.id === id)
+          .map(({ enquiry: r }) => ({
+            kind: r.kind,
+            status: r.cancelledAt ? ('cancelled' as const) : r.status,
+            createdAt: r.createdAt.toISOString(),
+            projectSlug: r.projectSlug,
+          })),
+        ...visits
+          .filter((r) => r.customer.id === id)
+          .map(({ site_visit: r }) => ({
+            kind: null,
+            status: r.status,
+            createdAt: r.createdAt.toISOString(),
+            projectSlug: r.projectSlug,
+          })),
+      ];
+      const seen = browsed.get(id) ?? null;
+      const { tier, reasons } = tierOf(theirs, seen, now);
+      return [id, { tier, tierReasons: reasons, looked: seen?.projects ?? [] }];
+    }),
+  );
+
   const shared = (
     r: (typeof asked)[number]['enquiry'] | (typeof visits)[number]['site_visit'],
     person: (typeof asked)[number]['customer'],
@@ -81,6 +127,7 @@ export async function listLeads(url?: string): Promise<{ leads: AdminLead[]; tot
     },
     consents: agreed(person.id),
     doNotContact: !!person.doNotContactAt,
+    ...ranked.get(person.id)!,
   });
 
   const leads: AdminLead[] = [

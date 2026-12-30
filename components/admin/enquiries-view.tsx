@@ -26,11 +26,21 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { setFollowUpAction } from '@/data/admin/enquiry-actions';
 import type { AdminLead, ConsentPurpose, EnquiryKind, FollowUp } from '@/data/types';
 import { formatIndiaDateTime } from '@/lib/format';
+import type { Tier } from '@/lib/lead-tier';
 import { isRequest } from '@/lib/enquiry';
 import { formatPhone } from '@/lib/phone';
 import { stageOf, type LeadStage } from '@/lib/crm/status';
 import { TabMarks } from './marks';
 import { Status } from './page';
+
+/** How ready a lead looks. The reasons are in the lead's details. */
+const TIER: Record<Tier, { label: string; variant: 'error' | 'warning' | 'neutral' }> = {
+  hot: { label: 'Hot', variant: 'error' },
+  warm: { label: 'Warm', variant: 'warning' },
+  early: { label: 'Early', variant: 'neutral' },
+};
+const TierMark = ({ tier }: { tier: Tier | null }) =>
+  tier ? <Status of={TIER[tier]} /> : <Text color="secondary">Opted out</Text>;
 
 const KIND: Record<EnquiryKind, string> = {
   price_details: 'Price sheet',
@@ -202,6 +212,18 @@ function Detail({ lead }: { lead: AdminLead }) {
         />
       ) : null}
 
+      {lead.tier ? (
+        <VStack gap={1}>
+          <Text weight="semibold">Lead tier</Text>
+          <Status of={TIER[lead.tier]} />
+          {lead.tierReasons.map((reason) => (
+            <Text key={reason} type="supporting">
+              {reason}
+            </Text>
+          ))}
+        </VStack>
+      ) : null}
+
       <MetadataList>
         <MetadataListItem label="Asked for">{asked(lead)}</MetadataListItem>
         <MetadataListItem label="Project">
@@ -218,6 +240,17 @@ function Detail({ lead }: { lead: AdminLead }) {
           </MetadataListItem>
         ) : null}
         {lead.note ? <MetadataListItem label="Note">{lead.note}</MetadataListItem> : null}
+        {lead.looked.length ? (
+          <MetadataListItem label="Looked at, last 30 days">
+            <VStack gap={0}>
+              {lead.looked.map((p) => (
+                <Text key={p.name}>
+                  {p.name}, {p.views} {p.views === 1 ? 'time' : 'times'}
+                </Text>
+              ))}
+            </VStack>
+          </MetadataListItem>
+        ) : null}
         <MetadataListItem label="Received">{formatIndiaDateTime(lead.createdAt)}</MetadataListItem>
         <MetadataListItem label="Reference">{lead.reference}</MetadataListItem>
         <MetadataListItem label="CRM">
@@ -260,6 +293,7 @@ export function EnquiriesView({
 }) {
   const [follow, setFollow] = useState('all');
   const [type, setType] = useState('all');
+  const [tier, setTier] = useState('all');
   const [text, setText] = useState('');
   const [selected, setSelected] = useState(initial);
   // Room for the details beside the list; narrower screens open them over it.
@@ -281,6 +315,7 @@ export function EnquiriesView({
     (l) =>
       (follow === 'all' || stage(l) === follow) &&
       GROUPS[type]!.has(l) &&
+      (tier === 'all' || l.tier === tier) &&
       (!q ||
         `${l.name ?? ''} ${l.projectName} ${l.reference}`.toLowerCase().includes(q) ||
         (!!digits && l.phone.includes(digits))),
@@ -307,7 +342,7 @@ export function EnquiriesView({
               <ListItem
                 key={l.reference}
                 label={who(l)}
-                description={`${asked(l)} · ${l.projectName} · ${formatIndiaDateTime(l.createdAt)}`}
+                description={`${l.tier ? `${TIER[l.tier].label} · ` : ''}${asked(l)} · ${l.projectName} · ${formatIndiaDateTime(l.createdAt)}`}
                 onClick={() => open(l.reference)}
                 endContent={<Status of={state(l)} />}
               />
@@ -343,6 +378,11 @@ export function EnquiriesView({
                   {l.name ? <Text type="supporting">{formatPhone(l.phone)}</Text> : null}
                 </VStack>
               ),
+            },
+            {
+              key: 'tier',
+              header: 'Tier',
+              renderCell: (l: Row) => <TierMark tier={l.tier} />,
             },
             {
               key: 'kind',
@@ -414,9 +454,20 @@ export function EnquiriesView({
         ))}
       </TabList>
       <HStack gap={3} vAlign="center" wrap="wrap">
-        <SegmentedControl label="Kind" value={type} onChange={setType}>
-          {Object.entries(GROUPS).map(([value, group]) => (
-            <SegmentedControlItem key={value} value={value} label={group.label} />
+        {/* Scrolls on a narrow screen rather than cutting the words short. */}
+        <div className="relative max-w-full overflow-x-auto">
+          <div className="w-max">
+            <SegmentedControl label="Kind" value={type} onChange={setType}>
+              {Object.entries(GROUPS).map(([value, group]) => (
+                <SegmentedControlItem key={value} value={value} label={group.label} />
+              ))}
+            </SegmentedControl>
+          </div>
+        </div>
+        <SegmentedControl label="Lead tier" value={tier} onChange={setTier}>
+          <SegmentedControlItem value="all" label="Any tier" />
+          {Object.entries(TIER).map(([value, mark]) => (
+            <SegmentedControlItem key={value} value={value} label={mark.label} />
           ))}
         </SegmentedControl>
         <StackItem size="fill">

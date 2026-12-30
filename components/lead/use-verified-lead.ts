@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useVerification } from '@/components/providers/device-provider';
 import { getOtpService } from '@/data/client';
 import type { OtpPurpose, VerificationToken } from '@/data/types';
+import { track } from '@/lib/track';
 
 const VERIFY_ERROR = {
   wrong_code: 'That code is not right. Check it and try again.',
@@ -55,6 +56,8 @@ export function useVerifiedLead(purpose: OtpPurpose) {
         return;
       }
       const challenge = await getOtpService().requestOtp({ phoneE164, purpose });
+      // Only the codes a request for a project needs.
+      if (purpose === 'enquiry' || purpose === 'site_visit') track('code');
       challengeId.current = challenge.challengeId;
       pending.current = action;
       setCode('');

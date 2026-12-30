@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { captureAttribution } from '@/lib/attribution';
+import { track } from '@/lib/track';
 
 /** wa.me with a number is a chat with us; without one it is the visitor sharing a page. */
 function channelOf(href: string): 'call' | 'whatsapp' | null {
@@ -27,6 +28,7 @@ export function ContactClicks() {
         attribution: captureAttribution(),
       };
       navigator.sendBeacon?.('/api/events/contact-click', JSON.stringify(body));
+      track(channel, body.projectSlug ?? undefined);
     }
     document.addEventListener('click', note, true);
     return () => document.removeEventListener('click', note, true);

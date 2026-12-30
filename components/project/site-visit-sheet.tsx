@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Send } from 'lucide-react';
 import {
   attribution,
@@ -20,6 +20,7 @@ import type { VerificationToken } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { formatPhone } from '@/lib/phone';
 import { offeredDays, type VisitDay, type VisitSlot } from '@/lib/visit-slots';
+import { track } from '@/lib/track';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
 
@@ -45,6 +46,7 @@ export default function SiteVisitSheet({
   const days = now ? offeredDays(now, crmSlots) : [];
   const lead = useVerifiedLead('site_visit');
   const person = usePerson();
+  useEffect(() => track('form', project.slug), [project.slug]);
 
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');

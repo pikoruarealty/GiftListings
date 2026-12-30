@@ -17,6 +17,10 @@ export const useOpenCookieSettings = () => useContext(Open);
 export function PrivacyProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const openSettings = useCallback(() => setOpen(true), []);
+  const answer = useCallback(
+    (accepted: boolean) => saveChoice({ campaign: accepted, analytics: accepted }),
+    [],
+  );
   // The server does not know the answer, so it renders no banner.
   const raw = useSyncExternalStore(subscribeChoice, rawChoice, () => undefined);
   const staff = usePathname().startsWith('/admin');
@@ -25,7 +29,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
   return (
     <Open.Provider value={openSettings}>
       {children}
-      {asking ? <ConsentBanner onChoose={openSettings} onAnswer={saveChoice} /> : null}
+      {asking ? <ConsentBanner onChoose={openSettings} onAnswer={answer} /> : null}
       {open ? <CookieSettings onClose={() => setOpen(false)} /> : null}
     </Open.Provider>
   );

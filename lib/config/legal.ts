@@ -23,7 +23,7 @@ export interface LegalSection {
 }
 
 /** The day the wording below was last changed. */
-export const LEGAL_UPDATED = '2026-12-29';
+export const LEGAL_UPDATED = '2026-12-30';
 
 /** The one-line version in the footer, followed by a "Read more" link. */
 export const FOOTER_DISCLAIMER =
@@ -84,6 +84,10 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
             'That a tap happened: which of the two, the project, the page and the time, with no name, number or identifier. If you accepted campaign tracking, also which advert brought you.',
           ],
           [
+            'You accept the browsing record',
+            'Which kinds of page you open and which project, developer or topic they are about, when you open a form, ask for a code or tap Call or WhatsApp, whether you use a phone or a computer, under a random number your browser keeps. Not what you type, the page’s address, your internet address or your browser’s name. If you send a request, the record is joined to it.',
+          ],
+          [
             'You use the site',
             'Nothing that names you. What you save stays on your device (see the cookie and storage policy). The server that hosts the site sees your internet address, as every web server does.',
           ],
@@ -100,6 +104,8 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
         'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
+        'To see how the site is used, what people look for and where they give up: only if you accept the browsing record.',
+        'To decide which requests to call first: your requests are sorted, by fixed rules, into those that look ready now and those that do not, using what you asked for and, only if you accepted it, the browsing record. Nothing is refused or priced differently because of it, and our staff can see the reasons. You may object.',
       ],
     },
     {
@@ -123,6 +129,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
         `Enquiries and visits: ${YEARS} years after your last contact with us, then your name and number are removed.`,
         `If you ask us to delete them, we stop using and contacting you at once. The law asks us to keep records for at least ${PRIVACY.minimumMonths / 12} year, so they are removed when that year is up.`,
         'Proof of what you agreed to: kept without your name and number.',
+        `The browsing record: ${PRIVACY.minimumMonths + 1} months. It is removed sooner with your details when they are erased.`,
         `Alerts: stop them by replying STOP on WhatsApp or with the link in any email. An email alert that is never confirmed is removed after a week, a stopped one after ${PRIVACY.minimumMonths / 12} year, and any alert ${YEARS} years after you last asked for it.`,
         'Project updates you follow: stopped and removed the same way as alerts, and for the same times.',
         'One-time codes: about two days. The record of which staff member saw data: at least a year.',
@@ -192,6 +199,11 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
             'giftcitydekho_campaign_v1',
             'The advert or website that brought you, and the first page you saw.',
             '30 days.',
+          ],
+          [
+            'giftcitydekho_visitor_v1',
+            'A random number for this browser, used to count the pages you open (the browsing record).',
+            'Until you turn it off or clear it. The record itself is kept 13 months.',
           ],
         ],
       },

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Send } from 'lucide-react';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import {
@@ -21,6 +21,7 @@ import type { OfferMode, RequestKind, SavedEnquiry, SpaceFit } from '@/data/type
 import { formatArea, formatInteger } from '@/lib/format';
 import { localWords } from '@/i18n/words';
 import { formatPhone } from '@/lib/phone';
+import { track } from '@/lib/track';
 import { useT } from '@/i18n/t';
 
 const WORDS = {
@@ -85,6 +86,7 @@ export default function RequestSheet({
   const [unitId, setUnitId] = useState('');
   const [remarks, setRemarks] = useState('');
   const [sent, setSent] = useState<SavedEnquiry | null>(null);
+  useEffect(() => track('form', project.slug), [project.slug]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

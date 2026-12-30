@@ -20,6 +20,7 @@ import { createDbCrmStore } from './crm';
 import { createDbLeadStore } from './leads';
 import { listLeads, setFollowUp } from './lead-admin';
 import { loadDbCatalog } from './load';
+import { saveBrowsingEvent } from './browsing';
 import { saveEvent } from './events';
 import { keepLive } from './live';
 import {
@@ -946,6 +947,101 @@ describe.skipIf(!process.env.DATABASE_URL)('leads and the CRM', () => {
     expect(await waiting()).toBeUndefined();
     expect((await row()).status).toBe('cancelled');
     expect(await leads.changeVisit(saved.id, phone, later)).toBe(false);
+    await remove();
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('the browsing record and lead tiers', () => {
+  // Kept for these tests; their rows are removed.
+  const phones = ['+919000000003', '+919000000004'] as const;
+  const browser = {
+    visitor: '33333333-3333-4333-8333-333333333333',
+    visit: '44444444-4444-4444-8444-444444444444',
+  };
+  const lead = (phone: string) => ({
+    token: issueMockToken(phone, 60_000),
+    projectId: seedUuid('prj-skyline'),
+    projectSlug: 'aurelia-skyline-residences',
+    projectName: 'Aurelia Skyline Residences',
+    configurationIds: [],
+    configurationLabels: [],
+    email: null,
+    kind: 'price_details' as const,
+    name: 'Tier Test',
+    message: null,
+    consent: {
+      purpose: 'enquiry' as const,
+      consentTextVersion: 'test',
+      language: 'en' as const,
+      acceptedAt: new Date().toISOString(),
+      pageUrl: '/',
+    },
+    attribution: {},
+  });
+  const context = { userAgent: 'test', verified: true, browser };
+  const remove = async () => {
+    const { db } = getDb();
+    for (const phone of phones) {
+      await db.delete(t.customers).where(eq(t.customers.phoneE164, phone));
+    }
+    await db.delete(t.customers).where(like(t.customers.phoneE164, 'erased:%'));
+    await db.delete(t.browsingEvents).where(eq(t.browsingEvents.visitorId, browser.visitor));
+  };
+  const held = () =>
+    getDb()
+      .db.select()
+      .from(t.browsingEvents)
+      .where(eq(t.browsingEvents.visitorId, browser.visitor));
+  const mine = async (phone: string) => (await listLeads()).leads.find((l) => l.phone === phone)!;
+
+  it('joins a browser to its own person only, and removes the record with them', async () => {
+    await remove();
+    const view = {
+      ...browser,
+      name: 'view' as const,
+      screen: 'project' as const,
+      item: 'aurelia-skyline-residences',
+      source: null,
+      device: 'phone' as const,
+    };
+    for (let i = 0; i < 3; i += 1) await saveBrowsingEvent(view);
+    const store = createDbLeadStore();
+    await store.saveEnquiry(lead(phones[0]), context);
+    expect((await held()).map((e) => e.name).sort()).toEqual(['sent', 'view', 'view', 'view']);
+
+    // The same browser, another number: a shared device. Its browsing is not theirs.
+    await store.saveEnquiry(lead(phones[1]), context);
+    const first = await mine(phones[0]);
+    expect(first.tier).toBe('warm');
+    expect(first.looked).toEqual([{ name: 'Aurelia Skyline Residences', views: 3 }]);
+    expect((await mine(phones[1])).looked).toEqual([]);
+
+    const data = (await personDataByPhone(phones[0]))!;
+    expect(data.browsing).toHaveLength(5);
+
+    const [person] = await getDb()
+      .db.select()
+      .from(t.customers)
+      .where(eq(t.customers.phoneE164, phones[0]));
+    expect(await erasePerson(person!.id, monthsAfter(new Date(), 13))).toBe('erased');
+    expect(await held()).toEqual([]);
+    await remove();
+  });
+
+  it('drops a browsing record after 13 months', async () => {
+    await remove();
+    await getDb()
+      .db.insert(t.browsingEvents)
+      .values({
+        visitorId: browser.visitor,
+        visitId: browser.visit,
+        name: 'view',
+        screen: 'home',
+        device: 'phone',
+        at: monthsAfter(new Date(), -14),
+      });
+    await applyRetention();
+    expect(await held()).toEqual([]);
     await remove();
   });
 });

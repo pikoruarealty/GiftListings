@@ -2,7 +2,7 @@
  * What a person can ask about their data, what staff do about it, and when it is removed.
  * Every field here is personal data: nothing logs it. Callers check who is asking.
  */
-import { and, asc, desc, eq, inArray, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { createHash, randomUUID } from 'node:crypto';
 import { CONSENT_VERSION } from '@/lib/config/consent';
 import { PRIVACY } from '@/lib/config/privacy';
@@ -139,6 +139,14 @@ export async function personData(customerId: string, url?: string) {
       .where(eq(t.follows.customerId, customerId)),
   ]);
   if (!person) return null;
+  const browsers = [...new Set([...enquiries, ...visits].flatMap((r) => r.visitorId ?? []))];
+  const browsed = browsers.length
+    ? await db
+        .select()
+        .from(t.browsingEvents)
+        .where(inArray(t.browsingEvents.visitorId, browsers))
+        .orderBy(asc(t.browsingEvents.at))
+    : [];
   const lead = (r: (typeof enquiries)[number] | (typeof visits)[number]) => ({
     project: r.projectName,
     unit: r.configurationLabel,
@@ -192,6 +200,12 @@ export async function personData(customerId: string, url?: string) {
       on: !f.stoppedAt,
     })),
     requests: requests.map(toRequest),
+    browsing: browsed.map((b) => ({
+      at: b.at.toISOString(),
+      what: b.name,
+      screen: b.screen,
+      about: b.item,
+    })),
   };
 }
 
@@ -289,6 +303,17 @@ async function anonymise(customerId: string, url?: string) {
       .digest('hex')
       .slice(0, 32);
     const now = new Date();
+    for (const table of [t.enquiries, t.siteVisits]) {
+      await tx.delete(t.browsingEvents).where(
+        inArray(
+          t.browsingEvents.visitorId,
+          tx
+            .select({ id: sql<string>`${table.visitorId}` })
+            .from(table)
+            .where(and(eq(table.customerId, customerId), isNotNull(table.visitorId))),
+        ),
+      );
+    }
     await tx.delete(t.enquiries).where(eq(t.enquiries.customerId, customerId));
     await tx.delete(t.siteVisits).where(eq(t.siteVisits.customerId, customerId));
     await tx.delete(t.alerts).where(eq(t.alerts.customerId, customerId));
@@ -348,7 +373,8 @@ export async function logAccess(actor: string, action: string, subject: string, 
 
 /**
  * The scheduled clean-up: people whose time is up (two years since the last contact, or a year
- * for someone who asked to be deleted), old one-time codes and access records past 13 months.
+ * for someone who asked to be deleted), old one-time codes, and access and browsing records past
+ * 13 months.
  * Email alerts, which have no person's record: unconfirmed ones after a week, stopped ones after
  * the year the law asks for, and running ones two years after they were last asked for.
  */
@@ -415,6 +441,9 @@ export async function applyRetention(
     await db
       .delete(t.accessLog)
       .where(lt(t.accessLog.createdAt, monthsAfter(now, -(PRIVACY.minimumMonths + 1))));
+    await db
+      .delete(t.browsingEvents)
+      .where(lt(t.browsingEvents.at, monthsAfter(now, -(PRIVACY.minimumMonths + 1))));
   }
   return { erased: due.length };
 }

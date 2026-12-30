@@ -10,6 +10,7 @@ import {
   check,
   date,
   doublePrecision,
+  index,
   integer,
   json,
   jsonb,
@@ -34,6 +35,7 @@ import type {
   FollowTopic,
   ConstructionReading,
 } from '../types';
+import type { BrowsingEventName, Device, Screen } from '../../lib/browsing';
 import type { LiveCopy } from './live';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -595,6 +597,8 @@ const leadColumns = () => ({
   utmContent: text(),
   landingUrl: text(),
   referrer: text(),
+  /** The browser that sent it, where its owner accepted the browsing record. Never sent on. */
+  visitorId: uuid(),
   crmLeadId: text(),
   crmSyncStatus: crmSyncStatus().notNull().default('pending'),
   crmSyncedAt: time(),
@@ -914,4 +918,29 @@ export const reraUnitCounts = pgTable(
     readAt: time().notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.registrationNo, t.filedOn] })],
+);
+
+// ---------------------------------------------------------------- the browsing record
+
+/**
+ * Which screens a browser opened, only after "Accept" (lib/browsing). No name, number, address
+ * of a page, typed words, internet address or browser name. Removed after 13 months, and with
+ * the person whose request came from that browser.
+ */
+export const browsingEvents = pgTable(
+  'browsing_event',
+  {
+    id: id(),
+    at: time().notNull().defaultNow(),
+    /** A random number the browser keeps; `visitId` changes after 30 quiet minutes. */
+    visitorId: uuid().notNull(),
+    visitId: uuid().notNull(),
+    name: text().$type<BrowsingEventName>().notNull(),
+    screen: text().$type<Screen>().notNull(),
+    /** A project, developer, block, calculator or guide topic by its short name. */
+    item: text(),
+    source: text(),
+    device: text().$type<Device>().notNull(),
+  },
+  (e) => [index().on(e.at), index().on(e.visitorId)],
 );

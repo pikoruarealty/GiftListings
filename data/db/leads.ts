@@ -2,7 +2,7 @@
  * Writes leads: the person, the consent they gave, and the enquiry or visit. Callers check the
  * input first (data/lead-actions). Nothing here logs: every field is personal data.
  */
-import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import type {
   ConsentRecord,
   EnquiryInput,
@@ -12,7 +12,9 @@ import type {
   VisitChange,
 } from '../types';
 import { FINAL_STATUSES, LEAD_STATUSES } from '@/lib/crm/status';
+import type { Device, VisitorRef } from '@/lib/browsing';
 import { isRequest, REQUEST_KINDS } from '@/lib/enquiry';
+import { saveBrowsingEvent } from './browsing';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -26,6 +28,9 @@ export interface LeadContext {
   userAgent: string | null;
   /** A real code reached this number. Never true in test mode. */
   verified: boolean;
+  /** The sending browser's ids, only where it accepted the browsing record. */
+  browser?: VisitorRef | null;
+  device?: Device;
 }
 
 type Db = ReturnType<typeof getDb>['db'];
@@ -99,6 +104,44 @@ async function saveConsent(
   }
 }
 
+/**
+ * The browser to keep with a lead. One that already sent another number's request is left off:
+ * on a shared device, one person's browsing must not be read as another's.
+ */
+async function ownBrowser(tx: Tx, customerId: string, context: LeadContext) {
+  const id = context.browser?.visitor;
+  if (!id) return null;
+  for (const table of [t.enquiries, t.siteVisits]) {
+    const [other] = await tx
+      .select({ id: table.id })
+      .from(table)
+      .where(and(eq(table.visitorId, id), ne(table.customerId, customerId)))
+      .limit(1);
+    if (other) return null;
+  }
+  return id;
+}
+
+/** Marks the visit as one that sent a request. Never allowed to fail the request itself. */
+async function noteSent(projectSlug: string, context: LeadContext, url?: string) {
+  if (!context.browser) return;
+  try {
+    await saveBrowsingEvent(
+      {
+        ...context.browser,
+        name: 'sent',
+        screen: 'project',
+        item: projectSlug,
+        source: null,
+        device: context.device ?? 'computer',
+      },
+      url,
+    );
+  } catch {
+    console.error('browsing event not saved');
+  }
+}
+
 const leadValues = (input: LeadInput, customerId: string) => ({
   customerId,
   projectId: input.projectId,
@@ -112,7 +155,7 @@ const leadValues = (input: LeadInput, customerId: string) => ({
 export function createDbLeadStore(url?: string) {
   return {
     async saveEnquiry(input: EnquiryInput, context: LeadContext): Promise<SavedEnquiry> {
-      return getDb(url).db.transaction(async (tx) => {
+      const saved: SavedEnquiry = await getDb(url).db.transaction(async (tx) => {
         const customerId = await saveCustomer(tx, input, context.verified);
         await saveConsent(tx, customerId, input.consent, context);
         if (isRequest(input.kind)) {
@@ -134,26 +177,36 @@ export function createDbLeadStore(url?: string) {
         }
         const [row] = await tx
           .insert(t.enquiries)
-          .values({ ...leadValues(input, customerId), kind: input.kind, message: input.message })
+          .values({
+            ...leadValues(input, customerId),
+            visitorId: await ownBrowser(tx, customerId, context),
+            kind: input.kind,
+            message: input.message,
+          })
           .returning({ id: t.enquiries.id, number: t.enquiries.number });
         return { id: row!.id, reference: `GL-${row!.number}` };
       });
+      if (!saved.already) await noteSent(input.projectSlug, context, url);
+      return saved;
     },
 
     async saveSiteVisit(input: SiteVisitInput, context: LeadContext) {
-      return getDb(url).db.transaction(async (tx) => {
+      const saved = await getDb(url).db.transaction(async (tx) => {
         const customerId = await saveCustomer(tx, input, context.verified);
         await saveConsent(tx, customerId, input.consent, context);
         const [row] = await tx
           .insert(t.siteVisits)
           .values({
             ...leadValues(input, customerId),
+            visitorId: await ownBrowser(tx, customerId, context),
             scheduledAt: new Date(input.scheduledAt),
             notes: input.notes,
           })
           .returning({ id: t.siteVisits.id, number: t.siteVisits.number });
         return { id: row!.id, reference: `SV-${row!.number}` };
       });
+      await noteSent(input.projectSlug, context, url);
+      return saved;
     },
 
     /**

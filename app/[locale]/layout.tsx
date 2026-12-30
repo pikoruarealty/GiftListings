@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { ChatLauncher } from '@/components/assistant/chat-launcher';
 import { ContactClicks } from '@/components/layout/contact-clicks';
+import { PageViews } from '@/components/layout/page-views';
 import { routing } from '@/i18n/routing';
 import { assistantOn } from '@/lib/ai/assistant';
 import { isLanguage } from '@/lib/config/consent';
@@ -20,6 +21,7 @@ export default async function LocaleLayout({
   return (
     <>
       <ContactClicks />
+      <PageViews />
       {children}
       {assistantOn() ? (
         <ChatLauncher

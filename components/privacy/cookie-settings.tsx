@@ -1,6 +1,6 @@
 'use client';
 
-/** Cookie settings: what the site keeps, the one optional item, and removing it all. */
+/** Cookie settings: what the site keeps, the optional items, and removing it all. */
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Check, Trash2 } from 'lucide-react';
@@ -13,6 +13,7 @@ import { useT } from '@/i18n/t';
 export default function CookieSettings({ onClose }: { onClose: () => void }) {
   const t = useT();
   const [campaign, setCampaign] = useState(() => readChoice()?.campaign ?? false);
+  const [analytics, setAnalytics] = useState(() => readChoice()?.analytics ?? false);
   const [asked, setAsked] = useState(false);
 
   return (
@@ -39,13 +40,21 @@ export default function CookieSettings({ onClose }: { onClose: () => void }) {
           checked={campaign}
           onChange={setCampaign}
         />
+        <CheckboxField
+          label={t('Browsing record')}
+          description={t(
+            'Which pages you open here, under a random number. If you send a request, we see them with it. Kept 13 months.',
+          )}
+          checked={analytics}
+          onChange={setAnalytics}
+        />
         <Link href="/legal/cookies" className="text-label-lg text-primary underline">
           {t('Every item, and how long it is kept')}
         </Link>
         <Button
           fullWidth
           onClick={() => {
-            saveChoice(campaign);
+            saveChoice({ campaign, analytics });
             onClose();
           }}
         >

@@ -61,6 +61,7 @@ function Held({ data }: { data: Data }) {
     [t('Site visits'), String(data.visits.length)],
     [t('WhatsApp alerts'), t(data.alerts.some((a) => a.on) ? 'On' : 'Off')],
     [t('Project updates'), t(data.following.some((f) => f.on) ? 'On' : 'Off')],
+    [t('Browsing record entries'), String(data.browsing.length)],
     [t('Last contact'), localWords(formatDate(data.lastContact.slice(0, 10)), t)],
   ];
   return (
