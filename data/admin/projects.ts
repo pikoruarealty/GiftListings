@@ -11,6 +11,7 @@ import { todayInIndia } from '@/lib/dates';
 import { nearestLandmark, toKm, walkToMetroMetres } from '@/lib/geo/walking';
 import { isProjectInMode } from '@/lib/rules/mode';
 import { publishProblems, type ReraFacts } from '@/lib/rules/publish';
+import { asHome } from '@/lib/units/names';
 import { changedParts, dropLive, keepLive, liveCopies, readWorking } from '../db/live';
 import { removeUpload } from '@/lib/uploads';
 import { draftPublishedChanges } from '../updates/changes';
@@ -261,8 +262,10 @@ export async function updateProject(id: string, patch: Partial<ProjectInsert>) {
 export async function saveConfiguration(
   projectId: string,
   configurationId: string | null,
-  values: Omit<ConfigurationInsert, 'id' | 'projectId'>,
+  given: Omit<ConfigurationInsert, 'id' | 'projectId'>,
 ) {
+  // However it was filled in, a home is named by its configuration.
+  const values = asHome(given);
   if (configurationId) {
     const [was] = await db()
       .select()

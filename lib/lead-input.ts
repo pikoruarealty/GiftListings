@@ -3,6 +3,7 @@ import { CONSENT_VERSION, isLanguage } from '@/lib/config/consent';
 import { isRequest, REQUEST_KINDS } from '@/lib/enquiry';
 import { isValidMobileE164 } from '@/lib/phone';
 import { visitDays, type VisitDay } from '@/lib/visit-slots';
+import { unitChoice } from '@/lib/project';
 
 /**
  * Checks a lead before it is stored. The request can be forged, so lengths are capped, the
@@ -80,7 +81,7 @@ function common(input: EnquiryInput | SiteVisitInput, project: KnownProject | nu
     projectSlug: project.slug,
     projectName: project.name,
     configurationIds: units.map((u) => u.id),
-    configurationLabels: units.map((u) => u.label),
+    configurationLabels: units.map((u) => unitChoice(u)),
     email: clip(input.email, 200),
     consent: consentOf(input.consent),
     attribution: attributionOf(input.attribution),

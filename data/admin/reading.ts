@@ -46,7 +46,7 @@ export async function readIntoSuggestion(projectId: string, mediaId: string) {
  * Projects with homes known only by size and a brochure that has not been read for balcony sizes
  * and bedrooms.
  */
-export async function brochuresWithoutPlans() {
+export async function brochuresWithoutPlans(again = false) {
   const { db } = getDb();
   const [files, done, homes] = await Promise.all([
     db
@@ -72,7 +72,7 @@ export async function brochuresWithoutPlans() {
   const wanting = new Set(homes.filter((h) => unnamed(h.label)).map((h) => h.projectId));
   const first = new Map(
     files
-      .filter((f) => wanting.has(f.projectId) && !read.has(f.projectId))
+      .filter((f) => wanting.has(f.projectId) && (again || !read.has(f.projectId)))
       .filter((f) => /^\/private\/[\w-]+\.pdf$/.test(f.url ?? ''))
       .reverse()
       .map((f) => [f.projectId, f]),

@@ -1,25 +1,31 @@
 /**
- * `bun run units:name`: names homes known only by size ("1156 sq ft home") from the plans of their
- * brochure. It lists what it can name; add `--run` to do it. `--read` also has brochures that were
- * not yet read for balcony sizes and bedrooms read first (paid: OpenRouter), `--limit N` of them.
+ * `bun run units:name`: names homes by their configuration, never their size. A typed bedroom
+ * count names its home, the rest are named from the plans of their brochure, and what is still not
+ * known is "Apartment" and listed with what the brochure did say. It lists; add `--run` to do it.
+ * `--read` first has brochures not yet read for bedrooms read (paid: OpenRouter), `--limit N` of
+ * them; with `--again` also those read before, where homes are still not named.
  * Matches that need a second look are left for the project's Units tab. Nothing is published.
  * `bun run units:name "Sobha Elysia"` does only those named.
  */
-import { nameHomes, nameSuggestions } from '../data/admin/names';
-import { listProjects } from '../data/admin/projects';
-import { brochuresWithoutPlans, readIntoSuggestion } from '../data/admin/reading';
+import { nameHomes, nameSuggestions, unstatedHomes } from '../data/admin/names';
+import { getProject, listProjects, saveConfiguration } from '../data/admin/projects';
+import { brochuresWithoutPlans, latestReading, readIntoSuggestion } from '../data/admin/reading';
 import { getDb } from '../data/db/client';
+import { asHome, HOMES } from '../lib/units/names';
 
 const args = process.argv.slice(2);
 const run = args.includes('--run');
 const read = args.includes('--read');
+const again = args.includes('--again');
 const limit = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity;
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--limit');
 const wanted = (name: string) => !only.length || only.includes(name);
 
 if (read) {
-  const targets = (await brochuresWithoutPlans()).filter((t) => wanted(t.name)).slice(0, limit);
-  console.log(`${targets.length} brochure(s) to read for balcony sizes and bedrooms.`);
+  const targets = (await brochuresWithoutPlans(again))
+    .filter((t) => wanted(t.name))
+    .slice(0, limit);
+  console.log(`${targets.length} brochure(s) to read for bedrooms.`);
   for (const target of targets) console.log('  ', target.name);
   if (targets.length) {
     const [low, high] = [targets.length * 0.1, targets.length * 0.3];
@@ -41,29 +47,70 @@ if (read) {
   }
 }
 
+const projects = (await listProjects()).filter((p) => wanted(p.name));
+const toPublish = new Set<string>();
+const link = (id: string) => `/admin/projects/${id}?tab=units`;
+
+// First the homes whose name does not follow what is already known about them.
+let tidied = 0;
+for (const project of projects) {
+  const found = await getProject(project.id);
+  for (const held of found?.configurations ?? []) {
+    const next = asHome(held);
+    if (next.label === held.label && next.bedrooms === held.bedrooms) continue;
+    tidied++;
+    if (project.status === 'published') toPublish.add(project.name);
+    if (!run) continue;
+    // The row's own numbers are the database's: writing `seq` back is refused.
+    const { id, seq, projectId: owner, ...values } = held;
+    void seq;
+    void owner;
+    await saveConfiguration(project.id, id, values);
+  }
+}
+console.log(`${tidied} home type(s) ${run ? 'renamed' : 'to rename'} from what is already stored.`);
+
 let named = 0;
 const toCheck: string[] = [];
-const toPublish: string[] = [];
-for (const project of await listProjects()) {
-  if (!wanted(project.name)) continue;
+for (const project of projects) {
   const suggestions = await nameSuggestions(project.id);
   if (!suggestions.length) continue;
   const sure = suggestions.filter((s) => !s.doubtful);
   const doubtful = suggestions.length - sure.length;
   const list = sure.map((s) => `${s.carpetSqft} sq ft: ${s.name}`).join(', ');
   console.log(project.name, '-', list || 'none certain');
-  if (doubtful) {
-    toCheck.push(`${project.name} (${doubtful}): /admin/projects/${project.id}?tab=units`);
-  }
+  if (doubtful) toCheck.push(`${project.name} (${doubtful}): ${link(project.id)}`);
   if (run && sure.length) {
     named += await nameHomes(project.id);
-    if (project.status === 'published') toPublish.push(project.name);
+    if (project.status === 'published') toPublish.add(project.name);
   }
 }
-
 console.log(
-  run ? `\n${named} home type(s) named.` : '\nNothing has been changed. Add --run to do it.',
+  run ? `\n${named} named from brochures.` : '\nNothing has been changed. Add --run to do it.',
 );
 if (toCheck.length) console.log(`To check by hand:\n  ${toCheck.join('\n  ')}`);
-if (toPublish.length) console.log(`Press "Publish changes" for: ${toPublish.join(', ')}`);
+
+// What is left, and what the brochure did say, so the reason shows.
+console.log('\nHomes still with no configuration:');
+for (const project of projects) {
+  const left = await unstatedHomes(project.id);
+  if (!left.length) continue;
+  console.log(`  ${project.name} (${left.length}): ${link(project.id)}`);
+  console.log(`    sizes: ${left.map((h) => h.carpetSqft).join(', ')} sq ft carpet`);
+  const reading = await latestReading(project.id);
+  const plans = (reading?.units ?? []).filter((u) => HOMES.includes(u.unitKind));
+  console.log(
+    !reading
+      ? '    no brochure reading'
+      : !plans.length
+        ? '    the brochure reading holds no home sizes'
+        : `    brochure: ${plans
+            .map(
+              (u) =>
+                `${u.label} = ${u.areaSqft}${u.balconySqft ? ` + ${u.balconySqft}` : ''} ${u.areaBasis === 'carpet' ? 'carpet' : 'area'}${u.bedrooms ? `, ${u.bedrooms} bed` : ', no bedrooms'}`,
+            )
+            .join('; ')}`,
+  );
+}
+if (toPublish.size) console.log(`\nPress "Publish changes" for: ${[...toPublish].join(', ')}`);
 await getDb().sql.end();

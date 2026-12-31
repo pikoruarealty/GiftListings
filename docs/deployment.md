@@ -288,18 +288,21 @@ names the projects. "Fetch from GujRERA" and the unit job add it by themselves f
 
 ## Unit names and sources
 
-Homes imported from GujRERA are named by size. After the brochures are attached and `rera:areas` has
-run:
+A home is named by its configuration, never its size. GujRERA states no bedrooms, so names come from the
+brochure or from a person. After the brochures are attached and `rera:areas` has run:
 
 ```bash
-docker compose -f compose.prod.yml run --rm -T app bun run units:name                # what can be named now, free
-docker compose -f compose.prod.yml run --rm -T app bun run units:name --read         # brochures to read, and the cost
-docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --run   # read them and name the certain ones
-docker compose -f compose.prod.yml run --rm -T app bun run sources:correct           # list, then add --run
+docker compose -f compose.prod.yml run --rm -T app bun run units:name                  # list only, free
+docker compose -f compose.prod.yml run --rm -T app bun run units:name --run            # rename, and name from brochures already read
+docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --again   # brochures worth reading again, and the cost
+docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --again --run
+docker compose -f compose.prod.yml run --rm -T app bun run sources:correct             # list, then add --run
 ```
 
-Reading is paid (about US$0.10 to US$0.30 a brochure, by its length). Doubtful matches wait on each
-project's Units tab, under "Names from the brochure". Then publish changes.
+Reading is paid (about US$0.10 to US$0.30 a brochure, by its length). The script ends with the homes it
+could not name and what their brochure said, and they read "Apartment" until a person chooses what each is
+on the project's Units tab ("Homes with no configuration yet"). Doubtful matches wait there too. Then
+publish changes.
 
 ## Never on the server
 

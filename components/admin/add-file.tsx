@@ -7,6 +7,7 @@ import { PHOTO_SECTIONS } from '@/lib/gallery';
 import { Field, Pick, Tick, UploadForm } from './form';
 import { FILE_OPTIONS } from './options';
 import { Fields, Note } from './page';
+import { formatAreaRange } from '@/lib/format';
 
 export const DOCUMENT_KINDS = ['brochure', 'price_sheet'];
 
@@ -37,7 +38,10 @@ export function AddFile({
             label="Floor plan of"
             name="configurationId"
             blank="Not a unit plan"
-            options={units.map((c) => ({ value: c.id, label: c.label }))}
+            options={units.map((c) => ({
+              value: c.id,
+              label: `${c.label}, ${formatAreaRange(c.carpetAreaSqft, c.carpetAreaMaxSqft, 'sqft')}`,
+            }))}
           />
         ) : null}
         <Field label="Order (optional)" name="sort" inputMode="numeric" />

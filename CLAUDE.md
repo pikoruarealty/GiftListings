@@ -161,9 +161,12 @@ public/placeholders/ clearly marked placeholder images
 
 **Unit names** (user, 2026-12-31)
 
-- A home is named by its configuration ("3 BHK", "4 BHK Duplex", "Penthouse"), its sizes beside it.
-  GujRERA gives neither, so they come from the brochure (`lib/units/names`); where no brochure says,
-  the size stays as the name. Bedrooms may be counted from a home's own plan.
+- A home is named by its configuration ("1.5 BHK", "4 BHK Duplex", "Penthouse", "Studio"), its sizes
+  beside it, and never by its size (user, 2026-12-31: "as per their configuration and type, not their
+  sizes"). GujRERA states no bedrooms, so they come from the brochure or from a person (the Units tab);
+  where neither says, the name is "Apartment". Never guess a count from a size. Bedrooms may be counted
+  from a home's own plan. The stored count is whole (a 1.5 BHK is filtered as 1); the name says the half.
+  The rule lives once, in `lib/units/names` (`asHome`, applied on every save).
 - A plan is matched to a filed size by carpet, then carpet plus balcony; one that agrees only on the
   balcony, or whose balcony disagrees, is for a person to tick.
 - A source is credited only for what was taken from it: attaching a file credits nothing.

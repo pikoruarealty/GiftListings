@@ -72,7 +72,7 @@ export function unitTypesOf(units: ListedUnit[], projectType: ProjectType): Draf
       const sizes = held.map(sqft);
       const [min, max] = [Math.min(...sizes), Math.max(...sizes)];
       const label =
-        unitKind === 'apartment' ? `${min} sq ft home` : unitKind === 'office' ? 'Office' : 'Shop';
+        unitKind === 'apartment' ? 'Apartment' : unitKind === 'office' ? 'Office' : 'Shop';
       return {
         unitKind,
         label,

@@ -2,13 +2,14 @@
 
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { deleteUnitAction, nameHomesAction } from '@/data/admin/actions';
-import type { NameSuggestion } from '@/data/admin/names';
+import { deleteUnitAction, nameHomesAction, setHomesAction } from '@/data/admin/actions';
+import type { NameSuggestion, UnstatedHome } from '@/data/admin/names';
 import type { AdminProject } from '@/data/admin/projects';
 import { formatAreaRange, formatInrRange, formatInteger, pluralise } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
-import { ActionForm, Tick } from './form';
+import { HOME_CHOICES } from '@/lib/units/names';
+import { ActionForm, Pick, Tick } from './form';
 import { Block, Note, Stack } from './page';
 import { Records } from './records';
 import { UnitForm } from './unit-form';
@@ -62,14 +63,49 @@ function Names({ projectId, names }: { projectId: string; names: NameSuggestion[
   );
 }
 
+const FLATS_SHOWN = 6;
+const CHOICES = HOME_CHOICES.map((name) => ({ value: name, label: name }));
+
+/** Homes nothing states the bedrooms of: a person says what each is, against the floor plan. */
+function Unstated({ projectId, homes }: { projectId: string; homes: UnstatedHome[] }) {
+  return (
+    <Block title="Homes with no configuration yet">
+      <Note>
+        No brochure size matches these, so visitors see them as “Apartment”. Choose what each one
+        is; the flat numbers help to find it on the developer&apos;s floor plan.
+      </Note>
+      <ActionForm action={setHomesAction.bind(null, projectId)} submit="Save the chosen">
+        {homes.map((h) => (
+          <Stack key={h.id} gap={2}>
+            <Pick
+              label={`${formatAreaRange(h.carpetSqft, h.carpetMaxSqft, 'sqft')} carpet${h.balconySqft ? ` + ${sqft(h.balconySqft)} balcony` : ''}`}
+              name={`home-${h.id}`}
+              options={CHOICES}
+              blank="Not known"
+            />
+            <Note>
+              {h.units ? `${pluralise(h.units, 'unit')}. ` : ''}
+              {h.flats.length
+                ? `Flats ${h.flats.slice(0, FLATS_SHOWN).join(', ')}${h.flats.length > FLATS_SHOWN ? ` and ${formatInteger(h.flats.length - FLATS_SHOWN)} more` : ''}.`
+                : ''}
+            </Note>
+          </Stack>
+        ))}
+      </ActionForm>
+    </Block>
+  );
+}
+
 export function UnitTab({
   projectId,
   units,
   names,
+  unstated,
 }: {
   projectId: string;
   units: Unit[];
   names: NameSuggestion[];
+  unstated: UnstatedHome[];
 }) {
   return (
     <Stack>
@@ -148,6 +184,7 @@ export function UnitTab({
         form={(unit, close) => <UnitForm projectId={projectId} unit={unit} onDone={close} />}
       />
       {names.length ? <Names projectId={projectId} names={names} /> : null}
+      {unstated.length ? <Unstated projectId={projectId} homes={unstated} /> : null}
     </Stack>
   );
 }

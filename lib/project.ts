@@ -6,9 +6,10 @@ import type {
   UnitKind,
   UnitType,
 } from '@/data/types';
-import { formatInrRange } from '@/lib/format';
+import { formatAreaRange, formatInrRange } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
+import { bedsIn, BY_SIZE, plainName } from '@/lib/units/names';
 import { english, type Values } from '@/i18n/key';
 
 /** Wording derived from a project's unit types, for the project page. */
@@ -51,11 +52,19 @@ const TYPE_WORD: Record<UnitKind, string> = {
   hospitality_unit: 'Serviced units',
 };
 
+/** Bedrooms as they are said: a "1.5 BHK" is kept as 1, for the filters, and read as 1.5. */
+const bedsOf = (unit: Pick<Unit, 'label' | 'bedrooms'>) =>
+  unit.bedrooms == null ? null : (bedsIn(unit.label) ?? unit.bedrooms);
+
+/** A published copy may still hold a size as a home's name: it is never shown as one. */
+const nameOf = (unit: Pick<Unit, 'unitKind' | 'label'>) =>
+  BY_SIZE.test(unit.label) ? plainName(unit.unitKind) : unit.label;
+
 /** The distinct kinds in a list of units, in the order they first appear. */
-export function unitTypesOf(units: UnitType[]): UnitType[] {
+export function unitTypesOf(units: (UnitType & { label?: string })[]): UnitType[] {
   const seen = new Map<string, UnitType>();
-  for (const { unitKind, bedrooms } of units) {
-    const beds = unitKind === 'apartment' ? bedrooms : null;
+  for (const { unitKind, bedrooms, label = '' } of units) {
+    const beds = unitKind === 'apartment' ? bedsOf({ label, bedrooms }) : null;
     seen.set(`${unitKind}:${beds}`, { unitKind, bedrooms: beds });
   }
   return [...seen.values()];
@@ -74,15 +83,27 @@ export function unitTypesText(types: UnitType[], t: T = english): string {
 
 /** The chip a unit type belongs under: "2 BHK", "Retail", "Office". */
 export function unitGroup(unit: Unit, t: T = english): string {
-  if (unit.unitKind === 'apartment' && unit.bedrooms != null) return `${unit.bedrooms} BHK`;
+  if (unit.unitKind === 'apartment' && unit.bedrooms != null) return `${bedsOf(unit)} BHK`;
   return t(SHORT[unit.unitKind] ?? UNIT_KIND_LABEL[unit.unitKind]);
 }
 
 /** Card title: a bare "2 BHK" gains its kind; descriptive labels are kept. */
 export function unitTitle(unit: Unit, t: T = english): string {
-  return /^\d+ BHK$/.test(unit.label)
+  return /^\d+(\.5)? BHK$/.test(unit.label)
     ? `${unit.label} ${t(UNIT_KIND_LABEL[unit.unitKind])}`
-    : t(unit.label);
+    : t(nameOf(unit));
+}
+
+/** A home's name in a list to pick from: a bare "Apartment" is told apart by its size. */
+export function unitChoice(
+  unit: Pick<Configuration, 'label'> &
+    Partial<Pick<Configuration, 'unitKind' | 'carpetAreaSqft' | 'carpetAreaMaxSqft'>>,
+  t: T = english,
+): string {
+  const name = nameOf({ label: unit.label, unitKind: unit.unitKind ?? 'apartment' });
+  if (!/^(apartment|penthouse)$/i.test(name) || !unit.carpetAreaSqft) return name;
+  const size = formatAreaRange(unit.carpetAreaSqft, unit.carpetAreaMaxSqft, 'sqft');
+  return `${t(name)}, ${size}`;
 }
 
 export function offerModesOf(units: Unit[]): OfferMode[] {
@@ -99,9 +120,7 @@ export function projectHeadline(units: Unit[], blockName: string, t: T = english
     if (kind !== 'apartment') return t(PLURAL[kind]);
     const beds = [
       ...new Set(
-        units
-          .filter((u) => u.unitKind === kind && u.bedrooms != null)
-          .map((u) => u.bedrooms as number),
+        units.filter((u) => u.unitKind === kind && u.bedrooms != null).map((u) => bedsOf(u)!),
       ),
     ].sort((a, b) => a - b);
     return beds.length

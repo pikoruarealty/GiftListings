@@ -14,6 +14,7 @@ import {
   text,
   ticked,
 } from '@/lib/admin-input';
+import { HOME_CHOICES } from '@/lib/units/names';
 import { readingAvailable } from '@/lib/ai/brochure-reading';
 import { cleanFacts, factsFor } from '@/lib/config/project-facts';
 import { codeOf } from '@/lib/rera/gift';
@@ -28,7 +29,7 @@ import { bringIn, fetchFromRera, findGiftCandidates, importFromRera } from './im
 import type { BringInResult, GiftCandidate } from './import';
 import { rerouteAddedPlaces } from './places';
 import * as store from './projects';
-import { nameHomes } from './names';
+import { nameHomes, setHomes } from './names';
 import { applyReading, readIntoSuggestion } from './reading';
 
 export type { ActionState };
@@ -376,6 +377,19 @@ export async function nameHomesAction(projectId: string, _: ActionState, form: F
     if (!ids.length) throw new InputError('Tick the homes to name.');
     const named = await nameHomes(projectId, ids);
     return `${named} named. Check them before publishing.`;
+  });
+}
+
+export async function setHomesAction(projectId: string, _: ActionState, form: FormData) {
+  return act(async () => {
+    const picks = [...form.entries()].flatMap(([key, value]) =>
+      key.startsWith('home-') && HOME_CHOICES.includes(String(value))
+        ? [{ id: key.slice('home-'.length), name: String(value) }]
+        : [],
+    );
+    if (!picks.length) throw new InputError('Choose what at least one home is.');
+    const set = await setHomes(projectId, picks);
+    return `${set} saved. Press “Publish changes” to put them on the site.`;
   });
 }
 

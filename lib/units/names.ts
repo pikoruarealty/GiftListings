@@ -1,16 +1,29 @@
 /**
- * What a home type is called, and which of a brochure's plans is which filed size. GujRERA lists
- * homes by size alone, so those are first named "1156 sq ft home"; the bedrooms come from the
- * brochure, matched on its sizes.
+ * What a home type is called, and which of a brochure's plans is which filed size. A home is named
+ * by its configuration ("1.5 BHK", "4 BHK Duplex", "Penthouse") and never by its size. GujRERA
+ * lists homes by size alone, so those are first just "Apartment"; the bedrooms come from the
+ * brochure, matched on its sizes, or from a person.
  */
 import type { ReraArea, UnitKind } from '@/data/types';
 
-/** The name an import gives a home it knows only by size. */
+/** The name imports used to give a home they knew only by size. */
 export const BY_SIZE = / sq ft home$/;
 
-/** A label that does not say what the home is: by its size, or the developer's own "Type F". */
+export const HOMES: UnitKind[] = ['apartment', 'penthouse'];
+
+/** The name of a home whose bedrooms nothing states. */
+export const plainName = (kind: UnitKind) => (kind === 'penthouse' ? 'Penthouse' : 'Apartment');
+
+/** A label that does not say what the home is: its type, its size, or the developer's "Type F". */
 export const unnamed = (label: string) =>
-  BY_SIZE.test(label) || /^type [a-z]?\d{0,2}$/i.test(label);
+  BY_SIZE.test(label) || /^apartment$/i.test(label) || /^type [a-z]?\d{0,2}$/i.test(label);
+
+/** The bedrooms a name states: 1.5 for "1.5 BHK Type C1"; null where it states none or several. */
+export function bedsIn(label: string): number | null {
+  if (/\d\s*(&|\/|,|\+|-|and|to)\s*\d(\.5)?\s*-?\s*BHK/i.test(label)) return null;
+  const found = /(?<![\d.])([1-9](?:\.5)?)\s*-?\s*BHK/i.exec(label);
+  return found ? Number(found[1]) : null;
+}
 
 /** What a plan says about one home. */
 export interface Plan {
@@ -26,11 +39,43 @@ export interface Plan {
 }
 
 /** "3 BHK", "4 BHK Duplex", "Penthouse"; null where the plan does not say enough. */
-export function homeName(plan: Pick<Plan, 'unitKind' | 'bedrooms' | 'duplex'>): string | null {
-  const beds = plan.bedrooms ? `${plan.bedrooms} BHK` : null;
+export function homeName(
+  plan: Pick<Plan, 'unitKind' | 'bedrooms' | 'duplex'> & { label?: string },
+): string | null {
+  if (!plan.bedrooms && /\bstudio\b/i.test(plan.label ?? '')) return 'Studio';
+  const count = plan.bedrooms ?? bedsIn(plan.label ?? '');
+  const beds = count ? `${count} BHK` : null;
   if (plan.unitKind === 'penthouse') return beds ? `${beds} Penthouse` : 'Penthouse';
   if (plan.duplex) return beds ? `${beds} Duplex` : 'Duplex';
   return beds;
+}
+
+/** What a person can say a home is. */
+export const HOME_CHOICES = [
+  'Studio',
+  ...['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map((n) => `${n} BHK`),
+  ...['2', '2.5', '3', '4', '5'].map((n) => `${n} BHK Duplex`),
+  'Penthouse',
+  ...['3', '4', '5'].map((n) => `${n} BHK Penthouse`),
+];
+
+/**
+ * A home's row as it is stored: its name follows its bedrooms, a size is never its name, and the
+ * count kept is whole (a "1.5 BHK" is filtered as a 1 BHK). Other kinds are left as they are.
+ */
+export function asHome<T extends { unitKind: UnitKind; label: string; bedrooms?: number | null }>(
+  row: T,
+): T {
+  if (!HOMES.includes(row.unitKind)) return row;
+  const count = row.bedrooms ?? bedsIn(row.label);
+  const label = !unnamed(row.label)
+    ? row.label
+    : count
+      ? homeName({ unitKind: row.unitKind, bedrooms: count })!
+      : BY_SIZE.test(row.label)
+        ? plainName(row.unitKind)
+        : row.label;
+  return { ...row, label, bedrooms: count ? Math.floor(count) || null : null };
 }
 
 export interface Listed {
@@ -57,8 +102,6 @@ const TOTAL_CLOSE = 0.01;
 const BALCONY_SQFT = 2;
 /** How far a brochure's carpet may stand from the filed one when the balconies agree. */
 const BALCONY_CARPET_CLOSE = 0.08;
-
-const HOMES: UnitKind[] = ['apartment', 'penthouse'];
 
 /** How far `size` is outside the row's carpet sizes, as a share of them. */
 function gap(size: number, type: Listed): number {

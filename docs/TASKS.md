@@ -2,6 +2,15 @@
 
 ## Resume here
 
+**Unit names** (user, 2026-12-31: "all the units as per their configuration and type, not their sizes"):
+fixed and pushed to `main`. Half bedrooms were dropped, a typed count did not rename its home, and a size
+stayed as the name where no brochure matched. On the server: `units:name --run`, then
+`units:name --read --again --run` (paid), then choose the rest on each project's Units tab and publish.
+Not possible from any source held: Stella and Siban print no unit sizes (Stella's typical floor plan shows
+flat positions by tower; Siban's floor plans are a separate brochure behind the QR code on its last page),
+and GujRERA states no bedrooms.
+
+
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
 `feature/requirements-link-above` is on `main` too (2026-12-30). Next phase: F3, news, rules and events.
 

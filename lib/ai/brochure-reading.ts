@@ -85,7 +85,7 @@ export interface Reading {
   cost: number | null;
 }
 
-const HOME_UNITS = `A unit is a whole home with its own front door; a room, a floor plan of the whole floor or a key plan is not one. Homes are one type only when their layouts and every printed size match (or mirror). "bedrooms" is the number the brochure states (3 for "3 BHK"); where it states none for a home, count the rooms its own floor plan labels as bedrooms; else null. "duplex" is true only where the brochure calls the home a duplex or draws it on two floors. "balcony" is the exclusive balcony, veranda or terrace area printed for that home, never one worked out from room sizes. "label" is the name printed for that home type, such as "3 BHK Type A".`;
+const HOME_UNITS = `A unit is a whole home with its own front door; a room, a floor plan of the whole floor or a key plan is not one. Homes are one type only when their layouts and every printed size match (or mirror). "bedrooms" is the number the brochure states (3 for "3 BHK", 1.5 for "1.5 BHK"); where it states none for a home, count the rooms its own floor plan labels as bedrooms; else null. "duplex" is true only where the brochure calls the home a duplex or draws it on two floors. "balcony" is the exclusive balcony, veranda or terrace area printed for that home, never one worked out from room sizes. "label" is the name printed for that home type, such as "3 BHK Type A".`;
 const WORK_UNITS = `A unit is an office, shop, showroom or whole floor a business can take. List the types or size ranges the brochure prints, not every unit number. A table of sizes by floor gives one row per distinct use and size range. "label" is what the brochure calls it, such as "Office" or "Ground floor shop".`;
 
 const FLOORS_SHAPE = `"floors": [{"from": string, "to": string, "use": "office"|"shop"|"showroom"|"restaurant"|"other",
@@ -259,7 +259,8 @@ export function cleanReading(raw: unknown, type: ProjectType): Reading {
           unitKind: u.unitKind as UnitKind,
           bedrooms:
             HOMES.includes(u.unitKind as UnitKind) &&
-            Number.isInteger(bedrooms) &&
+            // Halves are real here: "1.5 BHK", "2.5 BHK".
+            Number.isInteger(bedrooms * 2) &&
             bedrooms > 0 &&
             bedrooms < 10
               ? bedrooms

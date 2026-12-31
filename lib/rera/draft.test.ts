@@ -42,7 +42,7 @@ describe('GujRERA draft', () => {
       'residential',
     );
     expect(homes).toEqual([
-      expect.objectContaining({ label: '630 sq ft home', unitsTotal: 2, unitsAvailable: 1 }),
+      expect.objectContaining({ label: 'Apartment', unitsTotal: 2, unitsAvailable: 1 }),
     ]);
     const work = unitTypesOf([unit('401', 44, 'Office'), unit('402', 163, 'Office')], 'commercial');
     expect(work).toEqual([

@@ -23,9 +23,6 @@ const FloorPlanSheet = dynamic(() => import('./floor-plan-sheet'), { ssr: false 
 
 const FIRST = 6;
 
-/** GujRERA names some homes only by size: "425 sq ft home". */
-const NAMED_BY_SIZE = /^[\d,.]+ sq ft\b/;
-
 /** Unit types as rows: what it is, what it costs, and a visit. Then a commercial floor table. */
 export function UnitsSection({
   units,
@@ -143,37 +140,20 @@ export function UnitsSection({
               className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-lg gap-y-md border-b border-outline-variant py-lg text-body-sm text-on-surface-variant last:border-b-0 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto] sm:items-center"
             >
               <div className="min-w-0">
-                {NAMED_BY_SIZE.test(unit.label) ? (
-                  <>
-                    <h3 className="text-title-lg text-on-surface tabular-nums">
-                      <AreaRange min={size.min} max={size.max} />
-                    </h3>
-                    <div>
-                      {unit.reraArea ? (
-                        <ReraWords />
-                      ) : (
-                        t(unit.areaIsCarpet ? 'Carpet area' : 'Area')
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <h3 className="text-title-lg text-on-surface">{title}</h3>
-                    <div className="tabular-nums">
-                      <AreaRange min={size.min} max={size.max} />
-                      {unit.reraArea ? (
-                        <>
-                          {' '}
-                          <ReraWords />
-                        </>
-                      ) : unit.areaIsCarpet ? (
-                        ` ${t('carpet')}`
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                  </>
-                )}
+                <h3 className="text-title-lg text-on-surface">{title}</h3>
+                <div className="tabular-nums">
+                  <AreaRange min={size.min} max={size.max} />
+                  {unit.reraArea ? (
+                    <>
+                      {' '}
+                      <ReraWords />
+                    </>
+                  ) : unit.areaIsCarpet ? (
+                    ` ${t('carpet')}`
+                  ) : (
+                    ''
+                  )}
+                </div>
                 {unit.reraArea ? (
                   <p className="tabular-nums">
                     <ReraSplit
