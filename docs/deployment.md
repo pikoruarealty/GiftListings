@@ -200,6 +200,31 @@ lease. It uses the same keys as alerts, plus its own WhatsApp templates.
 Published updates go out with the daily `alerts:send` job above. Site photos are saved in `uploads/`,
 so they are covered by its backup.
 
+## News, rules and events
+
+The `jobs` service reads the sources every hour. Runs after migration `0033`.
+
+| Source            | What to set up                                                |
+| ----------------- | ------------------------------------------------------------- |
+| IFSCA, PIB        | nothing                                                       |
+| Google Alerts     | paste each alert's RSS feed address in the admin, "News"      |
+| PropShort         | `PROPSHORT_API_TOKEN` in the env file                         |
+| Events (paid, AI) | `OPENROUTER_API_KEY` and `OPENROUTER_NEWS_MODEL`; cap the key |
+
+**Google Alerts**, once, signed in to a company Google account:
+
+1. Open google.com/alerts and type `"GIFT City"` (with the quotes) in the box at the top.
+2. "Show options": How often "As-it-happens", Sources "Automatic", Language "English", Region "Any
+   region", How many "Only the best results", Deliver to "RSS feed".
+3. "Create alert". An RSS icon appears beside it under "My alerts": right-click it, "Copy link address".
+4. Repeat for `"GIFT IFSC"`, `IFSCA` and `"GIFT City" conference OR summit OR expo`.
+5. Paste the addresses in the admin, "News", at the foot, one on each line. "Save feeds", then "Read now".
+
+`OPENROUTER_NEWS_MODEL=deepseek/deepseek-v4.1-flash-1214` was tried on 2026-12-31 (about US$0.001 for
+five reads).
+
+The admin's "News" screen shows how each source did at the last read, and has "Read now".
+
 ## What updates by itself
 
 The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every
@@ -209,6 +234,7 @@ The `jobs` service in `compose.prod.yml` starts with every deploy and needs no s
 | ------------------------------------------------ | -------------------------- |
 | Units, booking counts and sale figures (GujRERA) | at once, unless held       |
 | Construction progress and site photos (GujRERA)  | when a person publishes it |
+| News and events (above)                          | IFSCA and PIB at once      |
 
 Both come from the same quarterly return, so they are read together, once a day, but only for the
 registrations whose turn it is (`lib/rera/filing-schedule`):

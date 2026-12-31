@@ -232,6 +232,13 @@
       "when": 1798703329591,
       "tag": "0032_rera_area",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798712825025,
+      "tag": "0033_news",
+      "breakpoints": true
     }
   ]
 }

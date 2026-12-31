@@ -201,6 +201,21 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    heading: { en: 'News and events', hi: 'समाचार और इवेंट', gu: 'સમાચાર અને ઇવેન્ટ' },
+    list: [
+      {
+        en: 'Headlines and summaries belong to the publishers and services named beside them. We show a headline, its date and a link, and have not checked what it says. Government headlines appear by themselves.',
+        hi: 'सुर्खियाँ और सारांश उन प्रकाशकों और सेवाओं के हैं जिनका नाम साथ में है। हम सुर्खी, तारीख़ और लिंक दिखाते हैं, और उसमें कही बात हमने जाँची नहीं है। सरकारी सुर्खियाँ अपने-आप दिखती हैं।',
+        gu: 'હેડલાઇન અને સારાંશ સાથે દર્શાવેલા પ્રકાશકો અને સેવાઓના છે. અમે હેડલાઇન, તારીખ અને લિંક બતાવીએ છીએ, અને તેમાં કહેલી વાત અમે તપાસી નથી. સરકારી હેડલાઇન આપમેળે દેખાય છે.',
+      },
+      {
+        en: 'Event dates and venues are taken from the announcement named with each event and can change. Check with the organiser before you plan or pay.',
+        hi: 'इवेंट की तारीख़ और जगह हर इवेंट के साथ दी गई घोषणा से ली गई है और बदल सकती है। योजना बनाने या भुगतान से पहले आयोजक से पक्का करें।',
+        gu: 'ઇવેન્ટની તારીખ અને સ્થળ દરેક ઇવેન્ટ સાથે દર્શાવેલી જાહેરાતમાંથી લીધેલાં છે અને બદલાઈ શકે છે. આયોજન કે ચુકવણી પહેલાં આયોજક પાસે ખાતરી કરો.',
+      },
+    ],
+  },
+  {
     heading: { en: 'Guide and links', hi: 'गाइड और लिंक', gu: 'ગાઇડ અને લિંક' },
     list: [
       {

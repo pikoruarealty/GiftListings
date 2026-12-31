@@ -1069,3 +1069,19 @@ export interface ProjectUpdate {
 
 /** What a follower chooses to hear about. PIKORUA's notes reach everyone following. */
 export type FollowTopic = 'construction' | 'price' | 'rent';
+
+/** A headline on the news or rules page: whose it is, when, and the way to read it. */
+export interface NewsItem {
+  id: Id;
+  part: 'news' | 'rules';
+  source: 'ifsca' | 'pib' | 'propshort' | 'google';
+  url: string;
+  title: string;
+  /** PropShort's own summary; empty for the rest. */
+  summary: string;
+  publisher: string;
+  /** The source's day; null where it gives none. */
+  publishedOn: IsoDate | null;
+  /** The day we read it. */
+  readOn: IsoDate;
+}

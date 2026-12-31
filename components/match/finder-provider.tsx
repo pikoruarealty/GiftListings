@@ -20,7 +20,16 @@ import { cn } from '@/lib/utils';
 const FinderSheet = dynamic(() => import('./finder-sheet'), { ssr: false });
 
 /** Browsing screens only: not a project, a file, a form or the admin. */
-const SCREENS = ['/', '/search', '/listings', '/blocks', '/developers', '/saved', '/events'];
+const SCREENS = [
+  '/',
+  '/search',
+  '/listings',
+  '/blocks',
+  '/developers',
+  '/saved',
+  '/news',
+  '/events',
+];
 /** The screens with the bottom tab bar, which the card sits above. */
 const TAB_SCREENS = ['/', '/search', '/blocks', '/saved'];
 

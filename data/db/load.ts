@@ -88,6 +88,8 @@ export async function loadDbCatalog(): Promise<Catalog> {
       projects: Object.fromEntries(shown.map((c) => [c.project.id, c.availability])),
     },
     destinations: destinations.map((r) => omit(r, 'seq')),
-    events: events.map((r) => omit(r, 'seq', 'publishStatus', 'createdAt', 'updatedAt')),
+    events: events.map((r) =>
+      omit(r, 'seq', 'publishStatus', 'newsId', 'changesId', 'createdAt', 'updatedAt'),
+    ),
   });
 }

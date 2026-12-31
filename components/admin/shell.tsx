@@ -15,6 +15,7 @@ import {
   Layers,
   LogOut,
   Newspaper,
+  Rss,
   ShieldCheck,
 } from 'lucide-react';
 import { AppShell } from '@astryxdesign/core/AppShell';
@@ -34,6 +35,7 @@ const LINKS = [
   { href: '/admin/home', label: 'Home page', icon: House },
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
   { href: '/admin/names', label: 'Names', icon: Languages },
+  { href: '/admin/news', label: 'News', icon: Rss },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },
   { href: '/admin/calculators', label: 'Calculator rates', icon: Calculator },
   { href: '/admin/import', label: 'Import', icon: Download },

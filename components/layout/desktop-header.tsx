@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { Heart, Phone } from 'lucide-react';
-import { getEventRepository, getInventoryRepository } from '@/data';
+import { getEventRepository, getInventoryRepository, getNewsRepository } from '@/data';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { buttonVariants } from '@/components/ui/button';
 import { CONTACT, SITE, telHref } from '@/lib/config/site';
@@ -12,8 +12,9 @@ import { MainNav } from './main-nav';
 /** Desktop navigation (from `lg`). Mobile uses the tab bar and per-screen headers. */
 export async function DesktopHeader() {
   const t = await getT();
-  const [events, hasUnits] = await Promise.all([
+  const [events, hasNews, hasUnits] = await Promise.all([
     getEventRepository().listUpcoming(),
+    getNewsRepository().hasAny(),
     getInventoryRepository().hasAny(),
   ]);
   return (
@@ -30,7 +31,7 @@ export async function DesktopHeader() {
           <BrandMark />
           {SITE.name}
         </Link>
-        <MainNav hasEvents={events.length > 0} hasUnits={hasUnits} />
+        <MainNav hasNews={hasNews || events.length > 0} hasUnits={hasUnits} />
         <div className="ml-auto flex items-center gap-xs">
           <LanguagePriceMenu />
           <Link

@@ -16,7 +16,7 @@ export function EventCard({
   compact?: boolean;
 }) {
   const t = useT();
-  const running = event.startsOn <= today;
+  const running = event.startsOn <= today && today <= event.endsOn;
   return (
     <article className="flex min-w-0 flex-col gap-xs rounded-lg border border-outline-variant bg-surface-container-lowest p-md">
       <p className="flex flex-wrap items-center gap-xs text-label-lg text-primary">
@@ -44,7 +44,7 @@ export function EventCard({
           ) : null}
           {event.summary ? <p className="text-body-md text-on-surface">{event.summary}</p> : null}
           <p className="text-label-md text-on-surface-variant">
-            {t('From')}{' '}
+            {t('Source')}:{' '}
             {event.sourceUrl ? (
               <a
                 href={event.sourceUrl}
@@ -69,7 +69,8 @@ export function EventCard({
           className="mt-auto inline-flex min-h-[44px] items-center gap-xs self-start text-label-lg text-primary hover:underline"
         >
           <ExternalLink className="size-4" aria-hidden="true" />
-          {t('Event page')}
+          {/* With no site of its own, the link is the news that announced it. */}
+          {t(event.url === event.sourceUrl ? 'Read the news' : 'Event page')}
           <span className="sr-only">
             {' '}
             {event.title} ({t('opens in a new tab')})
