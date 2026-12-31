@@ -154,3 +154,90 @@ describe('a penthouse', () => {
     expect(asHome(row).label).toBe('Penthouse');
   });
 });
+
+/** A brochure's saleable figure: no area kind, no balcony. */
+const saleable = (label: string, areaSqft: number, bedrooms: number, more: Partial<Plan> = {}) =>
+  plan(areaSqft, bedrooms, { label, areaBasis: 'not_stated', ...more });
+/** Filed sizes of one carpet area with the balconies GujRERA gives them. */
+const filed = (carpet: number, min: number, max = min): Listed => ({
+  ...home(carpet),
+  reraArea: {
+    balconyMinSqft: min - carpet,
+    balconyMaxSqft: max - carpet,
+    totalMinSqft: min,
+    totalMaxSqft: max,
+  },
+});
+
+// Shivalik Skyview: filed sizes from GujRERA, figures as its brochure prints them on pages 12 to 20.
+describe('a brochure that prints RERA carpet, balcony and wash', () => {
+  const printed = (label: string, sba: number, rera: number, beds: number, penthouse = false) =>
+    saleable(label, sba, beds, {
+      reraSqft: rera,
+      unitKind: penthouse ? 'penthouse' : 'apartment',
+    });
+  const plans = [
+    printed('2BHK - Type 01', 1582, 870, 2),
+    printed('2BHK - Type 02', 1506, 828, 2),
+    printed('2BHK - Type 03', 1591, 875, 2),
+    printed('2BHK - Type 04', 1600, 880, 2),
+    printed('3BHK - Type 01', 2671, 1469, 3),
+    printed('3BHK - Type 02', 2686, 1477, 3),
+    printed('3 BHK Penthouse', 2771, 1524, 3, true),
+    printed('3 BHK Penthouse', 4329, 1572, 3, true),
+    printed('3 BHK Penthouse', 2877, 1583, 3, true),
+    printed('3 BHK Penthouse', 2957, 1626, 3, true),
+    printed('4 BHK Penthouse', 4329, 2381, 4, true),
+    printed('4 BHK Penthouse', 4557, 2507, 4, true),
+  ];
+
+  it('names all eleven filed sizes, each to the square foot', () => {
+    const types = [
+      filed(742, 828, 871),
+      filed(748, 875),
+      filed(755, 880),
+      filed(1264, 1477),
+      filed(1272, 1470),
+      filed(1431, 1524),
+      filed(1444, 1573),
+      filed(1456, 1583),
+      filed(1501, 1626),
+      filed(2222, 2381),
+      filed(2303, 2507),
+    ];
+    const found = types.map((t) => planFor(t, plans));
+    expect(found.map((m) => m?.name)).toEqual([
+      '2 BHK',
+      '2 BHK',
+      '2 BHK',
+      '3 BHK',
+      '3 BHK',
+      '3 BHK Penthouse',
+      '3 BHK Penthouse',
+      '3 BHK Penthouse',
+      '3 BHK Penthouse',
+      '4 BHK Penthouse',
+      '4 BHK Penthouse',
+    ]);
+    expect(found.every((m) => m?.on === 'rera' && !m.doubtful)).toBe(true);
+  });
+
+  it('leaves a saleable figure that only happens to be close for a person', () => {
+    const older = [saleable('2BHK - Type 01', 1582, 2)];
+    expect(planFor(home(1444, 129), older)).toMatchObject({ on: 'total', doubtful: true });
+  });
+});
+
+describe('studios', () => {
+  it('calls a studio a studio, and takes a figure that is the carpet itself', () => {
+    const prana = [saleable('Ember Studio', 356, 1), saleable('Flex Studio', 468, 1)];
+    expect(planFor(home(356), prana)).toMatchObject({
+      name: 'Studio',
+      on: 'exact',
+      doubtful: false,
+    });
+    expect(asHome({ unitKind: 'apartment' as const, label: 'Studio', bedrooms: 1 }).bedrooms).toBe(
+      null,
+    );
+  });
+});

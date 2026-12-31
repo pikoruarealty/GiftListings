@@ -3,9 +3,13 @@
 import { HStack } from '@astryxdesign/core/HStack';
 import { saveUnitAction } from '@/data/admin/actions';
 import type { AdminProject } from '@/data/admin/projects';
+import { formatAreaRange, formatInteger } from '@/lib/format';
 import { ActionForm, Field, Pick, Tick } from './form';
 import { AREA_BASIS_OPTIONS, KIND_OPTIONS } from './options';
-import { Fields } from './page';
+import { Fields, Note } from './page';
+
+const span = (min: number, max: number) =>
+  `${max > min ? `${formatInteger(min)} – ${formatInteger(max)}` : formatInteger(min)} sq ft`;
 
 /** Add a unit type, or change one. Prices left empty show as "Price on request". */
 export function UnitForm({
@@ -27,6 +31,15 @@ export function UnitForm({
       submit={unit ? 'Save unit type' : 'Add unit type'}
       onDone={onDone}
     >
+      {unit?.reraArea ? (
+        <Note>
+          From GujRERA: carpet{' '}
+          {formatAreaRange(unit.carpetAreaSqft, unit.carpetAreaMaxSqft, 'sqft')}, balcony and
+          terrace {span(unit.reraArea.balconyMinSqft, unit.reraArea.balconyMaxSqft)}, RERA area{' '}
+          {span(unit.reraArea.totalMinSqft, unit.reraArea.totalMaxSqft)}. A brochure’s “carpet +
+          balcony + wash” is the figure to compare with the RERA area.
+        </Note>
+      ) : null}
       <Fields min={220}>
         <Field label="Label (e.g. 2 BHK)" name="label" defaultValue={unit?.label} required />
         <Pick label="Kind" name="unitKind" options={KIND_OPTIONS} defaultValue={unit?.unitKind} />

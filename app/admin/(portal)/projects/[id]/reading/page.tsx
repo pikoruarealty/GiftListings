@@ -3,7 +3,7 @@ import { ActionForm, Tick } from '@/components/admin/form';
 import { Block, Page, Words } from '@/components/admin/page';
 import { applyReadingAction } from '@/data/admin/actions';
 import { getProject } from '@/data/admin/projects';
-import { latestReading } from '@/data/admin/reading';
+import { homesBeingRead, latestReading } from '@/data/admin/reading';
 import { requireAdmin } from '@/data/auth/session';
 import { factRows } from '@/lib/config/project-facts';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
@@ -26,6 +26,11 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
       }
       back={{ href: `/admin/projects/${id}`, label: found.project.name }}
     >
+      {homesBeingRead(id) ? (
+        <Words>
+          Homes are still being read, which takes several minutes. Reload this page later.
+        </Words>
+      ) : null}
       {reading ? (
         <ActionForm action={applyReadingAction.bind(null, id)} submit="Copy the ticked parts">
           {reading.projectName || reading.reraNumbers.length ? (
@@ -96,7 +101,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ id: st
                   key={`${u.label}-${i}`}
                   defaultChecked
                   name={`unit-${i}`}
-                  label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.areaSqft}${u.areaMaxSqft ? ` to ${u.areaMaxSqft}` : ''} sq ft${u.areaBasis === 'carpet' ? ' carpet' : ' (not stated as carpet)'}${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}${u.page ? `, page ${u.page}` : ''}`}
+                  label={`${u.label}: ${UNIT_KIND_LABEL[u.unitKind]}, ${u.areaSqft}${u.areaMaxSqft ? ` to ${u.areaMaxSqft}` : ''} sq ft${u.areaBasis === 'carpet' ? ' carpet' : ' (not stated as carpet)'}${u.superBuiltUpSqft ? `, ${u.superBuiltUpSqft} super built-up` : ''}${u.reraSqft ? `, ${u.reraSqft} carpet with balcony (RERA)` : ''}${u.flats?.length ? `, flats ${u.flats.join(' ')}` : ''}${u.page ? `, page ${u.page}` : ''}`}
                 />
               ))}
             </Block>

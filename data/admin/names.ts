@@ -1,7 +1,7 @@
 /** Naming homes known only by size, from the plans of the project's brochure. */
 import 'server-only';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { bedsIn, HOMES, planFor, unnamed, type MatchedOn } from '@/lib/units/names';
+import { bedsIn, HOME_CHOICES, HOMES, planFor, unnamed, type MatchedOn } from '@/lib/units/names';
 import { getDb } from '../db/client';
 import { recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
@@ -16,17 +16,46 @@ export interface NameSuggestion {
   bedrooms: number | null;
   on: MatchedOn;
   doubtful: boolean;
+  /** The name being replaced, where the brochure's flat numbers show it was wrong. */
+  was: string | null;
   plan: { label: string; areaSqft: number; balconySqft: number | null; page: number | null };
 }
 
-/** What the brochure says each unnamed home is; homes it cannot place are not listed. */
+/** The filed flat numbers of each size a project lists homes by, lowest floors first. */
+async function flatFinder(projectId: string) {
+  const filed = await getDb()
+    .db.select({ number: t.reraUnits.number, carpetSqft: t.reraUnits.carpetSqft })
+    .from(t.reraUnits)
+    .innerJoin(
+      t.reraRegistrations,
+      eq(t.reraRegistrations.registrationNo, t.reraUnits.registrationNo),
+    )
+    .where(and(eq(t.reraRegistrations.projectId, projectId), inArray(t.reraUnits.unitKind, HOMES)))
+    .orderBy(asc(t.reraUnits.seq));
+  return (type: { carpetAreaSqft: number; carpetAreaMaxSqft: number | null }) =>
+    filed
+      .filter(
+        (u) =>
+          u.carpetSqft >= type.carpetAreaSqft &&
+          u.carpetSqft <= (type.carpetAreaMaxSqft ?? type.carpetAreaSqft),
+      )
+      .map((u) => u.number)
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+}
+
+/** What the brochure says each home is; homes it cannot place are not listed. */
 export async function nameSuggestions(projectId: string): Promise<NameSuggestion[]> {
   const [found, reading] = await Promise.all([getProject(projectId), latestReading(projectId)]);
   if (!found || !reading) return [];
-  return found.configurations.flatMap((type) => {
-    if (!unnamed(type.label)) return [];
+  const flatsOf = await flatFinder(projectId);
+  const types = found.configurations.map((c) => ({ ...c, flats: flatsOf(c) }));
+  return types.flatMap((type) => {
     const match = planFor(type, reading.units);
     if (!match) return [];
+    // A name already given is changed only where the brochure prints these very flats.
+    const wrong =
+      match.on === 'flats' && type.label !== match.name && HOME_CHOICES.includes(type.label);
+    if (!unnamed(type.label) && !wrong) return [];
     const { plan } = match;
     return [
       {
@@ -34,9 +63,10 @@ export async function nameSuggestions(projectId: string): Promise<NameSuggestion
         carpetSqft: type.carpetAreaSqft,
         balconySqft: type.reraArea?.balconyMaxSqft ?? null,
         name: match.name,
-        bedrooms: plan.bedrooms,
+        bedrooms: plan.bedrooms ?? bedsIn(match.name),
         on: match.on,
         doubtful: match.doubtful,
+        was: wrong ? type.label : null,
         plan: {
           label: plan.label,
           areaSqft: plan.areaSqft,
@@ -64,7 +94,8 @@ export async function nameHomes(projectId: string, ids?: string[]): Promise<numb
     await saveConfiguration(projectId, id, {
       ...values,
       label: suggestion.name,
-      bedrooms: held.bedrooms ?? suggestion.bedrooms,
+      // A corrected name takes its own count with it.
+      bedrooms: suggestion.was ? suggestion.bedrooms : (held.bedrooms ?? suggestion.bedrooms),
     });
   }
   if (picked.length) await recordSource(projectId, 'brochure', ['details']);
@@ -88,30 +119,14 @@ export async function unstatedHomes(projectId: string): Promise<UnstatedHome[]> 
     (c) => HOMES.includes(c.unitKind) && c.bedrooms === null && unnamed(c.label),
   );
   if (!homes.length) return [];
-  const filed = await getDb()
-    .db.select({ number: t.reraUnits.number, carpetSqft: t.reraUnits.carpetSqft })
-    .from(t.reraUnits)
-    .innerJoin(
-      t.reraRegistrations,
-      eq(t.reraRegistrations.registrationNo, t.reraUnits.registrationNo),
-    )
-    .where(and(eq(t.reraRegistrations.projectId, projectId), inArray(t.reraUnits.unitKind, HOMES)))
-    .orderBy(asc(t.reraUnits.seq));
+  const flatsOf = await flatFinder(projectId);
   return homes.map((c) => ({
     id: c.id,
     carpetSqft: c.carpetAreaSqft,
     carpetMaxSqft: c.carpetAreaMaxSqft,
     balconySqft: c.reraArea?.balconyMaxSqft ?? null,
     units: c.unitsTotal,
-    flats: filed
-      .filter(
-        (u) =>
-          u.carpetSqft >= c.carpetAreaSqft &&
-          u.carpetSqft <= (c.carpetAreaMaxSqft ?? c.carpetAreaSqft),
-      )
-      .map((u) => u.number)
-      // Lowest floors first: they are the ones easiest to find on a plan.
-      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })),
+    flats: flatsOf(c),
   }));
 }
 

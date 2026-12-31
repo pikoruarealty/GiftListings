@@ -35,18 +35,31 @@ export interface Plan {
   areaMaxSqft: number | null;
   areaBasis: 'carpet' | 'not_stated';
   balconySqft?: number | null;
+  /** The printed "RERA carpet + balcony + wash", which GujRERA's carpet and balcony add up to. */
+  reraSqft?: number | null;
+  /** The flats the plan is marked for, as "A-3302". */
+  flats?: string[];
   page: number | null;
 }
+
+/** "Flex Studio", not "1 BHK | Studio". */
+const isStudio = (label: string) => /\bstudio\b/i.test(label) && !/BHK/i.test(label);
+
+/** The flat numbers a plan is printed for: "(A-3302, B-3302)". */
+export const flatsIn = (label: string) =>
+  [...label.matchAll(/\b([A-Z])\s*-\s*(\d{3,4})\b/g)].map((m) => `${m[1]}-${m[2]}`);
 
 /** "3 BHK", "4 BHK Duplex", "Penthouse"; null where the plan does not say enough. */
 export function homeName(
   plan: Pick<Plan, 'unitKind' | 'bedrooms' | 'duplex'> & { label?: string },
 ): string | null {
-  if (!plan.bedrooms && /\bstudio\b/i.test(plan.label ?? '')) return 'Studio';
-  const count = plan.bedrooms ?? bedsIn(plan.label ?? '');
+  const label = plan.label ?? '';
+  if (isStudio(label)) return 'Studio';
+  const count = plan.bedrooms ?? bedsIn(label);
   const beds = count ? `${count} BHK` : null;
-  if (plan.unitKind === 'penthouse') return beds ? `${beds} Penthouse` : 'Penthouse';
-  if (plan.duplex) return beds ? `${beds} Duplex` : 'Duplex';
+  if (plan.unitKind === 'penthouse' || /penthouse/i.test(label))
+    return beds ? `${beds} Penthouse` : 'Penthouse';
+  if (plan.duplex || /duplex/i.test(label)) return beds ? `${beds} Duplex` : 'Duplex';
   return beds;
 }
 
@@ -67,6 +80,8 @@ export function asHome<T extends { unitKind: UnitKind; label: string; bedrooms?:
   row: T,
 ): T {
   if (!HOMES.includes(row.unitKind)) return row;
+  // A studio has no bedroom of its own, whatever a plan counted.
+  if (isStudio(row.label)) return { ...row, bedrooms: null };
   const count = row.bedrooms ?? bedsIn(row.label);
   const label = !unnamed(row.label)
     ? row.label
@@ -84,10 +99,15 @@ export interface Listed {
   carpetAreaSqft: number;
   carpetAreaMaxSqft: number | null;
   reraArea?: ReraArea | null;
+  /** The filed flat numbers of this size. */
+  flats?: string[];
 }
 
-/** `carpet` and `total` agree on an area; `balcony` only on the balcony, with carpet nearby. */
-export type MatchedOn = 'carpet' | 'total' | 'balcony';
+/**
+ * `flats` is the plan printed for these flat numbers; `carpet`, `exact`, `rera` and `total` agree
+ * on an area; `balcony` only on the balcony, with carpet nearby.
+ */
+export type MatchedOn = 'flats' | 'carpet' | 'exact' | 'rera' | 'total' | 'balcony';
 
 export interface PlanMatch<P extends Plan = Plan> {
   plan: P;
@@ -100,6 +120,8 @@ export interface PlanMatch<P extends Plan = Plan> {
 const CARPET_CLOSE = 0.02;
 const TOTAL_CLOSE = 0.01;
 const BALCONY_SQFT = 2;
+/** Both are printed to the square foot or finer, so they differ only by rounding. */
+const RERA_SQFT = 1.5;
 /** How far a brochure's carpet may stand from the filed one when the balconies agree. */
 const BALCONY_CARPET_CLOSE = 0.08;
 
@@ -121,6 +143,14 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
     const name = HOMES.includes(plan.unitKind) ? homeName(plan) : null;
     return name ? [{ plan, name }] : [];
   });
+  // The brochure naming the very flats settles it.
+  if (type.flats?.length) {
+    const printed = named.find(({ plan }) => {
+      const flats = [...(plan.flats ?? []), ...flatsIn(plan.label)];
+      return type.flats!.every((flat) => flats.includes(flat));
+    });
+    if (printed) return { ...printed, on: 'flats', doubtful: false };
+  }
   const total = type.reraArea;
   /** True where the plan and the filing both state a balcony and the two disagree. */
   const otherBalcony = (p: P) =>
@@ -135,6 +165,24 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
       off: (p) =>
         p.areaBasis === 'carpet' && gap(p.areaSqft, type) <= CARPET_CLOSE
           ? gap(p.areaSqft, type)
+          : null,
+    },
+    {
+      on: 'rera',
+      off: (p) => {
+        if (!total || !p.reraSqft) return null;
+        const away = Math.max(0, total.totalMinSqft - p.reraSqft, p.reraSqft - total.totalMaxSqft);
+        return away <= RERA_SQFT ? away / total.totalMinSqft : null;
+      },
+    },
+    {
+      // A figure not called carpet that is the filed carpet to the square foot.
+      on: 'exact',
+      off: (p) =>
+        !type.carpetAreaMaxSqft &&
+        p.areaSqft !== p.reraSqft &&
+        Math.abs(p.areaSqft - type.carpetAreaSqft) < 1
+          ? 0
           : null,
     },
     {
@@ -178,7 +226,10 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
         f.away - best.away <= 0.005 &&
         otherBalcony(f.plan) === otherBalcony(best.plan),
     );
-    const doubtful = rival || on === 'balcony' || otherBalcony(best.plan);
+    // A figure the brochure does not call anything can meet carpet plus balcony by chance (a
+    // saleable area did): it is certain only where the balcony it prints agrees too.
+    const unsaid = on === 'total' && best.plan.areaBasis === 'not_stated' && !best.plan.balconySqft;
+    const doubtful = rival || unsaid || on === 'balcony' || otherBalcony(best.plan);
     return { plan: best.plan, name: best.name, on, doubtful };
   }
   return null;

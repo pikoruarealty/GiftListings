@@ -18,6 +18,7 @@ import { draftPublishedChanges } from '../updates/changes';
 import { updatesOf } from '../db/updates';
 import { getDb } from '../db/client';
 import { deletePlan, listFeaturedSlots, listParts } from '../db/project-parts';
+import { reraAreaFromStored } from '../db/rera-area';
 import * as t from '../db/schema';
 
 const db = () => getDb().db;
@@ -266,6 +267,11 @@ export async function saveConfiguration(
 ) {
   // However it was filled in, a home is named by its configuration.
   const values = asHome(given);
+  // From the stored unit list, where the sizes are the filed ones.
+  const filed = () =>
+    values.areaBasis === 'not_stated'
+      ? Promise.resolve(null)
+      : reraAreaFromStored(projectId, values);
   if (configurationId) {
     const [was] = await db()
       .select()
@@ -280,14 +286,14 @@ export async function saveConfiguration(
         values.areaBasis === 'not_stated');
     await db()
       .update(t.configurations)
-      .set(moved ? { ...values, reraArea: null } : values)
+      .set(moved || !was?.reraArea ? { ...values, reraArea: await filed() } : values)
       .where(
         and(eq(t.configurations.id, configurationId), eq(t.configurations.projectId, projectId)),
       );
   } else {
     await db()
       .insert(t.configurations)
-      .values({ ...values, projectId });
+      .values({ ...values, reraArea: values.reraArea ?? (await filed()), projectId });
   }
   await touch(projectId);
 }

@@ -27,6 +27,41 @@ export async function pageCount(bytes: Uint8Array): Promise<number> {
   return doc.getPageCount();
 }
 
+export interface TextItem {
+  text: string;
+  /** Shares of the page, from the top left. */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** The words a page's own text layer holds, each where it is printed; none for a picture page. */
+export async function pageTextItems(bytes: Uint8Array, page: number): Promise<TextItem[]> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), ...documentOptions() });
+  try {
+    const sheet = await (await task.promise).getPage(page);
+    const view = sheet.getViewport({ scale: 1 });
+    const content = await sheet.getTextContent();
+    return content.items.flatMap((item) => {
+      if (!('str' in item) || !item.str.trim()) return [];
+      const [x, y] = view.convertToViewportPoint(item.transform[4]!, item.transform[5]!);
+      return [
+        {
+          text: item.str.trim(),
+          left: x! / view.width,
+          top: (y! - item.height) / view.height,
+          width: item.width / view.width,
+          height: item.height / view.height,
+        },
+      ];
+    });
+  } finally {
+    await task.destroy();
+  }
+}
+
 export async function renderPage(bytes: Uint8Array, page: number, width: number): Promise<Buffer> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   // pdf.js takes over the array it is given, so it gets a copy.

@@ -1,10 +1,11 @@
 /** Writes the RERA areas a GujRERA reading gives onto what was already saved from it. */
 import 'server-only';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, between, eq, inArray } from 'drizzle-orm';
 import { kindOf } from '@/lib/rera/draft';
 import { reraAreaOf, reraKey, sqftOf, unitsOfFloors, unitsOfType } from '@/lib/rera/rera-area';
 import type { ListedUnit } from '@/lib/rera/unit-list';
-import type { ProjectType, ReraArea } from '../types';
+import { HOMES } from '@/lib/units/names';
+import type { ProjectType, ReraArea, UnitKind } from '../types';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -92,4 +93,42 @@ export async function saveUnitBalconies(
     saved += ids.length;
   }
   return saved;
+}
+
+/**
+ * The RERA area of a unit type from the units already stored for its project, or null. The type's
+ * carpet sizes must be the filed ones; homes and penthouses are filed alike.
+ */
+export async function reraAreaFromStored(
+  projectId: string,
+  type: { unitKind: UnitKind; carpetAreaSqft: number; carpetAreaMaxSqft?: number | null },
+): Promise<ReraArea | null> {
+  const kinds: UnitKind[] = HOMES.includes(type.unitKind) ? HOMES : [type.unitKind];
+  const [min, max] = [type.carpetAreaSqft, type.carpetAreaMaxSqft ?? type.carpetAreaSqft];
+  const units = await db()
+    .select({ carpet: t.reraUnits.carpetSqft, balcony: t.reraUnits.balconySqft })
+    .from(t.reraUnits)
+    .innerJoin(
+      t.reraRegistrations,
+      eq(t.reraRegistrations.registrationNo, t.reraUnits.registrationNo),
+    )
+    .where(
+      and(
+        eq(t.reraRegistrations.projectId, projectId),
+        inArray(t.reraUnits.unitKind, kinds),
+        between(t.reraUnits.carpetSqft, min, max),
+      ),
+    );
+  const sizes = units.map((u) => u.carpet);
+  if (!units.length || Math.min(...sizes) !== min || Math.max(...sizes) !== max) return null;
+  if (units.some((u) => u.balcony === null)) return null;
+  const balcony = units.map((u) => u.balcony!);
+  if (!balcony.some(Boolean)) return null;
+  const total = units.map((u) => u.carpet + u.balcony!);
+  return {
+    balconyMinSqft: Math.min(...balcony),
+    balconyMaxSqft: Math.max(...balcony),
+    totalMinSqft: Math.min(...total),
+    totalMaxSqft: Math.max(...total),
+  };
 }

@@ -5,14 +5,17 @@ import type { SourceCover } from '@/data/types';
 import { InputError } from '@/lib/admin-input';
 import { statedFloor } from '@/lib/floors';
 import {
+  DEFAULT_MODEL,
   readBrochure,
   readFloors,
   type FloorReading,
   type ReadFloor,
   type Reading,
 } from '@/lib/ai/brochure-reading';
+import { readBrochureHomes } from '@/lib/ai/homes/run';
+import { RULEBOOK_VERSION } from '@/lib/ai/homes/rulebook';
 import { outranked, sameUnit } from '@/lib/units/match';
-import { homeName, planFor, unnamed } from '@/lib/units/names';
+import { homeName, HOMES, planFor, unnamed } from '@/lib/units/names';
 import { getDb } from '../db/client';
 import { copyFloors, recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
@@ -24,6 +27,68 @@ import {
   setAmenities,
   updateProject,
 } from './projects';
+
+const readingHomes = new Set<string>();
+
+/** Whether this project's homes are being read now. */
+export const homesBeingRead = (projectId: string) => readingHomes.has(projectId);
+
+/**
+ * Reads the homes of a project's brochure with the detailed reader (`lib/ai/homes`) and keeps them
+ * with what was read before. Paid, several minutes.
+ */
+export async function readHomesIntoSuggestion(projectId: string, mediaId: string) {
+  const found = await getBrochure(mediaId);
+  if (!found || found.media.projectId !== projectId) throw new InputError('No such brochure.');
+  readingHomes.add(projectId);
+  try {
+    const read = await readBrochureHomes(found.bytes);
+    const before = await latestReading(projectId);
+    const others = (before?.units ?? []).filter((u) => !HOMES.includes(u.unitKind));
+    const homes = read.units.length
+      ? read.units
+      : (before?.units ?? []).filter((u) => HOMES.includes(u.unitKind));
+    const data = {
+      ...(before ?? EMPTY_READING),
+      model: before?.model ?? DEFAULT_MODEL,
+      units: [...homes, ...others],
+      doubts: [...read.doubts, ...(before?.doubts ?? [])].slice(0, 20),
+      cost: read.cost,
+      balconies: true,
+      homes: RULEBOOK_VERSION,
+    };
+    await getDb().db.insert(t.sourceRecords).values({ projectId, source: 'brochure', data });
+    return read;
+  } finally {
+    readingHomes.delete(projectId);
+  }
+}
+
+/** The same, left running after the admin's page has been answered. */
+export async function startHomeReading(projectId: string, mediaId: string) {
+  const project = (await getProject(projectId))?.project;
+  if (!project || project.projectType === 'commercial' || readingHomes.has(projectId)) return;
+  readingHomes.add(projectId);
+  void readHomesIntoSuggestion(projectId, mediaId).catch((cause: Error) => {
+    readingHomes.delete(projectId);
+    console.error('homes not read', cause.message);
+  });
+}
+
+/** What a reading holds when only its homes were read. */
+const EMPTY_READING: Reading = {
+  projectName: '',
+  reraNumbers: [],
+  overview: '',
+  highlights: [],
+  amenities: [],
+  specifications: [],
+  facts: {},
+  units: [],
+  floors: [],
+  doubts: [],
+  cost: null,
+};
 
 export async function readIntoSuggestion(projectId: string, mediaId: string) {
   const found = await getBrochure(mediaId);
@@ -43,8 +108,8 @@ export async function readIntoSuggestion(projectId: string, mediaId: string) {
 }
 
 /**
- * Projects with homes known only by size and a brochure that has not been read for balcony sizes
- * and bedrooms.
+ * Projects with homes still unnamed and a brochure the detailed home reader has not read. With
+ * `again`, also those it has.
  */
 export async function brochuresWithoutPlans(again = false) {
   const { db } = getDb();
@@ -63,7 +128,7 @@ export async function brochuresWithoutPlans(again = false) {
     db
       .select({ projectId: t.sourceRecords.projectId })
       .from(t.sourceRecords)
-      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'balconies')`),
+      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'homes')`),
     db
       .select({ projectId: t.configurations.projectId, label: t.configurations.label })
       .from(t.configurations),

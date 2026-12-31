@@ -26,8 +26,13 @@ function Two({ top, under }: { top: React.ReactNode; under?: React.ReactNode }) 
 }
 
 const sqft = (n: number) => `${formatInteger(n)} sq ft`;
+const span = (min: number, max: number) =>
+  max > min ? `${formatInteger(min)} – ${formatInteger(max)}` : formatInteger(min);
 const MATCHED: Record<NameSuggestion['on'], string> = {
+  flats: 'The brochure prints it for these flat numbers.',
   carpet: 'Carpet areas agree.',
+  exact: 'The brochure’s area is the filed carpet area.',
+  rera: 'The brochure’s carpet plus balcony and wash is the RERA area.',
   total: 'The brochure’s area is carpet plus balcony.',
   balcony: 'Only the balconies agree; the carpet areas differ. Check the plan.',
 };
@@ -45,7 +50,7 @@ function Names({ projectId, names }: { projectId: string; names: NameSuggestion[
           <Stack key={n.id} gap={2}>
             <Tick
               name={`name-${n.id}`}
-              label={`${sqft(n.carpetSqft)} carpet${n.balconySqft ? ` + ${sqft(n.balconySqft)} balcony` : ''}: ${n.name}`}
+              label={`${sqft(n.carpetSqft)} carpet${n.balconySqft ? ` + ${sqft(n.balconySqft)} balcony = ${sqft(n.carpetSqft + n.balconySqft)} RERA area (GujRERA)` : ''}: ${n.name}${n.was ? ` (now “${n.was}”)` : ''}`}
               defaultChecked={!n.doubtful}
             />
             <Note>
@@ -78,7 +83,7 @@ function Unstated({ projectId, homes }: { projectId: string; homes: UnstatedHome
         {homes.map((h) => (
           <Stack key={h.id} gap={2}>
             <Pick
-              label={`${formatAreaRange(h.carpetSqft, h.carpetMaxSqft, 'sqft')} carpet${h.balconySqft ? ` + ${sqft(h.balconySqft)} balcony` : ''}`}
+              label={`${formatAreaRange(h.carpetSqft, h.carpetMaxSqft, 'sqft')} carpet${h.balconySqft ? ` + ${sqft(h.balconySqft)} balcony = ${sqft(h.carpetSqft + h.balconySqft)} RERA area (GujRERA)` : ''}`}
               name={`home-${h.id}`}
               options={CHOICES}
               blank="Not known"
@@ -142,14 +147,16 @@ export function UnitTab({
                 top={formatAreaRange(u.carpetAreaSqft, u.carpetAreaMaxSqft, 'sqft')}
                 under={
                   u.reraArea ? (
-                    // Short, on its own line: this column keeps each line whole.
+                    // Short, on their own lines: this column keeps each line whole.
                     <>
                       Carpet
+                      <br />+ balcony {span(u.reraArea.balconyMinSqft, u.reraArea.balconyMaxSqft)}
                       <br />
-                      RERA {formatInteger(u.reraArea.totalMinSqft)}
-                      {u.reraArea.totalMaxSqft > u.reraArea.totalMinSqft
-                        ? ` – ${formatInteger(u.reraArea.totalMaxSqft)}`
-                        : ''}
+                      RERA area
+                      <br />
+                      {span(u.reraArea.totalMinSqft, u.reraArea.totalMaxSqft)}
+                      <br />
+                      From GujRERA
                     </>
                   ) : u.areaBasis === 'carpet' ? (
                     'Carpet'
