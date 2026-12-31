@@ -27,6 +27,7 @@
     "alerts:send": "bun --conditions=react-server scripts/send-alerts.ts",
     "updates:check": "bun --conditions=react-server scripts/check-updates.ts",
     "inventory:check": "bun --conditions=react-server scripts/check-inventory.ts",
+    "brochures:attach": "bun --conditions=react-server scripts/attach-brochures.ts",
     "floors:read": "bun --conditions=react-server scripts/read-floors.ts",
     "jobs": "bun --conditions=react-server scripts/scheduler.ts",
     "privacy:retention": "bun scripts/privacy-retention.ts",

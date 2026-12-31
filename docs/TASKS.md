@@ -2,6 +2,11 @@
 
 ## Resume here
 
+**Brochures** (user, 2026-12-31: "we have to attach the brochures for the property we already have";
+never a second one where a project has one). `brochures:attach` is on `feature/attach-brochures`; the
+files are in `brochures/attach/` on the developer's computer. Left: merge, copy the folder to the server
+and run it (`docs/deployment.md`, "Attaching the brochures we have"), then publish what it names.
+
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
 deploy finishes, and not yet reviewed there (migration `0028`).
