@@ -167,6 +167,10 @@ public/placeholders/ clearly marked placeholder images
   where neither says, the name is "Apartment". Never guess a count from a size. Bedrooms may be counted
   from a home's own plan. The stored count is whole (a 1.5 BHK is filtered as 1); the name says the half.
   The rule lives once, in `lib/units/names` (`asHome`, applied on every save).
+- A carpet range a brochure's table gives for a kind of home covers every size inside it, from any of
+  the project's readings (`carpetRanges`).
+- A key plan that numbers only positions on a floor names a size where every flat of it agrees; two
+  sizes and two plans at one position pair in order of size (`matchByPositions`).
 - Homes are matched by the flat numbers a plan is marked for, then carpet, then the brochure's "RERA
   carpet + balcony + wash" against GujRERA's carpet plus balcony. An area not called anything that
   meets carpet plus balcony is for a person (it named two Skyview penthouses "2 BHK"). Never estimate

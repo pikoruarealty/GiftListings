@@ -162,6 +162,36 @@ async function newest(projectId: string, part: 'units' | 'floors') {
   return row ?? null;
 }
 
+/**
+ * The carpet ranges a brochure's area table gives for a kind of home ("1 BHK: 406 to 430"), from
+ * any of the project's readings: the home reader copies each home's own plan and keeps no such table.
+ */
+export async function carpetRanges(projectId: string): Promise<Reading['units']> {
+  if (!/^[0-9a-f-]{36}$/i.test(projectId)) return [];
+  const rows = await getDb()
+    .db.select({ data: t.sourceRecords.data })
+    .from(t.sourceRecords)
+    .where(
+      and(
+        eq(t.sourceRecords.projectId, projectId),
+        eq(t.sourceRecords.source, 'brochure'),
+        sql`jsonb_exists(${t.sourceRecords.data}, 'units')`,
+      ),
+    )
+    .orderBy(desc(t.sourceRecords.createdAt));
+  const ranges = new Map<string, Reading['units'][number]>();
+  for (const row of rows) {
+    for (const unit of (row.data as Reading).units ?? []) {
+      if (!HOMES.includes(unit.unitKind) || unit.areaBasis !== 'carpet' || !unit.areaMaxSqft) {
+        continue;
+      }
+      const key = `${unit.label}|${unit.areaSqft}|${unit.areaMaxSqft}`;
+      if (!ranges.has(key)) ranges.set(key, unit);
+    }
+  }
+  return [...ranges.values()];
+}
+
 export async function latestReading(
   projectId: string,
 ): Promise<(Reading & { model: string }) | null> {

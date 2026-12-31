@@ -1,12 +1,20 @@
 /** Naming homes known only by size, from the plans of the project's brochure. */
 import 'server-only';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { bedsIn, HOME_CHOICES, HOMES, planFor, unnamed, type MatchedOn } from '@/lib/units/names';
+import {
+  bedsIn,
+  HOMES,
+  isBareName,
+  matchByPositions,
+  planFor,
+  unnamed,
+  type MatchedOn,
+} from '@/lib/units/names';
 import { getDb } from '../db/client';
 import { recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { getProject, saveConfiguration } from './projects';
-import { latestReading } from './reading';
+import { carpetRanges, latestReading } from './reading';
 
 export interface NameSuggestion {
   id: string;
@@ -49,12 +57,20 @@ export async function nameSuggestions(projectId: string): Promise<NameSuggestion
   if (!found || !reading) return [];
   const flatsOf = await flatFinder(projectId);
   const types = found.configurations.map((c) => ({ ...c, flats: flatsOf(c) }));
+  // The area table's ranges may be in an earlier reading than the plans.
+  const plans = [...reading.units, ...(await carpetRanges(projectId))];
+  const positioned = matchByPositions(types, reading.units);
   return types.flatMap((type) => {
-    const match = planFor(type, reading.units);
+    // A sure match on the home's own figures first, then where its flats stand.
+    const own = planFor(type, plans);
+    const match = own && !own.doubtful ? own : (positioned.get(type.id) ?? own);
     if (!match) return [];
     // A name already given is changed only where the brochure prints these very flats.
     const wrong =
-      match.on === 'flats' && type.label !== match.name && HOME_CHOICES.includes(type.label);
+      match.on === 'flats' &&
+      !match.doubtful &&
+      type.label !== match.name &&
+      isBareName(type.label);
     if (!unnamed(type.label) && !wrong) return [];
     const { plan } = match;
     return [

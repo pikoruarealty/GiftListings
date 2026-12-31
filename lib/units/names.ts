@@ -63,11 +63,15 @@ export function homeName(
   return beds;
 }
 
+/** A name that says a configuration and nothing else, as the site or a person picked it. */
+export const isBareName = (label: string) =>
+  /^(studio|penthouse|\d(\.5)? BHK( Duplex| Penthouse)?)$/i.test(label);
+
 /** What a person can say a home is. */
 export const HOME_CHOICES = [
   'Studio',
   ...['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map((n) => `${n} BHK`),
-  ...['2', '2.5', '3', '4', '5'].map((n) => `${n} BHK Duplex`),
+  ...['2', '2.5', '3', '3.5', '4', '4.5', '5'].map((n) => `${n} BHK Duplex`),
   'Penthouse',
   ...['3', '4', '5'].map((n) => `${n} BHK Penthouse`),
 ];
@@ -125,22 +129,80 @@ const RERA_SQFT = 1.5;
 /** How far a brochure's carpet may stand from the filed one when the balconies agree. */
 const BALCONY_CARPET_CLOSE = 0.08;
 
-/** How far `size` is outside the row's carpet sizes, as a share of them. */
-function gap(size: number, type: Listed): number {
+/** How far a plan's size or range stands from the row's carpet sizes, as a share of the row's. */
+function gap(plan: Pick<Plan, 'areaSqft' | 'areaMaxSqft'>, type: Listed): number {
   const low = type.carpetAreaSqft;
   const high = type.carpetAreaMaxSqft ?? low;
-  return Math.max(0, low - size, size - high) / low;
+  return Math.max(0, low - (plan.areaMaxSqft ?? plan.areaSqft), plan.areaSqft - high) / low;
 }
 
-/**
- * What a flat may be marked as: itself ("A-503") and its position on a floor ("A-3"), which is
- * all many key plans number.
- */
-function spotsOf(flat: string): string[] {
+/** A flat as block and number: "A-503" from "A503"; null where it is not one. */
+function flatOf(flat: string): { block: string; number: number } | null {
   const found = /^([A-Z]+)\s*-?\s*(\d+)$/i.exec(flat.trim());
-  if (!found) return [flat];
-  const [block, number] = [found[1]!.toUpperCase(), Number(found[2])];
-  return number < 100 ? [`${block}-${number}`] : [`${block}-${number}`, `${block}-${number % 100}`];
+  return found ? { block: found[1]!.toUpperCase(), number: Number(found[2]) } : null;
+}
+
+/** Where a flat stands on its floor, by tower: "A-3" for A-503. */
+const positionOf = (flat: string) => {
+  const found = flatOf(flat);
+  return found ? `${found.block}-${found.number % 100}` : flat;
+};
+
+/** The positions a plan is marked for, where its key plan numbers no whole flats. */
+const positionsMarked = (plan: Plan) =>
+  (plan.flats ?? []).flatMap((flat) => {
+    const found = flatOf(flat);
+    return found && found.number < 100 ? [positionOf(flat)] : [];
+  });
+
+/**
+ * Names homes from key plans that number only positions on a floor. A position may hold one size
+ * on most floors and another, such as a duplex, on others: where as many plans mark it as sizes
+ * are filed there, they pair in order, the smaller home with the smaller carpet. A size is named
+ * where every one of its flats says the same.
+ */
+export function matchByPositions<P extends Plan>(
+  types: Listed[],
+  plans: P[],
+): Map<string, PlanMatch<P>> {
+  const named = plans.flatMap((plan) => {
+    const name = HOMES.includes(plan.unitKind) ? homeName(plan) : null;
+    return name && positionsMarked(plan).length ? [{ plan, name }] : [];
+  });
+  const homes = types.filter(
+    (t) => HOMES.includes(t.unitKind) && !t.carpetAreaMaxSqft && t.flats?.length,
+  );
+  const sizesAt = new Map<string, Set<number>>();
+  for (const type of homes) {
+    for (const flat of type.flats!) {
+      const at = positionOf(flat);
+      sizesAt.set(at, (sizesAt.get(at) ?? new Set()).add(type.carpetAreaSqft));
+    }
+  }
+  const paired = new Map<string, (typeof named)[number]>();
+  for (const [at, sizes] of sizesAt) {
+    // One plan for each name that marks the position, smallest home first.
+    const marking = [
+      ...new Map(
+        named
+          .filter((n) => positionsMarked(n.plan).includes(at))
+          .sort((a, b) => a.plan.areaSqft - b.plan.areaSqft)
+          .map((n) => [n.name, n]),
+      ).values(),
+    ];
+    if (marking.length !== sizes.size) continue;
+    [...sizes].sort((a, b) => a - b).forEach((size, i) => paired.set(`${at}|${size}`, marking[i]!));
+  }
+  return new Map(
+    homes.flatMap((type) => {
+      const found = type.flats!.map((f) => paired.get(`${positionOf(f)}|${type.carpetAreaSqft}`));
+      const said = found.filter((x) => x !== undefined);
+      if (new Set(said.map((x) => x.name)).size !== 1) return [];
+      // A flat no plan accounts for leaves it for a person.
+      const doubtful = said.length < found.length;
+      return [[type.id, { ...said[0]!, on: 'flats' as const, doubtful }]];
+    }),
+  );
 }
 
 /**
@@ -154,19 +216,19 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
     const name = HOMES.includes(plan.unitKind) ? homeName(plan) : null;
     return name ? [{ plan, name }] : [];
   });
-  // The brochure naming the very flats, or their positions on a floor, settles it.
+  // The brochure naming the very flats settles it.
   if (type.flats?.length) {
-    const filed = type.flats.map(spotsOf);
-    const printed = named.filter(({ plan }) => {
-      const marked = new Set(
-        [...(plan.flats ?? []), ...flatsIn(plan.label)].map((f) => spotsOf(f)[0]),
-      );
-      return filed.every((spots) => spots.some((spot) => marked.has(spot)));
+    const printed = named.find(({ plan }) => {
+      const marked = [...(plan.flats ?? []), ...flatsIn(plan.label)].map((f) => {
+        const flat = flatOf(f);
+        return flat ? `${flat.block}-${flat.number}` : f;
+      });
+      return type.flats!.every((f) => {
+        const flat = flatOf(f);
+        return !!flat && flat.number >= 100 && marked.includes(`${flat.block}-${flat.number}`);
+      });
     });
-    if (printed.length) {
-      const doubtful = new Set(printed.map((p) => p.name)).size > 1;
-      return { ...printed[0]!, on: 'flats', doubtful };
-    }
+    if (printed) return { ...printed, on: 'flats', doubtful: false };
   }
   const total = type.reraArea;
   /** True where the plan and the filing both state a balcony and the two disagree. */
@@ -179,10 +241,7 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
   const tiers: { on: MatchedOn; off: (p: P) => number | null }[] = [
     {
       on: 'carpet',
-      off: (p) =>
-        p.areaBasis === 'carpet' && gap(p.areaSqft, type) <= CARPET_CLOSE
-          ? gap(p.areaSqft, type)
-          : null,
+      off: (p) => (p.areaBasis === 'carpet' && gap(p, type) <= CARPET_CLOSE ? gap(p, type) : null),
     },
     {
       on: 'rera',
@@ -218,8 +277,8 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
         total &&
         p.balconySqft >= total.balconyMinSqft - BALCONY_SQFT &&
         p.balconySqft <= total.balconyMaxSqft + BALCONY_SQFT &&
-        gap(p.areaSqft, type) <= BALCONY_CARPET_CLOSE
-          ? gap(p.areaSqft, type)
+        gap(p, type) <= BALCONY_CARPET_CLOSE
+          ? gap(p, type)
           : null,
     },
   ];

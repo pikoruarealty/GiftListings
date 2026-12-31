@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { asHome, bedsIn, homeName, planFor, unnamed, type Listed, type Plan } from './names';
+import {
+  asHome,
+  bedsIn,
+  homeName,
+  isBareName,
+  matchByPositions,
+  planFor,
+  unnamed,
+  type Listed,
+  type Plan,
+} from './names';
 
 const plan = (areaSqft: number, bedrooms: number, more: Partial<Plan> = {}): Plan => ({
   label: `Type ${bedrooms}`,
@@ -242,22 +252,89 @@ describe('studios', () => {
   });
 });
 
-// Reva: its key plans number positions on a floor, by tower; GujRERA's flats end in them.
+// Reva: its key plans number positions on a floor, by tower. Sizes and positions as GujRERA files
+// them; plans as its brochure was read.
 describe('a key plan that numbers positions', () => {
-  const marked = (label: string, beds: number, flats: string[]) =>
-    saleable(label, 1400, beds, { flats });
+  const marked = (label: string, sba: number, beds: number, flats: string, more = {}) =>
+    saleable(label, sba, beds, { flats: flats.split(' '), ...more });
   const plans = [
-    marked('2 BHK | TYPE-1', 2, ['A-3', 'A-4', 'B-3', 'B-4']),
-    marked('2.5 BHK', 2.5, ['A-7', 'B-7']),
+    marked('1 BHK | STUDIO', 822, 1, 'A-7 A-8 B-7 B-8'),
+    marked('2 BHK | TYPE-1', 1462, 2, 'A-3 A-4 B-3 B-4'),
+    marked('2 BHK | TYPE-2', 1426, 2, 'A-1 B-6'),
+    marked('2 BHK | TYPE-3', 1384, 2, 'A-6'),
+    marked('2 BHK - TYPE-4', 1177, 2, 'B-1'),
+    marked('2.5 BHK', 1615, 2.5, 'A-7 B-7'),
+    marked('3 BHK | TYPE-1', 1944, 3, 'A-5'),
+    marked('3 BHK | TYPE-2', 1914, 3, 'A-2 B-2'),
+    marked('3 BHK | TYPE-3', 2075, 3, 'B-5'),
+    marked('4.5 BHK-DUPLEX', 3641, 4.5, 'A-2 A-5 B-2 B-5', { duplex: true }),
   ];
-  const at = (carpet: number, flats: string[]): Listed => ({ ...home(carpet), flats });
+  /** A filed size and the flats of it, two floors of each position. */
+  const at = (carpet: number, positions: string): Listed => ({
+    ...home(carpet),
+    flats: positions.split(' ').flatMap((p) => {
+      const [block, n] = p.split('-') as [string, string];
+      return [`${block}-50${n}`, `${block}-120${n}`];
+    }),
+  });
+  const types = [
+    at(363, 'A-8 B-7'),
+    at(366, 'A-7 B-8'),
+    at(527, 'B-1'),
+    at(599, 'A-6'),
+    at(623, 'A-1 B-6'),
+    at(646, 'A-3 A-4 B-3 B-4'),
+    at(741, 'A-7 B-7'),
+    at(881, 'A-2 B-2'),
+    at(895, 'A-5 B-5'),
+    at(1597, 'A-2 B-2'),
+    at(1606, 'A-5'),
+    at(1612, 'B-5'),
+  ];
 
-  it('names a size whose every flat stands on a marked position', () => {
-    const type = at(646, ['A-503', 'A-504', 'B-1203', 'B-1204']);
-    expect(planFor(type, plans)).toMatchObject({ name: '2 BHK', on: 'flats', doubtful: false });
+  it('pairs sizes and plans in order where a position holds two of each', () => {
+    const found = matchByPositions(types, plans);
+    expect(types.map((t) => found.get(t.id)?.name)).toEqual([
+      '1 BHK',
+      '1 BHK',
+      '2 BHK',
+      '2 BHK',
+      '2 BHK',
+      '2 BHK',
+      '2.5 BHK',
+      '3 BHK',
+      '3 BHK',
+      '4.5 BHK Duplex',
+      '4.5 BHK Duplex',
+      '4.5 BHK Duplex',
+    ]);
+    expect([...found.values()].every((m) => !m.doubtful)).toBe(true);
   });
 
-  it('leaves a size with a flat elsewhere', () => {
-    expect(planFor(at(366, ['A-507', 'B-508']), plans)).toBeNull();
+  it('names nothing at a position with more sizes than plans', () => {
+    const only = plans.filter((p) => p.label.startsWith('4.5'));
+    expect(matchByPositions(types, only).size).toBe(0);
+  });
+
+  it('knows a bare configuration from a person’s own words', () => {
+    expect(['4.5 BHK Duplex', '3 BHK', 'Studio'].map(isBareName)).toEqual([true, true, true]);
+    expect(['3 BHK Type A', 'Sky Villa'].map(isBareName)).toEqual([false, false]);
+  });
+});
+
+// Sobha Avalon: its area table gives a carpet range for each kind of home.
+describe('a brochure that gives carpet ranges', () => {
+  const range = (bedrooms: number, low: number, high: number) =>
+    plan(low, bedrooms, { label: `${bedrooms} BHK Apartment`, areaMaxSqft: high });
+  const table = [range(1, 406, 430), range(1.5, 516, 610), range(2, 646, 832)];
+
+  it('names a size anywhere inside a range', () => {
+    expect(planFor(home(430), table)).toMatchObject({ name: '1 BHK', doubtful: false });
+    expect(planFor(home(576), table)).toMatchObject({ name: '1.5 BHK', doubtful: false });
+    expect(planFor(home(1218), [...table, plan(1253, 3)])).toBeNull();
+  });
+
+  it('leaves a size that a range and a plan would name differently', () => {
+    expect(planFor(home(750), [...table, plan(750, 3)])).toMatchObject({ doubtful: true });
   });
 });

@@ -31,7 +31,8 @@ export function basisOf(label: string): AreaBasis | null {
   if (/terrace/.test(l)) return 'terrace';
   if (/balcony|verandah|veranda/.test(l)) return 'balcony';
   if (/wash|utility/.test(l)) return 'wash';
-  return /area|size/.test(l) ? 'unstated' : null;
+  // A figure labelled with the home's own name ("2BHK", "Studio") is its size.
+  return /area|size|bhk|studio|penthouse|duplex/.test(l) ? 'unstated' : null;
 }
 
 const SQFT_PER: [RegExp, number][] = [

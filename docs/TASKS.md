@@ -2,6 +2,12 @@
 
 ## Resume here
 
+**Positions and ranges** (user, 2026-12-31: "fix that and then push and merge if sure that its done"):
+merged to `main`. A key plan's positions pair with sizes in order (Reva's 895 sq ft had been named a
+duplex) and a brochure's carpet ranges count (Sobha Avalon's 430 and 576). On the server:
+`units:name "Reva" "Sobha Avalon" --run` (free). Still open: GujRERA units filed as "Other" count as homes
+in a mixed project (Prana's A-0101 and A-0201).
+
 **Reader fixes after its first server run** (2026-12-31, US$1.81 for seven brochures; Skyview 11 of 11):
 Prana's and Accolade's homes were dropped (a size labelled only "AREA" was not taken), key plans that
 number positions (Reva: A-3, B-4) were thrown away, and the image had no fonts. After the deploy the same

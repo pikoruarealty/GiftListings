@@ -152,6 +152,9 @@ describe('areas', () => {
     // Prana prints "AREA - 368 SQ FTS + BALCONY": the home's size, of no stated kind.
     expect(basisOf('AREA + BALCONY')).toBe('unstated');
     expect(basisOf('Balcony area')).toBe('balcony');
+    expect(basisOf('2BHK')).toBe('unstated');
+    expect(basisOf('Studio')).toBe('unstated');
+    expect(basisOf('Penthouse terrace')).toBe('terrace');
     expect(basisOf('Area (Super Built-up)')).toBe('super');
     expect(toSqft('870.01', 'SQ.FT.')).toBe(870);
     expect(toSqft('80.07', 'SQ.MT.')).toBe(862);
