@@ -251,6 +251,20 @@ public/placeholders/ clearly marked placeholder images
   It has no RERA check (user, 2026-12-29: no "read in the last 90 days"); publishing already needs a
   registration or a reason.
 
+**News, rules and events** (user, 2026-12-30)
+
+- Three parts, each with its address: News (`/news`), Rules (`/news/rules`), Events (`/events`). The
+  hourly job (`data/news/read`) reads IFSCA, PIB, PropShort and Google Alerts; readers are in `lib/news`.
+- IFSCA and PIB headlines go live by themselves; PropShort and Google Alerts items wait in the admin
+  ("News"). One approval publishes the news and its event.
+- Show only the headline, its publisher, date, "as of" and the link (PropShort's own summary too). Never a
+  publisher's article text, never a page per news item, no hot-linked pictures.
+- A headline with a word the site never publishes (`lib/rules/wording`) is held and cannot be shown.
+- Events come from the news: a model drafts one from the page (`lib/ai/event-reading`), dates only if
+  printed there, and a person publishes. A changed date waits as a draft. Off unless
+  `OPENROUTER_NEWS_MODEL` is set.
+- A link from outside is fetched only through `lib/security/safe-fetch`.
+
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
 
 - The Disclaimer page is `lib/config/disclaimer.ts`, three languages per line, draft until a lawyer reads

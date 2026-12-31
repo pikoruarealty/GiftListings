@@ -8,6 +8,7 @@ import { isDue, type JobState } from '@/lib/ops/schedule';
 import { readSetting, writeSetting } from './db/settings';
 import { checkInventory, summaryText } from './inventory/check';
 import { dueRegistrations } from './inventory/due';
+import { newsOk, readNews, reportLine } from './news/read';
 import { checkDeps, checkPublished } from './updates/check';
 
 export interface Job {
@@ -19,6 +20,16 @@ export interface Job {
 }
 
 export const JOBS: Job[] = [
+  {
+    // Government headlines go live by themselves; the rest, and events, wait in the admin.
+    key: 'news',
+    label: 'News, rules and events about GIFT City',
+    everyHours: 1,
+    async run() {
+      const report = await readNews();
+      return { ok: newsOk(report), summary: reportLine(report) };
+    },
+  },
   {
     // Looks every day, but reads only the registrations whose next look has come
     // (`lib/rera/filing-schedule`). Progress only drafts: a person publishes each update.

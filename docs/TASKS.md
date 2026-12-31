@@ -12,7 +12,10 @@ and GujRERA states no bedrooms.
 
 
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
-`feature/requirements-link-above` is on `main` too (2026-12-30). Next phase: F3, news, rules and events.
+`feature/requirements-link-above` is on `main` too (2026-12-30).
+
+**F3, news, rules and events**, is built on `feature/news-events` (from `main`, 2026-12-31), not merged:
+to review. Merging needs migration `0033` (the deploy runs it). Next phase: F4, articles.
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
@@ -246,6 +249,20 @@ Needed from the user (before launch):
       drafts it from that page (name, dates, venue, link): dates only if printed, else no event. Events show as a
       month calendar and a list, with "Add to calendar", linked to the event's own site or else the news. Each item has
       its source and "as of" date. A changed date updates the event as a draft. No page per news item.
+  - Being built on `feature/news-events` (2026-12-31). Parts: News (`/news`), Rules (`/news/rules`, IFSCA
+    and PIB), Events (`/events`). A headline with a word the site never publishes is held, not shown.
+  - [x] a. Data: `news_item`, events linked to their news (migration `0033`)
+  - [x] b. Readers for the four sources, what is about GIFT City, repeats, with tests
+  - [x] c. The hourly job; event drafts read from the page by AI (tested with a stand-in only)
+  - [x] d. Public pages: news, rules, month calendar, "Add to calendar", links
+  - [x] e. Admin "News": approve, dismiss, Google Alerts feed addresses, "Read now"
+  - [x] f. Disclaimer, docs, checks, browser at 390 and 1440 (headless Chrome, on a database copy)
+  - Read for real on 2026-12-31: IFSCA gave 46 entries (45 shown, one held for "GST"), PIB's 20 releases
+    none about GIFT City, PropShort answered 404. Google Alerts not tried: no feed addresses yet.
+  - [ ] From the user: review. Google Alerts feed addresses in the admin; PropShort deployed by its
+        developer; approve one paid trial of event reading and set `OPENROUTER_NEWS_MODEL`. A native
+        reader checks the Hindi and Gujarati; the lawyer checks showing headlines.
+  - [ ] Not checked: IFSCA's terms for reuse, and whether Google allows showing alert results.
 - [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
@@ -1124,6 +1141,12 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2026-12-31
+
+- There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events
+  wait in a new admin "News" screen, events show on a month calendar with "Add to calendar" (on a branch).
+- Fixed: in Hindi and Gujarati an event's source read "starting at".
 
 ### 2026-12-30
 

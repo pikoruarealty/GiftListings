@@ -1,6 +1,11 @@
 import { Link } from '@/i18n/navigation';
 import { ArrowUp, Facebook, Instagram, Linkedin, Phone, Youtube } from 'lucide-react';
-import { getEventRepository, getInventoryRepository, getProjectRepository } from '@/data';
+import {
+  getEventRepository,
+  getNewsRepository,
+  getInventoryRepository,
+  getProjectRepository,
+} from '@/data';
 import { CookieSettingsButton } from '@/components/privacy/cookie-settings-button';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { buttonVariants } from '@/components/ui/button';
@@ -94,9 +99,10 @@ function Column({
 /** Site footer: the advisor band, then three short columns and the legal line. */
 export async function SiteFooter() {
   const t = await getT();
-  const [slugs, events, hasUnits] = await Promise.all([
+  const [slugs, events, hasNews, hasUnits] = await Promise.all([
     getProjectRepository().listAllSlugs(),
     getEventRepository().listUpcoming(),
+    getNewsRepository().hasAny(),
     getInventoryRepository().hasAny(),
   ]);
   const updated = formatDate(
@@ -111,7 +117,7 @@ export async function SiteFooter() {
     all!,
     ...(hasUnits ? [{ label: 'Units', href: '/units' }] : []),
     ...others,
-    ...(events.length ? [{ label: 'Events', href: '/events' }] : []),
+    ...(hasNews || events.length ? [{ label: 'News and events', href: '/news' }] : []),
   ];
   const social = FOLLOW.flatMap(({ key, name, Icon }) => {
     const href = SOCIAL[key];

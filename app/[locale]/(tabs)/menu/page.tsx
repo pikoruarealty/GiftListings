@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { getEventRepository, getInventoryRepository } from '@/data';
+import { getEventRepository, getInventoryRepository, getNewsRepository } from '@/data';
 import {
   BadgeCheck,
   BookOpen,
   Briefcase,
   Building2,
   Calculator,
-  CalendarDays,
+  Newspaper,
   ClipboardList,
   FileText,
   Layers,
@@ -43,8 +43,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default async function MenuPage() {
-  const [events, hasUnits] = await Promise.all([
+  const [events, hasNews, hasUnits] = await Promise.all([
     getEventRepository().listUpcoming(),
+    getNewsRepository().hasAny(),
     getInventoryRepository().hasAny(),
   ]);
   const t = await getT();
@@ -88,11 +89,12 @@ export default async function MenuPage() {
             icon={<Users className={ICON} aria-hidden="true" />}
             title={t('Developers')}
           />
-          {events.length ? (
+          {hasNews || events.length ? (
             <LinkRow
-              href="/events"
-              icon={<CalendarDays className={ICON} aria-hidden="true" />}
-              title={t('Events in GIFT City')}
+              href="/news"
+              icon={<Newspaper className={ICON} aria-hidden="true" />}
+              title={t('News and events')}
+              detail={t('GIFT City headlines, rules and the event calendar')}
             />
           ) : null}
           <LinkRow

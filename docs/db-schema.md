@@ -106,6 +106,13 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   `nearby_place.measured_on`, and the table `event` (title, summary, starts_on, ends_on, venue,
   organiser, url, source_name, source_url, checked_on, publish_status). The "GCD Certified" stamp is
   worked out (`lib/rules/certified`), never stored.
+- News (2026-12-31, migration `0033`): `news_item` (source: ifsca, pib, propshort, google; part: news or
+  rules; external_id = PropShort's; url and unique `url_key`; title, summary (PropShort's only),
+  publisher, published_on where the source states one, read_on; status draft, published or archived =
+  dismissed or taken back, kept so it is not read again; snippet, never shown; event_checked_at).
+  `event.news_id` = the item that announced it; `event.changes_id` = a draft that changes a listed event's
+  dates, copied over it on publish. `site_setting` keys `news:google_feeds`, `news:propshort_since`,
+  `news:report` (the last read).
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

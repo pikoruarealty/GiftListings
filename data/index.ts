@@ -12,6 +12,7 @@ import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
 import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
+import { hasShownNews, listShownNews } from './db/news';
 import { createDbChallengeStore } from './db/otp';
 import { createMemoryChallengeStore, createOtpService } from './otp/service';
 import { loadDbCatalog } from './db/load';
@@ -21,8 +22,11 @@ import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
 import type { EventRepository } from './repositories/event-repository';
 import type { InventoryRepository } from './repositories/inventory-repository';
+import type { NewsRepository } from './repositories/news-repository';
 import type { ProjectRepository } from './repositories/project-repository';
 import type { VerificationToken } from './types';
+import { addDays, todayInIndia } from '@/lib/dates';
+import { NEWS_DAYS } from '@/lib/news/types';
 import { sendBuyerOtp } from '@/lib/sms';
 import { readSession, sendsRealCodes, sessionSecret } from '@/lib/session';
 import { isLanguage, type Language } from '@/lib/config/consent';
@@ -90,6 +94,18 @@ const inventory = createInventoryRepository(
   tokenHolds,
 );
 
+/** How many headlines a part shows. */
+const NEWS_SHOWN = 60;
+const newsSince = () => addDays(todayInIndia(), -NEWS_DAYS);
+
+/** Without a database nothing has been read, so there is no news. */
+const news: NewsRepository = process.env.DATABASE_URL
+  ? {
+      list: (part) => listShownNews(part, newsSince(), NEWS_SHOWN),
+      hasAny: cache(() => hasShownNews(newsSince())),
+    }
+  : { list: async () => [], hasAny: async () => false };
+
 /** Null without a database: there is nowhere lasting to keep a lead. */
 const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
 
@@ -112,6 +128,10 @@ export function getBlockRepository(): BlockRepository {
 
 export function getEventRepository(): EventRepository {
   return events;
+}
+
+export function getNewsRepository(): NewsRepository {
+  return news;
 }
 
 export function getInventoryRepository(): InventoryRepository {

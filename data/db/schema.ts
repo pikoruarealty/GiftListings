@@ -38,6 +38,7 @@ import type {
 } from '../types';
 import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
+import type { NewsPart, NewsSource } from '../../lib/news/types';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
 export const regZone = pgEnum('reg_zone', ['sez', 'dta', 'unknown']);
@@ -475,6 +476,41 @@ export const commuteDestinations = pgTable('commute_destination', {
   lng: doublePrecision().notNull(),
 });
 
+/**
+ * A headline about GIFT City from one of the news sources (`lib/news`). Government ones go live by
+ * themselves, papers' wait for a person. `archived` is dismissed or taken back, and is kept so it
+ * does not come again.
+ */
+export const newsItems = pgTable(
+  'news_item',
+  {
+    id: id(),
+    seq: seq(),
+    source: text().$type<NewsSource>().notNull(),
+    part: text().$type<NewsPart>().notNull(),
+    /** The source's own id, where its corrections name one (PropShort). */
+    externalId: text(),
+    url: text().notNull(),
+    /** The address without scheme or tracking: one page, one row. */
+    urlKey: text().notNull().unique(),
+    title: text().notNull(),
+    summary: text().notNull().default(''),
+    publisher: text().notNull(),
+    /** The day the source states; null where it states none. */
+    publishedOn: date(),
+    /** The day we read it. */
+    readOn: date().notNull(),
+    status: publishStatus().notNull().default('draft'),
+    /** Words around the headline, for judging it. Never shown. */
+    snippet: text().notNull().default(''),
+    /** Null until it has been looked at for an event. */
+    eventCheckedAt: time(),
+    createdAt: time().notNull().defaultNow(),
+    updatedAt: time().notNull().defaultNow(),
+  },
+  (t) => [index('news_item_status_part').on(t.status, t.part)],
+);
+
 /** Events and conferences in GIFT City. Like developers, they are on the site as soon as published. */
 export const events = pgTable('event', {
   id: id(),
@@ -493,6 +529,10 @@ export const events = pgTable('event', {
   sourceUrl: text(),
   checkedOn: date().notNull(),
   publishStatus: publishStatus().notNull().default('draft'),
+  /** The news that announced it, when it was drafted from one. */
+  newsId: uuid().references(() => newsItems.id, { onDelete: 'set null' }),
+  /** A draft that changes the dates of an event already on the site: publishing copies it over. */
+  changesId: uuid(),
   createdAt: time().notNull().defaultNow(),
   updatedAt: time().notNull().defaultNow(),
 });

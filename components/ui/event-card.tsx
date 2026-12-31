@@ -1,8 +1,11 @@
-import { CalendarDays, ExternalLink, MapPin } from 'lucide-react';
+import { CalendarDays, CalendarPlus, ExternalLink, MapPin } from 'lucide-react';
 import { formatDate, formatDateRange } from '@/lib/format';
 import type { GiftEvent } from '@/data/types';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
+
+const ACTION =
+  'inline-flex min-h-[44px] items-center gap-xs text-label-lg text-primary hover:underline';
 
 /** One event: when, what, where, and where we learned of it. */
 export function EventCard({
@@ -44,7 +47,7 @@ export function EventCard({
           ) : null}
           {event.summary ? <p className="text-body-md text-on-surface">{event.summary}</p> : null}
           <p className="text-label-md text-on-surface-variant">
-            {t('From')}{' '}
+            {t('Source')}:{' '}
             {event.sourceUrl ? (
               <a
                 href={event.sourceUrl}
@@ -61,21 +64,26 @@ export function EventCard({
           </p>
         </>
       )}
-      {event.url ? (
-        <a
-          href={event.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto inline-flex min-h-[44px] items-center gap-xs self-start text-label-lg text-primary hover:underline"
-        >
-          <ExternalLink className="size-4" aria-hidden="true" />
-          {t('Event page')}
-          <span className="sr-only">
-            {' '}
-            {event.title} ({t('opens in a new tab')})
-          </span>
-        </a>
-      ) : null}
+      <div className="mt-auto flex flex-wrap items-center gap-x-lg">
+        {event.url ? (
+          <a href={event.url} target="_blank" rel="noopener noreferrer" className={ACTION}>
+            <ExternalLink className="size-4" aria-hidden="true" />
+            {/* With no site of its own, the link is the news that announced it. */}
+            {t(event.url === event.sourceUrl ? 'Read the news' : 'Event page')}
+            <span className="sr-only">
+              {' '}
+              {event.title} ({t('opens in a new tab')})
+            </span>
+          </a>
+        ) : null}
+        {compact ? null : (
+          <a href={`/api/calendar/${event.id}`} download className={ACTION}>
+            <CalendarPlus className="size-4" aria-hidden="true" />
+            {t('Add to calendar')}
+            <span className="sr-only"> {event.title}</span>
+          </a>
+        )}
+      </div>
     </article>
   );
 }
