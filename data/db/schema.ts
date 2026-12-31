@@ -29,6 +29,7 @@ import type {
   ProjectSource,
   SpecificationGroup,
   Translations,
+  ReraArea,
   UpdateData,
   UpdatePhoto,
   FollowTopic,
@@ -289,6 +290,8 @@ export const configurations = pgTable('configuration', {
   carpetAreaMaxSqft: area(),
   /** 'not_stated' when the source gives an area without saying it is carpet area. */
   areaBasis: text().$type<'carpet' | 'not_stated'>().notNull().default('carpet'),
+  /** Carpet plus GujRERA's balcony and terrace area; null where none is filed. */
+  reraArea: jsonb().$type<ReraArea>(),
   builtUpAreaSqft: area(),
   superBuiltUpAreaSqft: area(),
   offerModes: offerMode().array().notNull(),
@@ -318,6 +321,8 @@ export const floorGroups = pgTable('floor_group', {
   unitsPerFloor: integer(),
   carpetMinSqft: area(),
   carpetMaxSqft: area(),
+  /** As `configuration.rera_area`. */
+  reraArea: jsonb().$type<ReraArea>(),
   /** The whole floor, only as a document prints it. */
   floorSqft: area(),
   floorAreaBasis: text().$type<'carpet' | 'built_up' | 'super_built_up' | 'not_stated'>(),
@@ -877,6 +882,8 @@ export const reraUnits = pgTable(
     number: text().notNull(),
     unitKind: unitKind().notNull(),
     carpetSqft: integer().notNull(),
+    /** Exclusive balcony and terrace area as filed. */
+    balconySqft: integer(),
     booked: boolean(),
   },
   (t) => [unique('rera_unit_number').on(t.registrationNo, t.block, t.number)],

@@ -12,6 +12,7 @@ import { unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Advisor, Configuration, FloorGroup, MediaItem } from '@/data/types';
 import { WhatsAppLink } from './contact-links';
+import { ReraSplit, ReraWords } from '@/components/ui/rera-area';
 import { FloorTable } from './floor-table';
 import { LeadButton } from './lead-button';
 import { ProjectSection } from './project-section';
@@ -120,6 +121,9 @@ export function UnitsSection({
               : t(PRICE_ON_REQUEST);
           // Nothing is priced: say so once, not for each way to take it.
           const unpriced = !forSale && !monthly;
+          const size = unit.reraArea
+            ? { min: unit.reraArea.totalMinSqft, max: unit.reraArea.totalMaxSqft }
+            : { min: unit.carpetAreaSqft, max: unit.carpetAreaMaxSqft };
           const details = [
             forSale && unit.ratePerSqftInr ? (
               <Rate key="rate" ratePerSqftInr={unit.ratePerSqftInr} />
@@ -142,19 +146,43 @@ export function UnitsSection({
                 {NAMED_BY_SIZE.test(unit.label) ? (
                   <>
                     <h3 className="text-title-lg text-on-surface tabular-nums">
-                      <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
+                      <AreaRange min={size.min} max={size.max} />
                     </h3>
-                    <p>{t(unit.areaIsCarpet ? 'Carpet area' : 'Area')}</p>
+                    <div>
+                      {unit.reraArea ? (
+                        <ReraWords />
+                      ) : (
+                        t(unit.areaIsCarpet ? 'Carpet area' : 'Area')
+                      )}
+                    </div>
                   </>
                 ) : (
                   <>
                     <h3 className="text-title-lg text-on-surface">{title}</h3>
-                    <p className="tabular-nums">
-                      <AreaRange min={unit.carpetAreaSqft} max={unit.carpetAreaMaxSqft} />
-                      {unit.areaIsCarpet ? ` ${t('carpet')}` : ''}
-                    </p>
+                    <div className="tabular-nums">
+                      <AreaRange min={size.min} max={size.max} />
+                      {unit.reraArea ? (
+                        <>
+                          {' '}
+                          <ReraWords />
+                        </>
+                      ) : unit.areaIsCarpet ? (
+                        ` ${t('carpet')}`
+                      ) : (
+                        ''
+                      )}
+                    </div>
                   </>
                 )}
+                {unit.reraArea ? (
+                  <p className="tabular-nums">
+                    <ReraSplit
+                      area={unit.reraArea}
+                      carpetMin={unit.carpetAreaSqft}
+                      carpetMax={unit.carpetAreaMaxSqft}
+                    />
+                  </p>
+                ) : null}
                 {unit.superBuiltUpAreaSqft ? (
                   <p className="tabular-nums">
                     {t('Super built-up')} <Area sqft={unit.superBuiltUpAreaSqft} />

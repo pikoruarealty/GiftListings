@@ -1,9 +1,10 @@
 /**
  * Every unit GujRERA lists for a project, homes and offices alike. The adapter's own reading
  * keeps only homes. Each row also holds a price, a buyer's name and a phone number: only the
- * unit's number, carpet area, use and booked status are ever read out.
+ * unit's number, carpet area, balcony and terrace area, use and booked status are ever read out.
  */
 import { legacyTlsFetch } from './legacy-tls-fetch';
+import { balconySqmOf } from './rera-area';
 
 const ORIGIN = 'https://gujrera.gujarat.gov.in';
 
@@ -11,6 +12,8 @@ export interface ListedUnit {
   block: string;
   number: string;
   carpetSqm: number;
+  /** Exclusive balcony and terrace area; absent where none is filed. */
+  balconySqm?: number | null;
   usage: string;
   booked: boolean | null;
 }
@@ -78,10 +81,12 @@ export async function readUnitList(projectId: string, blocks: string[]): Promise
       const carpetSqm = Number(row?.carpetArea);
       if (!number || !(carpetSqm >= 1 && carpetSqm <= 5000)) continue;
       const status = String(row?.status ?? '').toUpperCase();
+      const balconySqm = balconySqmOf(row?.areaofExBalcony);
       units.push({
         block,
         number,
         carpetSqm,
+        ...(balconySqm === null ? {} : { balconySqm }),
         usage: String(row?.usage ?? ''),
         booked: status === 'BOOKED' ? true : status === 'UNBOOKED' ? false : null,
       });

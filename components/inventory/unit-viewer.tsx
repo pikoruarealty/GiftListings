@@ -10,6 +10,7 @@ import type { LeadProject } from '@/components/lead/lead-record';
 import { openUnits } from '@/components/lead/open-file';
 import { Area } from '@/components/ui/area-text';
 import { Button } from '@/components/ui/button';
+import { ReraSplit, ReraWords } from '@/components/ui/rera-area';
 import { Chip, ChipRow } from '@/components/ui/chip';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SelectField } from '@/components/ui/select-field';
@@ -32,6 +33,14 @@ import { bookingWords, BuildingStack, cellStyle, floorsOf, unitKey } from './bui
 
 /** Rows of the list shown at a time: a tower can hold over a thousand. */
 const PAGE = 100;
+
+/** One unit's figures, in the shape a row of several would have. */
+const reraOf = (carpet: number, balcony: number) => ({
+  balconyMinSqft: balcony,
+  balconyMaxSqft: balcony,
+  totalMinSqft: carpet + balcony,
+  totalMaxSqft: carpet + balcony,
+});
 
 type Props = {
   project: LeadProject;
@@ -130,6 +139,7 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
   }
 
   const kept = building.units.filter(matches);
+  const hasRera = building.units.some((u) => u.balconySqft);
   const matching = new Set(kept.map(unitKey));
   const chosen = building.units.find((u) => unitKey(u) === selected) ?? null;
   const bands = [
@@ -258,11 +268,13 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
               <caption className="sr-only">{nameOf(building)}</caption>
               <thead>
                 <tr className="border-b border-outline-variant text-on-surface-variant">
-                  {['Unit', 'Floor', 'Carpet area', 'Booking'].map((head) => (
-                    <th key={head} scope="col" className="py-sm pr-md font-medium">
-                      {t(head)}
-                    </th>
-                  ))}
+                  {['Unit', 'Floor', hasRera ? 'RERA area' : 'Carpet area', 'Booking'].map(
+                    (head) => (
+                      <th key={head} scope="col" className="py-sm pr-md font-medium">
+                        {head === 'RERA area' ? <ReraWords /> : t(head)}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="tabular-nums">
@@ -276,7 +288,23 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
                       </th>
                       <td className="py-md pr-md">{floorWords(u.floor)}</td>
                       <td className="py-md pr-md">
-                        <Area sqft={u.carpetSqft} />
+                        {u.balconySqft ? (
+                          <>
+                            <Area sqft={u.carpetSqft + u.balconySqft} />
+                            <span className="block text-on-surface-variant">
+                              <ReraSplit
+                                area={reraOf(u.carpetSqft, u.balconySqft)}
+                                carpetMin={u.carpetSqft}
+                                carpetMax={null}
+                              />
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Area sqft={u.carpetSqft} />
+                            {hasRera ? ` ${t('carpet')}` : ''}
+                          </>
+                        )}
                       </td>
                       <td className="py-md">{t(bookingWords(u.booked))}</td>
                     </tr>
@@ -300,7 +328,7 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
       {/* Stays in reach under a tall building. */}
       <div className="sticky bottom-0 z-20 -mx-5 border-t border-outline-variant bg-surface-container-lowest px-5 py-md lg:mx-0 lg:rounded-lg lg:border lg:px-lg">
         <div className="flex flex-wrap items-center justify-between gap-md">
-          <p
+          <div
             // With nothing picked the buttons say enough on a phone.
             className={cn('text-body-md text-on-surface', !chosen && 'max-sm:hidden')}
             aria-live="polite"
@@ -311,7 +339,21 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
                   {t('Unit {number}', { number: chosen.number })}
                 </span>
                 {' · '}
-                <Area sqft={chosen.carpetSqft} /> {t('carpet')}
+                {chosen.balconySqft ? (
+                  <>
+                    <Area sqft={chosen.carpetSqft + chosen.balconySqft} /> <ReraWords />
+                    {' · '}
+                    <ReraSplit
+                      area={reraOf(chosen.carpetSqft, chosen.balconySqft)}
+                      carpetMin={chosen.carpetSqft}
+                      carpetMax={null}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Area sqft={chosen.carpetSqft} /> {t('carpet')}
+                  </>
+                )}
                 {' · '}
                 {chosen.floor === null || chosen.floor === 'GF'
                   ? floorWords(chosen.floor)
@@ -322,7 +364,7 @@ function Units({ list, project, advisor, query }: Props & { list: UnitList }) {
             ) : (
               t('Ask an advisor what is open to buy or lease.')
             )}
-          </p>
+          </div>
           <div className="flex gap-sm">
             <WhatsAppLink
               to={advisor}

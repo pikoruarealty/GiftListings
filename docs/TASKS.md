@@ -21,6 +21,12 @@ copying: GujRERA fills only an empty floor table.
 share one line on the project page and in the admin (which opens into its ranges). On
 `feature/floor-lines`, pushed, **not merged** (user: "dont merge it in main rn").
 
+**RERA area** (user, 2026-12-30: "call it rera area but do sum it ... show the carpet area and
+balcony/terrace area separately"). On `feature/rera-area` (stacked on `feature/floor-lines`), pushed,
+**not merged**. After merging: run `bun run rera:areas` on the server, then publish the projects it names.
+Its migration `0030` clashes in number with `feature/visitor-tiers` (`0030`, `0031`): whichever merges
+second must regenerate its migration, or the server skips the older one without saying so.
+
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
 **Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet
@@ -1099,6 +1105,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-30
 
+- Homes, shops and offices with a balcony or terrace filed show a "RERA area" with its two parts
+  (branch `feature/rera-area`, not merged).
 - A floor table shows floors with the same use and figures on one line, on the site and in the admin
   (branch `feature/floor-lines`, not merged).
 - Home: the office needs button sits above the search and is more see-through; the search example is lighter

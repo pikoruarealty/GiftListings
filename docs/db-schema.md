@@ -23,6 +23,13 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
 - `project.boundary` (GujRERA's outline); `rera_registration.registration_code`; `tower.units_available`;
   `configuration.carpet_area_max_sqft` (a unit type can cover a range of sizes; `carpet_area_sqft`
   is then the smallest).
+- `configuration.rera_area` and `floor_group.rera_area` (jsonb, migration `0030`) and
+  `rera_unit.balcony_sqft`: **RERA area**, our own name (user, 2026-12-30) for carpet area plus the
+  exclusive balcony, veranda and open terrace area GujRERA files beside it (`areaofExBalcony`). The
+  RERA Act has no such term and its carpet area leaves both out, so it is never shown without the two
+  figures, and carpet is never overwritten. The jsonb holds `balconyMinSqft`, `balconyMaxSqft`,
+  `totalMinSqft` and `totalMaxSqft` over the units the row stands for; empty where no balcony is
+  filed. Searches, rates and calculators do not use it. Rules in `lib/rera/rera-area`.
 - `floor_group` (commercial floor table: `floor_from` and `floor_to` as labels such as "GF" and
   "12A", `unit_kind`, `units_per_floor`, `carpet_min_sqft`, `carpet_max_sqft`,
   `floor_plan_media_id`). It replaces the planned `configuration.floor_from` / `floor_to`.

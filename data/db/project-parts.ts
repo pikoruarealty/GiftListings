@@ -444,9 +444,20 @@ async function orderFloors(projectId: string) {
 
 export async function saveFloor(projectId: string, floorId: string | null, values: FloorValues) {
   if (floorId) {
+    const [was] = await db().select().from(t.floorGroups).where(eq(t.floorGroups.id, floorId));
+    const stands = (
+      [
+        'unitKind',
+        'floorFrom',
+        'floorTo',
+        'unitsPerFloor',
+        'carpetMinSqft',
+        'carpetMaxSqft',
+      ] as const
+    ).some((key) => was && was[key] !== (values[key] ?? null));
     await db()
       .update(t.floorGroups)
-      .set(values)
+      .set(stands ? { ...values, reraArea: null } : values)
       .where(and(eq(t.floorGroups.id, floorId), eq(t.floorGroups.projectId, projectId)));
   } else {
     await db()
@@ -497,7 +508,12 @@ export async function copyFloors(
             : {}),
           // Sizes of the units as they were counted before would add up to the wrong floor.
           ...(recounted
-            ? { unitsPerFloor: read.unitsPerFloor, carpetMinSqft: null, carpetMaxSqft: null }
+            ? {
+                unitsPerFloor: read.unitsPerFloor,
+                carpetMinSqft: null,
+                carpetMaxSqft: null,
+                reraArea: null,
+              }
             : {}),
         })
         .where(eq(t.floorGroups.id, id));

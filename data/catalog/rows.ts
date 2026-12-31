@@ -1,4 +1,5 @@
 import type {
+  ReraArea,
   NearbyCategory,
   Advisor,
   ConstructionStatus,
@@ -127,6 +128,7 @@ export interface ConfigurationRow {
   carpetAreaMaxSqft: number | null;
   /** Absent in the sample files, which give carpet area. */
   areaBasis?: 'carpet' | 'not_stated';
+  reraArea?: ReraArea | null;
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];

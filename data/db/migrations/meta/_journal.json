@@ -211,6 +211,13 @@
       "when": 1798625554180,
       "tag": "0029_floor_sizes",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798699671847,
+      "tag": "0030_rera_area",
+      "breakpoints": true
     }
   ]
 }

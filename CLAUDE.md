@@ -125,7 +125,11 @@ public/placeholders/ clearly marked placeholder images
 - An office, shop or showroom is never split. A whole floor sold as one space may be asked about, from a
   quarter of it and at least 5,000 sq ft, and never where the owner said no.
 - Say only that we can ask the owner, never that part is offered or free. The part stays in results,
-  marked, and is left out of alerts. Carpet area is never added to or passed off as another kind.
+  marked, and is left out of alerts. Carpet area is never passed off as another kind, or added to
+  outside "RERA area".
+- **RERA area** (user, 2026-12-30) is our own name for carpet plus GujRERA's exclusive balcony and
+  terrace area (`lib/rera/rera-area`). Show it only with those two figures and its (i)
+  (`components/ui/rera-area`; user: hover, or a tap on phones), never as "carpet". Carpet stays stored as filed; searches, matching, rates and calculators use carpet.
 - The owner's answer is on the floor row and is never sent with the open project.
 - A brochure's floors are suggestions (`bun run floors:read` on the server): a person copies them in the
   admin and publishes. A floor larger than its plot is questioned there.

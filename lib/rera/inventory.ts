@@ -9,6 +9,7 @@ import { daysBetween } from '@/lib/dates';
 import { floorOf, kindOf } from './draft';
 import { floorLevel } from './floor';
 import { blocksOf, lastFiling } from './progress';
+import { balconySqmOf, sqftOf } from './rera-area';
 import { gujreraCall } from './unit-list';
 
 const SQFT_PER_SQM = 10.7639;
@@ -28,6 +29,7 @@ export interface FiledRow {
   number: string;
   usage: string;
   carpetSqm: number;
+  balconySqm?: number | null;
   booked: boolean | null;
   /** Rupees: the agreement value of a booked unit, or the developer's estimate. Never stored. */
   valueInr: number | null;
@@ -116,7 +118,9 @@ export function rowsOf(
     const value = Number(row.unitConsideration);
     const agreed = DAY.exec(words(row.dateOfAgrrement, 40))?.[0];
     const year = Number(agreed?.slice(0, 4));
+    const balconySqm = balconySqmOf(row.areaofExBalcony);
     rows.push({
+      ...(balconySqm === null ? {} : { balconySqm }),
       block,
       number,
       usage: words(row.usage, 40),
@@ -164,6 +168,7 @@ export function unitsOf(
     ...placeOf(row.number),
     unitKind: kindOf(row.usage, projectType),
     carpetSqft: Math.round(row.carpetSqm * SQFT_PER_SQM),
+    ...(row.balconySqm == null ? {} : { balconySqft: sqftOf(row.balconySqm) }),
     booked: row.booked,
   }));
   const top = maxFloors ? maxFloors + 3 : TALLEST;
@@ -299,6 +304,7 @@ export function createInventorySource(
           flatNo: row.flatNo,
           usage: row.usage,
           carpetArea: row.carpetArea,
+          areaofExBalcony: row.areaofExBalcony,
           status: row.status,
         });
       }

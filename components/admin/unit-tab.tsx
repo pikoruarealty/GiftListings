@@ -54,7 +54,23 @@ export function UnitTab({ projectId, units }: { projectId: string; units: Unit[]
           cell: (u) => (
             <Two
               top={formatAreaRange(u.carpetAreaSqft, u.carpetAreaMaxSqft, 'sqft')}
-              under={u.areaBasis === 'carpet' ? 'Carpet' : 'Area, kind not stated'}
+              under={
+                u.reraArea ? (
+                  // Short, on its own line: this column keeps each line whole.
+                  <>
+                    Carpet
+                    <br />
+                    RERA {formatInteger(u.reraArea.totalMinSqft)}
+                    {u.reraArea.totalMaxSqft > u.reraArea.totalMinSqft
+                      ? ` – ${formatInteger(u.reraArea.totalMaxSqft)}`
+                      : ''}
+                  </>
+                ) : u.areaBasis === 'carpet' ? (
+                  'Carpet'
+                ) : (
+                  'Area, kind not stated'
+                )
+              }
             />
           ),
         },

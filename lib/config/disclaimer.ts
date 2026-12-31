@@ -96,6 +96,11 @@ const SECTIONS: Section[] = [
         gu: 'સાઇઝ ફાઇલ કે પ્રકાશિત થયા મુજબ છે. કાર્પેટ એરિયા અને સેલેબલ એરિયા એક નથી.',
       },
       {
+        en: '“RERA area” is our own name for the carpet area plus the exclusive balcony and terrace area filed with GujRERA. It is not the RERA Act’s carpet area, which leaves both out. Searches and past sale rates do not use it.',
+        hi: '“RERA एरिया” हमारा दिया नाम है: कार्पेट एरिया और GujRERA में दाखिल निजी बालकनी व टेरेस एरिया का जोड़। यह RERA कानून का कार्पेट एरिया नहीं है, जिसमें ये दोनों शामिल नहीं होते। खोज और पिछले बिक्री रेट इसका इस्तेमाल नहीं करते।',
+        gu: '“RERA એરિયા” અમારું આપેલું નામ છે: કાર્પેટ એરિયા અને GujRERAમાં દાખલ પોતાની બાલ્કની તથા ટેરેસ એરિયાનો સરવાળો. તે RERA કાયદાનો કાર્પેટ એરિયા નથી, જેમાં આ બંને ગણાતાં નથી. શોધ અને પાછલા વેચાણ ભાવ તેનો ઉપયોગ કરતા નથી.',
+      },
+      {
         en: 'Where a large space is answered by several units or floors, their sizes are added up. It does not mean they are free together.',
         hi: 'जहाँ बड़ी जगह के लिए कई यूनिट या मंज़िलें दिखाई जाती हैं, वहाँ उनके साइज़ जोड़े जाते हैं। इसका मतलब यह नहीं कि वे एक साथ खाली हैं।',
         gu: 'જ્યાં મોટી જગ્યા માટે ઘણા યુનિટ કે માળ બતાવાય છે, ત્યાં તેમની સાઇઝનો સરવાળો થાય છે. તેનો અર્થ એ નથી કે તે એકસાથે ખાલી છે.',

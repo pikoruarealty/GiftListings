@@ -41,7 +41,10 @@ export function listingLine(p: ProjectDetail): string {
         : ` for ${formatInrRange(u.priceMinInr, u.priceMaxInr)}`;
     const rent =
       u.rentMinInr == null ? '' : ` rent ${formatInrRange(u.rentMinInr, u.rentMaxInr)}/month`;
-    return `${name} ${size}${u.areaIsCarpet ? ' carpet' : ''}${price}${rent}`;
+    const rera = u.reraArea
+      ? ` (RERA area ${formatArea(u.reraArea.totalMinSqft, 'sqft')}: carpet plus balcony and terrace)`
+      : '';
+    return `${name} ${size}${u.areaIsCarpet ? ' carpet' : ''}${rera}${price}${rent}`;
   });
   const offers = p.offerModes.join('/');
   const zone = regZoneTag(p.regZone, p.projectType, projectPageMode(p.projectType))?.text;

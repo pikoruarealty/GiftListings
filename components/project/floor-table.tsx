@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { LayoutPanelTop } from 'lucide-react';
 import { Area, AreaRange } from '@/components/ui/area-text';
+import { ReraSplit, ReraWords } from '@/components/ui/rera-area';
 import { floorRanges, sameFloors } from '@/lib/floors';
 import { unitGroup } from '@/lib/project';
 import { cn } from '@/lib/utils';
@@ -35,6 +36,7 @@ export function FloorTable({
   const t = useT();
   const planOf = (g: FloorGroup) => plans.find((m) => m.id === g.floorPlanMediaId);
   const hasPlans = groups.some(planOf);
+  const hasRera = groups.some((g) => g.reraArea);
   // A register gives units and carpet areas; a floor's own size comes from a document.
   const printed = groups.some((g) => g.floorSqft || g.carpetMinSqft == null);
 
@@ -56,7 +58,7 @@ export function FloorTable({
               {t('Units per floor')}
             </th>
             <th scope="col" className={cn(HEAD, 'pl-sm')}>
-              {t('Carpet area')}
+              {hasRera ? <ReraWords /> : t('Carpet area')}
             </th>
             {hasPlans ? (
               <th scope="col" className="w-[44px]">
@@ -71,56 +73,90 @@ export function FloorTable({
             const ranges = floorRanges(line);
             const floors = ranges.join(', ');
             const plan = planOf(g);
+            // On a phone the two figures take a line of their own, under the row's full width.
+            const split = g.carpetMinSqft != null && g.reraArea ? g.reraArea : null;
             return (
-              <tr key={g.id} className="h-[44px]">
-                <th scope="row" className={cn(CELL, 'text-left font-semibold tabular-nums')}>
-                  {/* A list of floors wraps between ranges, never inside one. */}
-                  {ranges.map((range, i) => (
-                    <Fragment key={range}>
-                      {i ? ' ' : null}
-                      <span className="whitespace-nowrap">
-                        {range}
-                        {i < ranges.length - 1 ? ',' : null}
+              <Fragment key={g.id}>
+                <tr className={cn('h-[44px]', split && 'max-sm:!border-b-0')}>
+                  <th scope="row" className={cn(CELL, 'text-left font-semibold tabular-nums')}>
+                    {/* A list of floors wraps between ranges, never inside one. */}
+                    {ranges.map((range, i) => (
+                      <Fragment key={range}>
+                        {i ? ' ' : null}
+                        <span className="whitespace-nowrap">
+                          {range}
+                          {i < ranges.length - 1 ? ',' : null}
+                        </span>
+                      </Fragment>
+                    ))}
+                  </th>
+                  {/* The same short names as the chips above. */}
+                  <td className={CELL}>
+                    {unitGroup(
+                      { unitKind: g.unitKind, bedrooms: null, label: '', offerModes: [] },
+                      t,
+                    )}
+                  </td>
+                  <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor ?? '—'}</td>
+                  <td className={cn(CELL, 'pl-sm tabular-nums')}>
+                    {g.carpetMinSqft != null && g.reraArea ? (
+                      <>
+                        <AreaRange min={g.reraArea.totalMinSqft} max={g.reraArea.totalMaxSqft} />
+                        <span className="hidden text-body-sm text-on-surface-variant sm:block">
+                          <ReraSplit
+                            area={g.reraArea}
+                            carpetMin={g.carpetMinSqft}
+                            carpetMax={g.carpetMaxSqft}
+                          />
+                        </span>
+                      </>
+                    ) : g.carpetMinSqft != null ? (
+                      <>
+                        <AreaRange min={g.carpetMinSqft} max={g.carpetMaxSqft} />
+                        {/* Under a column that is not all carpet, say which this is. */}
+                        {hasRera ? ` ${t('carpet')}` : ''}
+                      </>
+                    ) : g.floorSqft ? null : (
+                      '—'
+                    )}
+                    {g.floorSqft ? (
+                      <span className="block text-body-sm text-on-surface-variant">
+                        {t(FLOOR_SIZE[g.floorAreaBasis ?? 'not_stated'])}{' '}
+                        <Area sqft={g.floorSqft} />
                       </span>
-                    </Fragment>
-                  ))}
-                </th>
-                {/* The same short names as the chips above. */}
-                <td className={CELL}>
-                  {unitGroup(
-                    { unitKind: g.unitKind, bedrooms: null, label: '', offerModes: [] },
-                    t,
-                  )}
-                </td>
-                <td className={cn(CELL, 'text-right tabular-nums')}>{g.unitsPerFloor ?? '—'}</td>
-                <td className={cn(CELL, 'pl-sm tabular-nums')}>
-                  {g.carpetMinSqft != null ? (
-                    <AreaRange min={g.carpetMinSqft} max={g.carpetMaxSqft} />
-                  ) : g.floorSqft ? null : (
-                    '—'
-                  )}
-                  {g.floorSqft ? (
-                    <span className="block text-body-sm text-on-surface-variant">
-                      {t(FLOOR_SIZE[g.floorAreaBasis ?? 'not_stated'])} <Area sqft={g.floorSqft} />
-                    </span>
-                  ) : null}
-                </td>
-                {hasPlans ? (
-                  <td className="relative">
-                    {plan ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenPlan(plan, `${t('Floors')} ${floors}`)}
-                        aria-label={`${t('Floor plan')}, ${t('Floors')} ${floors}`}
-                        title={t('Floor plan')}
-                        className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:text-primary"
-                      >
-                        <LayoutPanelTop className="size-5" aria-hidden="true" />
-                      </button>
                     ) : null}
                   </td>
+                  {hasPlans ? (
+                    <td className="relative">
+                      {plan ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenPlan(plan, `${t('Floors')} ${floors}`)}
+                          aria-label={`${t('Floor plan')}, ${t('Floors')} ${floors}`}
+                          title={t('Floor plan')}
+                          className="inline-flex size-[44px] items-center justify-center rounded-full text-on-surface hover:text-primary"
+                        >
+                          <LayoutPanelTop className="size-5" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </td>
+                  ) : null}
+                </tr>
+                {split ? (
+                  <tr className="sm:hidden">
+                    <td
+                      colSpan={hasPlans ? 5 : 4}
+                      className="pb-sm text-body-sm text-on-surface-variant"
+                    >
+                      <ReraSplit
+                        area={split}
+                        carpetMin={g.carpetMinSqft!}
+                        carpetMax={g.carpetMaxSqft}
+                      />
+                    </td>
+                  </tr>
                 ) : null}
-              </tr>
+              </Fragment>
             );
           })}
         </tbody>

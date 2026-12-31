@@ -1,5 +1,6 @@
 import type { ReadFloor } from '@/lib/ai/brochure-reading';
 import { floorLevel } from '@/lib/rera/floor';
+import { reraKey } from '@/lib/rera/rera-area';
 import type { FloorGroup, UnitKind } from '@/data/types';
 
 /** Turns a register's unit list into the rows of a floor table. */
@@ -216,6 +217,7 @@ type Said = Run &
     | 'floorSqft'
     | 'floorAreaBasis'
     | 'floorPlanMediaId'
+    | 'reraArea'
   > & { partAnswer?: string | null; partMinSqft?: number | null; partAnsweredOn?: string | null };
 
 /**
@@ -230,6 +232,7 @@ export function sameFloors<R extends Said>(rows: R[]): R[][] {
       row.unitsPerFloor,
       row.carpetMinSqft,
       row.carpetMaxSqft,
+      reraKey(row.reraArea),
       row.floorSqft ?? null,
       // Without a size the kind of area says nothing.
       row.floorSqft ? (row.floorAreaBasis ?? 'not_stated') : null,

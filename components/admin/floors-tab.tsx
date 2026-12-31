@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { copyFloorsAction, deleteFloorAction, saveFloorAction } from '@/data/admin/part-actions';
 import type { StoredFloors } from '@/data/admin/reading';
 import type { FloorAreaBasis, FloorGroup, PartAnswer } from '@/data/types';
-import { formatDate, formatInteger } from '@/lib/format';
+import { formatAreaRange, formatDate, formatInteger } from '@/lib/format';
 import { compareFloor, floorRangeLabel, floorRanges, sameFloors, statedFloor } from '@/lib/floors';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
 import { ActionForm, DateField, Field, Pick, Tick } from './form';
@@ -44,6 +44,11 @@ const carpet = (f: FloorGroup) => {
     ? sqft(f.carpetMinSqft)
     : `${formatInteger(f.carpetMinSqft)} to ${sqft(f.carpetMaxSqft)}`;
 };
+
+const reraLine = (f: FloorGroup) =>
+  f.reraArea
+    ? `RERA area ${formatAreaRange(f.reraArea.totalMinSqft, f.reraArea.totalMaxSqft, 'sqft')}`
+    : null;
 
 /** "4 a floor, whole floor 25,000 sq ft, super built-up". */
 const stated = (f: {
@@ -285,7 +290,11 @@ export function FloorsTab({
             cell: (f) => UNIT_KIND_LABEL[f.unitKind],
           },
           { key: 'units', header: 'A floor', cell: (f) => f.unitsPerFloor ?? '–' },
-          { key: 'carpet', header: 'Carpet, a unit', cell: carpet },
+          {
+            key: 'carpet',
+            header: 'Carpet, a unit',
+            cell: (f) => (reraLine(f) ? `${carpet(f)} (${reraLine(f)})` : carpet(f)),
+          },
           {
             key: 'whole',
             header: 'Whole floor',

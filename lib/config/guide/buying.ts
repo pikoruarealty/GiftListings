@@ -175,6 +175,9 @@ GujRERA વેબસાઇટ પર નોંધણી નંબર શોધ�
 ## Other figures you will see
 “Built-up” usually adds walls and balconies. “Saleable” or “super built-up” also adds a share of lobbies, stairs, lifts and other common parts. No law fixes one formula for those, so two developers can arrive at different figures for the same usable space.
 
+## “RERA area” on this site
+This is our own name, not a term of the RERA Act. It is the carpet area plus the exclusive balcony and terrace area, both as filed with GujRERA, and the two figures are shown beside it. It is larger than the carpet area, so do not compare it with another project’s carpet area.
+
 ## How to use it
 - Ask for the carpet area in writing, and compare homes and offices by it.
 - Work out the price per sq ft of carpet area as well as the quoted rate.
@@ -197,6 +200,9 @@ On this site you can switch every area between sq ft and sq m.`,
 ## दूसरे आँकड़े जो आप देखेंगे
 “बिल्ट-अप” आम तौर पर दीवारें और बालकनी जोड़ता है। “सेलेबल” या “सुपर बिल्ट-अप” लॉबी, सीढ़ी, लिफ़्ट और दूसरी साझा जगहों का हिस्सा भी जोड़ता है। इनका कोई क़ानूनी सूत्र नहीं, इसलिए एक ही इस्तेमाल लायक जगह के लिए दो डेवलपर अलग आँकड़े दे सकते हैं।
 
+## इस साइट पर “RERA एरिया”
+यह हमारा दिया नाम है, RERA अधिनियम का शब्द नहीं। यह कारपेट एरिया और निजी बालकनी व टेरेस के एरिया का जोड़ है, दोनों GujRERA में दाखिल आँकड़ों के अनुसार, और दोनों आँकड़े साथ में दिखाए जाते हैं। यह कारपेट एरिया से बड़ा होता है, इसलिए इसकी तुलना किसी और प्रोजेक्ट के कारपेट एरिया से न करें।
+
 ## इसे कैसे इस्तेमाल करें
 - कारपेट एरिया लिखित में माँगें, और घरों व ऑफ़िसों की तुलना उसी से करें।
 - बताए गए रेट के साथ प्रति वर्ग फ़ुट कारपेट क़ीमत भी निकालें।
@@ -218,6 +224,9 @@ On this site you can switch every area between sq ft and sq m.`,
 
 ## બીજા આંકડા જે તમે જોશો
 “બિલ્ટ-અપ” સામાન્ય રીતે દીવાલો અને બાલ્કની ઉમેરે છે. “સેલેબલ” કે “સુપર બિલ્ટ-અપ” લૉબી, દાદર, લિફ્ટ અને બીજા સહિયારા ભાગનો હિસ્સો પણ ઉમેરે છે. તેનું કોઈ કાયદાકીય સૂત્ર નથી, એટલે એક જ વાપરવા લાયક જગ્યા માટે બે ડેવલપર જુદા આંકડા આપી શકે.
+
+## આ સાઇટ પર “RERA એરિયા”
+આ અમારું આપેલું નામ છે, RERA અધિનિયમનો શબ્દ નથી. તે કાર્પેટ એરિયા અને પોતાની બાલ્કની તથા ટેરેસના એરિયાનો સરવાળો છે, બંને GujRERAમાં દાખલ આંકડા મુજબ, અને બંને આંકડા સાથે બતાવાય છે. તે કાર્પેટ એરિયા કરતાં મોટો હોય છે, એટલે બીજા પ્રોજેક્ટના કાર્પેટ એરિયા સાથે તેની સરખામણી ન કરો.
 
 ## તેનો ઉપયોગ કેવી રીતે કરવો
 - કાર્પેટ એરિયા લેખિતમાં માગો, અને ઘર તથા ઑફિસની સરખામણી તેનાથી કરો.

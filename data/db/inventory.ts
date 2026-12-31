@@ -170,6 +170,7 @@ export async function loadInventory(projectId?: string): Promise<InventoryData> 
         floor: t.reraUnits.floor,
         unitKind: t.reraUnits.unitKind,
         carpetSqft: t.reraUnits.carpetSqft,
+        balconySqft: t.reraUnits.balconySqft,
         booked: t.reraUnits.booked,
       })
       .from(t.reraUnits)

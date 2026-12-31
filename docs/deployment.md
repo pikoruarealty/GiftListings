@@ -256,6 +256,18 @@ done, a brochure that gave no floors included: add `--again` to read those again
 line was left out. In the admin, each project then shows "Floors have been read from the brochure": check them
 against the table, copy what is right and press "Publish changes".
 
+## RERA area (balcony and terrace from GujRERA)
+
+Adds the balcony and terrace area GujRERA files to what was already saved from it. Free, safe to run
+again, changes no carpet figure. Run once after migration `0030`.
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run rera:areas
+```
+
+Unit lists show it at once. Unit types and floor tables show it after "Publish changes": the script
+names the projects. "Fetch from GujRERA" and the unit job add it by themselves from then on.
+
 ## Never on the server
 
 - `bun run db:seed` wipes the catalogue and reloads only what is in git (zones, blocks and two projects).

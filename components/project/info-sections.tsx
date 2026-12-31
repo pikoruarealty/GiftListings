@@ -25,6 +25,7 @@ import { minMax, unitTypesOf, unitTypesText } from '@/lib/project';
 import { MODE_UNIT_KINDS } from '@/lib/search-options';
 import { AmenityIcon } from '@/components/ui/amenity-icon';
 import { AreaRange } from '@/components/ui/area-text';
+import { ReraInfo } from '@/components/ui/rera-area';
 import { AreaUnitToggle } from '@/components/ui/area-unit-toggle';
 import { buttonVariants } from '@/components/ui/button';
 import type { ProjectDetail, UnitKind } from '@/data/types';
@@ -133,8 +134,23 @@ export function OverviewSection({ project }: { project: ProjectDetail }) {
       ],
       [t('Number'), s.count == null ? null : formatInteger(s.count)],
       [
+        t('RERA area'),
+        s.rera ? (
+          <div key="rera" className="whitespace-nowrap">
+            <AreaRange min={s.rera.min} max={s.rera.max} />
+            <span className="ml-[10px]">
+              <ReraInfo />
+            </span>
+          </div>
+        ) : null,
+      ],
+      [
         t(s.areaIsCarpet ? 'Carpet area' : 'Area'),
         <AreaRange key="size" min={s.sizeMin} max={s.sizeMax} />,
+      ],
+      [
+        t('Balcony and terrace'),
+        s.rera ? <AreaRange key="balcony" min={s.rera.balconyMin} max={s.rera.balconyMax} /> : null,
       ],
       [t('Floors'), s.floors ? floorRangeLabel(s.floors.from, s.floors.to) : null],
       [
