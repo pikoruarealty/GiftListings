@@ -303,8 +303,11 @@ Needed from the user (before launch):
   - [x] c. Admin: drafts, topics, edit, photo (Wikimedia Commons or upload), publish
   - [x] d. Public list and article pages (a fourth tab beside News), sitemap, disclaimer
   - [x] e. Job, docs, checks, browser at 390 and 1440 (database copy, sample article)
-  - [ ] From the user: review. One paid trial to pick `OPENROUTER_ARTICLE_MODEL` (no draft has been
-        written by a real model yet). A native reader checks the Hindi and Gujarati.
+  - [x] "yeah try deepseek for it" (2026-12-31): DeepSeek V4.1 Flash wrote two drafts (Demat accounts,
+        cyber caution) in the local database, facts matching their sources; one stretched who it matters
+        to, so the instruction was tightened. It passed over a release with nothing in it.
+  - [ ] From the user: review the drafts; say whether finance and compliance notices are wanted at all.
+        On the server set `OPENROUTER_ARTICLE_MODEL`. A native reader checks the Hindi and Gujarati.
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.
@@ -1186,6 +1189,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 - There is an Articles section and an admin editor with checks and free photos; no real draft has been
   written yet (on a branch).
+- The first two real drafts are written and waiting in the local admin.
 - Official news, circulars and their events go live by themselves; the News screen has tabs, ten to a
   page, and shows which feed found each item (on a branch).
 - There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events

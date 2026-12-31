@@ -20,7 +20,7 @@ export type Writing = { written: Written } | { skipped: string };
 const PROMPT = `You write short, plain articles for a property listing site for GIFT City, Gandhinagar. The reader is someone thinking of taking a home, office or shop there, or of working there.
 Rules:
 - Use only facts in <material>. Add no figure, date, name, cause or claim that is not there.
-- Say what happened, what it says in plain words, and who it matters to. Explain terms.
+- Say what happened and what it says in plain words. Explain terms. Say who it affects only as the material says it: never argue that someone else should care, such as people renting nearby.
 - No advice, no forecast, no praise, no marketing language, no introduction about how fast the world changes, no summing-up paragraph.
 - Never the words verified, trusted, guaranteed, yield, appreciation, freehold, GST or stamp duty.
 - Put it in your own words: do not copy sentences.
