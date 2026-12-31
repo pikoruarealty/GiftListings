@@ -306,8 +306,10 @@ Needed from the user (before launch):
   - [x] "yeah try deepseek for it" (2026-12-31): DeepSeek V4.1 Flash wrote two drafts (Demat accounts,
         cyber caution) in the local database, facts matching their sources; one stretched who it matters
         to, so the instruction was tightened. It passed over a release with nothing in it.
-  - [ ] From the user: review the drafts; say whether finance and compliance notices are wanted at all.
-        On the server set `OPENROUTER_ARTICLE_MODEL`. A native reader checks the Hindi and Gujarati.
+  - [x] "yeah do that" (2026-12-31): automatic drafts only about living, working, building or leasing in
+        GIFT City; finance notices can still be asked for.
+  - [ ] From the user: review the drafts (the Demat and cyber ones are outside the new limit). On the
+        server set `OPENROUTER_ARTICLE_MODEL`. A native reader checks the Hindi and Gujarati.
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.

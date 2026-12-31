@@ -1,6 +1,6 @@
 /**
  * Proposes what to write about and drafts it. Run twice a week by `data/jobs`: at most one draft,
- * none when two already wait, and never published by itself.
+ * only about property in GIFT City, none when two already wait, and never published by itself.
  */
 import { articleModelOn, writeArticle, type Writing } from '@/lib/ai/article-writing';
 import { slugOf } from '@/lib/articles/format';
@@ -20,14 +20,16 @@ const SKIPPED_KEY = 'articles:skipped';
 export interface ArticleDeps {
   now: () => Date;
   /** Null when no model is set. */
-  write: ((material: string) => Promise<Writing>) | null;
+  write: ((material: string, scoped: boolean) => Promise<Writing>) | null;
   read: (url: string) => Promise<Document | null>;
   figures: () => Promise<FiguresMaterial | null>;
 }
 
 export const articleDeps = (env: NodeJS.ProcessEnv = process.env): ArticleDeps => ({
   now: () => new Date(),
-  write: articleModelOn(env) ? (material) => writeArticle(material, env) : null,
+  write: articleModelOn(env)
+    ? (material, scoped) => writeArticle(material, env, fetch, scoped)
+    : null,
   read: readDocument,
   figures: figuresMaterial,
 });
@@ -67,9 +69,10 @@ async function keep(
   sources: ArticleSource[],
   key: string | null,
   deps: ArticleDeps,
+  scoped = false,
 ): Promise<Drafted> {
   if (!deps.write) throw new Error('No AI model is set: OPENROUTER_ARTICLE_MODEL is empty.');
-  const answer = await deps.write(material);
+  const answer = await deps.write(material, scoped);
   if ('skipped' in answer) return answer;
   const { title, summary, body } = answer.written;
   const id = await store.insertArticle({
@@ -85,7 +88,12 @@ async function keep(
   return { id };
 }
 
-export async function draftTopic(topic: Topic, deps: ArticleDeps): Promise<Drafted> {
+/** `scoped`: no one chose it, so the model passes over what is not about property. */
+export async function draftTopic(
+  topic: Topic,
+  deps: ArticleDeps,
+  { scoped = false } = {},
+): Promise<Drafted> {
   let material: string;
   let sources: ArticleSource[];
   if (topic.kind === 'figures') {
@@ -109,7 +117,7 @@ export async function draftTopic(topic: Topic, deps: ArticleDeps): Promise<Draft
     material = `${item.title}\nFrom: ${item.publisher}\nDated: ${dated}\n\n${document.text}`;
     sources = [{ title: item.title, publisher: item.publisher, url: item.url }];
   }
-  const drafted = await keep(material, sources, topic.key, deps);
+  const drafted = await keep(material, sources, topic.key, deps, scoped);
   if ('skipped' in drafted) await skip(topic, drafted.skipped);
   return drafted;
 }
@@ -148,13 +156,17 @@ export async function runArticles(deps: ArticleDeps = articleDeps()): Promise<Ar
   }
   // A few tries: a topic with nothing in it is passed over for the next.
   try {
-    for (const topic of (await proposeTopics(deps)).slice(0, 3)) {
-      const drafted = await draftTopic(topic, deps);
+    const offered = (await proposeTopics(deps)).filter((topic) => topic.auto);
+    for (const topic of offered.slice(0, 3)) {
+      const drafted = await draftTopic(topic, deps, { scoped: true });
       if ('id' in drafted) return { ok: true, summary: `Drafted: ${topic.title}` };
     }
   } catch (cause) {
     // Not marked failed: a failed job is retried within hours, and each try is paid for.
-    return { ok: true, summary: `Not written: ${cause instanceof Error ? cause.message : 'unknown'}.` };
+    return {
+      ok: true,
+      summary: `Not written: ${cause instanceof Error ? cause.message : 'unknown'}.`,
+    };
   }
   return { ok: true, summary: 'Nothing new worth writing about.' };
 }

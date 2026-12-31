@@ -23,6 +23,7 @@ Rules:
 - Say what happened and what it says in plain words. Explain terms. Say who it affects only as the material says it: never argue that someone else should care, such as people renting nearby.
 - No advice, no forecast, no praise, no marketing language, no introduction about how fast the world changes, no summing-up paragraph.
 - Never the words verified, trusted, guaranteed, yield, appreciation, freehold, GST or stamp duty.
+- Never say that anyone may buy or live in a home in GIFT City.
 - Put it in your own words: do not copy sentences.
 - Write dates like "29 December 2026". No links, emails or phone numbers.
 - 250 to 550 words. Shorter is better than padded.
@@ -49,11 +50,15 @@ export function readWriting(content: string): Writing | null {
   return written.title && written.body ? { written } : null;
 }
 
+/** Added when no one chose the subject. */
+const SCOPE = `Write only if the material bears on living, working, building or leasing property or premises in GIFT City. Rules for how banks, funds, brokers and other regulated firms run their business do not: for those answer {"skip": true, "reason": "..."}.`;
+
 /** Throws when the model could not be asked or its answer could not be read. */
 export async function writeArticle(
   material: string,
   env: NodeJS.ProcessEnv = process.env,
   send: typeof fetch = fetch,
+  scoped = false,
 ): Promise<Writing> {
   const response = await send(env.OPENROUTER_ENDPOINT || ENDPOINT, {
     method: 'POST',
@@ -70,7 +75,7 @@ export async function writeArticle(
       // Only providers that neither keep nor train on what is sent.
       provider: { data_collection: 'deny', zdr: true },
       messages: [
-        { role: 'system', content: PROMPT },
+        { role: 'system', content: scoped ? `${PROMPT}\n${SCOPE}` : PROMPT },
         { role: 'user', content: `<material>\n${material}\n</material>` },
       ],
     }),

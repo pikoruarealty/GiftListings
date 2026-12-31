@@ -32,6 +32,7 @@ describe('checks before publishing', () => {
       'The yield is good.',
       'A verified listing.',
       'You should invest now.',
+      'Anyone can buy a home here.',
       'See www.example.com.',
       'Call 98765 43210.',
     ]) {
@@ -97,6 +98,30 @@ describe('topics', () => {
     publishedOn,
     readOn: publishedOn,
   });
+  const titled = (publisher: string, title: string): OfficialItem => ({
+    ...item(title, publisher, '2026-12-30'),
+  });
+
+  it('drafts by itself only what is about property in GIFT City', () => {
+    const auto = (title: string) =>
+      topicsFrom([titled('IFSCA · Press Release', title)], null, new Set(), '2026-12-31')[0]!.auto;
+    for (const title of [
+      'New office space opens in GIFT SEZ',
+      'Metro line to GIFT City',
+      'University campus approved',
+    ]) {
+      expect(auto(title), title).toBe(true);
+    }
+    for (const title of [
+      'IFSCA cautions regulated entities on heightened cyber threat environment',
+      'Consultation Paper on opening Demat Accounts',
+      'Framework for Leasing Activity: GPU equipment',
+      'Marketing of IFSC based funds to investors in Luxembourg',
+    ]) {
+      expect(auto(title), title).toBe(false);
+    }
+  });
+
   const items = [
     item('circular', 'IFSCA · Circular', '2026-12-29'),
     item('release', 'IFSCA · Press Release', '2026-12-20'),

@@ -50,9 +50,10 @@ describe.skipIf(!process.env.DATABASE_URL)('articles, end to end', () => {
     await db.delete(t.articles);
     await db.delete(t.newsItems);
     await writeSetting('articles:skipped', []);
-    await announce('one', 'First announcement about something new');
-    await announce('two', 'Second announcement on another matter');
-    await announce('three', 'Third announcement with further news');
+    await announce('one', 'New office space announced for the first time');
+    await announce('two', 'Metro transport link announced for the city');
+    await announce('three', 'University campus approval announced this week');
+    await announce('funds', 'Circular on fund managers and their filings');
   });
 
   it('writes one draft a run, never published, and stops at two waiting', async () => {
@@ -69,11 +70,13 @@ describe.skipIf(!process.env.DATABASE_URL)('articles, end to end', () => {
   });
 
   it('never writes about the same thing twice, and passes over what is empty', async () => {
-    const [topic] = await proposeTopics(deps());
+    const [topic, ...rest] = (await proposeTopics(deps())).filter((t) => t.auto);
+    expect(rest).toEqual([]);
     expect((await writtenAbout()).includes(topic!.key)).toBe(false);
     const drafted = await draftTopic(topic!, deps({ read: async () => null }));
     expect(drafted).toEqual({ skipped: 'too little text to write from' });
-    expect(await proposeTopics(deps())).toEqual([]);
+    // The funds circular is still there to be asked for, and never drafted by itself.
+    expect((await proposeTopics(deps())).map((t) => t.auto)).toEqual([false]);
   });
 
   it('shows an article once published, under its own address', async () => {

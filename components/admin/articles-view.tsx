@@ -147,6 +147,7 @@ export function ArticlesView({
                   )}
                   <Text type="supporting">
                     {topic.kind === 'figures' ? 'Our GujRERA counts' : 'Official announcement'}
+                    {topic.auto ? ' · drafted by itself' : ''}
                   </Text>
                 </Row>
               ))}

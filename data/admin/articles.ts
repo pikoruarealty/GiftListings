@@ -43,7 +43,8 @@ export async function articlesScreen() {
   ]);
   return {
     articles: rows.map(line),
-    topics: topics.slice(0, 8) as Topic[],
+    // Those drafted by themselves first: the rest are there to be asked for.
+    topics: [...topics].sort((a, b) => Number(b.auto) - Number(a.auto)).slice(0, 10) as Topic[],
     skipped: skipped.slice(-5).reverse(),
     modelOn: articleModelOn(),
   };

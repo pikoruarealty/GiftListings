@@ -12,7 +12,7 @@ export default async function ArticlesAdminPage() {
   return (
     <Page
       title="Articles"
-      lead="One or two a week at most. Nothing shows until you publish it."
+      lead="Drafted by itself only about living, working, building or leasing in GIFT City, one or two a week at most. Nothing shows until you publish it."
       width="100%"
     >
       <ArticlesView {...await articlesScreen()} />

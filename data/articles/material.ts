@@ -61,9 +61,7 @@ export async function figuresMaterial(): Promise<FiguresMaterial | null> {
     () => false,
   );
   const lists = await Promise.all(
-    (['residential', 'commercial'] as const).map((mode) =>
-      projects.list({ mode, pageSize: 500 }),
-    ),
+    (['residential', 'commercial'] as const).map((mode) => projects.list({ mode, pageSize: 500 })),
   );
   const all = new Map(lists.flatMap((l) => l.items).map((p) => [p.id, p]));
   const counted = [];

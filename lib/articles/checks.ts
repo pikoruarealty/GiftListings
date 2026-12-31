@@ -27,7 +27,7 @@ export interface CheckContext {
 
 /** Trust claims and advice the site never makes. */
 const CLAIMS =
-  /\b(verified|trusted|guaranteed?|guarantees|assured returns?|risk[- ]free|sure[- ]shot|high returns?|best investment|(?:you|one) should (?:invest|buy|lease))\b/i;
+  /\b(verified|trusted|guaranteed?|guarantees|assured returns?|risk[- ]free|sure[- ]shot|high returns?|best investment|(?:you|one) should (?:invest|buy|lease)|anyone (?:can|may) (?:buy|own|live))\b/i;
 
 /** The turns of phrase that mark writing as padding. */
 const FILLER =
