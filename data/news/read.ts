@@ -1,6 +1,7 @@
 /**
  * Reads the news sources, adds what is new and about GIFT City, and drafts the events it
- * announces. Government headlines go live by themselves; everything else waits in the admin.
+ * announces. What official sites say, and the events they announce, go live by themselves
+ * (`lib/news/trust`); everything else waits in the admin.
  * One source failing never stops the others. Run hourly by `data/jobs`.
  */
 import { and, eq, gte } from 'drizzle-orm';
@@ -15,6 +16,7 @@ import { aboutGiftCity, mayBeEvent } from '@/lib/news/relevance';
 import {
   IFSCA_PAGE,
   PIB_FEED,
+  alertName,
   isAlertsFeed,
   pibPostedOn,
   readAlerts,
@@ -23,7 +25,8 @@ import {
   readPropShort,
 } from '@/lib/news/sources';
 import { alike, cleanUrl, plainText, urlKey } from '@/lib/news/text';
-import { GOES_LIVE_ALONE, NEWS_DAYS, type FoundItem, type NewsSource } from '@/lib/news/types';
+import { isOfficial } from '@/lib/news/trust';
+import { NEWS_DAYS, type FoundItem, type NewsSource } from '@/lib/news/types';
 import { bannedWord } from '@/lib/rules/wording';
 import { fetchPublicText } from '@/lib/security/safe-fetch';
 import { getDb } from '../db/client';
@@ -49,6 +52,8 @@ export interface SourceReport {
   ok: boolean | null;
   added: number;
   note: string;
+  /** Google Alerts only: how each feed did. */
+  feeds?: { url: string; name: string; ok: boolean; found: number }[];
 }
 
 export interface NewsReport {
@@ -109,6 +114,10 @@ async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<
           alike(bare(k.title), bare(item.title)) >= SAME_STORY,
       );
     if (held) {
+      if (!held.via.includes(item.via)) {
+        held.via = [...held.via, item.via];
+        await news.updateNews(held.id, { via: held.via });
+      }
       if (item.source === 'propshort' && held.status !== 'archived') {
         const ours = held.externalId === item.externalId;
         // A correction of theirs, or their summary for a headline still waiting.
@@ -122,7 +131,7 @@ async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<
             summary: item.summary,
             publisher: item.publisher,
             publishedOn: item.publishedOn,
-            ...(word ? { status: 'draft' } : {}),
+            ...(word && !isOfficial(item.url) ? { status: 'draft' } : {}),
           });
         }
       }
@@ -135,13 +144,13 @@ async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<
         .then(pibPostedOn)
         .catch(() => null);
     }
-    const live = GOES_LIVE_ALONE.includes(item.source) && !bannedWord(item.title);
     const values = {
       ...item,
+      via: [item.via],
       publishedOn,
       urlKey: key,
       readOn: today,
-      status: live ? ('published' as const) : ('draft' as const),
+      status: isOfficial(item.url) ? ('published' as const) : ('draft' as const),
     };
     const id = await news.insertNews(values);
     if (!id) continue;
@@ -180,7 +189,10 @@ const reason = (cause: unknown) =>
 async function readSources(deps: NewsDeps): Promise<SourceReport[]> {
   const known = await news.knownNews();
   const report: SourceReport[] = [];
-  const read = async (source: NewsSource, work: () => Promise<{ added: number; note: string }>) => {
+  const read = async (
+    source: NewsSource,
+    work: () => Promise<Pick<SourceReport, 'added' | 'note' | 'feeds'>>,
+  ) => {
     try {
       report.push({ source, ok: true, ...(await work()) });
     } catch (cause) {
@@ -224,14 +236,29 @@ async function readSources(deps: NewsDeps): Promise<SourceReport[]> {
   if (!feeds.length) none('google', 'Not set up: no alert feeds added.');
   else {
     await read('google', async () => {
-      const results = await Promise.allSettled(
-        feeds.map(async (feed) => readAlerts(await deps.fetchText(feed))),
+      const results = await Promise.all(
+        feeds.map(async (url) => {
+          try {
+            const xml = await deps.fetchText(url);
+            return { url, name: alertName(xml), ok: true, items: readAlerts(xml) };
+          } catch {
+            return { url, name: '', ok: false, items: [] };
+          }
+        }),
       );
-      const found = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-      const failed = results.filter((r) => r.status === 'rejected').length;
-      if (failed === feeds.length) throw new Error('no feed answered');
-      const note = `${feeds.length - failed} of ${feeds.length} feeds read`;
-      return { added: await add(found, known, deps), note };
+      const read = results.filter((r) => r.ok).length;
+      if (!read) throw new Error('no feed answered');
+      const found = results.flatMap((r) => r.items);
+      return {
+        added: await add(found, known, deps),
+        note: `${read} of ${feeds.length} feeds read`,
+        feeds: results.map((r) => ({
+          url: r.url,
+          name: r.name,
+          ok: r.ok,
+          found: r.items.length,
+        })),
+      };
     });
   }
   return report;
@@ -243,11 +270,28 @@ const links = (html: string): string[] => [
   ),
 ];
 
-/** The draft, or the change to one already listed, that a read event calls for. */
+/**
+ * Puts on the site what official sites said that is still waiting: items read before they went
+ * live by themselves. Taken down items are archived, not waiting, so they stay down.
+ */
+async function publishOfficial(): Promise<void> {
+  const waiting = (await news.knownNews()).filter((k) => k.status === 'draft');
+  for (const item of waiting) {
+    if (isOfficial(item.url)) await news.publishNews(item.id);
+  }
+}
+
+/** The event, or the change to one already listed, that a read page calls for. */
 async function keepEvent(read: ReadEvent, item: news.NewsRow, today: string): Promise<boolean> {
   const db = getDb().db;
   const upcoming = await db.select().from(t.events).where(gte(t.events.endsOn, today));
-  const match = upcoming.find((e) => alike(e.title, read.title, 2) >= 0.6);
+  // One event under two names: much the same words, or fewer of them on the very same days.
+  const match = upcoming.find((e) => {
+    const same = e.startsOn === read.startsOn && e.endsOn === read.endsOn;
+    return alike(e.title, read.title, 2) >= (same ? 0.4 : 0.6);
+  });
+  // A new event from an official page is listed at once; a change to a listed one still waits.
+  const state = isOfficial(item.url) ? ('published' as const) : ('draft' as const);
   const source = {
     sourceName: item.publisher,
     sourceUrl: item.url,
@@ -262,16 +306,17 @@ async function keepEvent(read: ReadEvent, item: news.NewsRow, today: string): Pr
       venue: read.venue,
       organiser: read.organiser,
       url: read.website ?? item.url,
-      publishStatus: 'draft',
+      publishStatus: state,
       ...source,
     });
     return true;
   }
-  if (match.startsOn === read.startsOn && match.endsOn === read.endsOn) return false;
+  // Days inside those listed are a part of the event (its seminars), not a new date for it.
+  if (match.startsOn <= read.startsOn && read.endsOn <= match.endsOn) return false;
   if (match.publishStatus !== 'published') {
     await db
       .update(t.events)
-      .set({ ...dates, ...source, updatedAt: new Date() })
+      .set({ ...dates, ...source, publishStatus: state, updatedAt: new Date() })
       .where(eq(t.events.id, match.id));
     return true;
   }
@@ -309,7 +354,8 @@ async function draftEvents(deps: NewsDeps): Promise<{ events: number; eventNote:
   let asked = 0;
   let eventNote = '';
   for (const item of items) {
-    if (!mayBeEvent(`${item.title} ${item.summary} ${item.snippet}`)) {
+    // The headline or summary must say so: a passing mention further down is not the subject.
+    if (!mayBeEvent(`${item.title} ${item.summary}`)) {
       done.push(item.id);
       continue;
     }
@@ -338,6 +384,7 @@ async function draftEvents(deps: NewsDeps): Promise<{ events: number; eventNote:
 
 export async function readNews(deps: NewsDeps = newsDeps()): Promise<NewsReport> {
   const sources = await readSources(deps);
+  await publishOfficial();
   const report = { at: deps.now().toISOString(), sources, ...(await draftEvents(deps)) };
   await writeSetting(REPORT_KEY, report);
   return report;

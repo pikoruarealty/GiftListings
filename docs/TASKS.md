@@ -276,6 +276,14 @@ Needed from the user (before launch):
   - [x] f. Disclaimer, docs, checks, browser at 390 and 1440 (headless Chrome, on a database copy)
   - Read for real on 2026-12-31: IFSCA gave 46 entries (45 shown, one held for "GST"), PIB's 20 releases
     none about GIFT City, PropShort answered 404. Google Alerts not tried: no feed addresses yet.
+  - [x] "keep pagination of 10, and if its from verified source, just make it live ... even for the
+        circulars" and "keep a section to see which news came from where" (2026-12-31, `feature/news-review`,
+        migration `0034`): official sites go live by themselves, tax words and all; newspapers still wait;
+        tabs Waiting, On the site, All and Sources; ten a page, on the public lists too.
+  - [x] The user's three Google Alerts feeds read locally: 23 new items. Fixed from it: a passing mention
+        moved a listed event's dates, and one event was drafted twice.
+  - [ ] Alerts are without quotes ("gift city"), so they bring loosely matched items: add quotes, or keep
+        only items naming GIFT City in the headline (ask).
   - [ ] From the user: review the drafts (local admin, "News"). Google Alerts feed addresses in the admin
         (steps in `docs/deployment.md`); PropShort deployed by its developer; on the server set
         `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati; the lawyer checks showing
@@ -1162,6 +1170,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-31
 
+- Official news, circulars and their events go live by themselves; the News screen has tabs, ten to a
+  page, and shows which feed found each item (on a branch).
 - There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events
   wait in a new admin "News" screen, events show on a month calendar where any day can be picked (on a
   branch).

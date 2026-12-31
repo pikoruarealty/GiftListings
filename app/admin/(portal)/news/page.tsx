@@ -10,7 +10,7 @@ export default async function NewsAdminPage() {
   return (
     <Page
       title="News"
-      lead="Headlines about GIFT City. IFSCA and government ones show by themselves; the rest wait for you."
+      lead="Headlines about GIFT City. Official ones, and their events, show by themselves; the rest wait for you."
       width="100%"
     >
       <NewsView {...await newsScreen()} />

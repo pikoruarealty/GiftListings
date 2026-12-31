@@ -2,7 +2,7 @@
  * Reads what each source publishes into one shape. Pure: the job fetches, these only read.
  * Headline, date and link are what we keep; a source's article text is never stored.
  */
-import type { FoundItem } from './types';
+import { VIA, type FoundItem } from './types';
 import { cleanUrl, decodeEntities, plainText } from './text';
 
 export const IFSCA_PAGE = 'https://ifsca.gov.in/Home/NewSection';
@@ -32,8 +32,15 @@ function behindRedirect(href: string): string | null {
   return url;
 }
 
+/** What the alert searches for, from the feed's own title: `Google Alert - "GIFT City"`. */
+export function alertName(xml: string): string {
+  const head = xml.slice(0, xml.search(/<entry\b/i) >>> 0);
+  return plainText(tag(head, 'title')).replace(/^Google Alert\s*-\s*/i, '') || 'unnamed alert';
+}
+
 /** A Google Alerts feed (Atom). */
 export function readAlerts(xml: string): FoundItem[] {
+  const via = `Google Alert: ${alertName(xml)}`;
   return [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].flatMap(([entry]) => {
     const href = /<link\b[^>]*href="([^"]*)"/i.exec(entry)?.[1];
     const url = href ? behindRedirect(decodeEntities(href)) : null;
@@ -50,6 +57,7 @@ export function readAlerts(xml: string): FoundItem[] {
         publisher: new URL(url).hostname.replace(/^www\./, ''),
         publishedOn: day(tag(entry, 'published')),
         snippet: plainText(tag(entry, 'content')).slice(0, 600),
+        via,
       },
     ];
   });
@@ -72,6 +80,7 @@ export function readPib(xml: string): FoundItem[] {
         publisher: 'Press Information Bureau',
         publishedOn: null,
         snippet: '',
+        via: VIA.pib,
       },
     ];
   });
@@ -128,6 +137,7 @@ export function readIfsca(html: string, since: string): FoundItem[] {
         publisher: `IFSCA · ${type}`,
         publishedOn,
         snippet: '',
+        via: VIA.ifsca,
       },
     ];
   });
@@ -174,6 +184,7 @@ export function readPropShort(body: unknown): PropShortPage {
       publisher,
       publishedOn: day(words(s.source?.publishedAt, 40)),
       snippet: summary,
+      via: VIA.propshort,
     });
   }
   return page;

@@ -503,6 +503,8 @@ export const newsItems = pgTable(
     status: publishStatus().notNull().default('draft'),
     /** Words around the headline, for judging it. Never shown. */
     snippet: text().notNull().default(''),
+    /** Every page, feed or alert that named it, as the admin reads it. */
+    via: jsonb().$type<string[]>().notNull().default([]),
     /** Null until it has been looked at for an event. */
     eventCheckedAt: time(),
     createdAt: time().notNull().defaultNow(),

@@ -2446,4 +2446,7 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['No events on this day', 'इस दिन कोई इवेंट नहीं', 'આ દિવસે કોઈ ઇવેન્ટ નથી'],
   ['Show all upcoming events', 'सभी आने वाले इवेंट दिखाएँ', 'બધા આવનારા ઇવેન્ટ બતાવો'],
+  ['Newer', 'नए', 'નવા'],
+  ['Older', 'पुराने', 'જૂના'],
+  ['Pages', 'पेज', 'પેજ'],
 ];

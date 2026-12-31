@@ -265,14 +265,17 @@ public/placeholders/ clearly marked placeholder images
 
 - Three parts, each with its address: News (`/news`), Rules (`/news/rules`), Events (`/events`). The
   hourly job (`data/news/read`) reads IFSCA, PIB, PropShort and Google Alerts; readers are in `lib/news`.
-- IFSCA and PIB headlines go live by themselves; PropShort and Google Alerts items wait in the admin
-  ("News"). One approval publishes the news and its event.
+- Official sources go live by themselves (user, 2026-12-31: "even for the circulars"): government sites,
+  GIFT City's own, RBI and Vibrant Gujarat (`lib/news/trust`), with the events they announce. Their words
+  are not held for naming a tax. Everything else waits in the admin ("News"); one approval publishes the
+  news and its event.
+- The admin lists ten to a page and says what found each item (`news_item.via`). The public lists too.
 - Show only the headline, its publisher, date, "as of" and the link (PropShort's own summary too). Never a
   publisher's article text, never a page per news item, no hot-linked pictures.
-- A headline with a word the site never publishes (`lib/rules/wording`) is held and cannot be shown.
+- From anywhere else, a headline with a word the site never publishes (`lib/rules/wording`) cannot be shown.
 - Events come from the news: a model drafts one from the page (`lib/ai/event-reading`), dates only if
-  printed there, and a person publishes. A changed date waits as a draft. Off unless
-  `OPENROUTER_NEWS_MODEL` is set.
+  printed there; unless the page is official, a person publishes. A changed date of a listed event always
+  waits as a draft. Off unless `OPENROUTER_NEWS_MODEL` is set.
 - The calendar fills by itself and picking a day lists that day's events. No "Add to calendar" button or
   file (user, 2026-12-31).
 - A link from outside is fetched only through `lib/security/safe-fetch`.

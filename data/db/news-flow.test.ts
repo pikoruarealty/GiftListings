@@ -1,6 +1,6 @@
 /**
- * News from end to end on a real database, with stand-in sources: government headlines go live,
- * a paper's waits, its event is drafted, and one approval puts both on the site.
+ * News from end to end on a real database, with stand-in sources: what official sites say goes
+ * live, a paper's waits, its event is drafted, and one approval puts both on the site.
  */
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ import { FEEDS_KEY, readNews, type NewsDeps } from '../news/read';
 import { getDb } from './client';
 import { publishEvent, saveEvent } from './events';
 import { omit } from './live';
-import { dismissNews, listShownNews, newsForReview, publishNews } from './news';
+import { dismissNews, listShownNews, newsForReview, publishNews, updateNews } from './news';
 import * as t from './schema';
 import { writeSetting } from './settings';
 
@@ -30,13 +30,15 @@ const deps = (): NewsDeps => ({
   fetchText: async (url) => {
     if (url === IFSCA_PAGE) {
       return `<tr><td data-label="Date">29/12/2026</td><td data-label="Type">Circular</td>
-        <td><a href="https://ifsca.gov.in/Legal/Index?MId=1">Circular on fund managers</a></td></tr>`;
+        <td><a href="https://ifsca.gov.in/Legal/Index?MId=1">Circular on fund managers</a></td></tr>
+        <tr><td data-label="Date">28/12/2026</td><td data-label="Type">Circular</td>
+        <td><a href="https://ifsca.gov.in/Legal/Index?MId=2">Guidelines on GST registration</a></td></tr>`;
     }
     if (url === PIB_FEED) {
       return `<item><title>Ministry reviews GIFT City work</title>
         <link>https://pib.gov.in/PressReleaseIframePage.aspx?PRID=9</link></item>`;
     }
-    if (url === FEED) return `<feed>${alerts}</feed>`;
+    if (url === FEED) return `<feed><title>Google Alert - "GIFT City"</title>${alerts}</feed>`;
     if (url.includes('PRID=9')) return 'Posted On: 30 DEC 2026';
     return `<p>The Global Fintech Summit will be held on ${day} in GIFT City.</p>`;
   },
@@ -54,6 +56,8 @@ const deps = (): NewsDeps => ({
       : null,
 });
 
+const waiting = async () => (await newsForReview()).items.filter((i) => i.status === 'draft');
+
 const listed = () =>
   getDb().db.select().from(t.events).where(eq(t.events.title, 'Global Fintech Summit'));
 
@@ -61,11 +65,12 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
   beforeAll(async () => {
     const db = getDb().db;
     await db.delete(t.events).where(eq(t.events.title, 'Global Fintech Summit'));
+    await db.delete(t.events).where(eq(t.events.title, 'Gift City Marathon Festival'));
     await db.delete(t.newsItems);
     await writeSetting(FEEDS_KEY, [FEED]);
   });
 
-  it('shows government headlines at once and holds the rest for a person', async () => {
+  it('shows official headlines at once, taxes and all, and holds the rest for a person', async () => {
     const report = await readNews(deps());
     expect(report.sources.map((s) => [s.source, s.ok])).toEqual([
       ['ifsca', true],
@@ -79,13 +84,37 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
     expect(rules.map((r) => [r.title, r.publishedOn])).toEqual([
       ['Ministry reviews GIFT City work', '2026-12-30'],
       ['Circular on fund managers', '2026-12-29'],
+      ['Guidelines on GST registration', '2026-12-28'],
     ]);
     expect(await listShownNews('news', '2026-10-01', 10)).toEqual([]);
-    const { waiting } = await newsForReview();
-    expect(waiting.map((w) => w.title).sort()).toEqual([
+    const held = await waiting();
+    expect(held.map((w) => w.title).sort()).toEqual([
       'GIFT City units get GST relief',
       'Global Fintech Summit comes to GIFT City',
     ]);
+  });
+
+  it('records what each item was found through', async () => {
+    const { items } = await newsForReview();
+    const of = (start: string) => items.find((i) => i.title.startsWith(start))!.via;
+    expect(of('Circular')).toEqual(['IFSCA website']);
+    expect(of('Ministry')).toEqual(['PIB feed']);
+    expect(of('Global')).toEqual(['Google Alert: "GIFT City"']);
+  });
+
+  it('releases an official item that was left waiting', async () => {
+    const { items } = await newsForReview();
+    const circular = items.find((i) => i.title.includes('GST registration'))!;
+    await updateNews(circular.id, { status: 'draft' });
+    await readNews(deps());
+    expect((await listShownNews('rules', '2026-10-01', 10)).map((r) => r.id)).toContain(
+      circular.id,
+    );
+    await dismissNews(circular.id);
+    await readNews(deps());
+    expect((await listShownNews('rules', '2026-10-01', 10)).map((r) => r.id)).not.toContain(
+      circular.id,
+    );
   });
 
   it('adds nothing twice', async () => {
@@ -95,8 +124,8 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
   });
 
   it('puts the news and its event on the site with one approval', async () => {
-    const { waiting } = await newsForReview();
-    const item = waiting.find((w) => w.title.includes('Summit'))!;
+    const held = await waiting();
+    const item = held.find((w) => w.title.includes('Summit'))!;
     expect((await listed()).map((e) => e.publishStatus)).toEqual(['draft']);
     await publishNews(item.id);
     expect((await listShownNews('news', '2026-10-01', 10)).map((n) => n.id)).toEqual([item.id]);
@@ -104,11 +133,28 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
   });
 
   it('refuses a headline with a word the site never publishes', async () => {
-    const { waiting } = await newsForReview();
-    const banned = waiting.find((w) => w.title.includes('GST'))!;
+    const held = await waiting();
+    const banned = held.find((w) => w.title.includes('GST'))!;
     await expect(publishNews(banned.id)).rejects.toThrow('never publishes');
     await dismissNews(banned.id);
     expect((await readNews(deps())).sources.reduce((n, s) => n + s.added, 0)).toBe(0);
+  });
+
+  it('takes days inside a listed event for a part of it, not a new date', async () => {
+    day = '10 February 2027';
+    alerts = entry('part', 'Seminars at the Global Fintech Summit in GIFT City');
+    await readNews({
+      ...deps(),
+      readEvent: async () => ({
+        title: 'Global Fintech Summit',
+        startsOn: '2027-02-10',
+        endsOn: '2027-02-10',
+        venue: null,
+        organiser: null,
+        website: null,
+      }),
+    });
+    expect(await listed()).toHaveLength(1);
   });
 
   it('keeps a listed event’s dates until the change is approved', async () => {
@@ -131,5 +177,30 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
       publishStatus: 'published',
     });
     expect(await listed()).toHaveLength(1);
+  });
+
+  it('lists the event an official page announces with no one approving it', async () => {
+    alerts = `<entry><title>Gift City Marathon Festival announced</title>
+      <link href="https://giftgujarat.in/marathon"/></entry>`;
+    await readNews({
+      ...deps(),
+      readEvent: async (page) =>
+        page.headline.includes('Marathon')
+          ? {
+              title: 'Gift City Marathon Festival',
+              startsOn: '2027-03-07',
+              endsOn: '2027-03-07',
+              venue: null,
+              organiser: null,
+              website: null,
+            }
+          : null,
+    });
+    const [event] = await getDb()
+      .db.select()
+      .from(t.events)
+      .where(eq(t.events.title, 'Gift City Marathon Festival'));
+    expect(event?.publishStatus).toBe('published');
+    await getDb().db.delete(t.events).where(eq(t.events.id, event!.id));
   });
 });

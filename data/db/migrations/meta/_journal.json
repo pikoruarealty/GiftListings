@@ -239,6 +239,13 @@
       "when": 1798712825025,
       "tag": "0033_news",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798718470387,
+      "tag": "0034_news_found_through",
+      "breakpoints": true
     }
   ]
 }

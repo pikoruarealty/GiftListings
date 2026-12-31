@@ -204,9 +204,9 @@ const SECTIONS: Section[] = [
     heading: { en: 'News and events', hi: 'समाचार और इवेंट', gu: 'સમાચાર અને ઇવેન્ટ' },
     list: [
       {
-        en: 'Headlines and summaries belong to the publishers and services named beside them. We show a headline, its date and a link, and have not checked what it says. Government headlines appear by themselves.',
-        hi: 'सुर्खियाँ और सारांश उन प्रकाशकों और सेवाओं के हैं जिनका नाम साथ में है। हम सुर्खी, तारीख़ और लिंक दिखाते हैं, और उसमें कही बात हमने जाँची नहीं है। सरकारी सुर्खियाँ अपने-आप दिखती हैं।',
-        gu: 'હેડલાઇન અને સારાંશ સાથે દર્શાવેલા પ્રકાશકો અને સેવાઓના છે. અમે હેડલાઇન, તારીખ અને લિંક બતાવીએ છીએ, અને તેમાં કહેલી વાત અમે તપાસી નથી. સરકારી હેડલાઇન આપમેળે દેખાય છે.',
+        en: 'Headlines and summaries belong to the publishers and services named beside them. We show a headline, its date and a link, and have not checked what it says. Headlines from government and official sites, and events they announce, appear by themselves.',
+        hi: 'सुर्खियाँ और सारांश उन प्रकाशकों और सेवाओं के हैं जिनका नाम साथ में है। हम सुर्खी, तारीख़ और लिंक दिखाते हैं, और उसमें कही बात हमने जाँची नहीं है। सरकारी और आधिकारिक साइटों की सुर्खियाँ, और उनमें घोषित इवेंट, अपने-आप दिखते हैं।',
+        gu: 'હેડલાઇન અને સારાંશ સાથે દર્શાવેલા પ્રકાશકો અને સેવાઓના છે. અમે હેડલાઇન, તારીખ અને લિંક બતાવીએ છીએ, અને તેમાં કહેલી વાત અમે તપાસી નથી. સરકારી અને સત્તાવાર સાઇટોની હેડલાઇન, અને તેમાં જાહેર થયેલા ઇવેન્ટ, આપમેળે દેખાય છે.',
       },
       {
         en: 'Event dates and venues are taken from the announcement named with each event and can change. Check with the organiser before you plan or pay.',

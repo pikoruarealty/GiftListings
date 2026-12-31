@@ -94,8 +94,8 @@ const inventory = createInventoryRepository(
   tokenHolds,
 );
 
-/** How many headlines a part shows. */
-const NEWS_SHOWN = 60;
+/** How many headlines a part holds, over its pages. */
+const NEWS_SHOWN = 500;
 const newsSince = () => addDays(todayInIndia(), -NEWS_DAYS);
 
 /** Without a database nothing has been read, so there is no news. */

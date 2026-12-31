@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { getT } from '@/i18n/server';
 import { NewsList } from './news-list';
 import { NewsTabs } from './news-tabs';
+import { Pager } from './pager';
 
 const PARTS = {
   news: {
@@ -23,10 +24,15 @@ const PARTS = {
   },
 } as const;
 
+const PER_PAGE = 10;
+
 /** The news or the rules page: the same list, from different sources. */
-export async function NewsPage({ part }: { part: NewsItem['part'] }) {
+export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: string }) {
   const [items, t] = await Promise.all([getNewsRepository().list(part), getT()]);
   const { tab, title, heading, empty } = PARTS[part];
+  const pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
+  const at = Math.min(pages, Math.max(1, Math.trunc(Number(page)) || 1));
+  const shown = items.slice((at - 1) * PER_PAGE, at * PER_PAGE);
   return (
     <>
       <BackHeader title={t(title)} backHref="/menu" />
@@ -40,7 +46,10 @@ export async function NewsPage({ part }: { part: NewsItem['part'] }) {
           )}
         />
         {items.length ? (
-          <NewsList items={items} />
+          <>
+            <NewsList items={shown} />
+            <Pager path={tab} at={at} pages={pages} />
+          </>
         ) : (
           <EmptyState title={t(empty)} description={t('New items appear here as we find them.')} />
         )}
