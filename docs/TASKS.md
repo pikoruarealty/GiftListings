@@ -2,6 +2,12 @@
 
 ## Resume here
 
+**Reader fixes after its first server run** (2026-12-31, US$1.81 for seven brochures; Skyview 11 of 11):
+Prana's and Accolade's homes were dropped (a size labelled only "AREA" was not taken), key plans that
+number positions (Reva: A-3, B-4) were thrown away, and the image had no fonts. After the deploy the same
+command reuses the saved answers, so it costs nothing:
+`units:name "Prana" "Accolade" "Reva" --read --again --run`.
+
 **Home reader from PropCompare** (user, 2026-12-31: "use the home scanning logic of propcompare as it
 is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
 admin panel"; "make the pages of brochure openable on click"). Merged to `main` with F3 on 2026-12-31

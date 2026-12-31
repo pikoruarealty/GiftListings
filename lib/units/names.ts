@@ -133,6 +133,17 @@ function gap(size: number, type: Listed): number {
 }
 
 /**
+ * What a flat may be marked as: itself ("A-503") and its position on a floor ("A-3"), which is
+ * all many key plans number.
+ */
+function spotsOf(flat: string): string[] {
+  const found = /^([A-Z]+)\s*-?\s*(\d+)$/i.exec(flat.trim());
+  if (!found) return [flat];
+  const [block, number] = [found[1]!.toUpperCase(), Number(found[2])];
+  return number < 100 ? [`${block}-${number}`] : [`${block}-${number}`, `${block}-${number % 100}`];
+}
+
+/**
  * The plan that says what a filed home is, or null. Carpet first, then the brochure's one figure
  * against carpet plus balcony, then the balcony with a carpet close by. Where the closest plans
  * would name it differently, the match is left for a person.
@@ -143,13 +154,19 @@ export function planFor<P extends Plan>(type: Listed, plans: P[]): PlanMatch<P> 
     const name = HOMES.includes(plan.unitKind) ? homeName(plan) : null;
     return name ? [{ plan, name }] : [];
   });
-  // The brochure naming the very flats settles it.
+  // The brochure naming the very flats, or their positions on a floor, settles it.
   if (type.flats?.length) {
-    const printed = named.find(({ plan }) => {
-      const flats = [...(plan.flats ?? []), ...flatsIn(plan.label)];
-      return type.flats!.every((flat) => flats.includes(flat));
+    const filed = type.flats.map(spotsOf);
+    const printed = named.filter(({ plan }) => {
+      const marked = new Set(
+        [...(plan.flats ?? []), ...flatsIn(plan.label)].map((f) => spotsOf(f)[0]),
+      );
+      return filed.every((spots) => spots.some((spot) => marked.has(spot)));
     });
-    if (printed) return { ...printed, on: 'flats', doubtful: false };
+    if (printed.length) {
+      const doubtful = new Set(printed.map((p) => p.name)).size > 1;
+      return { ...printed[0]!, on: 'flats', doubtful };
+    }
   }
   const total = type.reraArea;
   /** True where the plan and the filing both state a balcony and the two disagree. */

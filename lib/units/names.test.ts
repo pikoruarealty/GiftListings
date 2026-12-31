@@ -241,3 +241,23 @@ describe('studios', () => {
     );
   });
 });
+
+// Reva: its key plans number positions on a floor, by tower; GujRERA's flats end in them.
+describe('a key plan that numbers positions', () => {
+  const marked = (label: string, beds: number, flats: string[]) =>
+    saleable(label, 1400, beds, { flats });
+  const plans = [
+    marked('2 BHK | TYPE-1', 2, ['A-3', 'A-4', 'B-3', 'B-4']),
+    marked('2.5 BHK', 2.5, ['A-7', 'B-7']),
+  ];
+  const at = (carpet: number, flats: string[]): Listed => ({ ...home(carpet), flats });
+
+  it('names a size whose every flat stands on a marked position', () => {
+    const type = at(646, ['A-503', 'A-504', 'B-1203', 'B-1204']);
+    expect(planFor(type, plans)).toMatchObject({ name: '2 BHK', on: 'flats', doubtful: false });
+  });
+
+  it('leaves a size with a flat elsewhere', () => {
+    expect(planFor(at(366, ['A-507', 'B-508']), plans)).toBeNull();
+  });
+});

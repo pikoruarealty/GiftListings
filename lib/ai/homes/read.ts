@@ -78,9 +78,10 @@ async function inTurns<T, R>(
   return results;
 }
 
+/** "A-3302", or "A-3" where a key plan numbers only the position on a floor. */
 const flatName = (flat: string): string | null => {
-  const found = /^([A-Z])\s*-?\s*(\d{3,4})$/i.exec(flat.trim());
-  return found ? `${found[1]!.toUpperCase()}-${found[2]}` : null;
+  const found = /^([A-Z])\s*-?\s*(\d{1,4})$/i.exec(flat.trim());
+  return found ? `${found[1]!.toUpperCase()}-${Number(found[2])}` : null;
 };
 
 /** A home as read, as the unit the rest of the site takes. Figures not read are left out. */
@@ -108,9 +109,12 @@ export function unitOfHome(read: HomeRead, home: MapHome, doubts: string[]): Rea
   const carpet = figure.get('carpet');
   const built = figure.get('super');
   const rera = figure.get('rera');
-  const size = carpet ?? built ?? rera;
+  const size = carpet ?? built ?? figure.get('unstated') ?? rera;
   if (!size) {
-    doubts.push(`${home.name}: no area with a unit we can read, so it is left out.`);
+    const seen = read.areas.map((a) => `"${a.label}" ${a.value} ${a.unit ?? '(no unit)'}`);
+    doubts.push(
+      `${home.name}: no size of the home was read, so it is left out. Read: ${seen.join('; ') || 'no area'}.`,
+    );
     return null;
   }
   const penthouse = home.penthouse || /penthouse/i.test(read.name);
