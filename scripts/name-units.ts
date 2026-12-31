@@ -116,7 +116,7 @@ for (const project of projects) {
         : `    brochure: ${plans
             .map(
               (u) =>
-                `${u.label} = ${u.areaSqft}${u.balconySqft ? ` + ${u.balconySqft}` : ''} ${u.areaBasis === 'carpet' ? 'carpet' : 'area'}${u.bedrooms ? `, ${u.bedrooms} bed` : ', no bedrooms'}`,
+                `${u.label} = ${u.areaSqft}${u.balconySqft ? ` + ${u.balconySqft}` : ''} ${u.areaBasis === 'carpet' ? 'carpet' : 'area'}${u.reraSqft ? `, RERA ${u.reraSqft}` : ''}${u.bedrooms ? `, ${u.bedrooms} bed` : ', no bedrooms'}${u.flats?.length ? `, flats ${u.flats.join(' ')}` : ''}`,
             )
             .join('; ')}`,
   );

@@ -1,6 +1,9 @@
 # The production image. Built without a database: every page is rendered when visited.
 FROM node:24-bookworm-slim
 COPY --from=oven/bun:1.3.14 /usr/local/bin/bun /usr/local/bin/bun
+# Text drawn onto pictures (the page numbers the home reader sees) needs a font in the image.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # All dependencies, not --production: migrations and the admin scripts run from this image.

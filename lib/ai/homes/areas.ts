@@ -11,8 +11,12 @@ export interface AreaRow {
   page: number;
 }
 
-/** `rera` is carpet with balcony (and wash) added, as "RERA carpet + balcony + wash". */
-export type AreaBasis = 'carpet' | 'rera' | 'super' | 'built' | 'balcony' | 'terrace' | 'wash';
+/**
+ * `rera` is carpet with balcony (and wash) added, as "RERA carpet + balcony + wash"; `unstated`
+ * is a size of the home that says no kind, as "AREA - 368 SQ FTS + BALCONY".
+ */
+export type AreaBasis =
+  'carpet' | 'rera' | 'super' | 'built' | 'unstated' | 'balcony' | 'terrace' | 'wash';
 
 export function basisOf(label: string): AreaBasis | null {
   const l = label.toLowerCase();
@@ -22,10 +26,12 @@ export function basisOf(label: string): AreaBasis | null {
   if (carpet) return 'carpet';
   if (/super|saleable|salable|\bs\.?\s?b\.?\s?a\b|\bsba\b/.test(l)) return 'super';
   if (/built/.test(l)) return 'built';
+  // "AREA + BALCONY" is the home's size with a balcony beside it, not the balcony's.
+  if (/^\W*(unit\s+|apartment\s+|flat\s+)?(area|size)/.test(l)) return 'unstated';
   if (/terrace/.test(l)) return 'terrace';
   if (/balcony|verandah|veranda/.test(l)) return 'balcony';
   if (/wash|utility/.test(l)) return 'wash';
-  return null;
+  return /area|size/.test(l) ? 'unstated' : null;
 }
 
 const SQFT_PER: [RegExp, number][] = [
