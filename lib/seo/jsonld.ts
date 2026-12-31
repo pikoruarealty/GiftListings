@@ -94,3 +94,31 @@ export function eventsJsonLd(
     ...(e.url ? { url: e.url } : {}),
   }));
 }
+
+export function articleJsonLd(
+  article: {
+    title: string;
+    summary: string;
+    publishedOn: string;
+    updatedOn: string;
+    image: { url: string } | null;
+    sources: { url: string }[];
+  },
+  url: string,
+): Record<string, unknown> {
+  const publisher = { '@type': 'Organization', name: SITE.name };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.summary,
+    datePublished: article.publishedOn,
+    dateModified: article.updatedOn,
+    author: publisher,
+    publisher,
+    mainEntityOfPage: url,
+    inLanguage: 'en',
+    citation: article.sources.map((s) => s.url),
+    ...(article.image ? { image: absoluteUrl(article.image.url) } : {}),
+  };
+}

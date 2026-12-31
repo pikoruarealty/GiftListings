@@ -280,6 +280,19 @@ public/placeholders/ clearly marked placeholder images
   file (user, 2026-12-31).
 - A link from outside is fetched only through `lib/security/safe-fetch`.
 
+**Articles** (user, 2026-12-30: for search, no filler that Google penalises)
+
+- Written only from official pages (and the PDFs they file) and our own GujRERA counts, never from a
+  newspaper's article. A person can type a visitor's question and name official pages to answer it.
+- The `jobs` service drafts at most one twice a week, none while two wait, and nothing when there is
+  nothing new. A topic is used or passed over once. Off unless `OPENROUTER_ARTICLE_MODEL` is set.
+- A person edits and publishes; nothing publishes itself. Checks live once, in `lib/articles/checks`:
+  thin text, no source, barred words, trust claims, advice, links and repeats block; a figure not in the
+  source needs the person's tick.
+- English only, one canonical address. Sources are listed; a draft begun by AI says so.
+- Pictures are our own copies with credit and licence: uploaded, or from Wikimedia Commons under a free
+  licence. No model-made pictures and none from developers' brochures.
+
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
 
 - The Disclaimer page is `lib/config/disclaimer.ts`, three languages per line, draft until a lawyer reads

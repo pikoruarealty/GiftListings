@@ -1085,3 +1085,40 @@ export interface NewsItem {
   /** The day we read it. */
   readOn: IsoDate;
 }
+
+/** Where an article's facts came from. */
+export interface ArticleSource {
+  title: string;
+  publisher: string;
+  url: string;
+}
+
+/** An article's picture: our own copy, with its credit and licence. */
+export interface ArticleImage {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+  credit: string;
+  licence: string;
+  licenceUrl: string | null;
+  /** Where it was taken from. */
+  sourceUrl: string | null;
+}
+
+export interface ArticleCard {
+  id: Id;
+  slug: string;
+  title: string;
+  summary: string;
+  image: ArticleImage | null;
+  publishedOn: IsoDate;
+  updatedOn: IsoDate;
+}
+
+export interface Article extends ArticleCard {
+  body: string;
+  sources: ArticleSource[];
+  /** A model wrote the first draft; a person edited and published it. */
+  aiDrafted: boolean;
+}

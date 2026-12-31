@@ -236,13 +236,18 @@ export function ActionForm({
 }
 
 /** What a file form makes: a project's file, a new project, or one from GujRERA. */
-export type Upload = { what: 'file'; projectId: string } | { what: 'project' } | { what: 'rera' };
+export type Upload =
+  | { what: 'file'; projectId: string }
+  | { what: 'article-photo'; articleId: string }
+  | { what: 'project' }
+  | { what: 'rera' };
 
 /** Sends a form, saying how much of it has gone (0 to 100). */
 function send(to: Upload, form: FormData, onSent: (percent: number) => void) {
   return new Promise<ActionState>((resolve) => {
     const query = new URLSearchParams({ what: to.what });
     if (to.what === 'file') query.set('project', to.projectId);
+    if (to.what === 'article-photo') query.set('article', to.articleId);
     const request = new XMLHttpRequest();
     const failed = () =>
       resolve({ error: 'The upload did not finish. Check the connection and try again.' });

@@ -225,6 +225,12 @@ five reads).
 
 The admin's "News" screen shows how each source did at the last read, and has "Read now".
 
+## Articles
+
+Runs after migration `0035`. The `jobs` service drafts one twice a week when there is something new; a
+person publishes in the admin, "Articles". Paid: `OPENROUTER_API_KEY` and `OPENROUTER_ARTICLE_MODEL`
+(empty leaves drafting off; articles can still be written by hand). Cap the key in OpenRouter.
+
 ## What updates by itself
 
 The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every

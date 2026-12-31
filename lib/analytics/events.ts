@@ -23,6 +23,7 @@ export const SCREENS = [
   'assistant',
   'events',
   'news',
+  'articles',
   'certified',
   'saved',
   'my_space',
@@ -119,6 +120,7 @@ const PLAIN: Record<string, Screen> = {
   guide: 'guide',
   events: 'events',
   news: 'news',
+  articles: 'articles',
   certified: 'certified',
   saved: 'saved',
   'my-space': 'my_space',
@@ -136,6 +138,7 @@ const NAMED: Record<string, Screen> = {
   developers: 'developer',
   calculators: 'calculator',
   guide: 'guide',
+  articles: 'articles',
 };
 
 /** `path` without its language prefix (i18n `usePathname`). */

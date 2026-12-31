@@ -109,3 +109,20 @@ export async function dropPages(bytes: Uint8Array, pages: number[]): Promise<Buf
   doc.setAuthor('');
   return Buffer.from(await doc.save());
 }
+
+/** The words of a document's first pages, in reading order. */
+export async function pdfText(bytes: Uint8Array, maxPages = 10): Promise<string> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), ...documentOptions() });
+  try {
+    const document = await task.promise;
+    const pages: string[] = [];
+    for (let n = 1; n <= Math.min(document.numPages, maxPages); n += 1) {
+      const content = await (await document.getPage(n)).getTextContent();
+      pages.push(content.items.map((item) => ('str' in item ? item.str : '')).join(' '));
+    }
+    return pages.join('\n').replace(/[ \t]+/g, ' ').trim();
+  } finally {
+    await task.destroy();
+  }
+}

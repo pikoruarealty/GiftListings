@@ -2449,4 +2449,29 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Newer', 'नए', 'નવા'],
   ['Older', 'पुराने', 'જૂના'],
   ['Pages', 'पेज', 'પેજ'],
+  ['Articles', 'लेख', 'લેખ'],
+  ['Articles about GIFT City', 'GIFT City पर लेख', 'GIFT City વિશે લેખ'],
+  [
+    'What is new in GIFT City, explained from official sources.',
+    'GIFT City में नया क्या है, आधिकारिक स्रोतों से समझाया गया।',
+    'GIFT City માં નવું શું છે, સત્તાવાર સ્રોતો પરથી સમજાવેલું.',
+  ],
+  ['No articles yet', 'अभी कोई लेख नहीं', 'હજી કોઈ લેખ નથી'],
+  [
+    'We write when there is something new to say.',
+    'कुछ नया कहने को होने पर हम लिखते हैं।',
+    'કંઈ નવું કહેવાનું હોય ત્યારે અમે લખીએ છીએ.',
+  ],
+  ['Updated {date}', '{date} को अपडेट', '{date} ના રોજ અપડેટ'],
+  ['Photo', 'फ़ोटो', 'ફોટો'],
+  [
+    'Drafted with AI from the sources above, then edited and published by our team.',
+    'ऊपर दिए स्रोतों से AI की मदद से मसौदा बना, फिर हमारी टीम ने संपादित कर प्रकाशित किया।',
+    'ઉપરના સ્રોતો પરથી AI ની મદદથી મુસદ્દો બન્યો, પછી અમારી ટીમે સંપાદિત કરી પ્રકાશિત કર્યો.',
+  ],
+  [
+    'Check the sources before you act. This is not investment or legal advice.',
+    'अमल से पहले स्रोत देखें। यह निवेश या क़ानूनी सलाह नहीं है।',
+    'કંઈ કરતાં પહેલાં સ્રોત જુઓ. આ રોકાણ કે કાનૂની સલાહ નથી.',
+  ],
 ];

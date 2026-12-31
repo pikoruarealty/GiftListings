@@ -1,5 +1,6 @@
 export type { ProjectRepository } from './project-repository';
 export type { DeveloperRepository } from './developer-repository';
+export type { ArticleRepository } from './article-repository';
 export type { EventRepository } from './event-repository';
 export type { NewsRepository } from './news-repository';
 export type { InventoryRepository } from './inventory-repository';

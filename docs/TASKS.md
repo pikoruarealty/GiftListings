@@ -6,6 +6,7 @@
 is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
 admin panel"; "make the pages of brochure openable on click"). Merged to `main` with F3 on 2026-12-31
 (user), so live once the deploy finishes, and not yet reviewed there.
+
 - [x] RERA area shown in the admin, from GujRERA, and kept when a row is edited
 - [x] Brochure pages open large in the admin
 - [x] Match on the brochure's "RERA carpet + balcony + wash" (all 11 of Skyview's sizes agree)
@@ -22,12 +23,15 @@ Not possible from any source held: Stella and Siban print no unit sizes (Stella'
 flat positions by tower; Siban's floor plans are a separate brochure behind the QR code on its last page),
 and GujRERA states no bedrooms.
 
-
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
 `feature/requirements-link-above` is on `main` too (2026-12-30).
 
+**F4, articles**, is built on `feature/articles`, on top of `feature/news-review` (news tidy-up, migration
+`0034`); neither is merged (2026-12-31): to review. Merging needs `0034` and `0035` (the deploy runs them).
+Next phase: F5, the newsletter.
+
 **F3, news, rules and events**, was merged to `main` on 2026-12-31 (user), so live once the deploy
-finishes, and not yet reviewed there (migration `0033`). Next phase: F4, articles.
+finishes, and not yet reviewed there (migration `0033`).
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
@@ -292,6 +296,16 @@ Needed from the user (before launch):
 - [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
+  - "start with next phase for now" (2026-12-31). Built on `feature/articles` (from `feature/news-review`).
+    Written only from official documents and our own GujRERA counts, never from newspapers.
+  - [x] a. Data: `article` table (migration `0035`)
+  - [x] b. Topics, source text (PDF too), AI draft, checks, with tests
+  - [x] c. Admin: drafts, topics, edit, photo (Wikimedia Commons or upload), publish
+  - [x] d. Public list and article pages (a fourth tab beside News), sitemap, disclaimer
+  - [x] e. Job, docs, checks, browser at 390 and 1440 (database copy, sample article)
+  - [ ] From the user: review. One paid trial to pick `OPENROUTER_ARTICLE_MODEL` (no draft has been
+        written by a real model yet). A native reader checks the Hindi and Gujarati.
+  - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.
 - [ ] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
@@ -1170,6 +1184,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-31
 
+- There is an Articles section and an admin editor with checks and free photos; no real draft has been
+  written yet (on a branch).
 - Official news, circulars and their events go live by themselves; the News screen has tabs, ten to a
   page, and shows which feed found each item (on a branch).
 - There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events
