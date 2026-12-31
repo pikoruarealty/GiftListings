@@ -4,13 +4,15 @@
 
 **Home reader from PropCompare** (user, 2026-12-31: "use the home scanning logic of propcompare as it
 is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
-admin panel"; "make the pages of brochure openable on click"). On branch `fix/name-more`, not pushed.
+admin panel"; "make the pages of brochure openable on click"). Merged to `main` with F3 on 2026-12-31
+(user), so live once the deploy finishes, and not yet reviewed there.
 - [x] RERA area shown in the admin, from GujRERA, and kept when a row is edited
 - [x] Brochure pages open large in the admin
 - [x] Match on the brochure's "RERA carpet + balcony + wash" (all 11 of Skyview's sizes agree)
 - [x] Port PropCompare's reader for homes: map, one reader per home, checker, saved answers, budget
       (tested with a stand-in model only)
-- [ ] Paid trial on Skyview (ask first)
+- [ ] Paid trial on Skyview (ask first). After the deploy, on the server: `rera:areas` (free), then
+      `units:name "Shivalik Skyview" --read --again --run` (paid), then publish.
 
 **Unit names** (user, 2026-12-31: "all the units as per their configuration and type, not their sizes"):
 fixed and pushed to `main`. Half bedrooms were dropped, a typed count did not rename its home, and a size
@@ -24,8 +26,8 @@ and GujRERA states no bedrooms.
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
 `feature/requirements-link-above` is on `main` too (2026-12-30).
 
-**F3, news, rules and events**, is built on `feature/news-events` (from `main`, 2026-12-31), not merged:
-to review. Merging needs migration `0033` (the deploy runs it). Next phase: F4, articles.
+**F3, news, rules and events**, was merged to `main` on 2026-12-31 (user), so live once the deploy
+finishes, and not yet reviewed there (migration `0033`). Next phase: F4, articles.
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
