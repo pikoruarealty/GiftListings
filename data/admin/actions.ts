@@ -21,13 +21,14 @@ import { MAX_UPLOAD_BYTES, savePicture, savePrivatePdf } from '@/lib/uploads';
 import { requireAdmin } from '../auth/session';
 import { act, type ActionState } from './act';
 import type { ProjectType } from '../types';
-import { hasSource, recordSource } from '../db/project-parts';
+import { recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
 import { picturesFromPages, removeBrochurePages } from './brochure';
 import { bringIn, fetchFromRera, findGiftCandidates, importFromRera } from './import';
 import type { BringInResult, GiftCandidate } from './import';
 import { rerouteAddedPlaces } from './places';
 import * as store from './projects';
+import { nameHomes } from './names';
 import { applyReading, readIntoSuggestion } from './reading';
 
 export type { ActionState };
@@ -241,9 +242,6 @@ async function addFile(
   const data = Buffer.from(await file.arrayBuffer());
   const stem = `${found.project.slug}-${kind.replace('_', '-')}`;
   const saved = gated ? await savePrivatePdf(data, stem) : await savePicture(data, stem);
-  if (kind === 'brochure' && !(await hasSource(projectId, 'brochure'))) {
-    await recordSource(projectId, 'brochure', ['details']);
-  }
   const title =
     text(form, 'title', 80) ??
     { brochure: 'Brochure', price_sheet: 'Price sheet', floor_plan: 'Floor plan' }[
@@ -351,7 +349,9 @@ export async function brochurePagesAction(
 }
 
 export async function readBrochureAction(projectId: string, mediaId: string) {
-  const result = await act(() => readIntoSuggestion(projectId, mediaId));
+  const result = await act(async () => {
+    await readIntoSuggestion(projectId, mediaId);
+  });
   if (result.error) return result;
   redirect(`/admin/projects/${projectId}/reading`);
 }
@@ -367,6 +367,15 @@ export async function applyReadingAction(projectId: string, _: ActionState, form
       units: ticked(form, 'unit-').map(Number),
     });
     return 'Copied. Check the project before publishing.';
+  });
+}
+
+export async function nameHomesAction(projectId: string, _: ActionState, form: FormData) {
+  return act(async () => {
+    const ids = ticked(form, 'name-');
+    if (!ids.length) throw new InputError('Tick the homes to name.');
+    const named = await nameHomes(projectId, ids);
+    return `${named} named. Check them before publishing.`;
   });
 }
 

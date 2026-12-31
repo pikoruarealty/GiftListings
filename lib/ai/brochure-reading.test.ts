@@ -39,6 +39,36 @@ describe('brochure reading', () => {
     expect(cleanReading(null, 'commercial').units).toEqual([]);
   });
 
+  it('keeps a home’s balcony, small ones too, and whether it is a duplex', () => {
+    const home = (label: string, more: object) => ({
+      label,
+      unitKind: 'apartment',
+      carpet: { min: 900, unit: 'sq ft' },
+      ...more,
+    });
+    const out = cleanReading(
+      {
+        units: [
+          home('A', { balcony: { min: 31, unit: 'sq ft' }, duplex: true }),
+          home('B', { balcony: { min: 10, unit: 'sq m' }, duplex: false }),
+          {
+            label: 'Office',
+            unitKind: 'office',
+            carpet: { min: 500, unit: 'sq ft' },
+            duplex: true,
+          },
+        ],
+      },
+      'mixed',
+    );
+    expect(out.units.map((u) => [u.balconySqft, u.duplex])).toEqual([
+      [31, true],
+      [108, undefined],
+      [undefined, undefined],
+    ]);
+    expect(promptFor('residential')).toContain('"balcony"');
+  });
+
   it('asks for different things by property type', () => {
     expect(promptFor('residential')).toContain('homes_per_floor');
     expect(promptFor('residential')).not.toContain('floor_plate');

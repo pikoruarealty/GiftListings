@@ -27,6 +27,12 @@ balcony/terrace area separately"). On `feature/rera-area` (stacked on `feature/f
 Its migration `0030` clashes in number with `feature/visitor-tiers` (`0030`, `0031`): whichever merges
 second must regenerate its migration, or the server skips the older one without saying so.
 
+**Unit names and sources** (user, 2026-12-31: "the property units are being extracted with their size as
+the unit name"; "the sources need to be accurate"). On `feature/unit-names` (stacked on
+`feature/rera-area`), pushed, **not merged**. After merging: `rera:areas`, `units:name` and
+`sources:correct` on the server (`docs/deployment.md`, "Unit names and sources"), tick the doubtful
+matches, publish. Tried on Sobha Elysia only: its brochure's carpet areas are not GujRERA's.
+
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
 **Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet

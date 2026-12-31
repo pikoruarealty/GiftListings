@@ -40,6 +40,9 @@ export interface ReadUnit {
   superBuiltUpSqft: number | null;
   /** 'not_stated' when the only size printed is not called carpet area. */
   areaBasis: 'carpet' | 'not_stated';
+  /** A home's exclusive balcony, veranda or terrace area, where printed. */
+  balconySqft?: number | null;
+  duplex?: boolean;
   page: number | null;
 }
 
@@ -82,7 +85,7 @@ export interface Reading {
   cost: number | null;
 }
 
-const HOME_UNITS = `A unit is a whole home with its own front door; a room, a floor plan of the whole floor or a key plan is not one. Homes are one type only when their layouts and every printed size match (or mirror). "bedrooms" is the number the brochure states (3 for "3 BHK"), else null. "label" is the name printed for that home type, such as "3 BHK Type A".`;
+const HOME_UNITS = `A unit is a whole home with its own front door; a room, a floor plan of the whole floor or a key plan is not one. Homes are one type only when their layouts and every printed size match (or mirror). "bedrooms" is the number the brochure states (3 for "3 BHK"); where it states none for a home, count the rooms its own floor plan labels as bedrooms; else null. "duplex" is true only where the brochure calls the home a duplex or draws it on two floors. "balcony" is the exclusive balcony, veranda or terrace area printed for that home, never one worked out from room sizes. "label" is the name printed for that home type, such as "3 BHK Type A".`;
 const WORK_UNITS = `A unit is an office, shop, showroom or whole floor a business can take. List the types or size ranges the brochure prints, not every unit number. A table of sizes by floor gives one row per distinct use and size range. "label" is what the brochure calls it, such as "Office" or "Ground floor shop".`;
 
 const FLOORS_SHAPE = `"floors": [{"from": string, "to": string, "use": "office"|"shop"|"showroom"|"restaurant"|"other",
@@ -133,11 +136,12 @@ Answer with JSON only, no markdown:
  "facts": {only the ones printed: ${facts}},
  "units": [{"label": string, "unitKind": ${kinds.map((k) => `"${k}"`).join('|')}, "bedrooms": number|null,
    "carpet": {"min": number, "max": number|null, "unit": string}|null,
-   "superBuiltUp": {"min": number, "max": number|null, "unit": string}|null, "page": number}],${type === 'residential' ? '' : `\n ${FLOORS_SHAPE},`}
+   "superBuiltUp": {"min": number, "max": number|null, "unit": string}|null,
+   "balcony": {"min": number, "unit": string}|null, "duplex": boolean, "page": number}],${type === 'residential' ? '' : `\n ${FLOORS_SHAPE},`}
  "doubts": string[] (at most 8: anything unreadable, contradictory or possibly wrong, with its page)}
 
 Rules:
-- The brochure is the only source. Copy what is printed; never fill a gap from what is usual, from counting or from another building.
+- The brochure is the only source. Copy what is printed; never fill a gap from what is usual, from counting (bedrooms drawn on a home's own plan excepted) or from another building.
 - Sizes exactly as printed, with the printed unit ("sq ft", "sq m", "sq yd"). Never convert, round or add up room sizes. "carpet" is only an area the brochure calls carpet (or RERA carpet); an area called saleable, super built-up or just "area" goes in "superBuiltUp". One row covering several sizes gives the smallest as "min" and the largest as "max".
 - ${type === 'residential' ? HOME_UNITS : type === 'mixed' ? `${HOME_UNITS} ${WORK_UNITS}` : WORK_UNITS}
 - Read the plans and tables drawn as pictures, not only the text.
@@ -165,12 +169,12 @@ const rows = (v: unknown) =>
   (Array.isArray(v) ? v : []).map(record).filter((x): x is Record<string, unknown> => !!x);
 
 /** A printed size in square feet, or null when it has no unit we know or is not believable. */
-function sqft(value: unknown, unit: unknown, most = 200_000): number | null {
+function sqft(value: unknown, unit: unknown, most = 200_000, least = 50): number | null {
   const known = parseAreaUnit(unit);
   const n = Number(value);
   if (!known || !Number.isFinite(n)) return null;
   const converted = Math.round(areaToSqft(n, known));
-  return converted >= 50 && converted <= most ? converted : null;
+  return converted >= least && converted <= most ? converted : null;
 }
 
 const FLOOR_USES: Record<string, UnitKind> = {
@@ -225,6 +229,13 @@ export function cleanReading(raw: unknown, type: ProjectType): Reading {
   const data = record(raw) ?? {};
   const kinds = unitKindsFor(type);
   const doubts = list(data.doubts, 8, 240);
+  // Only homes: a balcony beside an office says nothing the listing uses.
+  const balconyOf = (u: Record<string, unknown>) => {
+    const printed = HOMES.includes(u.unitKind as UnitKind) ? record(u.balcony) : null;
+    // A small home's balcony is often under the least a room to let would be.
+    const size = printed ? sqft(printed.min, printed.unit, 10_000, 10) : null;
+    return size ? { balconySqft: size } : {};
+  };
   const units = rows(data.units)
     .flatMap((u): ReadUnit[] => {
       const label = clip(u.label, 60);
@@ -257,6 +268,8 @@ export function cleanReading(raw: unknown, type: ProjectType): Reading {
           areaMaxSqft: max && max > areaSqft ? max : null,
           superBuiltUpSqft,
           areaBasis: carpetSqft ? 'carpet' : 'not_stated',
+          ...balconyOf(u),
+          ...(HOMES.includes(u.unitKind as UnitKind) && u.duplex === true ? { duplex: true } : {}),
           page: Number.isInteger(page) && page > 0 ? page : null,
         },
       ];

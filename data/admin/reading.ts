@@ -1,6 +1,7 @@
 /** Keeps what was read from a brochure, and copies the ticked parts into the project. */
 import 'server-only';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import type { SourceCover } from '@/data/types';
 import { InputError } from '@/lib/admin-input';
 import { statedFloor } from '@/lib/floors';
 import {
@@ -11,6 +12,7 @@ import {
   type Reading,
 } from '@/lib/ai/brochure-reading';
 import { outranked, sameUnit } from '@/lib/units/match';
+import { homeName, planFor, unnamed } from '@/lib/units/names';
 import { getDb } from '../db/client';
 import { copyFloors, recordSource } from '../db/project-parts';
 import * as t from '../db/schema';
@@ -35,7 +37,47 @@ export async function readIntoSuggestion(projectId: string, mediaId: string) {
   );
   await getDb()
     .db.insert(t.sourceRecords)
-    .values({ projectId, source: 'brochure', data: { ...reading, model } });
+    // `balconies`: read since homes' balcony sizes and duplexes were asked for.
+    .values({ projectId, source: 'brochure', data: { ...reading, model, balconies: true } });
+  return reading;
+}
+
+/**
+ * Projects with homes known only by size and a brochure that has not been read for balcony sizes
+ * and bedrooms.
+ */
+export async function brochuresWithoutPlans() {
+  const { db } = getDb();
+  const [files, done, homes] = await Promise.all([
+    db
+      .select({
+        projectId: t.projects.id,
+        name: t.projects.name,
+        mediaId: t.media.id,
+        url: t.media.url,
+      })
+      .from(t.media)
+      .innerJoin(t.projects, eq(t.projects.id, t.media.projectId))
+      .where(eq(t.media.kind, 'brochure'))
+      .orderBy(asc(t.projects.name), asc(t.media.sort)),
+    db
+      .select({ projectId: t.sourceRecords.projectId })
+      .from(t.sourceRecords)
+      .where(sql`jsonb_exists(${t.sourceRecords.data}, 'balconies')`),
+    db
+      .select({ projectId: t.configurations.projectId, label: t.configurations.label })
+      .from(t.configurations),
+  ]);
+  const read = new Set(done.map((r) => r.projectId));
+  const wanting = new Set(homes.filter((h) => unnamed(h.label)).map((h) => h.projectId));
+  const first = new Map(
+    files
+      .filter((f) => wanting.has(f.projectId) && !read.has(f.projectId))
+      .filter((f) => /^\/private\/[\w-]+\.pdf$/.test(f.url ?? ''))
+      .reverse()
+      .map((f) => [f.projectId, f]),
+  );
+  return [...first.values()].reverse();
 }
 
 /** The newest reading of a project's brochure that holds `part`. */
@@ -184,25 +226,37 @@ export async function applyReading(projectId: string, picks: Picks) {
 
   // A unit already listed (GujRERA lists homes by size, with no bedrooms) is filled in, not repeated.
   const listed = [...found.configurations];
+  let sized = false;
+  let named = false;
   for (const [i, unit] of reading.units.entries()) {
     if (!picks.units.includes(i)) continue;
     if (outranked(found.configurations, unit)) continue;
     const at = sameUnit(listed, unit);
     if (at >= 0) {
       const [held] = listed.splice(at, 1);
-      const byRera = / sq ft home$|^(Office|Shop)$/.test(held!.label);
+      const byRera = unnamed(held!.label) || /^(Office|Shop)$/.test(held!.label);
+      const label = !byRera
+        ? held!.label
+        : unnamed(held!.label)
+          ? (homeName(unit) ?? held!.label)
+          : unit.label;
+      named ||= label !== held!.label || (held!.bedrooms === null && unit.bedrooms !== null);
+      sized ||= held!.superBuiltUpAreaSqft === null && unit.superBuiltUpSqft !== null;
       // The row's own numbers are the database's: writing `seq` back is refused.
       const { id: heldId, seq, projectId: owner, ...values } = held!;
       void seq;
       void owner;
       await saveConfiguration(projectId, heldId, {
         ...values,
-        label: byRera ? unit.label : held!.label,
+        label,
         bedrooms: held!.bedrooms ?? unit.bedrooms,
         superBuiltUpAreaSqft: held!.superBuiltUpAreaSqft ?? unit.superBuiltUpSqft,
       });
       continue;
     }
+    // The same home on a plan that counts its area differently is not a second unit type.
+    if (listed.some((type) => unnamed(type.label) && planFor(type, [unit]))) continue;
+    sized = true;
     await saveConfiguration(projectId, null, {
       label: unit.label,
       unitKind: unit.unitKind,
@@ -215,9 +269,34 @@ export async function applyReading(projectId: string, picks: Picks) {
       sort: listed.length + i + 1,
     });
   }
-  await recordSource(
-    projectId,
-    'brochure',
-    picks.units.length ? ['details', 'sizes'] : ['details'],
-  );
+  // One plan is often several filed sizes: the rest are named from the plans ticked.
+  const plans = reading.units.filter((_, i) => picks.units.includes(i));
+  for (const type of (await getProject(projectId))!.configurations) {
+    if (!unnamed(type.label)) continue;
+    const match = planFor(type, plans);
+    if (!match || match.doubtful) continue;
+    const { id, seq, projectId: owner, ...values } = type;
+    void seq;
+    void owner;
+    await saveConfiguration(projectId, id, {
+      ...values,
+      label: match.name,
+      bedrooms: type.bedrooms ?? match.plan.bedrooms,
+    });
+    named = true;
+  }
+
+  // The brochure is credited only for what was taken from it.
+  const covers: SourceCover[] = [
+    ...(named ||
+    (picks.overview && reading.overview) ||
+    (picks.highlights && reading.highlights.length) ||
+    (picks.specifications && reading.specifications.length) ||
+    (picks.amenities && reading.amenities.length) ||
+    (picks.facts && Object.keys(reading.facts).length)
+      ? (['details'] as const)
+      : []),
+    ...(sized ? (['sizes'] as const) : []),
+  ];
+  if (covers.length) await recordSource(projectId, 'brochure', covers);
 }

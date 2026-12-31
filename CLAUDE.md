@@ -157,6 +157,15 @@ public/placeholders/ clearly marked placeholder images
   our own copies, credited and dated, never hot-linked; say "as the developer filed", never "verified".
 - An update's wording lives once, in `lib/updates/describe`, for the page, email and WhatsApp.
 
+**Unit names** (user, 2026-12-31)
+
+- A home is named by its configuration ("3 BHK", "4 BHK Duplex", "Penthouse"), its sizes beside it.
+  GujRERA gives neither, so they come from the brochure (`lib/units/names`); where no brochure says,
+  the size stays as the name. Bedrooms may be counted from a home's own plan.
+- A plan is matched to a filed size by carpet, then carpet plus balcony; one that agrees only on the
+  balcony, or whose balcony disagrees, is for a person to tick.
+- A source is credited only for what was taken from it: attaching a file credits nothing.
+
 **Unit inventory and figures** (user, 2026-12-29)
 
 - Units, booking counts, sale figures and construction progress come from GujRERA by itself in the `jobs`
