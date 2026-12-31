@@ -2,6 +2,7 @@
  * What the site keeps up to date by itself. `scripts/scheduler.ts` runs these in their own
  * container, so no timer has to be set up on the server.
  */
+import { runArticles } from './articles/draft';
 import { todayInIndia } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
 import { isDue, type JobState } from '@/lib/ops/schedule';
@@ -20,6 +21,13 @@ export interface Job {
 }
 
 export const JOBS: Job[] = [
+  {
+    // Twice a week at most one draft, and only when there is something new. A person publishes.
+    key: 'articles',
+    label: 'Article drafts',
+    everyHours: 84,
+    run: () => runArticles(),
+  },
   {
     // Government headlines go live by themselves; the rest, and events, wait in the admin.
     key: 'news',

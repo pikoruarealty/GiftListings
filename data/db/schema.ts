@@ -35,6 +35,8 @@ import type {
   UpdatePhoto,
   FollowTopic,
   ConstructionReading,
+  ArticleSource,
+  ArticleImage,
 } from '../types';
 import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
@@ -503,6 +505,8 @@ export const newsItems = pgTable(
     status: publishStatus().notNull().default('draft'),
     /** Words around the headline, for judging it. Never shown. */
     snippet: text().notNull().default(''),
+    /** Every page, feed or alert that named it, as the admin reads it. */
+    via: jsonb().$type<string[]>().notNull().default([]),
     /** Null until it has been looked at for an event. */
     eventCheckedAt: time(),
     createdAt: time().notNull().defaultNow(),
@@ -510,6 +514,32 @@ export const newsItems = pgTable(
   },
   (t) => [index('news_item_status_part').on(t.status, t.part)],
 );
+
+/**
+ * The site's own articles. A model may draft one from `material`; only a person publishes.
+ * `materialKeys` are the things written about, so none is written about twice.
+ */
+export const articles = pgTable('article', {
+  id: id(),
+  seq: seq(),
+  slug: text().notNull().unique(),
+  title: text().notNull(),
+  summary: text().notNull().default(''),
+  /** Paragraphs, "## " headings and "- " lists (`lib/articles/format`). */
+  body: text().notNull().default(''),
+  sources: jsonb().$type<ArticleSource[]>().notNull().default([]),
+  image: jsonb().$type<ArticleImage>(),
+  /** What the draft was written from: its figures are checked against this. Never shown. */
+  material: text().notNull().default(''),
+  materialKeys: jsonb().$type<string[]>().notNull().default([]),
+  aiDrafted: boolean().notNull().default(false),
+  status: publishStatus().notNull().default('draft'),
+  /** The day first published, and the day last changed since. */
+  publishedOn: date(),
+  updatedOn: date(),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
+});
 
 /** Events and conferences in GIFT City. Like developers, they are on the site as soon as published. */
 export const events = pgTable('event', {

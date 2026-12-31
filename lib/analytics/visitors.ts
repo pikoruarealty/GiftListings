@@ -36,6 +36,7 @@ export const SCREEN_LABEL: Record<Screen, string> = {
   assistant: 'Assistant',
   events: 'Events',
   news: 'News',
+  articles: 'Articles',
   certified: 'GCD Certified',
   saved: 'Saved',
   my_space: 'My space',

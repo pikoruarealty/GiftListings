@@ -43,8 +43,15 @@ async function assertPublic(url: URL): Promise<void> {
 
 export async function fetchPublicText(
   address: string,
-  { maxBytes = 2_000_000, timeoutMs = 20_000 } = {},
+  options: { maxBytes?: number; timeoutMs?: number } = {},
 ): Promise<string> {
+  return (await fetchPublicBytes(address, options)).toString('utf8');
+}
+
+export async function fetchPublicBytes(
+  address: string,
+  { maxBytes = 2_000_000, timeoutMs = 20_000 } = {},
+): Promise<Buffer> {
   const signal = AbortSignal.timeout(timeoutMs);
   let url = new URL(address);
   for (let hop = 0; hop < 4; hop += 1) {
@@ -67,7 +74,7 @@ export async function fetchPublicText(
       if (size > maxBytes) throw new Error('too large');
       chunks.push(chunk);
     }
-    return Buffer.concat(chunks).toString('utf8');
+    return Buffer.concat(chunks);
   }
   throw new Error('too many redirects');
 }

@@ -12,11 +12,13 @@ import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
 import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
+import { listPublishedArticles, publishedArticle } from './db/articles';
 import { hasShownNews, listShownNews } from './db/news';
 import { createDbChallengeStore } from './db/otp';
 import { createMemoryChallengeStore, createOtpService } from './otp/service';
 import { loadDbCatalog } from './db/load';
 import { loadMockCatalog } from './mock/catalog';
+import type { ArticleRepository } from './repositories/article-repository';
 import type { BlockRepository } from './repositories/block-repository';
 import type { CommuteService } from './repositories/commute-service';
 import type { DeveloperRepository } from './repositories/developer-repository';
@@ -94,8 +96,8 @@ const inventory = createInventoryRepository(
   tokenHolds,
 );
 
-/** How many headlines a part shows. */
-const NEWS_SHOWN = 60;
+/** How many headlines a part holds, over its pages. */
+const NEWS_SHOWN = 500;
 const newsSince = () => addDays(todayInIndia(), -NEWS_DAYS);
 
 /** Without a database nothing has been read, so there is no news. */
@@ -105,6 +107,11 @@ const news: NewsRepository = process.env.DATABASE_URL
       hasAny: cache(() => hasShownNews(newsSince())),
     }
   : { list: async () => [], hasAny: async () => false };
+
+/** Without a database there are no articles. */
+const articles: ArticleRepository = process.env.DATABASE_URL
+  ? { list: cache(listPublishedArticles), get: cache(publishedArticle) }
+  : { list: async () => [], get: async () => null };
 
 /** Null without a database: there is nowhere lasting to keep a lead. */
 const leadStore = process.env.DATABASE_URL ? createDbLeadStore() : null;
@@ -128,6 +135,10 @@ export function getBlockRepository(): BlockRepository {
 
 export function getEventRepository(): EventRepository {
   return events;
+}
+
+export function getArticleRepository(): ArticleRepository {
+  return articles;
 }
 
 export function getNewsRepository(): NewsRepository {

@@ -1,6 +1,7 @@
 /** News items and the event drafts read from them. Callers check the admin before writing. */
 import { and, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
+import { isOfficial } from '@/lib/news/trust';
 import { bannedWord } from '@/lib/rules/wording';
 import type { NewsItem } from '../types';
 import type { NewsPart } from '@/lib/news/types';
@@ -64,6 +65,8 @@ export const knownNews = () =>
       status: t.newsItems.status,
       publishedOn: t.newsItems.publishedOn,
       readOn: t.newsItems.readOn,
+      url: t.newsItems.url,
+      via: t.newsItems.via,
     })
     .from(t.newsItems);
 
@@ -116,7 +119,8 @@ const draftEventsOf = (newsId: string) =>
 export async function publishNews(id: string): Promise<void> {
   const [item] = await db().select().from(t.newsItems).where(eq(t.newsItems.id, id));
   if (!item) throw new InputError('That item is gone.');
-  const word = bannedWord(item.title, item.summary);
+  // An official circular may name a tax: that is what it is about.
+  const word = isOfficial(item.url) ? null : bannedWord(item.title, item.summary);
   if (word) throw new InputError(`It says "${word}", which the site never publishes.`);
   await updateNews(id, { status: 'published' });
   for (const event of await draftEventsOf(id)) await publishEvent(event.id);
@@ -130,18 +134,12 @@ export async function dismissNews(id: string): Promise<void> {
   }
 }
 
-/** The admin's screen: what waits, what is on the site, and event drafts that wait with them. */
+/** The admin's screen: everything read, whatever became of it, and the event drafts beside it. */
 export async function newsForReview() {
   const n = t.newsItems;
-  const [waiting, shown, drafts] = await Promise.all([
-    db().select().from(n).where(eq(n.status, 'draft')).orderBy(desc(dated), desc(n.seq)).limit(200),
-    db()
-      .select()
-      .from(n)
-      .where(eq(n.status, 'published'))
-      .orderBy(desc(dated), desc(n.seq))
-      .limit(60),
+  const [items, drafts] = await Promise.all([
+    db().select().from(n).orderBy(desc(dated), desc(n.seq)).limit(1000),
     db().select().from(t.events).where(eq(t.events.publishStatus, 'draft')),
   ]);
-  return { waiting, shown, drafts: drafts.filter((e) => e.newsId) };
+  return { items, drafts: drafts.filter((e) => e.newsId) };
 }

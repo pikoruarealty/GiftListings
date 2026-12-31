@@ -34,8 +34,8 @@ export async function unitsForAdmin(): Promise<{ readings: AdminUnitReading[]; j
     inventoryRegistrations(),
     allUnitReadings(),
     Promise.all(
-      // The news job says how it went on the News screen.
-      JOBS.filter((job) => job.key !== 'news').map(async (job) => {
+      // News and articles have screens of their own.
+      JOBS.filter((job) => job.key === 'gujrera').map(async (job) => {
         const state = await jobState(job);
         return { label: job.label, state, overdue: isOverdue(state, job.everyHours, new Date()) };
       }),

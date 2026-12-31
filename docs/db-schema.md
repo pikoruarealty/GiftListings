@@ -108,11 +108,17 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   worked out (`lib/rules/certified`), never stored.
 - News (2026-12-31, migration `0033`): `news_item` (source: ifsca, pib, propshort, google; part: news or
   rules; external_id = PropShort's; url and unique `url_key`; title, summary (PropShort's only),
-  publisher, published_on where the source states one, read_on; status draft, published or archived =
+  publisher, published_on where the source states one, read_on; `via` (migration `0034`: every page, feed or
+  alert that named it); status draft, published or archived =
   dismissed or taken back, kept so it is not read again; snippet, never shown; event_checked_at).
   `event.news_id` = the item that announced it; `event.changes_id` = a draft that changes a listed event's
   dates, copied over it on publish. `site_setting` keys `news:google_feeds`, `news:propshort_since`,
   `news:report` (the last read).
+- Articles (2026-12-31, migration `0035`): `article` (slug unique, title, summary, body as paragraphs,
+  "## " headings and "- " lists, `sources` jsonb of title, publisher, url; `image` jsonb of url, size,
+  alt, credit, licence, licence_url, source_url; `material` = what it was written from, never shown;
+  `material_keys` = topics used; ai_drafted; status draft, published or archived; published_on,
+  updated_on). `site_setting` key `articles:skipped` = topics passed over.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

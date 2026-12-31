@@ -29,6 +29,7 @@ const SCREENS = [
   '/saved',
   '/news',
   '/events',
+  '/articles',
 ];
 /** The screens with the bottom tab bar, which the card sits above. */
 const TAB_SCREENS = ['/', '/search', '/blocks', '/saved'];

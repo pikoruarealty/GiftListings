@@ -6,11 +6,12 @@ const PARTS = [
   { href: '/news', label: 'News' },
   { href: '/news/rules', label: 'Rules' },
   { href: '/events', label: 'Events' },
+  { href: '/articles', label: 'Articles' },
 ] as const;
 
 export type NewsTab = (typeof PARTS)[number]['href'];
 
-/** The three parts of the news pages, each with its own address. */
+/** The parts of the news pages, each with its own address. */
 export function NewsTabs({ current }: { current: NewsTab }) {
   const t = useT();
   return (

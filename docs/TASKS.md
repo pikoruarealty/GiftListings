@@ -6,6 +6,7 @@
 is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
 admin panel"; "make the pages of brochure openable on click"). Merged to `main` with F3 on 2026-12-31
 (user), so live once the deploy finishes, and not yet reviewed there.
+
 - [x] RERA area shown in the admin, from GujRERA, and kept when a row is edited
 - [x] Brochure pages open large in the admin
 - [x] Match on the brochure's "RERA carpet + balcony + wash" (all 11 of Skyview's sizes agree)
@@ -22,12 +23,15 @@ Not possible from any source held: Stella and Siban print no unit sizes (Stella'
 flat positions by tower; Siban's floor plans are a separate brochure behind the QR code on its last page),
 and GujRERA states no bedrooms.
 
-
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
 `feature/requirements-link-above` is on `main` too (2026-12-30).
 
+**F4, articles**, is built on `feature/articles`, on top of `feature/news-review` (news tidy-up, migration
+`0034`); neither is merged (2026-12-31): to review. Merging needs `0034` and `0035` (the deploy runs them).
+Next phase: F5, the newsletter.
+
 **F3, news, rules and events**, was merged to `main` on 2026-12-31 (user), so live once the deploy
-finishes, and not yet reviewed there (migration `0033`). Next phase: F4, articles.
+finishes, and not yet reviewed there (migration `0033`).
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
@@ -276,6 +280,14 @@ Needed from the user (before launch):
   - [x] f. Disclaimer, docs, checks, browser at 390 and 1440 (headless Chrome, on a database copy)
   - Read for real on 2026-12-31: IFSCA gave 46 entries (45 shown, one held for "GST"), PIB's 20 releases
     none about GIFT City, PropShort answered 404. Google Alerts not tried: no feed addresses yet.
+  - [x] "keep pagination of 10, and if its from verified source, just make it live ... even for the
+        circulars" and "keep a section to see which news came from where" (2026-12-31, `feature/news-review`,
+        migration `0034`): official sites go live by themselves, tax words and all; newspapers still wait;
+        tabs Waiting, On the site, All and Sources; ten a page, on the public lists too.
+  - [x] The user's three Google Alerts feeds read locally: 23 new items. Fixed from it: a passing mention
+        moved a listed event's dates, and one event was drafted twice.
+  - [ ] Alerts are without quotes ("gift city"), so they bring loosely matched items: add quotes, or keep
+        only items naming GIFT City in the headline (ask).
   - [ ] From the user: review the drafts (local admin, "News"). Google Alerts feed addresses in the admin
         (steps in `docs/deployment.md`); PropShort deployed by its developer; on the server set
         `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati; the lawyer checks showing
@@ -284,6 +296,28 @@ Needed from the user (before launch):
 - [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
+  - "start with next phase for now" (2026-12-31). Built on `feature/articles` (from `feature/news-review`).
+    Written only from official documents and our own GujRERA counts, never from newspapers.
+  - [x] a. Data: `article` table (migration `0035`)
+  - [x] b. Topics, source text (PDF too), AI draft, checks, with tests
+  - [x] c. Admin: drafts, topics, edit, photo (Wikimedia Commons or upload), publish
+  - [x] d. Public list and article pages (a fourth tab beside News), sitemap, disclaimer
+  - [x] e. Job, docs, checks, browser at 390 and 1440 (database copy, sample article)
+  - [x] "yeah try deepseek for it" (2026-12-31): DeepSeek V4.1 Flash wrote two drafts (Demat accounts,
+        cyber caution) in the local database, facts matching their sources; one stretched who it matters
+        to, so the instruction was tightened. It passed over a release with nothing in it.
+  - [x] "yeah do that" (2026-12-31): automatic drafts only about living, working, building or leasing in
+        GIFT City; finance notices can still be asked for.
+  - [ ] From the user: review the drafts (the Demat and cyber ones are outside the new limit). On the
+        server set `OPENROUTER_ARTICLE_MODEL`. A native reader checks the Hindi and Gujarati.
+  - [x] "okay do that" (2026-12-31): can giftgujarat.in give more article subjects? No. Its `/updates` page
+        reads from `api.giftgujarat.in/api/updates?updateTypes=NEWS|EVENTS` (public JSON, undocumented; no
+        robots.txt or reuse terms found). NEWS: 681 newspaper links GIFT City picked, newest 30 Dec, added
+        within days; only 2 with its own text. EVENTS: 55, all past, mostly added afterwards. No press
+        releases. So: a good news source, no use for articles or the calendar.
+  - [ ] Can do later (user, 2026-12-31: "keep it this for now, and keep it in the tasks as can do thing"):
+        GIFT City’s news feed as a fifth news source; decide then whether its items go live by themselves.
+  - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.
 - [ ] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
@@ -1162,6 +1196,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2026-12-31
 
+- There is an Articles section and an admin editor with checks and free photos; no real draft has been
+  written yet (on a branch).
+- The first two real drafts are written and waiting in the local admin.
+- Official news, circulars and their events go live by themselves; the News screen has tabs, ten to a
+  page, and shows which feed found each item (on a branch).
 - There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events
   wait in a new admin "News" screen, events show on a month calendar where any day can be picked (on a
   branch).

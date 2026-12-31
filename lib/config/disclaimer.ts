@@ -204,14 +204,19 @@ const SECTIONS: Section[] = [
     heading: { en: 'News and events', hi: 'समाचार और इवेंट', gu: 'સમાચાર અને ઇવેન્ટ' },
     list: [
       {
-        en: 'Headlines and summaries belong to the publishers and services named beside them. We show a headline, its date and a link, and have not checked what it says. Government headlines appear by themselves.',
-        hi: 'सुर्खियाँ और सारांश उन प्रकाशकों और सेवाओं के हैं जिनका नाम साथ में है। हम सुर्खी, तारीख़ और लिंक दिखाते हैं, और उसमें कही बात हमने जाँची नहीं है। सरकारी सुर्खियाँ अपने-आप दिखती हैं।',
-        gu: 'હેડલાઇન અને સારાંશ સાથે દર્શાવેલા પ્રકાશકો અને સેવાઓના છે. અમે હેડલાઇન, તારીખ અને લિંક બતાવીએ છીએ, અને તેમાં કહેલી વાત અમે તપાસી નથી. સરકારી હેડલાઇન આપમેળે દેખાય છે.',
+        en: 'Headlines and summaries belong to the publishers and services named beside them. We show a headline, its date and a link, and have not checked what it says. Headlines from government and official sites, and events they announce, appear by themselves.',
+        hi: 'सुर्खियाँ और सारांश उन प्रकाशकों और सेवाओं के हैं जिनका नाम साथ में है। हम सुर्खी, तारीख़ और लिंक दिखाते हैं, और उसमें कही बात हमने जाँची नहीं है। सरकारी और आधिकारिक साइटों की सुर्खियाँ, और उनमें घोषित इवेंट, अपने-आप दिखते हैं।',
+        gu: 'હેડલાઇન અને સારાંશ સાથે દર્શાવેલા પ્રકાશકો અને સેવાઓના છે. અમે હેડલાઇન, તારીખ અને લિંક બતાવીએ છીએ, અને તેમાં કહેલી વાત અમે તપાસી નથી. સરકારી અને સત્તાવાર સાઇટોની હેડલાઇન, અને તેમાં જાહેર થયેલા ઇવેન્ટ, આપમેળે દેખાય છે.',
       },
       {
         en: 'Event dates and venues are taken from the announcement named with each event and can change. Check with the organiser before you plan or pay.',
         hi: 'इवेंट की तारीख़ और जगह हर इवेंट के साथ दी गई घोषणा से ली गई है और बदल सकती है। योजना बनाने या भुगतान से पहले आयोजक से पक्का करें।',
         gu: 'ઇવેન્ટની તારીખ અને સ્થળ દરેક ઇવેન્ટ સાથે દર્શાવેલી જાહેરાતમાંથી લીધેલાં છે અને બદલાઈ શકે છે. આયોજન કે ચુકવણી પહેલાં આયોજક પાસે ખાતરી કરો.',
+      },
+      {
+        en: 'Articles are written from the sources listed under each, often with AI for the first draft, and edited by us before they appear. They explain and do not advise. Read the source before you act on anything.',
+        hi: 'लेख हर लेख के नीचे दिए स्रोतों से लिखे जाते हैं, अक्सर पहला मसौदा AI से, और दिखने से पहले हम उन्हें संपादित करते हैं। वे समझाते हैं, सलाह नहीं देते। किसी बात पर अमल से पहले स्रोत पढ़ें।',
+        gu: 'લેખ દરેક લેખ નીચે આપેલા સ્રોતો પરથી લખાય છે, ઘણી વાર પહેલો મુસદ્દો AI થી, અને દેખાય તે પહેલાં અમે તેનું સંપાદન કરીએ છીએ. તે સમજાવે છે, સલાહ આપતા નથી. કંઈ પણ કરતાં પહેલાં સ્રોત વાંચો.',
       },
     ],
   },

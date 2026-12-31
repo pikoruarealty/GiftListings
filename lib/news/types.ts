@@ -20,10 +20,12 @@ export interface FoundItem {
   publishedOn: string | null;
   /** Words around the headline: used to judge it, never shown. */
   snippet: string;
+  /** Which page, feed or alert named it, as the admin reads it. */
+  via: string;
 }
 
 /** How far back a first read goes, and how long a story stays on the pages. */
 export const NEWS_DAYS = 90;
 
-/** A government headline goes live by itself; a paper's waits for a person. */
-export const GOES_LIVE_ALONE: NewsSource[] = ['ifsca', 'pib'];
+/** What an item was found through, for the sources that are not an alert of ours. */
+export const VIA = { ifsca: 'IFSCA website', pib: 'PIB feed', propshort: 'PropShort' } as const;

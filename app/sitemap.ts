@@ -1,5 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { getBlockRepository, getDeveloperRepository, getProjectRepository } from '@/data';
+import {
+  getArticleRepository,
+  getBlockRepository,
+  getDeveloperRepository,
+  getProjectRepository,
+} from '@/data';
 import { localePath, routing } from '@/i18n/routing';
 import { CALCULATORS } from '@/lib/calc';
 import { visibleGuide } from '@/lib/config/guide';
@@ -10,10 +15,11 @@ import { absoluteUrl } from '@/lib/seo/site-url';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, developers, blocks] = await Promise.all([
+  const [projects, developers, blocks, articles] = await Promise.all([
     getProjectRepository().listAllSlugs(),
     getDeveloperRepository().listAllSlugs(),
     getBlockRepository().listAllSlugs(),
+    getArticleRepository().list(),
   ]);
   const fixed = [
     '/',
@@ -29,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/news',
     '/news/rules',
     '/events',
+    '/articles',
     '/calculators',
     ...CALCULATORS.map((c) => `/calculators/${c.slug}`),
   ].map((p) => ({
@@ -47,12 +54,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...blocks.map((slug) => ({ url: absoluteUrl(`/blocks/${slug}`) })),
     ...LEGAL_PAGES.map((l) => ({ url: absoluteUrl(`/legal/${l.slug}`) })),
   ];
+  // Articles are written in English only: one address each.
+  const english: MetadataRoute.Sitemap = articles.map((a) => ({
+    url: absoluteUrl(`/articles/${a.slug}`),
+    lastModified: new Date(a.updatedOn),
+  }));
   // Each page is listed once, with its Hindi and Gujarati addresses beside it.
-  return pages.map((page) => {
+  const translated = pages.map((page) => {
     const path = new URL(page.url).pathname;
     const languages = Object.fromEntries(
       routing.locales.map((l) => [l, absoluteUrl(localePath(l, path))]),
     );
     return { ...page, alternates: { languages } };
   });
+  return [...translated, ...english];
 }

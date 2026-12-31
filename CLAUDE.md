@@ -265,17 +265,35 @@ public/placeholders/ clearly marked placeholder images
 
 - Three parts, each with its address: News (`/news`), Rules (`/news/rules`), Events (`/events`). The
   hourly job (`data/news/read`) reads IFSCA, PIB, PropShort and Google Alerts; readers are in `lib/news`.
-- IFSCA and PIB headlines go live by themselves; PropShort and Google Alerts items wait in the admin
-  ("News"). One approval publishes the news and its event.
+- Official sources go live by themselves (user, 2026-12-31: "even for the circulars"): government sites,
+  GIFT City's own, RBI and Vibrant Gujarat (`lib/news/trust`), with the events they announce. Their words
+  are not held for naming a tax. Everything else waits in the admin ("News"); one approval publishes the
+  news and its event.
+- The admin lists ten to a page and says what found each item (`news_item.via`). The public lists too.
 - Show only the headline, its publisher, date, "as of" and the link (PropShort's own summary too). Never a
   publisher's article text, never a page per news item, no hot-linked pictures.
-- A headline with a word the site never publishes (`lib/rules/wording`) is held and cannot be shown.
+- From anywhere else, a headline with a word the site never publishes (`lib/rules/wording`) cannot be shown.
 - Events come from the news: a model drafts one from the page (`lib/ai/event-reading`), dates only if
-  printed there, and a person publishes. A changed date waits as a draft. Off unless
-  `OPENROUTER_NEWS_MODEL` is set.
+  printed there; unless the page is official, a person publishes. A changed date of a listed event always
+  waits as a draft. Off unless `OPENROUTER_NEWS_MODEL` is set.
 - The calendar fills by itself and picking a day lists that day's events. No "Add to calendar" button or
   file (user, 2026-12-31).
 - A link from outside is fetched only through `lib/security/safe-fetch`.
+
+**Articles** (user, 2026-12-30: for search, no filler that Google penalises)
+
+- Written only from official pages (and the PDFs they file) and our own GujRERA counts, never from a
+  newspaper's article. A person can type a visitor's question and name official pages to answer it.
+- The `jobs` service drafts at most one twice a week, none while two wait, and nothing when there is
+  nothing new. By itself only about living, working, building or leasing property in GIFT City (user,
+  2026-12-31; `lib/articles/topics` and the model's instruction); other official matter is drafted only
+  when a person asks. A topic is used or passed over once. Off unless `OPENROUTER_ARTICLE_MODEL` is set.
+- A person edits and publishes; nothing publishes itself. Checks live once, in `lib/articles/checks`:
+  thin text, no source, barred words, trust claims, advice, links and repeats block; a figure not in the
+  source needs the person's tick.
+- English only, one canonical address. Sources are listed; a draft begun by AI says so.
+- Pictures are our own copies with credit and licence: uploaded, or from Wikimedia Commons under a free
+  licence. No model-made pictures and none from developers' brochures.
 
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
 

@@ -15,6 +15,7 @@ import {
   Layers,
   LogOut,
   Newspaper,
+  PenLine,
   Rss,
   ShieldCheck,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const LINKS = [
   { href: '/admin/developers', label: 'Developers', icon: Building2 },
   { href: '/admin/names', label: 'Names', icon: Languages },
   { href: '/admin/news', label: 'News', icon: Rss },
+  { href: '/admin/articles', label: 'Articles', icon: PenLine },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },
   { href: '/admin/calculators', label: 'Calculator rates', icon: Calculator },
   { href: '/admin/import', label: 'Import', icon: Download },

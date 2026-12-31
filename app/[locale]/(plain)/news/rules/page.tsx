@@ -9,6 +9,6 @@ export const generateMetadata = (): Promise<Metadata> =>
     path: '/news/rules',
   });
 
-export default function Page() {
-  return <NewsPage part="rules" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  return <NewsPage part="rules" page={(await searchParams).page} />;
 }

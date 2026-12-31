@@ -5,6 +5,7 @@ import { monthOf, monthWeeks } from './calendar';
 import { printedOn } from './event-dates';
 import { aboutGiftCity, mayBeEvent } from './relevance';
 import {
+  alertName,
   isAlertsFeed,
   pibPostedOn,
   readAlerts,
@@ -13,6 +14,7 @@ import {
   readPropShort,
 } from './sources';
 import { alike, cleanUrl, urlKey } from './text';
+import { isOfficial } from './trust';
 
 describe('what is about GIFT City', () => {
   it('takes the city and its regulator', () => {
@@ -54,7 +56,11 @@ describe('reading the sources', () => {
       publisher: 'paper.example',
       publishedOn: '2026-12-29',
       snippet: 'In GIFT City on Monday',
+      via: 'Google Alert: unnamed alert',
     });
+    expect(alertName('<feed><title>Google Alert - &quot;GIFT City&quot;</title><entry>')).toBe(
+      '"GIFT City"',
+    );
   });
 
   it('accepts only Google’s own feed addresses', () => {
@@ -112,6 +118,28 @@ describe('reading the sources', () => {
     });
     expect(page.items).toMatchObject([{ externalId: 'a', part: 'rules', publishedOn: null }]);
     expect(page.withdrawn).toEqual(['b']);
+  });
+});
+
+describe('whose word goes live by itself', () => {
+  it('takes government and city sites only', () => {
+    for (const url of [
+      'https://ifsca.gov.in/a',
+      'https://www.pib.gov.in/a',
+      'https://giftgujarat.in/news',
+      'https://www.rbi.org.in/x',
+      'https://vibrantgujarat.com/',
+    ]) {
+      expect(isOfficial(url), url).toBe(true);
+    }
+    for (const url of [
+      'https://paper.example/gov.in',
+      'https://fakegov.in/a',
+      'https://ifsca.gov.in.example.com/a',
+      'not a url',
+    ]) {
+      expect(isOfficial(url), url).toBe(false);
+    }
   });
 });
 

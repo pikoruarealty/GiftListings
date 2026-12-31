@@ -32,8 +32,9 @@ export function MainNav({
   return (
     <nav aria-label={t('Main')} className="flex items-center gap-4 min-[1280px]:gap-6">
       {links.map((item) => {
-        // Events are a part of News.
-        const here = item.href === '/news' && pathname === '/events' ? '/news' : pathname;
+        // Events and articles are parts of News.
+        const part = pathname === '/events' || /^\/articles(\/|$)/.test(pathname);
+        const here = item.href === '/news' && part ? '/news' : pathname;
         const current = `${here}/`.startsWith(`${item.href}/`);
         return (
           <Link
