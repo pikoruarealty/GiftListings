@@ -85,7 +85,9 @@ public/placeholders/ clearly marked placeholder images
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
   GIFT City's list carries occupant names and developer contacts: same rule (`lib/gift-city`).
 - Building facts by property type live once, in `lib/config/project-facts.ts`.
-- A brochure shown to visitors carries no developer phone or email, and no tax, return or "upcoming" claims.
+- Attach every brochure we have and read, as the developer published it (user, 2026-12-31: "we need to
+  provide all the brochures that we already have"). This replaces the earlier rule that a brochure shown to
+  visitors carries no developer phone or email. Never replace a brochure a project already has.
 - `bun run db:seed` refuses to wipe projects added in the admin. `test:db` uses its own `_test` database.
 
 **Data layer**
@@ -350,10 +352,9 @@ public/placeholders/ clearly marked placeholder images
   `components/ui/project-facts`. Tables go on the project page, never on a card.
 - A missing photo says "No photos yet"; never stand-in art. Form fields and selects are 48px with the `field`
   edge; chips, buttons and selects that share a row are all 44px. Every page keeps one left edge.
-- Brochures shown to visitors carry no developer phone or email (user, 2026-12-23, "for now").
 - Distance shown is to the nearest well-known place (`LANDMARKS` in `lib/config/gift-city`), not always the
   metro (user, 2026-12-24), still by road on OpenStreetMap. The metro filter stays.
-- Developer brochures are read, never attached for visitors as received.
+- Developer brochures are attached for visitors as received (user, 2026-12-31; before, they were only read).
 - The admin looks like a working tool (user, 2026-12-24: "too childish", "too subtle"): no multicolour
   cards or pill badges. States are a small dot and a word (`Status`), counts on tabs are round marks
   (`TabMarks`), something missing is an amber icon, lists are numbered ("Sr. no."), the side menu is

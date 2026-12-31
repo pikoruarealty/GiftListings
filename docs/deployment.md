@@ -256,6 +256,24 @@ done, a brochure that gave no floors included: add `--again` to read those again
 line was left out. In the admin, each project then shows "Floors have been read from the brochure": check them
 against the table, copy what is right and press "Publish changes".
 
+## Attaching the brochures we have
+
+The `brochures/` folder is on the developer's computer only: neither git nor a deploy carries it.
+`brochures/attach/` there holds one file per project, named by its short name, under 25 MB. Copy it to
+the server, then:
+
+```bash
+# on the computer that has the files
+scp -r brochures/attach root@<server>:~/brochures-attach
+# on the server, in ~/giftcitydekho
+docker compose -f compose.prod.yml run --rm -T -v ~/brochures-attach:/brochures app bun run brochures:attach /brochures        # list
+docker compose -f compose.prod.yml run --rm -T -v ~/brochures-attach:/brochures app bun run brochures:attach /brochures --run  # attach
+```
+
+A project that already has a brochure is left alone. Publish changes for the published ones it names.
+Verified visitors can read an attached brochure; "Leave out pages" on the brochure's admin screen
+removes a page from it.
+
 ## RERA area (balcony and terrace from GujRERA)
 
 Adds the balcony and terrace area GujRERA files to what was already saved from it. Free, safe to run

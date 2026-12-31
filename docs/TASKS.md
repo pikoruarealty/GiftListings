@@ -2,11 +2,8 @@
 
 ## Resume here
 
-**F2, visitor analytics and lead tiers**, is built on `feature/visitor-tiers` (2026-12-30), not merged: to
-review. Merging needs migrations `0030` and `0031` (the deploy runs them) and asks every visitor to answer
-the cookie banner and the consent ticks again. Next phase: F3, news, rules and events.
-
-Umang's `feature/requirements-link-above` was merged to `main` on 2026-12-30; F2 is rebased onto it.
+F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
+`feature/requirements-link-above` is on `main` too (2026-12-30). Next phase: F3, news, rules and events.
 
 **New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
 virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
@@ -32,7 +29,6 @@ Regalia, Shilp Centrica, Shivalik Curv, The Ganga and The Identity (not yet chec
 none printed for Accolade, Marina, Prana and Savvy Pragya-1; Dalal Street names no floor numbers (add by
 hand). Left: the user copies and publishes. Press "Fetch from GujRERA" (or `rera:refresh <names>`) before
 copying: GujRERA fills only an empty floor table.
-
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
