@@ -32,8 +32,10 @@ and GujRERA states no bedrooms.
 F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
 `feature/requirements-link-above` is on `main` too (2026-12-30).
 
-**F4, articles**, is built on `feature/articles`, on top of `feature/news-review` (news tidy-up, migration
-`0034`); neither is merged (2026-12-31): to review. Merging needs `0034` and `0035` (the deploy runs them).
+**F4, articles**, the news tidy-up and the reader fixes above were merged to `main` and deployed on
+2026-12-31 (user; migrations `0034`, `0035`), not yet reviewed there. On the server: set
+`OPENROUTER_ARTICLE_MODEL=deepseek/deepseek-v4.1-flash-1214` in `.env.app`, then
+`docker compose -f compose.prod.yml up -d app jobs`, and paste the alert feeds into the live admin, "News".
 Next phase: F5, the newsletter.
 
 **F3, news, rules and events**, was merged to `main` on 2026-12-31 (user), so live once the deploy
