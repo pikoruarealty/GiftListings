@@ -14,7 +14,7 @@ import { floorLevel } from '@/lib/rera/floor';
 import type { FloorAreaBasis, ProjectType, UnitKind } from '@/data/types';
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6';
+export const DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6';
 /** The model takes the PDF itself; past this the request is refused. */
 const MAX_BYTES = 30 * 1024 * 1024;
 
@@ -42,6 +42,10 @@ export interface ReadUnit {
   areaBasis: 'carpet' | 'not_stated';
   /** A home's exclusive balcony, veranda or terrace area, where printed. */
   balconySqft?: number | null;
+  /** The printed "RERA carpet + balcony + wash", kept apart from the carpet area. */
+  reraSqft?: number | null;
+  /** The flats the plan is marked for, as "A-3302". */
+  flats?: string[];
   duplex?: boolean;
   page: number | null;
 }

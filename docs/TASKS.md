@@ -2,6 +2,16 @@
 
 ## Resume here
 
+**Home reader from PropCompare** (user, 2026-12-31: "use the home scanning logic of propcompare as it
+is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
+admin panel"; "make the pages of brochure openable on click"). On branch `fix/name-more`, not pushed.
+- [x] RERA area shown in the admin, from GujRERA, and kept when a row is edited
+- [x] Brochure pages open large in the admin
+- [x] Match on the brochure's "RERA carpet + balcony + wash" (all 11 of Skyview's sizes agree)
+- [x] Port PropCompare's reader for homes: map, one reader per home, checker, saved answers, budget
+      (tested with a stand-in model only)
+- [ ] Paid trial on Skyview (ask first)
+
 **Unit names** (user, 2026-12-31: "all the units as per their configuration and type, not their sizes"):
 fixed and pushed to `main`. Half bedrooms were dropped, a typed count did not rename its home, and a size
 stayed as the name where no brochure matched. On the server: `units:name --run`, then

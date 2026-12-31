@@ -2,14 +2,19 @@
  * `bun run units:name`: names homes by their configuration, never their size. A typed bedroom
  * count names its home, the rest are named from the plans of their brochure, and what is still not
  * known is "Apartment" and listed with what the brochure did say. It lists; add `--run` to do it.
- * `--read` first has brochures not yet read for bedrooms read (paid: OpenRouter), `--limit N` of
- * them; with `--again` also those read before, where homes are still not named.
+ * `--read` first has the homes of brochures read by the detailed reader (paid: OpenRouter),
+ * `--limit N` of them; with `--again` also those it has read, where homes are still not named
+ * (answers already paid for are kept and cost nothing).
  * Matches that need a second look are left for the project's Units tab. Nothing is published.
  * `bun run units:name "Sobha Elysia"` does only those named.
  */
 import { nameHomes, nameSuggestions, unstatedHomes } from '../data/admin/names';
 import { getProject, listProjects, saveConfiguration } from '../data/admin/projects';
-import { brochuresWithoutPlans, latestReading, readIntoSuggestion } from '../data/admin/reading';
+import {
+  brochuresWithoutPlans,
+  latestReading,
+  readHomesIntoSuggestion,
+} from '../data/admin/reading';
 import { getDb } from '../data/db/client';
 import { asHome, HOMES } from '../lib/units/names';
 
@@ -25,20 +30,23 @@ if (read) {
   const targets = (await brochuresWithoutPlans(again))
     .filter((t) => wanted(t.name))
     .slice(0, limit);
-  console.log(`${targets.length} brochure(s) to read for bedrooms.`);
+  console.log(`${targets.length} brochure(s) to read for homes.`);
   for (const target of targets) console.log('  ', target.name);
   if (targets.length) {
-    const [low, high] = [targets.length * 0.1, targets.length * 0.3];
-    console.log(`About US$${low.toFixed(2)} to US$${high.toFixed(2)}.`);
+    const [low, high] = [targets.length * 0.3, targets.length * 1];
+    console.log(`About US$${low.toFixed(2)} to US$${high.toFixed(2)}, at most US$2 each.`);
   }
   if (run) {
     let spent = 0;
     for (const [i, target] of targets.entries()) {
       const at = `${i + 1}/${targets.length} ${target.name}`;
       try {
-        const reading = await readIntoSuggestion(target.projectId, target.mediaId);
-        spent += reading.cost ?? 0;
-        console.log(`${at}: ${reading.units.length} unit(s) read.`);
+        const reading = await readHomesIntoSuggestion(target.projectId, target.mediaId);
+        spent += reading.cost;
+        console.log(
+          `${at}: ${reading.units.length} home type(s) read, US$${reading.cost.toFixed(2)}.`,
+        );
+        for (const doubt of reading.doubts) console.log('     check:', doubt);
       } catch (cause) {
         console.log(`${at}: not read - ${cause instanceof Error ? cause.message : cause}`);
       }
@@ -75,10 +83,11 @@ const toCheck: string[] = [];
 for (const project of projects) {
   const suggestions = await nameSuggestions(project.id);
   if (!suggestions.length) continue;
+  const listed = (of: typeof suggestions) =>
+    of.map((s) => `${s.carpetSqft} sq ft: ${s.name}${s.was ? ` (was ${s.was})` : ''}`).join(', ');
   const sure = suggestions.filter((s) => !s.doubtful);
   const doubtful = suggestions.length - sure.length;
-  const list = sure.map((s) => `${s.carpetSqft} sq ft: ${s.name}`).join(', ');
-  console.log(project.name, '-', list || 'none certain');
+  console.log(project.name, '-', listed(sure) || 'none certain');
   if (doubtful) toCheck.push(`${project.name} (${doubtful}): ${link(project.id)}`);
   if (run && sure.length) {
     named += await nameHomes(project.id);

@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
+import { BrochurePages } from '@/components/admin/brochure-pages';
 import { ActionForm, Pick, Tick } from '@/components/admin/form';
-import { Block, Fields, Note, Page, Stack } from '@/components/admin/page';
+import { Block, Fields, Note, Page } from '@/components/admin/page';
 import { brochurePagesAction, readBrochureAction } from '@/data/admin/actions';
 import { getBrochure } from '@/data/admin/brochure';
 import { requireAdmin } from '@/data/auth/session';
@@ -24,7 +25,7 @@ export default async function BrochurePage({ params }: Props) {
   const { id, mediaId } = await params;
   const found = await getBrochure(mediaId);
   if (!found || found.media.projectId !== id) notFound();
-  const pages = Array.from({ length: await pageCount(found.bytes) }, (_, i) => i + 1);
+  const count = await pageCount(found.bytes);
 
   return (
     <Page
@@ -50,21 +51,7 @@ export default async function BrochurePage({ params }: Props) {
           </Fields>
           <Tick name="artist" label="Artist's impressions" />
         </Block>
-        <Fields min={200}>
-          {pages.map((n) => (
-            <Stack key={n} gap={2}>
-              {/* Drawn on demand for signed-in admins; next/image would fetch it without the session. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/admin/brochure/${mediaId}/${n}?v=${found.bytes.length}`}
-                alt={`Page ${n}`}
-                loading="lazy"
-                className="w-full border border-outline-variant bg-surface-container-low"
-              />
-              <Tick name={`page-${n}`} label={`Page ${n}`} />
-            </Stack>
-          ))}
-        </Fields>
+        <BrochurePages mediaId={mediaId} count={count} version={found.bytes.length} />
       </ActionForm>
     </Page>
   );

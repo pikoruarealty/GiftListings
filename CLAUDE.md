@@ -167,9 +167,19 @@ public/placeholders/ clearly marked placeholder images
   where neither says, the name is "Apartment". Never guess a count from a size. Bedrooms may be counted
   from a home's own plan. The stored count is whole (a 1.5 BHK is filtered as 1); the name says the half.
   The rule lives once, in `lib/units/names` (`asHome`, applied on every save).
+- Homes are matched by the flat numbers a plan is marked for, then carpet, then the brochure's "RERA
+  carpet + balcony + wash" against GujRERA's carpet plus balcony. An area not called anything that
+  meets carpet plus balcony is for a person (it named two Skyview penthouses "2 BHK"). Never estimate
+  a home's bedrooms from a saleable size.
+- The admin shows each unit type's RERA area beside its carpet and says it is from GujRERA (user,
+  2026-12-31).
 - A plan is matched to a filed size by carpet, then carpet plus balcony; one that agrees only on the
   balcony, or whose balcony disagrees, is for a person to tick.
 - A source is credited only for what was taken from it: attaching a file credits nothing.
+- A brochure's homes are read the way PropCompare does (user, 2026-12-31: "the method should be same"),
+  in `lib/ai/homes`: a map of every home and all its floors, one reader per home that must open each of
+  its pages, a checker for what was doubted, every answer saved before it is read, a cost cap. Code
+  decides each area's kind and converts it. Changing the rulebook's words bumps `RULEBOOK_VERSION`.
 
 **Unit inventory and figures** (user, 2026-12-29)
 

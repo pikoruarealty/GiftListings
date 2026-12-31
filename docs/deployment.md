@@ -299,9 +299,12 @@ docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --a
 docker compose -f compose.prod.yml run --rm -T app bun run sources:correct             # list, then add --run
 ```
 
-Reading is paid (about US$0.10 to US$0.30 a brochure, by its length). The script ends with the homes it
-could not name and what their brochure said, and they read "Apartment" until a person chooses what each is
-on the project's Units tab ("Homes with no configuration yet"). Doubtful matches wait there too. Then
+Reading is paid. The home reader (`lib/ai/homes`) maps every home and reads each on its own, so it
+costs more than the single question did: about US$0.30 to US$1 a brochure, never over
+`BROCHURE_HOMES_CAP_USD` (2). Its answers are kept in `private-files/.answers`, so a second run pays only
+for what was not answered. In the admin, "Read with AI" starts it and it goes on for several minutes.
+The script ends with the homes it could not name and what their brochure said; they read "Apartment"
+until a person chooses what each is on the project's Units tab. Doubtful matches wait there too. Then
 publish changes.
 
 ## Never on the server

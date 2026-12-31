@@ -30,7 +30,7 @@ import type { BringInResult, GiftCandidate } from './import';
 import { rerouteAddedPlaces } from './places';
 import * as store from './projects';
 import { nameHomes, setHomes } from './names';
-import { applyReading, readIntoSuggestion } from './reading';
+import { applyReading, readIntoSuggestion, startHomeReading } from './reading';
 
 export type { ActionState };
 
@@ -295,6 +295,7 @@ async function withBrochure(projectId: string, file: File | null): Promise<strin
     const mediaId = await addFile(projectId, 'brochure', file, new FormData());
     if (!readingAvailable()) return `${page}?tab=files`;
     await readIntoSuggestion(projectId, mediaId);
+    await startHomeReading(projectId, mediaId);
     return `${page}/reading`;
   } catch (cause) {
     // The project is made: a brochure that will not save or read is sorted on its own screen.
@@ -352,6 +353,7 @@ export async function brochurePagesAction(
 export async function readBrochureAction(projectId: string, mediaId: string) {
   const result = await act(async () => {
     await readIntoSuggestion(projectId, mediaId);
+    await startHomeReading(projectId, mediaId);
   });
   if (result.error) return result;
   redirect(`/admin/projects/${projectId}/reading`);
