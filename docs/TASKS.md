@@ -310,6 +310,12 @@ Needed from the user (before launch):
         GIFT City; finance notices can still be asked for.
   - [ ] From the user: review the drafts (the Demat and cyber ones are outside the new limit). On the
         server set `OPENROUTER_ARTICLE_MODEL`. A native reader checks the Hindi and Gujarati.
+  - [x] "okay do that" (2026-12-31): can giftgujarat.in give more article subjects? No. Its `/updates` page
+        reads from `api.giftgujarat.in/api/updates?updateTypes=NEWS|EVENTS` (public JSON, undocumented; no
+        robots.txt or reuse terms found). NEWS: 681 newspaper links GIFT City picked, newest 30 Dec, added
+        within days; only 2 with its own text. EVENTS: 55, all past, mostly added afterwards. No press
+        releases. So: a good news source, no use for articles or the calendar.
+  - [ ] Ask: add it as a fifth news source, and should its items go live by themselves?
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.
