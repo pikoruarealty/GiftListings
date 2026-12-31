@@ -253,15 +253,21 @@ Needed from the user (before launch):
     and PIB), Events (`/events`). A headline with a word the site never publishes is held, not shown.
   - [x] a. Data: `news_item`, events linked to their news (migration `0033`)
   - [x] b. Readers for the four sources, what is about GIFT City, repeats, with tests
-  - [x] c. The hourly job; event drafts read from the page by AI (tested with a stand-in only)
-  - [x] d. Public pages: news, rules, month calendar, "Add to calendar", links
+  - [x] c. The hourly job; event drafts read from the page by AI (tried with the real model 2026-12-31)
+  - [x] d. Public pages: news, rules, month calendar, links
+  - [x] "why add to calendar btn? shouldnt they be added automatically? so if i select any day, it shows all
+        the events of that day" (2026-12-31): button and calendar file removed; every day can be picked.
+  - [x] "go ahead to create the drafts": DeepSeek V4.1 Flash on real articles, about US$0.001. In the local
+        database: 2 news drafts and 2 event drafts (Vibrant Gujarat's GIFT City conference, 10 to 12 Jan
+        2027, and its seminars, 11 and 12 Jan). Found and fixed: "seminars" was not noticed as an event.
   - [x] e. Admin "News": approve, dismiss, Google Alerts feed addresses, "Read now"
   - [x] f. Disclaimer, docs, checks, browser at 390 and 1440 (headless Chrome, on a database copy)
   - Read for real on 2026-12-31: IFSCA gave 46 entries (45 shown, one held for "GST"), PIB's 20 releases
     none about GIFT City, PropShort answered 404. Google Alerts not tried: no feed addresses yet.
-  - [ ] From the user: review. Google Alerts feed addresses in the admin; PropShort deployed by its
-        developer; approve one paid trial of event reading and set `OPENROUTER_NEWS_MODEL`. A native
-        reader checks the Hindi and Gujarati; the lawyer checks showing headlines.
+  - [ ] From the user: review the drafts (local admin, "News"). Google Alerts feed addresses in the admin
+        (steps in `docs/deployment.md`); PropShort deployed by its developer; on the server set
+        `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati; the lawyer checks showing
+        headlines.
   - [ ] Not checked: IFSCA's terms for reuse, and whether Google allows showing alert results.
 - [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
@@ -1145,7 +1151,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 ### 2026-12-31
 
 - There are News, Rules and Events pages: IFSCA headlines appear by themselves, other news and events
-  wait in a new admin "News" screen, events show on a month calendar with "Add to calendar" (on a branch).
+  wait in a new admin "News" screen, events show on a month calendar where any day can be picked (on a
+  branch).
 - Fixed: in Hindi and Gujarati an event's source read "starting at".
 
 ### 2026-12-30

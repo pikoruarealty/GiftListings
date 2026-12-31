@@ -263,6 +263,8 @@ public/placeholders/ clearly marked placeholder images
 - Events come from the news: a model drafts one from the page (`lib/ai/event-reading`), dates only if
   printed there, and a person publishes. A changed date waits as a draft. Off unless
   `OPENROUTER_NEWS_MODEL` is set.
+- The calendar fills by itself and picking a day lists that day's events. No "Add to calendar" button or
+  file (user, 2026-12-31).
 - A link from outside is fetched only through `lib/security/safe-fetch`.
 
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")

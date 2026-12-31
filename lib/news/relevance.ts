@@ -12,6 +12,6 @@ const ABOUT = [
 export const aboutGiftCity = (text: string): boolean => ABOUT.some((p) => p.test(text));
 
 const EVENT =
-  /\b(summit|conference|conclave|expo|exhibition|forum|seminar|symposium|hackathon|festival|marathon|webinar|roadshow|workshop|convention|meetup)\b/i;
+  /\b(summit|conference|conclave|expo|exhibition|forum|seminar|symposium|hackathon|festival|marathon|webinar|roadshow|workshop|convention|meetup)s?\b/i;
 
 export const mayBeEvent = (text: string): boolean => EVENT.test(text);

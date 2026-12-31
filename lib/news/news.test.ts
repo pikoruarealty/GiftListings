@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanEvent, type EventPage } from '@/lib/ai/event-reading';
 import { isPublicAddress } from '@/lib/security/safe-fetch';
-import { icsFile, monthOf, monthWeeks } from './calendar';
+import { monthOf, monthWeeks } from './calendar';
 import { printedOn } from './event-dates';
 import { aboutGiftCity, mayBeEvent } from './relevance';
 import {
@@ -35,6 +35,7 @@ describe('what is about GIFT City', () => {
 
   it('notices an announced event', () => {
     expect(mayBeEvent('Global Fintech Summit dates out')).toBe(true);
+    expect(mayBeEvent('GIFT City to host three seminars')).toBe(true);
     expect(mayBeEvent('New office tower in block 15')).toBe(false);
   });
 });
@@ -186,24 +187,6 @@ describe('calendar', () => {
     expect(weeks.every((w) => w.length === 7)).toBe(true);
     expect(monthOf('2027-13')).toBeNull();
     expect(monthOf('2027-01-10')).toBe('2027-01');
-  });
-
-  it('writes an all-day entry that ends the day after', () => {
-    const file = icsFile(
-      {
-        id: 'e1',
-        title: 'Summit; day one, two',
-        startsOn: '2027-01-10',
-        endsOn: '2027-01-12',
-        venue: null,
-        url: null,
-        checkedOn: '2026-12-31',
-      },
-      'site.example',
-    );
-    expect(file).toContain('DTSTART;VALUE=DATE:20270110\r\n');
-    expect(file).toContain('DTEND;VALUE=DATE:20270113\r\n');
-    expect(file).toContain('SUMMARY:Summit\\; day one\\, two');
   });
 });
 

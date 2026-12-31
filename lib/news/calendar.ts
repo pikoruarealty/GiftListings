@@ -1,4 +1,4 @@
-/** The month view and the "Add to calendar" file for events. */
+/** The month view of events. */
 import { addDays } from '@/lib/dates';
 
 /** "2027-01" from a date or a month; null when it is neither. */
@@ -24,39 +24,3 @@ export function monthWeeks(month: string): (string | null)[][] {
 
 export const runsOn = (event: { startsOn: string; endsOn: string }, day: string): boolean =>
   event.startsOn <= day && day <= event.endsOn;
-
-const escaped = (text: string): string =>
-  text.replace(/\\/g, '\\\\').replace(/[;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
-
-const stamp = (date: string): string => date.replace(/-/g, '');
-
-/** An all-day calendar entry (RFC 5545). Its end is the day after the last day. */
-export function icsFile(
-  event: {
-    id: string;
-    title: string;
-    startsOn: string;
-    endsOn: string;
-    venue: string | null;
-    url: string | null;
-    checkedOn: string;
-  },
-  site: string,
-): string {
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//GiftCityDekho//Events//EN',
-    'BEGIN:VEVENT',
-    `UID:${event.id}@${site}`,
-    `DTSTAMP:${stamp(event.checkedOn)}T000000Z`,
-    `DTSTART;VALUE=DATE:${stamp(event.startsOn)}`,
-    `DTEND;VALUE=DATE:${stamp(addDays(event.endsOn, 1))}`,
-    `SUMMARY:${escaped(event.title)}`,
-    ...(event.venue ? [`LOCATION:${escaped(event.venue)}`] : []),
-    ...(event.url ? [`URL:${event.url}`] : []),
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ];
-  return `${lines.join('\r\n')}\r\n`;
-}

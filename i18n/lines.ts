@@ -2439,10 +2439,11 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ['Month before', 'पिछला महीना', 'આગલો મહિનો'],
   ['Month after', 'अगला महीना', 'પછીનો મહિનો'],
   ['Read the news', 'समाचार पढ़ें', 'સમાચાર વાંચો'],
-  ['Add to calendar', 'कैलेंडर में जोड़ें', 'કૅલેન્ડરમાં ઉમેરો'],
   [
     'GIFT City headlines, rules and the event calendar',
     'GIFT City की सुर्खियाँ, नियम और इवेंट कैलेंडर',
     'GIFT City ની હેડલાઇન, નિયમો અને ઇવેન્ટ કૅલેન્ડર',
   ],
+  ['No events on this day', 'इस दिन कोई इवेंट नहीं', 'આ દિવસે કોઈ ઇવેન્ટ નથી'],
+  ['Show all upcoming events', 'सभी आने वाले इवेंट दिखाएँ', 'બધા આવનારા ઇવેન્ટ બતાવો'],
 ];

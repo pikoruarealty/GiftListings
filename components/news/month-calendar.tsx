@@ -11,14 +11,15 @@ const ARROW =
   'inline-flex size-[44px] items-center justify-center rounded-md text-on-surface hover:bg-surface-container-low';
 
 /**
- * A month of events, Monday first. A day with something on is marked and leads to it in the list
- * below; wide screens also name it in the day's box.
+ * A month of events, Monday first. A day with something on is marked, and wide screens also name
+ * it in the day's box. Picking any day lists that day's events below; picking it again lists all.
  */
 export async function MonthCalendar({
   month,
   from,
   to,
   today,
+  picked,
   events,
 }: {
   month: string;
@@ -26,6 +27,8 @@ export async function MonthCalendar({
   from: string;
   to: string;
   today: string;
+  /** The day whose events are listed, if one is picked. */
+  picked: string | null;
   events: GiftEvent[];
 }) {
   const [locale, t] = await Promise.all([getLocale(), getT()]);
@@ -86,51 +89,53 @@ export async function MonthCalendar({
               {week.map((day, j) => {
                 if (!day) return <td key={j} className="border border-outline-variant" />;
                 const here = events.filter((e) => runsOn(e, day));
-                const number = (
-                  <span
-                    className={cn(
-                      'inline-flex size-[28px] items-center justify-center rounded-full text-body-md',
-                      here.length && 'bg-primary text-on-primary',
-                      !here.length && day === today && 'border border-primary text-primary',
-                      !here.length && day < today && 'text-on-surface-variant',
-                    )}
-                  >
-                    {Number(day.slice(8))}
-                  </span>
-                );
+                const chosen = day === picked;
                 return (
                   <td
                     key={day}
-                    className="h-[48px] border border-outline-variant p-0 text-center align-top lg:h-[104px] lg:text-left"
-                  >
-                    {here.length ? (
-                      <>
-                        {/* Phones have room for the mark only: it leads to the list. */}
-                        <a
-                          href={`#event-${here[0]!.id}`}
-                          className="flex min-h-[48px] items-center justify-center lg:min-h-0 lg:justify-start lg:p-xs"
-                        >
-                          {number}
-                          <span className="sr-only">{here.map((e) => e.title).join(', ')}</span>
-                        </a>
-                        <ul className="hidden px-xs pb-xs lg:block" aria-hidden="true">
-                          {here.slice(0, 2).map((e) => (
-                            <li key={e.id} className="truncate text-label-md text-on-surface">
-                              {e.title}
-                            </li>
-                          ))}
-                          {here.length > 2 ? (
-                            <li className="text-label-md text-on-surface-variant">
-                              +{here.length - 2}
-                            </li>
-                          ) : null}
-                        </ul>
-                      </>
-                    ) : (
-                      <span className="flex min-h-[48px] items-center justify-center lg:min-h-0 lg:justify-start lg:p-xs">
-                        {number}
-                      </span>
+                    className={cn(
+                      'h-[48px] border border-outline-variant p-0 align-top lg:h-[104px]',
+                      chosen &&
+                        'bg-surface-container-low outline-2 -outline-offset-2 outline-primary',
                     )}
+                  >
+                    <Link
+                      href={chosen ? `/events?month=${month}` : `/events?day=${day}`}
+                      scroll={false}
+                      aria-current={chosen ? 'date' : undefined}
+                      className="flex size-full min-h-[48px] flex-col items-center justify-center hover:bg-surface-container-low lg:min-h-[104px] lg:items-stretch lg:justify-start lg:p-xs"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'inline-flex size-[28px] items-center justify-center rounded-full text-body-md lg:self-start',
+                          here.length && 'bg-primary text-on-primary',
+                          !here.length && day === today && 'border border-primary text-primary',
+                          !here.length && day < today && 'text-on-surface-variant',
+                        )}
+                      >
+                        {Number(day.slice(8))}
+                      </span>
+                      <span className="sr-only">
+                        {[
+                          words(day, { day: 'numeric', month: 'long' }),
+                          ...here.map((e) => e.title),
+                        ].join(', ')}
+                      </span>
+                      {/* Phones have room for the mark only. */}
+                      <span className="hidden lg:block" aria-hidden="true">
+                        {here.slice(0, 2).map((e) => (
+                          <span key={e.id} className="block truncate text-label-md text-on-surface">
+                            {e.title}
+                          </span>
+                        ))}
+                        {here.length > 2 ? (
+                          <span className="block text-label-md text-on-surface-variant">
+                            +{here.length - 2}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
                   </td>
                 );
               })}

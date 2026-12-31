@@ -211,8 +211,17 @@ The `jobs` service reads the sources every hour. Runs after migration `0033`.
 | PropShort         | `PROPSHORT_API_TOKEN` in the env file                         |
 | Events (paid, AI) | `OPENROUTER_API_KEY` and `OPENROUTER_NEWS_MODEL`; cap the key |
 
-**Google Alerts:** at google.com/alerts make an alert (for example `"GIFT City"`, `"GIFT IFSC"`,
-`IFSCA`), and under "Show options" set "Deliver to" to "RSS feed". Copy the link of the feed icon.
+**Google Alerts**, once, signed in to a company Google account:
+
+1. Open google.com/alerts and type `"GIFT City"` (with the quotes) in the box at the top.
+2. "Show options": How often "As-it-happens", Sources "Automatic", Language "English", Region "Any
+   region", How many "Only the best results", Deliver to "RSS feed".
+3. "Create alert". An RSS icon appears beside it under "My alerts": right-click it, "Copy link address".
+4. Repeat for `"GIFT IFSC"`, `IFSCA` and `"GIFT City" conference OR summit OR expo`.
+5. Paste the addresses in the admin, "News", at the foot, one on each line. "Save feeds", then "Read now".
+
+`OPENROUTER_NEWS_MODEL=deepseek/deepseek-v4.1-flash-1214` was tried on 2026-12-31 (about US$0.001 for
+five reads).
 
 The admin's "News" screen shows how each source did at the last read, and has "Read now".
 
