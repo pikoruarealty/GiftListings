@@ -25,6 +25,8 @@ export interface Space {
   sizeMin: number;
   sizeMax: number;
   areaIsCarpet: boolean;
+  /** RERA area and its balcony part, only where every unit type of this kind has them. */
+  rera: { min: number; max: number; balconyMin: number; balconyMax: number } | null;
   /** The lowest and highest floor a floor table puts this kind on. */
   floors: { from: string; to: string } | null;
   forSale: boolean;
@@ -57,6 +59,14 @@ export function spacesOf(units: Configuration[], floorGroups: FloorGroup[]): Spa
         sizeMin: size.min,
         sizeMax: size.max,
         areaIsCarpet: own.every((u) => u.areaIsCarpet),
+        rera: own.every((u) => u.reraArea)
+          ? {
+              min: Math.min(...own.map((u) => u.reraArea!.totalMinSqft)),
+              max: Math.max(...own.map((u) => u.reraArea!.totalMaxSqft)),
+              balconyMin: Math.min(...own.map((u) => u.reraArea!.balconyMinSqft)),
+              balconyMax: Math.max(...own.map((u) => u.reraArea!.balconyMaxSqft)),
+            }
+          : null,
         floors: lowest && highest ? { from: lowest.floorFrom, to: highest.floorTo } : null,
         forSale: own.some((u) => u.offerModes.includes('buy')),
         sale: span(

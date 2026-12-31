@@ -33,6 +33,7 @@ import { PlanTab } from '@/components/admin/plan-tab';
 import { SectionTabs } from '@/components/admin/tabs';
 import { TowerTab } from '@/components/admin/tower-tab';
 import { FloorsTab } from '@/components/admin/floors-tab';
+import { nameSuggestions } from '@/data/admin/names';
 import { latestFloors } from '@/data/admin/reading';
 import { FilesTab } from '@/components/admin/files-tab';
 import { PhotosTab } from '@/components/admin/photos-tab';
@@ -91,6 +92,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
   const missing = new Set(review.items.filter((i) => !i.done).map((i) => i.tab));
   const { project: p, block, configurations, rera, media, floorGroups } = found;
   const floorReading = p.projectType === 'residential' ? null : await latestFloors(id);
+  const names = await nameSuggestions(id);
   // Read and not yet gone through, with something the table does not say.
   const floorsWaiting =
     !!floorReading &&
@@ -368,7 +370,7 @@ export default async function ProjectAdminPage({ params, searchParams }: Props) 
 
         {tab === 'faqs' ? <FaqTab projectId={p.id} faqs={parts.faqs} /> : null}
 
-        {tab === 'units' ? <UnitTab projectId={p.id} units={configurations} /> : null}
+        {tab === 'units' ? <UnitTab projectId={p.id} units={configurations} names={names} /> : null}
 
         {tab === 'rera' ? (
           <>

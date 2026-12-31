@@ -60,6 +60,23 @@ export function projectSources(
   );
 }
 
+/** Whether any size on the listing is one this source gave. */
+export const recordedSizesFrom = (
+  listed: (number | null | undefined)[],
+  given: (number | null | undefined)[],
+) => {
+  const known = new Set(given.filter((n) => typeof n === 'number'));
+  return listed.some((n) => typeof n === 'number' && known.has(n));
+};
+
+/** One source no longer credited with sizes; an entry left covering nothing is dropped. */
+export const withoutSizes = (sources: ProjectSource[], kind: SourceKind): ProjectSource[] =>
+  sources.flatMap((s) => {
+    if (s.kind !== kind) return [s];
+    const covers = s.covers.filter((c) => c !== 'sizes');
+    return covers.length ? [{ ...s, covers }] : [];
+  });
+
 /** The newest date recorded for one thing, or null. */
 export function asOf(sources: ProjectSource[], cover: SourceCover): IsoDate | null {
   return (

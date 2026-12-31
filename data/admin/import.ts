@@ -13,6 +13,7 @@ import type { RegulatorDetails, RegulatorRecord } from '@/lib/rera/types';
 import { getDb } from '../db/client';
 import * as t from '../db/schema';
 import { saveTower } from '../db/project-parts';
+import { saveReraAreas } from '../db/rera-area';
 import { idFromPageUrl } from '../inventory/check';
 import { describeDraft } from './describe';
 import {
@@ -230,6 +231,11 @@ async function fill(projectId: string, reads: ReraRead[], deps: FillDeps): Promi
   for (const { id, ...tower } of filling.towers) {
     await saveTower(projectId, id, tower);
   }
+  const areas = await saveReraAreas(
+    projectId,
+    reads.flatMap((r) => r.units),
+  );
+  if (areas.types || areas.floors) filled.push('RERA areas');
   if (await declare(projectId, filling.amenities)) filled.push('amenities');
 
   const [developer] = await db()

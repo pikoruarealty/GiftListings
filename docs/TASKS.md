@@ -16,13 +16,23 @@ deploy finishes, and not yet reviewed there (migration `0028`).
 and not yet reviewed there (migration `0029`). On the server: run `bun run floors:read --run --limit 2` first
 (`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
 
-**Floor reading on the server** (2026-12-30): the user ran it for all 11. The first two (Accolade, Dalal Street)
-gave no floor rows, and the record did not keep why. `fix/floor-reading-notes` keeps what the model said, prints
-why a line was dropped and adds `--again` for the empty ones; merged to `main` on 2026-12-30 (user).
-All 11 are read (US$1.47): 6 gave floors (Narmada, Regalia, Shilp Centrica, Shivalik Curv, The Ganga, The
-Identity); Accolade, Marina, Prana and Savvy Pragya-1 show none; Dalal Street shows a typical floor (about
-18,600 sq ft, kind not stated) with no floor numbers, so add it by hand once the developer gives them. No
-clean-up fix is needed. Left: the user copies and publishes the floors in the admin.
+**Merged to `main` on 2026-12-31** (user: "merge all the unmerged branches to main"), so live once the
+deploy finishes and not yet reviewed there: visitor analytics and lead tiers (F2), one line for like floors,
+the RERA area, unit names and source credit, and the brochure attach script. Migrations `0030` to `0032`
+(`0032_rera_area` was made again after the analytics pair, so the server applies it). `feature/disclaimers`
+is left out: an older draft of what `main` has.
+
+**On the server after that deploy** (`docs/deployment.md`): attach the brochures (`brochures:attach`),
+then `rera:areas`, `units:name` and `sources:correct`; tick the doubtful names; publish. Add the
+`privacy:retention` crontab line. A lawyer reads the new consent and privacy wording. Unit names are tried
+on Sobha Elysia only: its brochure's carpet areas are not GujRERA's.
+
+**Floor reading on the server** (2026-12-30): all 11 brochures are read (US$1.47). Floors for Narmada,
+Regalia, Shilp Centrica, Shivalik Curv, The Ganga and The Identity (not yet checked against their pages);
+none printed for Accolade, Marina, Prana and Savvy Pragya-1; Dalal Street names no floor numbers (add by
+hand). Left: the user copies and publishes. Press "Fetch from GujRERA" (or `rera:refresh <names>`) before
+copying: GujRERA fills only an empty floor table.
+
 
 **The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
 
@@ -221,6 +231,7 @@ Needed from the user (before launch):
       comes from how much a lead interacted and how long they spent: ported to `lib/analytics` and admin
       "Analytics" (dashboard, visitors, each visitor's history, CSV); points in `lib/lead-tier.ts`.
       Not ported: compare, sign-in, ratings, budget bands, catalogue filters, print, live refresh, reset.
+  - [x] Decided (user, 2026-12-30): a visit or quotation request alone stays Warm, never Hot by itself.
   - [ ] From the user: review, and confirm the tier points. A native reader checks the Hindi and Gujarati;
         the lawyer checks the new consent and privacy wording and the sorting of leads.
   - [ ] On the server: the 13-month removal runs in `privacy:retention`, whose crontab line is still to
@@ -1113,7 +1124,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 - Visitors who accept are counted: the admin's new Analytics screen shows visitors, median time, taps, where
   people stop, each project and each visitor's history, and each enquiry is Hot, Warm or Early by how much
-  the person did and how long they spent (on a branch).
+  the person did and how long they spent.
+- Homes, shops and offices with a balcony or terrace filed show a "RERA area" with its two parts.
+- A floor table shows floors with the same use and figures on one line, on the site and in the admin.
 - Home: the office needs button sits above the search and is more see-through; the search example is lighter
   and ends in "…" (branch `feature/requirements-link-above`, as is the rest of this day).
 - Search: Buy is no longer applied unless picked (Home and "Help me choose"), so lease-only buildings show:

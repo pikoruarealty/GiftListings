@@ -125,11 +125,17 @@ public/placeholders/ clearly marked placeholder images
 - An office, shop or showroom is never split. A whole floor sold as one space may be asked about, from a
   quarter of it and at least 5,000 sq ft, and never where the owner said no.
 - Say only that we can ask the owner, never that part is offered or free. The part stays in results,
-  marked, and is left out of alerts. Carpet area is never added to or passed off as another kind.
+  marked, and is left out of alerts. Carpet area is never passed off as another kind, or added to
+  outside "RERA area".
+- **RERA area** (user, 2026-12-30) is our own name for carpet plus GujRERA's exclusive balcony and
+  terrace area (`lib/rera/rera-area`). Show it only with those two figures and its (i)
+  (`components/ui/rera-area`; user: hover, or a tap on phones), never as "carpet". Carpet stays stored as filed; searches, matching, rates and calculators use carpet.
 - The owner's answer is on the floor row and is never sent with the open project.
 - A brochure's floors are suggestions (`bun run floors:read` on the server): a person copies them in the
   admin and publishes. A floor larger than its plot is questioned there.
 - The assistant is given the matcher's lines on a size and does no area sums of its own.
+- A floor table shows floors that say the same on one line, on the project page and in the admin
+  (`lib/floors` `sameFloors`; user, 2026-12-30). The stored rows are never joined for it.
 
 **Alerts** (user, 2026-12-26)
 
@@ -150,6 +156,15 @@ public/placeholders/ clearly marked placeholder images
 - GujRERA's filing carries names and details: `lib/rera/progress` reads named fields only. Site photos are
   our own copies, credited and dated, never hot-linked; say "as the developer filed", never "verified".
 - An update's wording lives once, in `lib/updates/describe`, for the page, email and WhatsApp.
+
+**Unit names** (user, 2026-12-31)
+
+- A home is named by its configuration ("3 BHK", "4 BHK Duplex", "Penthouse"), its sizes beside it.
+  GujRERA gives neither, so they come from the brochure (`lib/units/names`); where no brochure says,
+  the size stays as the name. Bedrooms may be counted from a home's own plan.
+- A plan is matched to a filed size by carpet, then carpet plus balcony; one that agrees only on the
+  balcony, or whose balcony disagrees, is for a person to tick.
+- A source is credited only for what was taken from it: attaching a file credits nothing.
 
 **Unit inventory and figures** (user, 2026-12-29)
 

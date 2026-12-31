@@ -242,6 +242,17 @@ export interface Tower {
 }
 
 /** A unit type. `unitsAvailable` is deliberately absent (OTP-gated, see ProjectUnlocked). */
+/**
+ * "RERA area": carpet plus the exclusive balcony and terrace area GujRERA files beside it
+ * (`lib/rera/rera-area`), in sq ft, over the units a row stands for.
+ */
+export interface ReraArea {
+  balconyMinSqft: number;
+  balconyMaxSqft: number;
+  totalMinSqft: number;
+  totalMaxSqft: number;
+}
+
 export interface Configuration {
   id: Id;
   projectId: Id;
@@ -256,6 +267,8 @@ export interface Configuration {
   carpetAreaMaxSqft: number | null;
   /** False when the source gives an area without saying it is carpet area. */
   areaIsCarpet: boolean;
+  /** Carpet with GujRERA's balcony and terrace area added; absent where none is filed. */
+  reraArea?: ReraArea | null;
   builtUpAreaSqft: number | null;
   superBuiltUpAreaSqft: number | null;
   offerModes: OfferMode[];
@@ -286,6 +299,7 @@ export interface FloorGroup {
   unitsPerFloor: number | null;
   carpetMinSqft: number | null;
   carpetMaxSqft: number | null;
+  reraArea?: ReraArea | null;
   /** The whole floor's size, only as a document prints it, with the kind of area it is. */
   floorSqft?: number | null;
   floorAreaBasis?: FloorAreaBasis | null;
@@ -574,6 +588,8 @@ export interface InventoryUnit {
   floor: string | null;
   unitKind: UnitKind;
   carpetSqft: number;
+  /** Exclusive balcony and terrace area as filed; absent where none is. */
+  balconySqft?: number | null;
   /** Null when the filing does not say. */
   booked: boolean | null;
 }

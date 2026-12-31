@@ -256,6 +256,33 @@ done, a brochure that gave no floors included: add `--again` to read those again
 line was left out. In the admin, each project then shows "Floors have been read from the brochure": check them
 against the table, copy what is right and press "Publish changes".
 
+## RERA area (balcony and terrace from GujRERA)
+
+Adds the balcony and terrace area GujRERA files to what was already saved from it. Free, safe to run
+again, changes no carpet figure. Run once after migration `0032`.
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run rera:areas
+```
+
+Unit lists show it at once. Unit types and floor tables show it after "Publish changes": the script
+names the projects. "Fetch from GujRERA" and the unit job add it by themselves from then on.
+
+## Unit names and sources
+
+Homes imported from GujRERA are named by size. After the brochures are attached and `rera:areas` has
+run:
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run units:name                # what can be named now, free
+docker compose -f compose.prod.yml run --rm -T app bun run units:name --read         # brochures to read, and the cost
+docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --run   # read them and name the certain ones
+docker compose -f compose.prod.yml run --rm -T app bun run sources:correct           # list, then add --run
+```
+
+Reading is paid (about US$0.10 to US$0.30 a brochure, by its length). Doubtful matches wait on each
+project's Units tab, under "Names from the brochure". Then publish changes.
+
 ## Never on the server
 
 - `bun run db:seed` wipes the catalogue and reloads only what is in git (zones, blocks and two projects).

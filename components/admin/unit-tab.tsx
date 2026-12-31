@@ -2,11 +2,14 @@
 
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { deleteUnitAction } from '@/data/admin/actions';
+import { deleteUnitAction, nameHomesAction } from '@/data/admin/actions';
+import type { NameSuggestion } from '@/data/admin/names';
 import type { AdminProject } from '@/data/admin/projects';
 import { formatAreaRange, formatInrRange, formatInteger, pluralise } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
+import { ActionForm, Tick } from './form';
+import { Block, Note, Stack } from './page';
 import { Records } from './records';
 import { UnitForm } from './unit-form';
 
@@ -21,65 +24,130 @@ function Two({ top, under }: { top: React.ReactNode; under?: React.ReactNode }) 
   );
 }
 
-export function UnitTab({ projectId, units }: { projectId: string; units: Unit[] }) {
+const sqft = (n: number) => `${formatInteger(n)} sq ft`;
+const MATCHED: Record<NameSuggestion['on'], string> = {
+  carpet: 'Carpet areas agree.',
+  total: 'The brochure’s area is carpet plus balcony.',
+  balcony: 'Only the balconies agree; the carpet areas differ. Check the plan.',
+};
+
+/** What the brochure says each home known only by size is, to take or leave. */
+function Names({ projectId, names }: { projectId: string; names: NameSuggestion[] }) {
   return (
-    <Records
-      title={units.length ? pluralise(units.length, 'unit type') : 'Unit types'}
-      addLabel="Add unit type"
-      empty="No unit types yet. One is needed to publish."
-      items={units}
-      width={840}
-      nameOf={(u) => u.label}
-      remove={deleteUnitAction.bind(null, projectId)}
-      columns={[
-        {
-          key: 'label',
-          header: 'Type',
-          share: 2,
-          cell: (u) => (
-            <Two
-              top={<Text weight="semibold">{u.label}</Text>}
-              under={[
-                UNIT_KIND_LABEL[u.unitKind],
-                u.bedrooms ? pluralise(u.bedrooms, 'bedroom') : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+    <Block title="Names from the brochure">
+      <Note>
+        GujRERA lists homes by size alone. These are matched to the brochure&apos;s plans by their
+        sizes. A match that needs a second look starts unticked.
+      </Note>
+      <ActionForm action={nameHomesAction.bind(null, projectId)} submit="Name the ticked homes">
+        {names.map((n) => (
+          <Stack key={n.id} gap={2}>
+            <Tick
+              name={`name-${n.id}`}
+              label={`${sqft(n.carpetSqft)} carpet${n.balconySqft ? ` + ${sqft(n.balconySqft)} balcony` : ''}: ${n.name}`}
+              defaultChecked={!n.doubtful}
             />
-          ),
-        },
-        {
-          key: 'size',
-          header: 'Size',
-          cell: (u) => (
-            <Two
-              top={formatAreaRange(u.carpetAreaSqft, u.carpetAreaMaxSqft, 'sqft')}
-              under={u.areaBasis === 'carpet' ? 'Carpet' : 'Area, kind not stated'}
-            />
-          ),
-        },
-        {
-          key: 'price',
-          header: 'Price',
-          cell: (u) => (
-            <Two
-              top={formatInrRange(u.priceMinInr, u.priceMaxInr)}
-              under={u.offerModes.map((m) => OFFER_MODE_LABEL[m]).join(', ')}
-            />
-          ),
-        },
-        {
-          key: 'monthly',
-          header: 'A month',
-          cell: (u) => (u.rentMinInr == null ? '–' : formatInrRange(u.rentMinInr, u.rentMaxInr)),
-        },
-        {
-          key: 'count',
-          header: 'Units',
-          cell: (u) => (u.unitsTotal == null ? '–' : formatInteger(u.unitsTotal)),
-        },
-      ]}
-      form={(unit, close) => <UnitForm projectId={projectId} unit={unit} onDone={close} />}
-    />
+            <Note>
+              Brochure: {n.plan.label}, {sqft(n.plan.areaSqft)}
+              {n.plan.balconySqft ? `, balcony ${sqft(n.plan.balconySqft)}` : ''}
+              {n.plan.page ? `, page ${n.plan.page}` : ''}.{' '}
+              {n.on === 'carpet' && n.doubtful
+                ? 'Carpet areas are close, but the balcony differs or another plan fits as well. Check the plan.'
+                : MATCHED[n.on]}
+            </Note>
+          </Stack>
+        ))}
+      </ActionForm>
+    </Block>
+  );
+}
+
+export function UnitTab({
+  projectId,
+  units,
+  names,
+}: {
+  projectId: string;
+  units: Unit[];
+  names: NameSuggestion[];
+}) {
+  return (
+    <Stack>
+      <Records
+        title={units.length ? pluralise(units.length, 'unit type') : 'Unit types'}
+        addLabel="Add unit type"
+        empty="No unit types yet. One is needed to publish."
+        items={units}
+        width={840}
+        nameOf={(u) => u.label}
+        remove={deleteUnitAction.bind(null, projectId)}
+        columns={[
+          {
+            key: 'label',
+            header: 'Type',
+            share: 2,
+            cell: (u) => (
+              <Two
+                top={<Text weight="semibold">{u.label}</Text>}
+                under={[
+                  UNIT_KIND_LABEL[u.unitKind],
+                  u.bedrooms ? pluralise(u.bedrooms, 'bedroom') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            ),
+          },
+          {
+            key: 'size',
+            header: 'Size',
+            cell: (u) => (
+              <Two
+                top={formatAreaRange(u.carpetAreaSqft, u.carpetAreaMaxSqft, 'sqft')}
+                under={
+                  u.reraArea ? (
+                    // Short, on its own line: this column keeps each line whole.
+                    <>
+                      Carpet
+                      <br />
+                      RERA {formatInteger(u.reraArea.totalMinSqft)}
+                      {u.reraArea.totalMaxSqft > u.reraArea.totalMinSqft
+                        ? ` – ${formatInteger(u.reraArea.totalMaxSqft)}`
+                        : ''}
+                    </>
+                  ) : u.areaBasis === 'carpet' ? (
+                    'Carpet'
+                  ) : (
+                    'Area, kind not stated'
+                  )
+                }
+              />
+            ),
+          },
+          {
+            key: 'price',
+            header: 'Price',
+            cell: (u) => (
+              <Two
+                top={formatInrRange(u.priceMinInr, u.priceMaxInr)}
+                under={u.offerModes.map((m) => OFFER_MODE_LABEL[m]).join(', ')}
+              />
+            ),
+          },
+          {
+            key: 'monthly',
+            header: 'A month',
+            cell: (u) => (u.rentMinInr == null ? '–' : formatInrRange(u.rentMinInr, u.rentMaxInr)),
+          },
+          {
+            key: 'count',
+            header: 'Units',
+            cell: (u) => (u.unitsTotal == null ? '–' : formatInteger(u.unitsTotal)),
+          },
+        ]}
+        form={(unit, close) => <UnitForm projectId={projectId} unit={unit} onDone={close} />}
+      />
+      {names.length ? <Names projectId={projectId} names={names} /> : null}
+    </Stack>
   );
 }

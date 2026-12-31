@@ -84,10 +84,12 @@ export function configsOf(c: Catalog, projectId: string, mode?: Mode): Configura
 
 /** The owner's answer about taking part of a floor stays on the server. */
 function toFloorGroup(f: FloorGroupRow): FloorGroup {
-  const { partAnswer, partMinSqft, partAnsweredOn, floorSqft, floorAreaBasis, ...open } = f;
+  const { partAnswer, partMinSqft, partAnsweredOn, floorSqft, floorAreaBasis, reraArea, ...rest } =
+    f;
   void partAnswer;
   void partMinSqft;
   void partAnsweredOn;
+  const open = reraArea ? { ...rest, reraArea } : rest;
   // Only where a document gave the floor's size.
   return floorSqft ? { ...open, floorSqft, floorAreaBasis } : open;
 }
@@ -104,6 +106,7 @@ export function toConfiguration(u: ConfigurationRow): Configuration {
     carpetAreaSqft: u.carpetAreaSqft,
     carpetAreaMaxSqft: u.carpetAreaMaxSqft,
     areaIsCarpet: u.areaBasis !== 'not_stated',
+    ...(u.reraArea ? { reraArea: u.reraArea } : {}),
     builtUpAreaSqft: u.builtUpAreaSqft,
     superBuiltUpAreaSqft: u.superBuiltUpAreaSqft,
     offerModes: u.offerModes,

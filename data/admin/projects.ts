@@ -264,9 +264,20 @@ export async function saveConfiguration(
   values: Omit<ConfigurationInsert, 'id' | 'projectId'>,
 ) {
   if (configurationId) {
+    const [was] = await db()
+      .select()
+      .from(t.configurations)
+      .where(eq(t.configurations.id, configurationId));
+    // The balcony and terrace area was filed for the units these figures stood for.
+    const moved =
+      was &&
+      (was.unitKind !== values.unitKind ||
+        was.carpetAreaSqft !== values.carpetAreaSqft ||
+        was.carpetAreaMaxSqft !== (values.carpetAreaMaxSqft ?? null) ||
+        values.areaBasis === 'not_stated');
     await db()
       .update(t.configurations)
-      .set(values)
+      .set(moved ? { ...values, reraArea: null } : values)
       .where(
         and(eq(t.configurations.id, configurationId), eq(t.configurations.projectId, projectId)),
       );
