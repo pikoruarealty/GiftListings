@@ -315,7 +315,8 @@ Needed from the user (before launch):
         robots.txt or reuse terms found). NEWS: 681 newspaper links GIFT City picked, newest 30 Dec, added
         within days; only 2 with its own text. EVENTS: 55, all past, mostly added afterwards. No press
         releases. So: a good news source, no use for articles or the calendar.
-  - [ ] Ask: add it as a fifth news source, and should its items go live by themselves?
+  - [ ] Can do later (user, 2026-12-31: "keep it this for now, and keep it in the tasks as can do thing"):
+        GIFT City’s news feed as a fifth news source; decide then whether its items go live by themselves.
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
       presses send; stop link; nothing sent when there is nothing new.
