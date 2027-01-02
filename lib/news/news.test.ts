@@ -3,7 +3,7 @@ import { cleanEvent, type EventPage } from '@/lib/ai/event-reading';
 import { isPublicAddress } from '@/lib/security/safe-fetch';
 import { monthOf, monthWeeks } from './calendar';
 import { printedOn } from './event-dates';
-import { aboutGiftCity, mayBeEvent } from './relevance';
+import { aboutGiftCity, headlineNamesGiftCity, mayBeEvent } from './relevance';
 import {
   alertName,
   isAlertsFeed,
@@ -32,6 +32,24 @@ describe('what is about GIFT City', () => {
   it('leaves out other gifts and a bank’s IFSC code', () => {
     for (const text of ['A gift for city schools', 'Find your IFSC code', 'Tax on gifts']) {
       expect(aboutGiftCity(text), text).toBe(false);
+    }
+  });
+
+  it('wants GIFT City or its bullion exchange named in an alert’s headline', () => {
+    for (const title of [
+      'GIFT City to get fourth foreign university campus - Ahmedabad Mirror',
+      'GIFT IFSC Aircraft Leasing Portfolio More Than Doubles',
+      'IFSCA Updates FAQs on Complaint Handling',
+      'RBI Removes Special Category Client Provision for Banks on IIBX',
+    ]) {
+      expect(headlineNamesGiftCity(title), title).toBe(true);
+    }
+    for (const title of [
+      'Yes Bank Board Approves SMBC Capital Infusion',
+      'Gulf Air Welcomes Another Airbus A321neo to Its Fleet',
+      'Money crossed borders both ways in 2026',
+    ]) {
+      expect(headlineNamesGiftCity(title), title).toBe(false);
     }
   });
 
