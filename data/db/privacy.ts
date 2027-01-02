@@ -437,6 +437,19 @@ export async function applyRetention(
           ),
         ),
       );
+    // And the newsletter: one address, no person's record.
+    await db
+      .delete(t.subscribers)
+      .where(
+        or(
+          and(
+            isNull(t.subscribers.confirmedAt),
+            lt(t.subscribers.consentedAt, new Date(now.getTime() - 7 * DAY_MS)),
+          ),
+          lt(t.subscribers.stoppedAt, monthsAfter(now, -PRIVACY.minimumMonths)),
+          lt(t.subscribers.consentedAt, monthsAfter(now, -PRIVACY.retentionMonths)),
+        ),
+      );
     await db
       .delete(t.otpChallenges)
       .where(lt(t.otpChallenges.createdAt, new Date(now.getTime() - 2 * DAY_MS)));

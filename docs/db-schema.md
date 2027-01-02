@@ -119,6 +119,11 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   alt, credit, licence, licence_url, source_url; `material` = what it was written from, never shown;
   `material_keys` = topics used; ai_drafted; status draft, published or archived; published_on,
   updated_on). `site_setting` key `articles:skipped` = topics passed over.
+- Newsletter (2027-01-02, migration `0036`): `subscriber` (email unique, language, consent version, page
+  and browser, consented_at, confirmed_at, stopped_at; no link to `customer`), `newsletter_issue`
+  (`content` jsonb, the issue as made up; `covered` = headline, event and article ids it used or passed
+  over; finished_at) and `newsletter_send` (issue, subscriber, tried_at, tries, sent_at). `site_setting`
+  keys `newsletter:known_projects` (buildings already told of) and `newsletter:paused`.
 - Not built: `price_min_inr`/`price_max_inr` on `project` (worked out from unit types), `advisor` (site
   config), and every `raw jsonb` (GujRERA responses hold builders' personal ids).
 Where the UI needs a field the schema lacks, or the schema has a field no screen uses, see `docs/ui-data-needs.md` (mismatches).

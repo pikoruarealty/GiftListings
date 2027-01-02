@@ -1122,3 +1122,26 @@ export interface Article extends ArticleCard {
   /** A model wrote the first draft; a person edited and published it. */
   aiDrafted: boolean;
 }
+
+/** A headline as the newsletter carries it: its publisher's words, date and link. */
+export interface NewsletterStory {
+  title: string;
+  publisher: string;
+  url: string;
+  date: IsoDate;
+}
+
+/** What one issue of the newsletter holds. Everything in it is already on the site. */
+export interface NewsletterContent {
+  projects: { name: string; slug: string; developer: string; blockNo: number; zoneNo: number }[];
+  articles: { title: string; summary: string; slug: string }[];
+  events: {
+    title: string;
+    startsOn: IsoDate;
+    endsOn: IsoDate;
+    venue: string | null;
+    url: string | null;
+  }[];
+  news: NewsletterStory[];
+  rules: NewsletterStory[];
+}

@@ -340,10 +340,31 @@ Needed from the user (before launch):
   - [ ] Can do later (user, 2026-12-31: "keep it this for now, and keep it in the tasks as can do thing"):
         GIFT City’s news feed as a fifth news source; decide then whether its items go live by themselves.
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
-- [ ] F5. Newsletter by email (Brevo): own tick and confirm link; built from published items; a person
-      presses send; stop link; nothing sent when there is nothing new.
+- [x] F5. Newsletter by email (Brevo). "news and projects, but dont keep it on admin to press send, we need
+      to automate that evaluation whether to send or not" (user, 2027-01-02; replaces "a person presses send").
+      Built on `feature/newsletter`.
+  - Rules assumed (tell the user): an issue at most every 14 days; it goes when there is a new article or
+    newly listed building, or at least 3 new headlines and events; else it looks again the next day.
+    Nothing older than 30 days, nothing twice. Sent 9 am to 7 pm India time, at most 100 a day (Brevo's
+    daily limit is shared). Headlines stay as published; the rest is in the reader's language.
+  - [x] a. Data: subscribers, issues, deliveries (migration `0036`), consent wording
+  - [x] b. What goes in, whether to send, the email, with tests
+  - [x] c. Job in `data/jobs.ts`
+  - [x] d. `/newsletter` sign-up, confirm and stop page, links from News, Events, Articles, footer and menu
+  - [x] e. Admin "Newsletter": subscribers, issues, what the next one holds and why it waits, pause
+  - [x] f. Privacy export and retention, privacy page, disclaimer, docs, checks, browser at 390 and 1440
+  - Built 2027-01-02. Checked: tests, database tests, browser at 390 and 1440 on a database copy (sign-up,
+    confirm, admin screen, one issue printed by the job). Never sent through a real Brevo account.
+  - [ ] From the user: review the rules above; set the Brevo keys on the server (nothing shows without them).
+        A native reader checks the Hindi and Gujarati.
 - [ ] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
       counts). Never on forms or a project page, never changes search order or "GCD Certified".
+  - Places (user, 2027-01-02): News, events and articles; search results; guide pages. Not the Home page.
+    No Google Ads script. Built on `feature/ads`.
+  - [ ] a. Data: ads and daily view and tap totals (migration `0037`); no personal data in counts
+  - [ ] b. Admin "Ads": picture, caption, link, places, dates, on or off, counts
+  - [ ] c. The banner and its three places; counting
+  - [ ] d. Disclaimer, privacy page, docs, checks, browser at 390 and 1440
 
 **Rules in `CLAUDE.md` that change if approved:** no "Get price" form (F1), events apart from news (F3), ads out
 of v1 (F6), what "Accept" covers (F2).

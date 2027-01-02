@@ -177,4 +177,30 @@ export const FOLLOW_CONSENT_VERSION: keyof typeof FOLLOW_HISTORY = 'follow-2026-
 export const followWording = (language: Language): AlertWording =>
   FOLLOW_HISTORY[FOLLOW_CONSENT_VERSION][language];
 
+/** What someone agrees to when subscribing to the newsletter. */
+const NEWSLETTER_HISTORY = {
+  'newsletter-2027-01-02': {
+    en: {
+      email: 'Email me the GiftCityDekho newsletter. I am 18 or older.',
+      notice:
+        'PIKORUA Realty sends it at most once a fortnight, and only when there is something new. It keeps your email for up to 2 years after you last asked. Stop at any time with the link in any issue.',
+    },
+    hi: {
+      email: 'मुझे GiftCityDekho न्यूज़लेटर ईमेल करें। मेरी उम्र 18 वर्ष या अधिक है।',
+      notice:
+        'PIKORUA Realty इसे ज़्यादा से ज़्यादा पखवाड़े में एक बार भेजता है, और तभी जब कुछ नया हो। आपका ईमेल आपके आख़िरी अनुरोध के बाद 2 साल तक रखा जाता है। किसी भी अंक के लिंक से कभी भी बंद करें।',
+    },
+    gu: {
+      email: 'મને GiftCityDekho ન્યૂઝલેટર ઈમેલ કરો. મારી ઉંમર 18 વર્ષ કે તેથી વધુ છે.',
+      notice:
+        'PIKORUA Realty તે વધુમાં વધુ પખવાડિયે એક વાર મોકલે છે, અને કંઈ નવું હોય ત્યારે જ. તમારો ઈમેલ તમારી છેલ્લી વિનંતી પછી 2 વર્ષ સુધી રાખવામાં આવે છે. કોઈ પણ અંકની લિંકથી ક્યારેય પણ બંધ કરો.',
+    },
+  },
+} satisfies Record<string, Record<Language, Omit<AlertWording, 'whatsapp'>>>;
+
+export const NEWSLETTER_CONSENT_VERSION: keyof typeof NEWSLETTER_HISTORY = 'newsletter-2027-01-02';
+
+export const newsletterWording = (language: Language) =>
+  NEWSLETTER_HISTORY[NEWSLETTER_CONSENT_VERSION][language];
+
 export const DRAFT_NOTICE = 'Draft wording, pending legal review.';

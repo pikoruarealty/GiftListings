@@ -10,7 +10,7 @@ or "from memory" are not checked facts.
 - Privacy, cookie, consent and terms pages (`lib/config/legal.ts`); contact and retention values
   (`lib/config/privacy.ts`, PIKORUA's legal name and address still empty).
 - Consent wording for enquiries, alerts, project updates, and browsing analytics (`lib/config/consent.ts`),
-  and the newsletter's once built.
+  and the newsletter.
 - The Disclaimer page (`lib/config/disclaimer.ts`) and the "not investment advice" lines on screens,
   emails and WhatsApp templates.
 - `docs/privacy-operations.md`: processors, breach steps and their periods and addresses, call and message
@@ -32,7 +32,8 @@ or "from memory" are not checked facts.
 
 - TRAI rules for calling and messaging leads; Meta's WhatsApp opt-in rules; check before any campaign.
 - CERT-In breach report within 6 hours (from memory, unverified).
-- The newsletter and ads, once built.
+- The newsletter goes out with no person reading the issue first.
+- Ads, once built.
 
 ## Property and RERA
 

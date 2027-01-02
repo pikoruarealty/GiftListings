@@ -234,6 +234,14 @@ Runs after migration `0035`. The `jobs` service drafts one twice a week when the
 person publishes in the admin, "Articles". Paid: `OPENROUTER_API_KEY` and `OPENROUTER_ARTICLE_MODEL`
 (empty leaves drafting off; articles can still be written by hand). Cap the key in OpenRouter.
 
+## Newsletter
+
+Runs after migration `0036`. The `jobs` service decides whether an issue goes and sends it; no one presses
+send. It needs `BREVO_API_KEY`, `ALERT_EMAIL_FROM` and the real `NEXT_PUBLIC_SITE_URL`; without the two
+Brevo values the sign-up is hidden and nothing is sent. Rules: at most one a fortnight, only when enough
+is new (`lib/newsletter/rules`), 9 am to 7 pm India time, at most 100 emails a day. The admin's
+"Newsletter" screen shows what the next one would hold, past issues, and "Pause sending".
+
 ## What updates by itself
 
 The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every

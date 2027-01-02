@@ -7,6 +7,7 @@ import {
   Building2,
   Calculator,
   Newspaper,
+  Mail,
   ClipboardList,
   FileText,
   Layers,
@@ -22,6 +23,7 @@ import { CurrencySelect } from '@/components/ui/currency-select';
 import { LinkRow, LinkRows } from '@/components/ui/link-rows';
 import { RateNote } from '@/components/ui/money';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
+import { alertChannels } from '@/lib/alerts/config';
 import { LEGAL_PAGES } from '@/lib/config/legal';
 import { CONTACT, telHref, whatsappHref } from '@/lib/config/site';
 import { LanguageSelect } from '@/components/ui/language-select';
@@ -117,6 +119,14 @@ export default async function MenuPage() {
           />
         </Group>
         <Group title={t('You')}>
+          {alertChannels().email ? (
+            <LinkRow
+              href="/newsletter"
+              icon={<Mail className={ICON} aria-hidden="true" />}
+              title={t('Newsletter')}
+              detail={t('GIFT City news and new buildings by email')}
+            />
+          ) : null}
           <LinkRow
             href="/my-space"
             icon={<User className={ICON} aria-hidden="true" />}

@@ -6,6 +6,8 @@ const escape = (value: string) =>
 
 export interface EmailBlock {
   text: string;
+  /** Drawn as a section's heading. */
+  heading?: boolean;
   /** A link under the text. */
   link?: { label: string; href: string };
   /** Pictures under the text, at public addresses. */
@@ -24,6 +26,9 @@ export function plainEmail(subject: string, blocks: EmailBlock[]): Email {
       const link = b.link
         ? `<br><a href="${escape(b.link.href)}" style="color:#2B45D4;font-weight:bold">${escape(b.link.label)}</a>`
         : '';
+      if (b.heading) {
+        return `<h2 style="margin:24px 0 12px;font-size:18px;border-bottom:1px solid #d9dcdf;padding-bottom:6px">${escape(b.text)}</h2>`;
+      }
       return `<p style="margin:0 0 16px">${escape(b.text).replace(/\n/g, '<br>')}${images}${link}</p>`;
     })
     .join('');

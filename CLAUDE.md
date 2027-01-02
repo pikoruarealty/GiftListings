@@ -302,6 +302,15 @@ public/placeholders/ clearly marked placeholder images
 - Pictures are our own copies with credit and licence: uploaded, or from Wikimedia Commons under a free
   licence. No model-made pictures and none from developers' brochures.
 
+**Newsletter** (user, 2026-12-30; by itself, 2027-01-02: no one presses send)
+
+- The `jobs` service decides and sends (`lib/newsletter/rules`, `data/newsletter`): an issue at most every
+  14 days, only with a new article or newly listed building, or 3 headlines and events; nothing older than
+  30 days, nothing twice; 9 am to 7 pm India time, at most 100 a day. The admin ("Newsletter") can see what
+  the next one holds and pause it, no more.
+- An issue holds only what is already on the site, as it is there. Own tick, confirm link and stop link;
+  offered only where email has keys.
+
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
 
 - The Disclaimer page is `lib/config/disclaimer.ts`, three languages per line, draft until a lawyer reads

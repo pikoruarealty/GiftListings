@@ -10,6 +10,9 @@ import { readSetting, writeSetting } from './db/settings';
 import { checkInventory, summaryText } from './inventory/check';
 import { dueRegistrations } from './inventory/due';
 import { newsOk, readNews, reportLine } from './news/read';
+import { createNewsletterDeps } from './newsletter';
+import { runNewsletter } from './newsletter/service';
+import { emailAccount } from '@/lib/alerts/config';
 import { checkDeps, checkPublished } from './updates/check';
 
 export interface Job {
@@ -37,6 +40,16 @@ export const JOBS: Job[] = [
       const report = await readNews();
       return { ok: newsOk(report), summary: reportLine(report) };
     },
+  },
+  {
+    // Decides for itself whether an issue is due (`lib/newsletter/rules`) and sends it by day.
+    key: 'newsletter',
+    label: 'Newsletter',
+    everyHours: 1,
+    run: async () =>
+      process.env.NODE_ENV === 'production' && !emailAccount()
+        ? { ok: true, summary: 'Email is not set up: nothing sent.' }
+        : runNewsletter(createNewsletterDeps()),
   },
   {
     // Looks every day, but reads only the registrations whose next look has come

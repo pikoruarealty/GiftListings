@@ -14,6 +14,7 @@ import {
   Languages,
   Layers,
   LogOut,
+  Mail,
   Newspaper,
   PenLine,
   Rss,
@@ -39,6 +40,7 @@ const LINKS = [
   { href: '/admin/news', label: 'News', icon: Rss },
   { href: '/admin/articles', label: 'Articles', icon: PenLine },
   { href: '/admin/events', label: 'Events', icon: CalendarDays },
+  { href: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { href: '/admin/calculators', label: 'Calculator rates', icon: Calculator },
   { href: '/admin/import', label: 'Import', icon: Download },
   { href: '/admin/privacy', label: 'Privacy', icon: ShieldCheck },
@@ -57,7 +59,9 @@ export function AdminShell({
   const path = usePathname();
   // Project screens sit under Projects.
   const current = (href: string) =>
-    href === '/admin' ? path === href || path.startsWith('/admin/projects') : path.startsWith(href);
+    href === '/admin'
+      ? path === href || path.startsWith('/admin/projects')
+      : path === href || path.startsWith(`${href}/`);
 
   return (
     <AppShell
