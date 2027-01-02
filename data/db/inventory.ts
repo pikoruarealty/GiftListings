@@ -1,7 +1,8 @@
 /** The units read from GujRERA, as stored. Callers check who is asking. */
 import { and, asc, eq, gt, inArray } from 'drizzle-orm';
-import type { InventoryData, InventoryRates } from '../catalog/inventory-repository';
-import type { FiledRate, InventoryUnit } from '@/lib/rera/inventory';
+import type { InventoryData, InventorySales } from '../catalog/inventory-repository';
+import type { InventoryUnit } from '@/lib/rera/inventory';
+import type { StoredSales } from '@/lib/rera/sales';
 import { getDb } from './client';
 import * as t from './schema';
 
@@ -78,14 +79,14 @@ export async function holdReading(registrationNo: string, filing: Filing, held: 
 }
 
 /**
- * Swaps a registration's units and figures for a new filing's, all at once. Null `rates` leaves
- * the figures already read, each still dated by the filing it came from.
+ * Swaps a registration's units and figures for a new filing's, all at once. Null `sales` leaves
+ * the figures already read, still dated by the filing they came from.
  */
 export async function replaceReading(
   registrationNo: string,
   filing: Filing & { valuesHidden: boolean },
   units: InventoryUnit[],
-  rates: FiledRate[] | null,
+  sales: StoredSales | null,
 ) {
   const now = new Date();
   const booked = units.filter((u) => u.booked === true).length;
@@ -96,6 +97,7 @@ export async function replaceReading(
     readAt: now,
     checkedAt: now,
     held: null,
+    ...(sales ? { sales } : {}),
   };
   await db().transaction(async (tx) => {
     await tx
@@ -103,17 +105,10 @@ export async function replaceReading(
       .values({ registrationNo, ...values })
       .onConflictDoUpdate({ target: t.reraUnitReadings.registrationNo, set: values });
     await tx.delete(t.reraUnits).where(eq(t.reraUnits.registrationNo, registrationNo));
-    if (rates) {
-      await tx.delete(t.reraRates).where(eq(t.reraRates.registrationNo, registrationNo));
-    }
     for (let i = 0; i < units.length; i += CHUNK) {
       await tx
         .insert(t.reraUnits)
         .values(units.slice(i, i + CHUNK).map((u) => ({ registrationNo, ...u })));
-    }
-    if (rates?.length) {
-      const { filedOn } = filing;
-      await tx.insert(t.reraRates).values(rates.map((r) => ({ registrationNo, filedOn, ...r })));
     }
     const count = { unitCount: units.length, bookedCount: booked, readAt: now };
     await tx
@@ -192,30 +187,23 @@ export async function loadInventory(projectId?: string): Promise<InventoryData> 
   };
 }
 
-/** A published project's group figures, each with the day of its filing. */
-export async function loadRates(projectId: string): Promise<InventoryRates[]> {
+/** A published project's group figures, a registration at a time. */
+export async function loadSales(projectId: string): Promise<InventorySales[]> {
   const rows = await db()
     .select({
-      registrationNo: t.reraRates.registrationNo,
-      filedOn: t.reraRates.filedOn,
+      registrationNo: t.reraUnitReadings.registrationNo,
       checkedAt: t.reraUnitReadings.checkedAt,
-      unitKind: t.reraRates.unitKind,
-      kind: t.reraRates.kind,
-      year: t.reraRates.year,
-      units: t.reraRates.units,
-      midPerSqftInr: t.reraRates.midPerSqftInr,
+      sales: t.reraUnitReadings.sales,
     })
-    .from(t.reraRates)
-    .innerJoin(
-      t.reraUnitReadings,
-      eq(t.reraUnitReadings.registrationNo, t.reraRates.registrationNo),
-    )
+    .from(t.reraUnitReadings)
     .innerJoin(
       t.reraRegistrations,
-      eq(t.reraRegistrations.registrationNo, t.reraRates.registrationNo),
+      eq(t.reraRegistrations.registrationNo, t.reraUnitReadings.registrationNo),
     )
     .innerJoin(t.projects, eq(t.projects.id, t.reraRegistrations.projectId))
     .where(and(listed(), eq(t.projects.id, projectId)))
     .orderBy(asc(t.reraRegistrations.seq));
-  return rows.map((r) => ({ ...r, checkedAt: r.checkedAt.toISOString() }));
+  return rows.flatMap((r) =>
+    r.sales ? [{ ...r, sales: r.sales, checkedAt: r.checkedAt.toISOString() }] : [],
+  );
 }

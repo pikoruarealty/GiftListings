@@ -1,14 +1,17 @@
 'use client';
 
+import { useState } from 'react';
 import type { AdminAd } from '@/data/admin/ads';
 import { removeAdAction } from '@/data/admin/ad-actions';
-import { AD_PICTURE, AD_PLACES, AD_STATES } from '@/lib/ads';
+import { AD_PLACES, AD_SIZES, AD_STATES, type AdSize } from '@/lib/ads';
 import { formatDateRange } from '@/lib/format';
-import { DateField, Field, Tick, UploadForm } from './form';
+import { DateField, Field, Pick, Tick, UploadForm } from './form';
 import { Fields, Note, Status } from './page';
 import { Records } from './records';
 
 const DOT = { running: 'success', later: 'accent', ended: 'neutral', off: 'neutral' } as const;
+
+const SIZES = Object.entries(AD_SIZES).map(([value, size]) => ({ value, label: size.label }));
 
 const placeNames = (ad: AdminAd) =>
   AD_PLACES.filter((p) => ad.places.includes(p.value))
@@ -16,12 +19,14 @@ const placeNames = (ad: AdminAd) =>
     .join(', ');
 
 function AdForm({ ad, today, close }: { ad?: AdminAd; today: string; close: () => void }) {
+  const [size, setSize] = useState<AdSize>(ad?.size ?? 'wide');
+  const { minWidth, minHeight } = AD_SIZES[size];
   return (
     <UploadForm
       to={{ what: 'ad', adId: ad?.id ?? '' }}
       accept="image/*"
       label={ad ? 'New picture (leave empty to keep it)' : 'Picture'}
-      hint={`At least ${AD_PICTURE.minWidth} × ${AD_PICTURE.minHeight} pixels, three times as wide as it is tall. Anything outside that shape is cut from the middle.`}
+      hint={`At least ${minWidth} × ${minHeight} pixels for this size. Anything outside its shape is cut from the middle. Changing the size needs the picture again.`}
       submit="Save"
       onDone={close}
     >
@@ -36,6 +41,13 @@ function AdForm({ ad, today, close }: { ad?: AdminAd; today: string; close: () =
           required
         />
       </Fields>
+      <Pick
+        label="Size"
+        name="size"
+        options={SIZES}
+        defaultValue={size}
+        onPick={(v) => setSize(v as AdSize)}
+      />
       <Field label="Caption (optional)" name="caption" defaultValue={ad?.caption} />
       <Field label="What the picture shows" name="alt" defaultValue={ad?.alt} required />
       <Fields>
@@ -69,6 +81,7 @@ export function AdsView({ ads, today }: { ads: AdminAd[]; today: string }) {
       columns={[
         { key: 'number', header: 'Sr. no.', width: 80, cell: (ad) => ads.indexOf(ad) + 1 },
         { key: 'advertiser', header: 'Advertiser', share: 2, cell: (ad) => ad.advertiser },
+        { key: 'size', header: 'Size', width: 150, cell: (ad) => AD_SIZES[ad.size].label },
         { key: 'places', header: 'Where', share: 2, cell: placeNames },
         {
           key: 'dates',

@@ -99,7 +99,7 @@ export function matchEmail(
       link: { label: t('Disclaimer'), href: page(language, '/legal/disclaimer') },
     },
     {
-      text: t('PIKORUA Realty sends this because you asked for alerts.'),
+      text: t('GiftCityDekho by PIKORUA sends this because you asked for alerts.'),
       link: { label: t('Stop these alerts'), href: page(language, `/alerts/${id}`) },
     },
   ]);

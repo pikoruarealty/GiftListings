@@ -90,9 +90,10 @@ Auth's own tables (`data/db/auth-schema.ts`): `users`, `sessions`, `accounts`, `
   form id and dates, `quarter` = GujRERA's name of the return ("Q-E" the last), unit and booked counts,
   read_at, checked_at, `values_hidden` = read from the list with no values, `held` jsonb = why a newer filing
   waits); `rera_unit` (registration_no, block, wing, floor and number as read from the unit number,
-  unit_kind, carpet_sqft, booked); `rera_rate` (unit_kind, kind `booked` by agreement year or
-  `estimate` as the developer filed for units not booked, units, mid_per_sqft_inr, `filed_on` = the
-  filing the figure was worked out from; groups under 5 are never stored); `rera_unit_count` (unit and booked counts per filing date: our own history).
+  unit_kind, carpet_sqft, booked; `sales` jsonb on the reading (2027-01-02, migration `0038`) = per use,
+  agreements counted by quarter, and for groups of ten or more the middle rate and the middle half's range by
+  quarter, year and size, with the middle agreement value to the lakh, under `filed_on` of the filing they
+  came from; `rera_rate` is no longer read or written and is to be dropped); `rera_unit_count` (unit and booked counts per filing date: our own history).
   No buyer, phone or unit value is stored anywhere.
 - `enquiry_kind` has `quotation` and `virtual_tour`, and `enquiry.cancelled_at` (2026-12-30, migration `0028`): requests a
   visitor can take back. One open per person, project and kind, kept by the code, not by an index. The CRM has no such

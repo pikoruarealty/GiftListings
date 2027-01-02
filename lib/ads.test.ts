@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adProblem, adState } from './ads';
+import { adProblem, adSizeOf, adState } from './ads';
 
 const ad = {
   advertiser: 'A Furniture Shop',
@@ -19,6 +19,13 @@ describe('a sponsored banner', () => {
     expect(adState(on, '2027-01-20')).toBe('running');
     expect(adState(on, '2027-01-21')).toBe('ended');
     expect(adState({ ...on, active: false }, '2027-01-15')).toBe('off');
+  });
+
+  it('is known by its picture’s shape', () => {
+    expect(adSizeOf({ width: 1200, height: 400 })).toBe('wide');
+    expect(adSizeOf({ width: 1200, height: 200 })).toBe('strip');
+    expect(adSizeOf({ width: 800, height: 800 })).toBe('square');
+    expect(adSizeOf({ width: 600, height: 1200 })).toBe('tall');
   });
 
   it('needs a safe link, a place, dates in order and wording the site publishes', () => {

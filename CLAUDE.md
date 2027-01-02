@@ -10,7 +10,8 @@ If your instructions don't already include the working rules (heading "Working r
 
 Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
 `docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources), `docs/deployment.md`
-(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`, `docs/legal-review.md`
+(server set-up, updates, backups, launch blockers), `docs/whatsapp-templates.md` (what is entered in Meta's WhatsApp
+Manager; change it with any change to what a template is sent), `docs/privacy-operations.md`, `docs/legal-review.md`
 (everything waiting on a lawyer, kept together; user, 2027-01-02).
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
@@ -204,11 +205,16 @@ public/placeholders/ clearly marked placeholder images
   `lib/rera/filing-schedule`. Units are live at once, apart from `project_live`; a filing that looks wrong
   is held for a person. Show them only for published projects, with the filing's date.
 - A filing carries buyers' names and values: `lib/rera/inventory` reads named fields only, and no unit
-  value is stored. Figures are for groups of five or more, per project and use, never per unit.
+  value is stored. Money figures are for groups of ten or more, per project and use, never per unit (user,
+  2027-01-02; `lib/rera/sales`).
 - "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
   number does not say, show "floor not known", never a guess.
-- The project page shows past sale rates (by agreement year) and the developer's filed estimate, open, per
-  use, labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- The project page draws graphs, not rate tables (user, 2027-01-02): units booked over time, and one rate
+  graph switched between over time (a smooth line shaded under, no dots) and by size (columns; never a
+  scatter), with a point's figures on hover or tap and the same figures as a table for those who ask. Open, per use, never an asking price. A point is a group. The developer's filed estimate is
+  not shown (it is not a market price). No fitted line, percentage rise or forecast, always "not investment
+  advice". The figures are worked out while a filing is read (`sales` on the reading); raise
+  `SALES_VERSION` when what is worked out changes, and the `jobs` service reads every filing again.
 - Every figure keeps the date of the filing it was worked out from (`rera_rate.filed_on`), never a newer
   one. Units filed as "Other" count in no rate, and a unit form dated apart from its return is held.
 - Counts are open; the unit-by-unit view (`/projects/<slug>/units`) is behind the code, records a
@@ -328,6 +334,10 @@ public/placeholders/ clearly marked placeholder images
 - Our own, managed in the admin ("Ads"): no ad network or outside script. Anyone may advertise.
 - Only on news, events and article pages, search results and guide pages (`components/ads/ad-slot`): never
   the Home page, a project page or a form, and never changing a result's order or "GCD Certified".
+- On news, rules, events and article pages it sits at the side, after the content on narrow screens, never
+  between items (user, 2027-01-02; `components/ads/with-side-ad`).
+- A banner is wide, a thin strip, square or tall (user, 2027-01-02; `AD_SIZES` in `lib/ads`). The picture
+  is cut to it on upload and its stored width and height say which.
 - Always marked "Sponsored" with the advertiser's name; nothing at all where none is running.
 - Counts are daily totals of views and taps, with nothing about who (`data/db/ads`). A banner's link is
   marked `data-ad`, so it is not counted as a call or WhatsApp to us.

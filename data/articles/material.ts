@@ -8,7 +8,7 @@ import { fetchPublicBytes } from '@/lib/security/safe-fetch';
 import { pdfText } from '@/lib/pdf';
 import { createInventoryRepository } from '../catalog/inventory-repository';
 import { createProjectRepository } from '../catalog/project-repository';
-import { inventoryProjectIds, loadInventory, loadRates } from '../db/inventory';
+import { inventoryProjectIds, loadInventory, loadSales } from '../db/inventory';
 import { loadDbCatalog } from '../db/load';
 import type { ArticleSource } from '../types';
 
@@ -56,7 +56,7 @@ export interface FiguresMaterial {
 export async function figuresMaterial(): Promise<FiguresMaterial | null> {
   const projects = createProjectRepository(loadDbCatalog, () => false);
   const inventory = createInventoryRepository(
-    { load: loadInventory, rates: loadRates, projectIds: inventoryProjectIds },
+    { load: loadInventory, sales: loadSales, projectIds: inventoryProjectIds },
     projects,
     () => false,
   );

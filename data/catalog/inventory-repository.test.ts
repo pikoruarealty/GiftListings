@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { inventoryQueryString, parseInventoryParams } from '@/lib/inventory-params';
 import { UnverifiedError } from '../repositories/errors';
-import type { InventoryQuery, ProjectSummary } from '../types';
+import type { InventoryQuery, ProjectSummary, UseSales } from '../types';
 import {
   createInventoryRepository,
   type InventoryData,
-  type InventoryRates,
+  type InventorySales,
 } from './inventory-repository';
 
 const unit = (number: string, more: Partial<InventoryData['units'][number]> = {}) => ({
@@ -41,27 +41,28 @@ const data: InventoryData = {
   ],
 };
 
-const rate = (more: Partial<InventoryRates>): InventoryRates => ({
-  registrationNo: 'R1',
-  filedOn: '2026-10-05',
+const figure = (name: UseSales['use'], booked: number): UseSales => ({
+  use: name,
+  booked: booked ? [{ quarter: '2025-1', units: booked }] : [],
+  undated: 0,
+  quarterly: [],
+  yearly: [],
+  sizes: [],
+  sizeYears: null,
+});
+const filed = (registrationNo: string, filedOn: string, uses: UseSales[]): InventorySales => ({
+  registrationNo,
   checkedAt: '2026-12-29T06:00:00Z',
-  unitKind: 'apartment',
-  kind: 'booked',
-  year: 2025,
-  units: 8,
-  midPerSqftInr: 10_000,
-  ...more,
+  sales: { version: 1, filedOn, uses },
 });
 
-const rates: Record<string, InventoryRates[]> = {
+const sales: Record<string, InventorySales[]> = {
   p1: [
-    rate({ year: 2024 }),
-    rate({ unitKind: 'office', year: 2026 }),
-    rate({ year: 2026 }),
-    rate({ kind: 'estimate', year: null, midPerSqftInr: 20_000 }),
-    rate({ registrationNo: 'R9', filedOn: '2020-01-27', year: 2019 }),
+    filed('R1', '2026-10-05', [figure('home', 8), figure('shop', 0)]),
+    filed('R9', '2020-01-27', [figure('home', 2)]),
+    filed('R8', '2026-10-05', [figure('home', 0)]),
   ],
-  draft: [rate({})],
+  draft: [filed('R3', '2026-10-05', [figure('home', 8)])],
 };
 
 const summary = (id: string) =>
@@ -83,7 +84,7 @@ const projects = {
 const repository = createInventoryRepository(
   {
     load: async () => data,
-    rates: async (id) => rates[id] ?? [],
+    sales: async (id) => sales[id] ?? [],
     projectIds: async () => ['p1', 'old'],
   },
   projects,
@@ -96,20 +97,16 @@ const search = async (more: Partial<InventoryQuery> = {}) =>
   repository.search({ ...query, ...more });
 
 describe('filed figures', () => {
-  it('keeps each filing’s figures under its own date, newest year first', async () => {
-    const [now, old] = await repository.getRates('p1');
+  it('keeps each filing’s figures under its own date, leaving out what has no dated agreement', async () => {
+    const [now, old, ...rest] = await repository.getSales('p1');
+    expect(rest).toEqual([]);
     expect(now).toMatchObject({ filedOn: '2026-10-05', checkedOn: '2026-12-29', old: false });
-    expect(now!.sales.map((s) => [s.use, s.year])).toEqual([
-      ['home', 2026],
-      ['home', 2024],
-      ['office', 2026],
-    ]);
-    expect(now!.estimates).toEqual([{ use: 'home', units: 8, midPerSqftInr: 20_000 }]);
-    expect(old).toMatchObject({ filedOn: '2020-01-27', old: true, estimates: [] });
+    expect(now!.uses.map((u) => u.use)).toEqual(['home']);
+    expect(old).toMatchObject({ filedOn: '2020-01-27', old: true });
   });
 
   it('gives none for an unpublished project', async () => {
-    expect(await repository.getRates('draft')).toEqual([]);
+    expect(await repository.getSales('draft')).toEqual([]);
   });
 });
 
@@ -176,7 +173,7 @@ describe('unit list', () => {
             unit('GF-02', { ...shop, block: 'B' }),
           ],
         }),
-        rates: async () => [],
+        sales: async () => [],
         projectIds: async () => ['p1'],
       },
       projects,

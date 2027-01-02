@@ -65,3 +65,6 @@ or "from memory" are not checked facts.
   Disclaimer page (https://ifsca.gov.in/Pages/Contents/Disclaimer) allows linking to the home page on
   telling IFSCA in writing; the page's text could not be read (unverified).
 - Market report figures (Knight Frank's terms bar reproducing a report "wholly or in part").
+
+- Consent wording and disclaimers name "GiftCityDekho by PIKORUA" (2027-01-02). Confirm a brand name is enough
+  there, or whether the registered business name must appear too. The privacy policy still says "PIKORUA Realty".

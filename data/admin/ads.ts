@@ -1,5 +1,5 @@
 /** The admin's Ads screen. Callers check the admin first. */
-import { adState, type AdState } from '@/lib/ads';
+import { adSizeOf, adState, type AdSize, type AdState } from '@/lib/ads';
 import { todayInIndia } from '@/lib/dates';
 import { listAds } from '../db/ads';
 import type { AdPlace } from '../types';
@@ -11,6 +11,7 @@ export interface AdminAd {
   alt: string;
   url: string;
   image: string;
+  size: AdSize;
   places: AdPlace[];
   startsOn: string;
   endsOn: string;
@@ -32,6 +33,7 @@ export async function adsScreen(): Promise<{ ads: AdminAd[]; today: string }> {
       alt: r.alt,
       url: r.url,
       image: r.image.url,
+      size: adSizeOf(r.image),
       places: r.places,
       startsOn: r.startsOn,
       endsOn: r.endsOn,

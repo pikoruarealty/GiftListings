@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { HStack } from '@astryxdesign/core/HStack';
 import { saveUnitAction } from '@/data/admin/actions';
 import type { AdminProject } from '@/data/admin/projects';
 import { formatAreaRange, formatInteger } from '@/lib/format';
+import { USE_OF } from '@/lib/inventory';
 import { ActionForm, Field, Pick, Tick } from './form';
 import { AREA_BASIS_OPTIONS, KIND_OPTIONS } from './options';
 import { Fields, Note } from './page';
@@ -22,6 +24,9 @@ export function UnitForm({
   onDone?: () => void;
 }) {
   const offers = unit?.offerModes ?? ['buy'];
+  // Only a home has bedrooms: the box goes for offices, shops and the like, and saving clears it.
+  const [kind, setKind] = useState<string>(unit?.unitKind ?? KIND_OPTIONS[0]!.value);
+  const home = USE_OF[kind as keyof typeof USE_OF] === 'home';
   const number = (name: string, label: string, value: number | null | undefined) => (
     <Field label={label} name={name} inputMode="decimal" defaultValue={value} />
   );
@@ -42,8 +47,14 @@ export function UnitForm({
       ) : null}
       <Fields min={220}>
         <Field label="Label (e.g. 2 BHK)" name="label" defaultValue={unit?.label} required />
-        <Pick label="Kind" name="unitKind" options={KIND_OPTIONS} defaultValue={unit?.unitKind} />
-        {number('bedrooms', 'Bedrooms', unit?.bedrooms)}
+        <Pick
+          label="Kind"
+          name="unitKind"
+          options={KIND_OPTIONS}
+          defaultValue={unit?.unitKind}
+          onPick={setKind}
+        />
+        {home ? number('bedrooms', 'Bedrooms', unit?.bedrooms) : null}
         {number('carpet', 'Carpet, sq ft (smallest)', unit?.carpetAreaSqft)}
         {number('carpetMax', 'Carpet, largest (if a range)', unit?.carpetAreaMaxSqft)}
         <Pick

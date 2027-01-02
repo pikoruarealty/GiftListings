@@ -72,7 +72,7 @@ export default async function ProjectPage({ params }: Props) {
     crmAdvisor(project.slug),
     readProjectUpdates(project.id),
     getInventoryRepository().getCounts(project.id),
-    getInventoryRepository().getRates(project.id),
+    getInventoryRepository().getSales(project.id),
   ]);
   const channels = followChannels();
   const hasUpdates = updates.length > 0 || channels.whatsapp || channels.email;

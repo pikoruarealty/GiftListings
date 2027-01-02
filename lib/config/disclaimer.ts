@@ -29,9 +29,9 @@ const SECTIONS: Section[] = [
     heading: { en: 'Not investment advice', hi: 'निवेश सलाह नहीं', gu: 'રોકાણ સલાહ નથી' },
     text: [
       {
-        en: 'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns, and past figures do not show what comes next. PIKORUA Realty is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
-        hi: 'इस साइट पर कुछ भी निवेश, वित्तीय, क़ानूनी या कर सलाह नहीं है, न ही ख़रीदने, बेचने या लीज़ पर लेने की सिफ़ारिश। हम क़ीमत, किराए या मुनाफ़े का कोई पूर्वानुमान नहीं देते, और पिछले आँकड़े आगे का हाल नहीं बताते। PIKORUA Realty प्रॉपर्टी ब्रोकर है और सौदे से कमाई कर सकता है। फ़ैसले से पहले अपने पेशेवर सलाहकार से बात करें।',
-        gu: 'આ સાઇટ પરનું કંઈ પણ રોકાણ, નાણાકીય, કાનૂની કે કર સલાહ નથી, કે ખરીદવા, વેચવા કે લીઝ પર લેવાની ભલામણ પણ નથી. અમે કિંમત, ભાડા કે વળતરની કોઈ આગાહી કરતા નથી, અને ભૂતકાળના આંકડા આગળ શું થશે તે બતાવતા નથી. PIKORUA Realty પ્રોપર્ટી બ્રોકર છે અને સોદામાંથી કમાણી કરી શકે છે. નિર્ણય પહેલાં તમારા વ્યાવસાયિક સલાહકારની સલાહ લો.',
+        en: 'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns, and past figures do not show what comes next. GiftCityDekho by PIKORUA is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
+        hi: 'इस साइट पर कुछ भी निवेश, वित्तीय, क़ानूनी या कर सलाह नहीं है, न ही ख़रीदने, बेचने या लीज़ पर लेने की सिफ़ारिश। हम क़ीमत, किराए या मुनाफ़े का कोई पूर्वानुमान नहीं देते, और पिछले आँकड़े आगे का हाल नहीं बताते। GiftCityDekho by PIKORUA प्रॉपर्टी ब्रोकर है और सौदे से कमाई कर सकता है। फ़ैसले से पहले अपने पेशेवर सलाहकार से बात करें।',
+        gu: 'આ સાઇટ પરનું કંઈ પણ રોકાણ, નાણાકીય, કાનૂની કે કર સલાહ નથી, કે ખરીદવા, વેચવા કે લીઝ પર લેવાની ભલામણ પણ નથી. અમે કિંમત, ભાડા કે વળતરની કોઈ આગાહી કરતા નથી, અને ભૂતકાળના આંકડા આગળ શું થશે તે બતાવતા નથી. GiftCityDekho by PIKORUA પ્રોપર્ટી બ્રોકર છે અને સોદામાંથી કમાણી કરી શકે છે. નિર્ણય પહેલાં તમારા વ્યાવસાયિક સલાહકારની સલાહ લો.',
       },
     ],
   },
@@ -43,9 +43,9 @@ const SECTIONS: Section[] = [
     },
     list: [
       {
-        en: 'Project details come from GujRERA, developers’ brochures and websites, GIFT City’s own site and PIKORUA Realty. We have not checked every detail at the building.',
-        hi: 'प्रोजेक्ट की जानकारी GujRERA, डेवलपर के ब्रोशर और वेबसाइट, GIFT City की अपनी साइट और PIKORUA Realty से आती है। हमने हर बात इमारत पर जाकर नहीं जाँची।',
-        gu: 'પ્રોજેક્ટની વિગતો GujRERA, ડેવલપરના બ્રોશર અને વેબસાઇટ, GIFT Cityની પોતાની સાઇટ અને PIKORUA Realty પાસેથી આવે છે. અમે દરેક વિગત ઇમારત પર જઈને તપાસી નથી.',
+        en: 'Project details come from GujRERA, developers’ brochures and websites, GIFT City’s own site and GiftCityDekho by PIKORUA. We have not checked every detail at the building.',
+        hi: 'प्रोजेक्ट की जानकारी GujRERA, डेवलपर के ब्रोशर और वेबसाइट, GIFT City की अपनी साइट और GiftCityDekho by PIKORUA से आती है। हमने हर बात इमारत पर जाकर नहीं जाँची।',
+        gu: 'પ્રોજેક્ટની વિગતો GujRERA, ડેવલપરના બ્રોશર અને વેબસાઇટ, GIFT Cityની પોતાની સાઇટ અને GiftCityDekho by PIKORUA પાસેથી આવે છે. અમે દરેક વિગત ઇમારત પર જઈને તપાસી નથી.',
       },
       {
         en: 'The plan of every unit may not be available here. Contact us for more information.',
@@ -155,9 +155,9 @@ const SECTIONS: Section[] = [
         gu: '“બુક નથી” તે તારીખના ફાઇલિંગ મુજબ છે. તે વેચવા કે ભાડે આપવાની ઑફર નથી, યુનિટ ત્યાર પછી બુક થયું હોઈ શકે, અને રીસેલ દેખાતા નથી.',
       },
       {
-        en: 'Past sale rates are the middle value per carpet area of agreements the developer filed with GujRERA, by year. A developer’s estimate is what the developer filed for units not booked. Neither is an asking price, an offer or a valuation, and we do not check them.',
-        hi: 'पिछली बिक्री दरें, डेवलपर द्वारा GujRERA में दाख़िल अनुबंधों का साल के हिसाब से प्रति कार्पेट एरिया बीच का मूल्य हैं। डेवलपर का अनुमान वह है जो डेवलपर ने बुक न हुई यूनिट के लिए दाख़िल किया। इनमें से कोई भी माँगी गई क़ीमत, प्रस्ताव या मूल्यांकन नहीं है, और हम इन्हें जाँचते नहीं।',
-        gu: 'ભૂતકાળના વેચાણ દર એ ડેવલપરે GujRERAમાં ફાઇલ કરેલા કરારોનું વર્ષ પ્રમાણે કાર્પેટ એરિયા દીઠ વચ્ચેનું મૂલ્ય છે. ડેવલપરનો અંદાજ એ બુક ન થયેલા યુનિટ માટે ડેવલપરે ફાઇલ કરેલો આંકડો છે. આમાંનું કંઈ પણ માગેલી કિંમત, ઑફર કે મૂલ્યાંકન નથી, અને અમે તે તપાસતા નથી.',
+        en: 'Graphs of units booked and of rates are drawn from agreements the developer filed with GujRERA, by the date of each agreement. A rate is the middle value per carpet area of ten or more agreements, with the range the middle half fell in. None is an asking price, an offer or a valuation, and we do not check them.',
+        hi: 'बुक हुई यूनिट और दरों के ग्राफ़, डेवलपर द्वारा GujRERA में दाख़िल अनुबंधों से, हर अनुबंध की तारीख़ के हिसाब से बनाए गए हैं। दर दस या ज़्यादा अनुबंधों का प्रति कार्पेट एरिया बीच का मूल्य है, साथ में वह सीमा जिसमें बीच के आधे रहे। इनमें कोई भी माँगी गई क़ीमत, प्रस्ताव या मूल्यांकन नहीं है, और हम इन्हें जाँचते नहीं।',
+        gu: 'બુક થયેલા યુનિટ અને દરના ગ્રાફ, ડેવલપરે GujRERAમાં ફાઇલ કરેલા કરારો પરથી, દરેક કરારની તારીખ પ્રમાણે બનાવેલા છે. દર એ દસ કે વધુ કરારનું કાર્પેટ એરિયા દીઠ વચ્ચેનું મૂલ્ય છે, સાથે તે ગાળો જેમાં વચ્ચેના અડધા રહ્યા. આમાંનું કંઈ પણ માગેલી કિંમત, ઑફર કે મૂલ્યાંકન નથી, અને અમે તે તપાસતા નથી.',
       },
       {
         en: 'A floor or tower is read from the unit number, and is left out where the number does not say.',

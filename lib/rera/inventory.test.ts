@@ -3,7 +3,6 @@ import {
   createInventorySource,
   doubtsAbout,
   placeOf,
-  ratesOf,
   rowsOf,
   unitsOf,
   type FiledRow,
@@ -142,31 +141,6 @@ describe('unitsOf', () => {
 
   it('keeps no floor of a tower that claims floors it does not have', () => {
     expect(floorsOf(['B-101', 'B-201', 'B-9901'], 20)).toEqual([null, null, null]);
-  });
-});
-
-describe('ratesOf', () => {
-  const five = (more: Partial<FiledRow>) => [1, 2, 3, 4, 5].map((i) => row(`10${i}`, more));
-
-  it('gives the middle rate of a year and of the estimate, never for under five units', () => {
-    const rows = [
-      ...five({ agreementOn: '2024-06-01', valueInr: 10_763_900 }),
-      ...five({ booked: false, agreementOn: null, valueInr: 21_527_800 }),
-      row('901', { agreementOn: '2023-01-01' }),
-    ];
-    expect(ratesOf(rows, 'residential', '2026-10-05')).toEqual([
-      { unitKind: 'apartment', kind: 'booked', year: 2024, units: 5, midPerSqftInr: 10_000 },
-      { unitKind: 'apartment', kind: 'estimate', year: null, units: 5, midPerSqftInr: 20_000 },
-    ]);
-  });
-
-  it('leaves out a booking with no date, or one dated after its filing', () => {
-    expect(ratesOf(five({ agreementOn: null }), 'residential', '2026-10-05')).toEqual([]);
-    expect(ratesOf(five({ agreementOn: '2026-10-06' }), 'residential', '2026-10-05')).toEqual([]);
-  });
-
-  it('leaves out units filed as neither home, office nor shop', () => {
-    expect(ratesOf(five({ usage: 'Other' }), 'commercial', '2026-10-05')).toEqual([]);
   });
 });
 

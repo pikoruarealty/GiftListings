@@ -69,6 +69,60 @@ Needed from the user (before launch):
 
 ## Open
 
+### Banners at the side, in sizes (asked 2027-01-02; built, to review)
+
+"we can also keep ads in the right side in the articles page ... in this main news page too, keep it on the
+side only, not in middle of content" and "the current size is too much, give me options to make different
+sized ads too"
+
+- [x] News, rules, events, article list and article pages: at the side from 1024px, after the content below.
+- [x] Four sizes in the admin: wide, thin strip, square, tall. Checked 2027-01-02: tests, database tests,
+      build, browser at 390, 1231 and 1536, a tall banner added through the admin on a database copy.
+- [ ] From the user: review. Search results still show the banner among the cards: move it too?
+
+### Alerts for new rules and events (asked 2027-01-02; planned, waiting for approval)
+
+"we are also adding alerts to rules in the news section, events too, so give its template too and add a set
+alert btn there too, for any new rule, for any new event or for a specific event"
+
+- [x] WhatsApp templates written for these and for all that exist: `docs/whatsapp-templates.md`.
+- [ ] 1. Buttons: "Set alert" on Rules (any new rule or circular), on Events (any new event), and on each coming
+      event (a reminder the day before, and a message if its date or place changes).
+- [ ] 2. WhatsApp or email, as for project alerts: number by code, address by link, own consent wording in three
+      languages, unticked; "STOP" and a stop link.
+- [ ] 3. At most one message a day; only what is listed after they sign up. Sent by the `jobs` service.
+- [ ] 4. Admin list of who asked; privacy export, withdrawal, retention; privacy and disclaimer pages.
+
+### Graphs in place of the GujRERA tables (asked 2027-01-02; G1 and G2 built, to review)
+
+"the middle rate is not good and accurate, its 2026 rates are less than 2025, and remaining estimated price of
+units is also way less than current price ... categorize by sizes or somehting like that"
+
+"instead of figures in tables, lets just show each entries as a graph of trends ... different dimensions and
+different graphs, like size vs price, units sold vs time, etc think through with all the data we have about
+properties of past from these sources like rera ... on hovering show the data of that data point"
+
+**Found** (current filings read 2027-01-02)
+
+- The median is not the cause: it is close to the area-weighted average in most projects. The unbooked estimate
+  is the developer's own figure (Siban 15,100 a sq ft carpet against 22,900 for 2026 agreements), and years
+  differ by which units were booked, often on few of them.
+- 5,232 of 8,558 booked units carry an agreement date, so one filing gives history back to 2019. Nine
+  registrations date none: they get no graph over time. Construction history is quarterly from GujRERA.
+
+**Plan** (stop after each phase). A point is always a group, never one unit; money needs 10 or more; no fitted
+line, percentage rise or forecast; "booked", never "sold"; each graph dated, with its figures also as a table.
+Our own SVG, no new library. Hover, tap on phones, and keyboard.
+
+- [x] G1. Data: per use, agreements by quarter and rates by quarter, year and size (migration `0038`).
+- [x] G2. Project page: rate over time, rate by size, units booked over time; estimate left off; "See as table".
+      Built on `feature/rate-graphs` (2027-01-02). Checked: tests, database tests, build, browser at 390 and
+      1440 on a database copy. The `jobs` service reads every filing again by itself after the deploy (up to a
+      day); until then the section is hidden.
+- [ ] G3. Booked and not booked by size and by floor; construction progress as a line.
+- [ ] From the user: review. A native reader checks the Hindi and Gujarati.
+- [ ] Later: drop the unused `rera_rate` table.
+
 ### Show only the layouts we have (asked 2027-01-02; built, to review)
 
 "we are worrying too much about having all the unit's plan ... only show the plans that we have, and a small
@@ -1180,6 +1234,12 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
+- Project pages draw units booked and rates over time and by size as graphs, in place of the rate tables
+  (on a branch).
+- Consents and disclaimers say "GiftCityDekho by PIKORUA"; everyone is asked to agree again (on the same
+  branch).
+- Banners sit beside news, events and articles, not between them, in four sizes picked in the admin (on the
+  same branch).
 - "Help me choose" offers an alert for the answers at its last step (sent live).
 - In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
   home (sent live).

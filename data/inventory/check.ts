@@ -9,11 +9,11 @@ import { createGujreraAdapter } from '@/lib/rera/gujrera';
 import {
   createInventorySource,
   doubtsAbout,
-  ratesOf,
   rowsOf,
   unitsOf,
   type InventorySource,
 } from '@/lib/rera/inventory';
+import { salesOf, SALES_VERSION } from '@/lib/rera/sales';
 import * as store from '../db/inventory';
 
 /**
@@ -64,14 +64,15 @@ export async function checkRegistration(
   const readOn = last ? todayInIndia(last.readAt) : today;
   const revised = addDays(latest.filedOn, CORRECTION_DAYS);
   const correctionLook = today >= revised && readOn < revised;
+  const sameReturn = last?.filingRef === latest.formThreeId && last?.filedOn === latest.filedOn;
 
   if (
     !accept &&
     last &&
     !last.held &&
     !last.valuesHidden &&
-    last.filingRef === latest.formThreeId &&
-    last.filedOn === latest.filedOn &&
+    sameReturn &&
+    last.sales?.version === SALES_VERSION &&
     !correctionLook &&
     daysBetween(readOn, today) < REREAD_DAYS
   ) {
@@ -93,15 +94,23 @@ export async function checkRegistration(
   const before = last?.unitCount
     ? { filedOn: last.filedOn, units: last.unitCount, booked: last.bookedCount }
     : null;
-  const reasons = accept
-    ? []
-    : doubtsAbout(before, {
-        filedOn: latest.filedOn,
-        units: units.length,
-        booked,
-        skipped,
-        savedOn,
-      });
+  // Read again only for newer figures: what was taken before is not doubted twice.
+  const again =
+    !!last &&
+    !last.held &&
+    sameReturn &&
+    last.unitCount === units.length &&
+    last.bookedCount === booked;
+  const reasons =
+    accept || again
+      ? []
+      : doubtsAbout(before, {
+          filedOn: latest.filedOn,
+          units: units.length,
+          booked,
+          skipped,
+          savedOn,
+        });
   if (reasons.length) {
     await store.holdReading(registrationNo, filing, {
       reasons,
@@ -117,7 +126,7 @@ export async function checkRegistration(
     registrationNo,
     { ...filing, valuesHidden },
     units,
-    valuesHidden && sameFiling ? null : ratesOf(rows, row.projectType, latest.filedOn),
+    valuesHidden ? null : salesOf(rows, row.projectType, latest.filedOn),
   );
   return valuesHidden && sameFiling ? 'unchanged' : 'updated';
 }
