@@ -4,8 +4,8 @@
 
 **F5, the newsletter, and F6, sponsored banners,** were built on 2027-01-02 (`feature/newsletter`, and
 `feature/ads` on top of it; migrations `0036`, `0037`), pushed and not merged: the user reviews first, and a
-merge deploys. With them the F0 to F6 list is built. On the server after a merge: `BREVO_API_KEY`,
-`ALERT_EMAIL_FROM` and `NEXT_PUBLIC_SITE_URL` for the newsletter.
+merge deploys. With them the F0 to F6 list is built. On the server after a merge: `BREVO_API_KEY` and
+`ALERT_EMAIL_FROM` for the newsletter.
 
 **F3 and F4 finished** (user, 2027-01-02: "finish remaining things of f3 and f4"): alert items are kept
 only when the headline names GIFT City. Merged to `main` and deployed the same day. What is left on both is
