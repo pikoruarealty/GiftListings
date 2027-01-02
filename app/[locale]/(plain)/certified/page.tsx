@@ -42,7 +42,7 @@ export default async function CertifiedPage() {
             <p className="max-w-[40rem] text-body-md text-on-surface">{t(CERTIFIED_MEANING)}</p>
             <p className="max-w-[40rem] text-body-md text-on-surface-variant">
               {t(
-                'It is worked out from the listing by the same rule for every project, and goes away by itself when something goes out of date. Developers cannot buy it. PIKORUA Realty, which runs this site, receives every enquiry made here.',
+                'It is worked out from the listing by the same rule for every project, and goes away by itself when something goes out of date. Developers cannot buy it. GiftCityDekho by PIKORUA, which runs this site, receives every enquiry made here.',
               )}
             </p>
           </div>

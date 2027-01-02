@@ -78,7 +78,7 @@ export function updateEmail(
       link: { label: t('Disclaimer'), href: page(language, '/legal/disclaimer') },
     },
     {
-      text: t('PIKORUA Realty sends this because you follow this project.'),
+      text: t('GiftCityDekho by PIKORUA sends this because you follow this project.'),
       link: { label: t('Stop these updates'), href: page(language, `/follow/${id}`) },
     },
   ]);

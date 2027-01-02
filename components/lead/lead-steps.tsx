@@ -37,9 +37,12 @@ export function CodeStep({
       className="flex flex-col gap-md"
     >
       <p className="text-body-md text-on-surface">
-        {t('Enter the 6-digit code for {phone}. PIKORUA Realty sends it by WhatsApp or SMS.', {
-          phone,
-        })}
+        {t(
+          'Enter the 6-digit code for {phone}. GiftCityDekho by PIKORUA sends it by WhatsApp or SMS.',
+          {
+            phone,
+          },
+        )}
       </p>
       <TextField
         label={t('Code')}

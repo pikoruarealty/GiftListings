@@ -29,9 +29,9 @@ const SECTIONS: Section[] = [
     heading: { en: 'Not investment advice', hi: 'निवेश सलाह नहीं', gu: 'રોકાણ સલાહ નથી' },
     text: [
       {
-        en: 'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns, and past figures do not show what comes next. PIKORUA Realty is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
-        hi: 'इस साइट पर कुछ भी निवेश, वित्तीय, क़ानूनी या कर सलाह नहीं है, न ही ख़रीदने, बेचने या लीज़ पर लेने की सिफ़ारिश। हम क़ीमत, किराए या मुनाफ़े का कोई पूर्वानुमान नहीं देते, और पिछले आँकड़े आगे का हाल नहीं बताते। PIKORUA Realty प्रॉपर्टी ब्रोकर है और सौदे से कमाई कर सकता है। फ़ैसले से पहले अपने पेशेवर सलाहकार से बात करें।',
-        gu: 'આ સાઇટ પરનું કંઈ પણ રોકાણ, નાણાકીય, કાનૂની કે કર સલાહ નથી, કે ખરીદવા, વેચવા કે લીઝ પર લેવાની ભલામણ પણ નથી. અમે કિંમત, ભાડા કે વળતરની કોઈ આગાહી કરતા નથી, અને ભૂતકાળના આંકડા આગળ શું થશે તે બતાવતા નથી. PIKORUA Realty પ્રોપર્ટી બ્રોકર છે અને સોદામાંથી કમાણી કરી શકે છે. નિર્ણય પહેલાં તમારા વ્યાવસાયિક સલાહકારની સલાહ લો.',
+        en: 'Nothing on this site is investment, financial, legal or tax advice, or a recommendation to buy, sell or lease. We make no forecast of prices, rent or returns, and past figures do not show what comes next. GiftCityDekho by PIKORUA is a property broker and may earn from a transaction. Take your own professional advice before deciding.',
+        hi: 'इस साइट पर कुछ भी निवेश, वित्तीय, क़ानूनी या कर सलाह नहीं है, न ही ख़रीदने, बेचने या लीज़ पर लेने की सिफ़ारिश। हम क़ीमत, किराए या मुनाफ़े का कोई पूर्वानुमान नहीं देते, और पिछले आँकड़े आगे का हाल नहीं बताते। GiftCityDekho by PIKORUA प्रॉपर्टी ब्रोकर है और सौदे से कमाई कर सकता है। फ़ैसले से पहले अपने पेशेवर सलाहकार से बात करें।',
+        gu: 'આ સાઇટ પરનું કંઈ પણ રોકાણ, નાણાકીય, કાનૂની કે કર સલાહ નથી, કે ખરીદવા, વેચવા કે લીઝ પર લેવાની ભલામણ પણ નથી. અમે કિંમત, ભાડા કે વળતરની કોઈ આગાહી કરતા નથી, અને ભૂતકાળના આંકડા આગળ શું થશે તે બતાવતા નથી. GiftCityDekho by PIKORUA પ્રોપર્ટી બ્રોકર છે અને સોદામાંથી કમાણી કરી શકે છે. નિર્ણય પહેલાં તમારા વ્યાવસાયિક સલાહકારની સલાહ લો.',
       },
     ],
   },
@@ -43,9 +43,9 @@ const SECTIONS: Section[] = [
     },
     list: [
       {
-        en: 'Project details come from GujRERA, developers’ brochures and websites, GIFT City’s own site and PIKORUA Realty. We have not checked every detail at the building.',
-        hi: 'प्रोजेक्ट की जानकारी GujRERA, डेवलपर के ब्रोशर और वेबसाइट, GIFT City की अपनी साइट और PIKORUA Realty से आती है। हमने हर बात इमारत पर जाकर नहीं जाँची।',
-        gu: 'પ્રોજેક્ટની વિગતો GujRERA, ડેવલપરના બ્રોશર અને વેબસાઇટ, GIFT Cityની પોતાની સાઇટ અને PIKORUA Realty પાસેથી આવે છે. અમે દરેક વિગત ઇમારત પર જઈને તપાસી નથી.',
+        en: 'Project details come from GujRERA, developers’ brochures and websites, GIFT City’s own site and GiftCityDekho by PIKORUA. We have not checked every detail at the building.',
+        hi: 'प्रोजेक्ट की जानकारी GujRERA, डेवलपर के ब्रोशर और वेबसाइट, GIFT City की अपनी साइट और GiftCityDekho by PIKORUA से आती है। हमने हर बात इमारत पर जाकर नहीं जाँची।',
+        gu: 'પ્રોજેક્ટની વિગતો GujRERA, ડેવલપરના બ્રોશર અને વેબસાઇટ, GIFT Cityની પોતાની સાઇટ અને GiftCityDekho by PIKORUA પાસેથી આવે છે. અમે દરેક વિગત ઇમારત પર જઈને તપાસી નથી.',
       },
       {
         en: 'The plan of every unit may not be available here. Contact us for more information.',

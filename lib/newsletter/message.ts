@@ -65,7 +65,7 @@ export function issueEmail(id: string, content: NewsletterContent, language: Loc
       link: { label: t('Disclaimer'), href: page(language, '/legal/disclaimer') },
     },
     {
-      text: t('PIKORUA Realty sends this because you asked for the newsletter.'),
+      text: t('GiftCityDekho by PIKORUA sends this because you asked for the newsletter.'),
       link: { label: t('Stop the newsletter'), href: page(language, `/newsletter/${id}`) },
     },
   );
