@@ -8,7 +8,7 @@ the deploy finishes, and not yet reviewed there. Nothing else waits to be built 
 
 **On the server** (`docs/deployment.md`; some may be done already, it cannot be seen from here):
 
-- `.env.app`: `BREVO_API_KEY`, `ALERT_EMAIL_FROM`, `OPENROUTER_NEWS_MODEL`,
+- `.env.app`: `PROPSHORT_API_TOKEN`, `BREVO_API_KEY`, `ALERT_EMAIL_FROM`, `OPENROUTER_NEWS_MODEL`,
   `OPENROUTER_ARTICLE_MODEL=deepseek/deepseek-v4.1-flash-1214`, then
   `docker compose -f compose.prod.yml up -d app jobs`. Set `BACKUP_PUBLIC_KEY` (backups are unencrypted).
 - Crontab: daily `alerts:send` and `privacy:retention`. Remove any `updates:check` line.
@@ -25,17 +25,26 @@ the deploy finishes, and not yet reviewed there. Nothing else waits to be built 
 - Per project: "Fetch from GujRERA", copy the brochure's floors (read for Narmada, Regalia, Shilp Centrica,
   Shivalik Curv, The Ganga, The Identity; check against the pages), choose homes on the Units tab, tick the
   doubtful names, then publish.
-- Delete the unit types made from units filed as "Other": Prana's 5,985 and 23,524 sq ft and Janaadhar
-  Mangala's 20,820.
+- `units:confirmed` was run on the server (2027-01-02, the file copied there and mounted, as it is not yet
+  deployed): 28 sizes checked against brochure plans named (Vida 4, Stella 17, Sobha Elysia 3 more,
+  Accolade 4) and the three "Other" unit types removed. Left: "Publish changes" in the admin, and the
+  user's call on `--with-estimates` (6 Elysia sizes read from saleable areas, against the unit-name rule).
+- Homes it leaves (the server's brochures read 2027-01-02): Stella 332 and 1,239 and Elysia 986 are on no
+  plan; Avalon 1,218 is likely the "3 BHK Duplex" of the area table (carpet 1,253, no plan), for a person on
+  the Units tab; Siban's brochure has no unit plans, North Sky has none on the server, Marina's has no floor
+  plans (user).
 
 **Waiting on others:** a Hindi and Gujarati reader; the lawyer (`docs/legal-review.md`, kept together for
-later, add new points there); PropShort's developer; the CRM sandbox key; WhatsApp templates and number.
+later, add new points there); the CRM sandbox key; WhatsApp templates and number.
 
 **To switch on the CRM:** the three `CRM_*` values, the webhook address given to its developer and the
 five-minute cron (`docs/deployment.md`, "CRM"). Never run against the real CRM or its sandbox.
 
 **Worth knowing:**
 
+- From 2027-01-02 a project is uploaded only with a brochure that has floor plans (`CLAUDE.md`). Of the
+  homes already up with no name: Siban's and Shilp North Sky's developers publish unit plans online and
+  Accolade's calls the project 3 BHK; they are not to be gathered unless the user asks.
 - Stella and Siban print no unit sizes and GujRERA states no bedrooms, so their homes stay "Apartment".
   Dalal Street's brochure names no floor numbers; Accolade, Marina, Prana and Savvy Pragya-1 print none.
 - An upload that kept spinning on the live admin (2026-12-29) was never reproduced: if it happens again,
@@ -59,6 +68,20 @@ Needed from the user (before launch):
 - RERA agent registration number.
 
 ## Open
+
+### Show only the layouts we have (asked 2027-01-02; built, to review)
+
+"we are worrying too much about having all the unit's plan ... only show the plans that we have, and a small
+note in the disclaimer that all the unit's plan may not be avaiable, contact us to get more information"
+
+- [x] The project page lists offices, shops, and homes with a configuration or a floor plan. The other sizes
+      are one line with "Chat with us", and the quotation and visit choices list the same homes. A line on the
+      Disclaimer page. Sizes stay stored (cards, searches, counts). Branch `feature/known-layouts`.
+      Checked 2027-01-02: typecheck, lint, tests, build, browser at 390 and 1440 on a database copy.
+- [ ] From the user: review. A native reader checks the Hindi and Gujarati.
+- No more plans are chased for the sizes left unnamed, and the Elysia estimates are not needed.
+- [x] "why have we given developer website link?? we dont have to give that publicly" (2027-01-02): the
+      button on developer pages is gone, and the address no longer leaves the server. Same branch.
 
 ### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F0 to F6 built)
 
@@ -234,8 +257,9 @@ Needed from the user (before launch):
         (steps in `docs/deployment.md`); PropShort deployed by its developer; on the server set
         `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati.
   - [x] IFSCA's and Google's reuse terms looked up (2027-01-02): neither settled, in `docs/legal-review.md`.
-  - [ ] PropShort: `api.propshort.com` did not answer at all on 2027-01-02 (`propshort.com` did). Earlier it
-        answered, with 404 on the partner routes. For its developer.
+  - [x] PropShort's API is live (checked 2027-01-02, with our token): 16 stories, 30 Dec back to 14 Nov,
+        all read by `readPropShort`, none held. 9 name GIFT City in the headline, 5 only in the summary, 2 in
+        neither; all wait for approval.
 - [x] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.

@@ -87,6 +87,9 @@ public/placeholders/ clearly marked placeholder images
 - GujRERA rows carry prices, buyer names and phones: copy named fields only (`lib/rera/unit-list`).
   GIFT City's list carries occupant names and developer contacts: same rule (`lib/gift-city`).
 - Building facts by property type live once, in `lib/config/project-facts.ts`.
+- A new project is uploaded only with a brochure that has floor plans (user, 2027-01-02: "going forward,
+  we will only upload projects with brochures which have floorplans in it"). Missing plans are not
+  gathered from developers' websites.
 - Attach every brochure we have and read, as the developer published it (user, 2026-12-31: "we need to
   provide all the brochures that we already have"). This replaces the earlier rule that a brochure shown to
   visitors carries no developer phone or email. Never replace a brochure a project already has.
@@ -177,6 +180,10 @@ public/placeholders/ clearly marked placeholder images
   carpet + balcony + wash" against GujRERA's carpet plus balcony. An area not called anything that
   meets carpet plus balcony is for a person (it named two Skyview penthouses "2 BHK"). Never estimate
   a home's bedrooms from a saleable size.
+- The project page lists only the layouts we have (user, 2027-01-02: "only show the plans that we have"):
+  a home with no configuration and no floor plan is not listed, and one line gives the sizes left out and
+  asks the visitor to contact us. The rows stay stored, for sizes, counts and searches. The rule lives
+  once, in `lib/project` `listedUnits`.
 - The admin shows each unit type's RERA area beside its carpet and says it is from GujRERA (user,
   2026-12-31).
 - A plan is matched to a filed size by carpet, then carpet plus balcony; one that agrees only on the
@@ -330,6 +337,9 @@ public/placeholders/ clearly marked placeholder images
 
 **Content**
 
+- No developer's own website is linked or sent to a visitor (user, 2027-01-02: "we dont have to give
+  that publicly"). The admin keeps it; the developer repository never returns it, and a "Developer's
+  website" source is named without its address.
 - A project's and developer's own words are translated in the admin (Names screen, project Languages tab),
   keyed by the English text. AI only fills boxes; a person saves. `data/catalog/localize` applies them;
   anything stored or matched uses the English repositories (`getProjectRepository({ english: true })`).

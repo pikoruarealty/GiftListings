@@ -3,14 +3,16 @@ import { projectsInMode, toSummary } from './assemble';
 import type { LoadCatalog } from './catalog';
 import type { DeveloperRow } from './rows';
 
-/** What a page is given: not the stored translations behind the name. */
-const open = ({ id, slug, name, logoUrl, about, website }: DeveloperRow) => ({
+/**
+ * What a page is given: not the stored translations behind the name, and never the developer's own
+ * website (user, 2027-01-02).
+ */
+const open = ({ id, slug, name, logoUrl, about }: DeveloperRow) => ({
   id,
   slug,
   name,
   logoUrl,
   about,
-  website,
 });
 
 export function createDeveloperRepository(load: LoadCatalog): DeveloperRepository {

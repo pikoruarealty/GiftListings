@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Configuration } from '@/data/types';
 import {
+  listedUnits,
   minMax,
   monthlyLine,
   projectHeadline,
+  sizesLeft,
   unitGroup,
   unitTitle,
   unitTypesOf,
@@ -66,6 +68,40 @@ describe('unit wording', () => {
   it('ignores missing numbers', () => {
     expect(minMax([null, 3, 1])).toEqual({ min: 1, max: 3 });
     expect(minMax([null])).toEqual({ min: null, max: null });
+  });
+});
+
+describe('what the project page lists', () => {
+  const home = (label: string, bedrooms: number | null = null, plan: string | null = null) => ({
+    unitKind: 'apartment' as const,
+    label,
+    bedrooms,
+    floorPlanMediaId: plan,
+  });
+
+  it('leaves out only homes known by size alone', () => {
+    const units = [
+      home('2 BHK', 2),
+      home('Studio'),
+      home('Apartment'),
+      home('400 sq ft home'),
+      home('Apartment', null, 'drawn'),
+      home('Apartment', null, 'gone'),
+      { unitKind: 'office' as const, label: 'Office', bedrooms: null, floorPlanMediaId: null },
+    ];
+    const { listed, unlisted } = listedUnits(units, new Set(['drawn']));
+    expect(listed).toEqual([units[0], units[1], units[4], units[6]]);
+    expect(unlisted).toEqual([units[2], units[3], units[5]]);
+  });
+
+  it('says each size left out where there are few, else the range', () => {
+    const size = (carpetAreaSqft: number, carpetAreaMaxSqft: number | null = null) => ({
+      carpetAreaSqft,
+      carpetAreaMaxSqft,
+    });
+    expect(sizesLeft([size(1239), size(332), size(332)])).toEqual({ each: [332, 1239] });
+    expect(sizesLeft([size(500), size(700), size(600), size(400)])).toEqual({ min: 400, max: 700 });
+    expect(sizesLeft([size(400, 450)])).toEqual({ min: 400, max: 450 });
   });
 });
 

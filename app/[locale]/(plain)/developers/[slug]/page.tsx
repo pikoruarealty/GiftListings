@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ExternalLink } from 'lucide-react';
 import { getDeveloperRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
-import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CARD_GRID, ProjectCard } from '@/components/ui/project-card';
 import { projectPageMode } from '@/lib/rules';
@@ -62,18 +60,6 @@ export default async function DeveloperPage({ params }: Props) {
               </h1>
               {dev.about ? (
                 <p className="mt-md text-body-md text-on-surface-variant">{dev.about}</p>
-              ) : null}
-              {dev.website ? (
-                <a
-                  href={dev.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ variant: 'secondary', className: 'mt-lg' })}
-                >
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                  {t('Website')}
-                  <span className="sr-only"> ({t('opens in a new tab')})</span>
-                </a>
               ) : null}
             </div>
           </div>

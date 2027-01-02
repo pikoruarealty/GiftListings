@@ -9,7 +9,7 @@ import type {
 import { formatAreaRange, formatInrRange } from '@/lib/format';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import { UNIT_KIND_LABEL } from '@/lib/rules/labels';
-import { bedsIn, BY_SIZE, plainName } from '@/lib/units/names';
+import { bedsIn, BY_SIZE, HOMES, plainName, unnamed } from '@/lib/units/names';
 import { english, type Values } from '@/i18n/key';
 
 /** Wording derived from a project's unit types, for the project page. */
@@ -36,7 +36,7 @@ type Unit = Pick<Configuration, 'unitKind' | 'label' | 'bedrooms' | 'offerModes'
 /** A translator; code with no visitor's language writes English. */
 type T = (text: string, values?: Values) => string;
 
-function joinWords(words: string[], t: T = english): string {
+export function joinWords(words: string[], t: T = english): string {
   if (words.length < 2) return words.join('');
   return t('{list} and {last}', { list: words.slice(0, -1).join(', '), last: words.at(-1)! });
 }
@@ -104,6 +104,33 @@ export function unitChoice(
   if (!/^(apartment|penthouse)$/i.test(name) || !unit.carpetAreaSqft) return name;
   const size = formatAreaRange(unit.carpetAreaSqft, unit.carpetAreaMaxSqft, 'sqft');
   return `${t(name)}, ${size}`;
+}
+
+/**
+ * What the project page lists (user, 2027-01-02: only the layouts we have): every unit type but a
+ * home we know by its size alone, with no configuration and no floor plan. The rest stay stored,
+ * for sizes, counts and searches.
+ */
+export function listedUnits<
+  U extends Pick<Configuration, 'unitKind' | 'label' | 'bedrooms' | 'floorPlanMediaId'>,
+>(units: U[], planIds: ReadonlySet<string>): { listed: U[]; unlisted: U[] } {
+  const known = (u: U) =>
+    !HOMES.includes(u.unitKind) ||
+    u.bedrooms != null ||
+    !unnamed(u.label) ||
+    (u.floorPlanMediaId != null && planIds.has(u.floorPlanMediaId));
+  return { listed: units.filter(known), unlisted: units.filter((u) => !known(u)) };
+}
+
+/** The sizes of what is not listed: each where there are few, else the smallest and largest. */
+export function sizesLeft(
+  units: Pick<Configuration, 'carpetAreaSqft' | 'carpetAreaMaxSqft'>[],
+): { each: number[] } | { min: number; max: number } {
+  const sizes = [
+    ...new Set(units.flatMap((u) => [u.carpetAreaSqft, u.carpetAreaMaxSqft ?? u.carpetAreaSqft])),
+  ].sort((a, b) => a - b);
+  const ranged = units.some((u) => u.carpetAreaMaxSqft != null);
+  return sizes.length > 3 || ranged ? { min: sizes[0]!, max: sizes.at(-1)! } : { each: sizes };
 }
 
 export function offerModesOf(units: Unit[]): OfferMode[] {
