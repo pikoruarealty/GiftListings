@@ -12,7 +12,7 @@ import {
   type ReadEvent,
 } from '@/lib/ai/event-reading';
 import { addDays, todayInIndia } from '@/lib/dates';
-import { aboutGiftCity, mayBeEvent } from '@/lib/news/relevance';
+import { aboutGiftCity, headlineNamesGiftCity, mayBeEvent } from '@/lib/news/relevance';
 import {
   IFSCA_PAGE,
   PIB_FEED,
@@ -100,8 +100,8 @@ async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<
   for (const item of found) {
     if (item.publishedOn && item.publishedOn < oldest) continue;
     // IFSCA regulates GIFT IFSC and PropShort picks its own: the others are checked here.
-    const picked = item.source === 'ifsca' || item.source === 'propshort';
-    if (!picked && !aboutGiftCity(`${item.title} ${item.snippet}`)) continue;
+    if (item.source === 'google' && !headlineNamesGiftCity(item.title)) continue;
+    if (item.source === 'pib' && !aboutGiftCity(`${item.title} ${item.snippet}`)) continue;
     const key = urlKey(item.url);
     // Two government pages with like titles are two documents: only papers' copies are merged.
     const held =
@@ -271,13 +271,16 @@ const links = (html: string): string[] => [
 ];
 
 /**
- * Puts on the site what official sites said that is still waiting: items read before they went
- * live by themselves. Taken down items are archived, not waiting, so they stay down.
+ * Brings what is still waiting up to today's rules, for items read before them: an alert item
+ * whose headline does not name GIFT City is dismissed, and what official sites said goes on the
+ * site. Only waiting items: one taken down or published by a person is left as it is.
  */
-async function publishOfficial(): Promise<void> {
+async function settleWaiting(): Promise<void> {
   const waiting = (await news.knownNews()).filter((k) => k.status === 'draft');
   for (const item of waiting) {
-    if (isOfficial(item.url)) await news.publishNews(item.id);
+    if (item.source === 'google' && !headlineNamesGiftCity(item.title)) {
+      await news.dismissNews(item.id);
+    } else if (isOfficial(item.url)) await news.publishNews(item.id);
   }
 }
 
@@ -384,7 +387,7 @@ async function draftEvents(deps: NewsDeps): Promise<{ events: number; eventNote:
 
 export async function readNews(deps: NewsDeps = newsDeps()): Promise<NewsReport> {
   const sources = await readSources(deps);
-  await publishOfficial();
+  await settleWaiting();
   const report = { at: deps.now().toISOString(), sources, ...(await draftEvents(deps)) };
   await writeSetting(REPORT_KEY, report);
   return report;

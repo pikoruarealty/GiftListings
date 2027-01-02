@@ -9,7 +9,14 @@ import { FEEDS_KEY, readNews, type NewsDeps } from '../news/read';
 import { getDb } from './client';
 import { publishEvent, saveEvent } from './events';
 import { omit } from './live';
-import { dismissNews, listShownNews, newsForReview, publishNews, updateNews } from './news';
+import {
+  dismissNews,
+  insertNews,
+  listShownNews,
+  newsForReview,
+  publishNews,
+  updateNews,
+} from './news';
 import * as t from './schema';
 import { writeSetting } from './settings';
 
@@ -177,6 +184,33 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
       publishStatus: 'published',
     });
     expect(await listed()).toHaveLength(1);
+  });
+
+  it('drops an alert item whose headline does not name GIFT City, waiting ones too', async () => {
+    const passing = entry('bank', 'Bank board approves a share sale');
+    alerts = `${passing}<content>Its GIFT City branch is unaffected</content>`;
+    expect((await readNews(deps())).sources.reduce((n, s) => n + s.added, 0)).toBe(0);
+
+    // One read before the rule, still waiting.
+    await insertNews({
+      source: 'google',
+      part: 'news',
+      externalId: null,
+      url: 'https://paper.example/old',
+      urlKey: 'paper.example/old',
+      title: 'Airline welcomes another aircraft',
+      summary: '',
+      publisher: 'paper.example',
+      publishedOn: '2026-12-30',
+      readOn: '2026-12-30',
+      snippet: '',
+      via: ['Google Alert: "GIFT City"'],
+      status: 'draft',
+    });
+    alerts = '';
+    await readNews(deps());
+    const { items } = await newsForReview();
+    expect(items.find((i) => i.title.startsWith('Airline'))?.status).toBe('archived');
   });
 
   it('lists the event an official page announces with no one approving it', async () => {

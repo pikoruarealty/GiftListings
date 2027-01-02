@@ -223,6 +223,9 @@ The `jobs` service reads the sources every hour. Runs after migration `0033`.
 `OPENROUTER_NEWS_MODEL=deepseek/deepseek-v4.1-flash-1214` was tried on 2026-12-31 (about US$0.001 for
 five reads).
 
+An alert item is kept only when its headline names GIFT City, GIFT IFSC, IFSCA or IIBX; the next read
+also dismisses waiting items that do not.
+
 The admin's "News" screen shows how each source did at the last read, and has "Read now".
 
 ## Articles
