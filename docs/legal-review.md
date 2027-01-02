@@ -58,6 +58,9 @@ or "from memory" are not checked facts.
 - The Home page's hero photo: no photographer or licence is recorded.
 - News headlines and links from newspapers, Google Alerts and PropShort. Google's terms (India, 30 July 2026) say others' content needs their permission "or as otherwise allowed by law"; no separate terms for
   Alerts feeds were found.
+- GIFT City's updates list (`api.giftgujarat.in/api/updates`), the public address its own site reads: it is
+  undocumented, and on 2027-01-02 the site had no terms or robots file at the usual addresses. We show its
+  headlines, links and coming events.
 - IFSCA headlines and links: its home page and site map link no reuse policy. A web search summary says its
   Disclaimer page (https://ifsca.gov.in/Pages/Contents/Disclaimer) allows linking to the home page on
   telling IFSCA in writing; the page's text could not be read (unverified).
