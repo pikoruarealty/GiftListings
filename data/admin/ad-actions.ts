@@ -2,7 +2,7 @@
 
 /** Adding, changing and removing sponsored banners. */
 import { date, InputError, need, text, ticked } from '@/lib/admin-input';
-import { adProblem, AD_PICTURE, AD_PLACES } from '@/lib/ads';
+import { adProblem, adSizeOf, AD_PLACES, AD_SIZES, isAdSize } from '@/lib/ads';
 import { MAX_UPLOAD_BYTES } from '@/lib/upload-limit';
 import { removeUpload, saveBanner } from '@/lib/uploads';
 import { deleteAd, getAd, saveAd } from '../db/ads';
@@ -36,8 +36,14 @@ export async function saveAdAction(
     const fresh = file instanceof File && file.size ? file : null;
     if (!fresh && !old) throw new InputError('Choose a picture.');
     if (fresh && fresh.size > MAX_UPLOAD_BYTES) throw new InputError('The file is over 25 MB.');
+    const asked = form.get('size');
+    const size = isAdSize(asked) ? asked : 'wide';
+    // Only the cut picture is kept, so another shape needs the picture again.
+    if (!fresh && old && adSizeOf(old.image) !== size) {
+      throw new InputError('Choose the picture again to change its size.');
+    }
     const image = fresh
-      ? await saveBanner(Buffer.from(await fresh.arrayBuffer()), 'ad', AD_PICTURE)
+      ? await saveBanner(Buffer.from(await fresh.arrayBuffer()), 'ad', AD_SIZES[size])
       : old!.image;
     await saveAd(id || null, { ...values, image });
     if (fresh && old) await removeUpload(old.image.url);

@@ -1,5 +1,5 @@
 import { getNewsRepository } from '@/data';
-import { AdSlot } from '@/components/ads/ad-slot';
+import { WithSideAd } from '@/components/ads/with-side-ad';
 import type { NewsItem } from '@/data/types';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
@@ -26,8 +26,6 @@ const PARTS = {
 } as const;
 
 const PER_PAGE = 10;
-/** A banner comes after this many headlines. */
-const BEFORE_AD = 3;
 
 /** The news or the rules page: the same list, from different sources. */
 export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: string }) {
@@ -39,7 +37,7 @@ export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: 
   return (
     <>
       <BackHeader title={t(title)} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-5 pt-lg pb-16 *:max-w-[896px] lg:px-8 lg:pt-6 lg:pb-24">
+      <WithSideAd>
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t(title) }]} />
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">{t(heading)}</h1>
         <NewsTabs current={tab} />
@@ -50,15 +48,13 @@ export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: 
         />
         {items.length ? (
           <>
-            <NewsList items={shown.slice(0, BEFORE_AD)} />
-            <AdSlot place="news" />
-            {shown.length > BEFORE_AD ? <NewsList items={shown.slice(BEFORE_AD)} /> : null}
+            <NewsList items={shown} />
             <Pager path={tab} at={at} pages={pages} />
           </>
         ) : (
           <EmptyState title={t(empty)} description={t('New items appear here as we find them.')} />
         )}
-      </div>
+      </WithSideAd>
     </>
   );
 }

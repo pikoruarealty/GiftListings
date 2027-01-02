@@ -334,6 +334,8 @@ public/placeholders/ clearly marked placeholder images
 - Our own, managed in the admin ("Ads"): no ad network or outside script. Anyone may advertise.
 - Only on news, events and article pages, search results and guide pages (`components/ads/ad-slot`): never
   the Home page, a project page or a form, and never changing a result's order or "GCD Certified".
+- On news, rules, events and article pages it sits at the side, after the content on narrow screens, never
+  between items (user, 2027-01-02; `components/ads/with-side-ad`).
 - Always marked "Sponsored" with the advertiser's name; nothing at all where none is running.
 - Counts are daily totals of views and taps, with nothing about who (`data/db/ads`). A banner's link is
   marked `data-ad`, so it is not counted as a call or WhatsApp to us.

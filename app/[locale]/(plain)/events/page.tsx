@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AdSlot } from '@/components/ads/ad-slot';
+import { WithSideAd } from '@/components/ads/with-side-ad';
 import { List } from 'lucide-react';
 import { getEventRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
@@ -59,7 +59,7 @@ export default async function EventsPage({
   return (
     <>
       <BackHeader title={t('Events')} backHref="/menu" />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-lg px-5 pt-lg pb-16 *:max-w-[896px] lg:px-8 lg:pt-6 lg:pb-24">
+      <WithSideAd>
         <Breadcrumbs crumbs={[{ name: t('Home'), path: '/' }, { name: t('Events') }]} />
         <h1 className="sr-only text-headline-lg text-on-surface lg:not-sr-only">
           {t('Events in GIFT City')}
@@ -98,7 +98,6 @@ export default async function EventsPage({
             ) : (
               <p className="text-body-md text-on-surface-variant">{t('No events on this day')}</p>
             )}
-            <AdSlot place="news" />
             <JsonLd data={eventsJsonLd(upcoming)} />
           </>
         ) : (
@@ -107,7 +106,7 @@ export default async function EventsPage({
             description={t('We add events here as their dates are announced.')}
           />
         )}
-      </div>
+      </WithSideAd>
     </>
   );
 }
