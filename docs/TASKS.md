@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Where things stand** (2027-01-02): the F0 to F6 list is built, merged to `main` and live, not yet reviewed
-there. Leftovers (an alert at the end of "Help me choose", "Other" units, admin screens checked, this list
-tidied) are on `fix/leftovers`, not merged. Nothing else waits to be built unasked.
+**Where things stand** (2027-01-02): the F0 to F6 list and the leftovers (an alert at the end of "Help me
+choose", "Other" units, admin screens checked, this list tidied) are built and merged to `main`, so live once
+the deploy finishes, and not yet reviewed there. Nothing else waits to be built unasked.
 
 **On the server** (`docs/deployment.md`; some may be done already, it cannot be seen from here):
 
@@ -15,7 +15,7 @@ tidied) are on `fix/leftovers`, not merged. Nothing else waits to be built unask
 - Free: `brochures:attach`, `rera:areas`, `units:name --run`, `sources:correct`, and
   `units:name "Prana" "Accolade" "Reva" --read --again --run` (reuses saved answers).
 - Paid: `units:name --read --again --run` for the projects not read yet.
-- After `fix/leftovers` is live: `inventory:check --accept "Prana" "Janaadhar Mangala" "Regalia II"`.
+- Once the last deploy is live: `inventory:check --accept "Prana" "Janaadhar Mangala" "Regalia II"`.
   Check that the `jobs` service is up.
 
 **In the live admin:**
@@ -710,7 +710,7 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
       listings.
 - [x] "give an option to edit the search query on that page, whether if results found or not, so keep that
       search bar on top" (user, 2026-12-26).
-- [x] "Get alerts for these" at the end of the popup (built 2027-01-02, `fix/leftovers`).
+- [x] "Get alerts for these" at the end of the popup (built 2027-01-02).
 - [ ] From the user: a model name in `OPENROUTER_SEARCH_MODEL` switches the fallback on. It has only been
       tested against a stand-in, never a real model (a few paid calls, under ₹1).
 - [ ] From the user: confirm the popup timing. A native reader checks the Hindi and Gujarati search words
@@ -1147,9 +1147,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
-- "Help me choose" offers an alert for the answers at its last step (on a branch).
+- "Help me choose" offers an alert for the answers at its last step (sent live).
 - In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
-  home (same branch).
+  home (sent live).
 - The brochure screen no longer tells staff to remove pages with a developer's phone or email.
 - A newsletter visitors can sign up to, which decides for itself when there is enough to send (sent live).
 - Sponsored banners can be added in the admin and show on news, search results and guide pages, with view
