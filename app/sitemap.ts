@@ -6,6 +6,7 @@ import {
   getProjectRepository,
 } from '@/data';
 import { localePath, routing } from '@/i18n/routing';
+import { alertChannels } from '@/lib/alerts/config';
 import { CALCULATORS } from '@/lib/calc';
 import { visibleGuide } from '@/lib/config/guide';
 import { LEGAL_PAGES } from '@/lib/config/legal';
@@ -36,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/news/rules',
     '/events',
     '/articles',
+    ...(alertChannels().email ? ['/newsletter'] : []),
     '/calculators',
     ...CALCULATORS.map((c) => `/calculators/${c.slug}`),
   ].map((p) => ({

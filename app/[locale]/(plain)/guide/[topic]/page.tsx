@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { CalculatorIcon } from '@/components/calculators/icon';
@@ -108,6 +109,7 @@ export default async function GuideTopicPage(props: Props) {
                 <p className="text-body-sm text-on-surface-variant">{asOf}</p>
               )}
             </footer>
+            <AdSlot place="guide" className="mt-12" />
           </article>
 
           {/* What to read or work out next: beside the article on desktop, after it on phones. */}

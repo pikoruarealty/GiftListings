@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { List } from 'lucide-react';
 import { getEventRepository } from '@/data';
 import { BackHeader } from '@/components/layout/back-header';
@@ -97,6 +98,7 @@ export default async function EventsPage({
             ) : (
               <p className="text-body-md text-on-surface-variant">{t('No events on this day')}</p>
             )}
+            <AdSlot place="news" />
             <JsonLd data={eventsJsonLd(upcoming)} />
           </>
         ) : (

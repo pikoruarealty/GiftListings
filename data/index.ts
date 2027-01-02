@@ -14,6 +14,8 @@ import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
 import { listPublishedArticles, publishedArticle } from './db/articles';
 import { hasShownNews, listShownNews } from './db/news';
+import { advertFor } from './db/ads';
+import type { AdRepository } from './repositories/ad-repository';
 import { createDbChallengeStore } from './db/otp';
 import { createMemoryChallengeStore, createOtpService } from './otp/service';
 import { loadDbCatalog } from './db/load';
@@ -108,6 +110,11 @@ const news: NewsRepository = process.env.DATABASE_URL
     }
   : { list: async () => [], hasAny: async () => false };
 
+/** Without a database there are no banners. */
+const ads: AdRepository = process.env.DATABASE_URL
+  ? { forPlace: advertFor }
+  : { forPlace: async () => null };
+
 /** Without a database there are no articles. */
 const articles: ArticleRepository = process.env.DATABASE_URL
   ? { list: cache(listPublishedArticles), get: cache(publishedArticle) }
@@ -135,6 +142,10 @@ export function getBlockRepository(): BlockRepository {
 
 export function getEventRepository(): EventRepository {
   return events;
+}
+
+export function getAdRepository(): AdRepository {
+  return ads;
 }
 
 export function getArticleRepository(): ArticleRepository {

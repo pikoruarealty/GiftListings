@@ -1,4 +1,5 @@
 import { getNewsRepository } from '@/data';
+import { AdSlot } from '@/components/ads/ad-slot';
 import type { NewsItem } from '@/data/types';
 import { BackHeader } from '@/components/layout/back-header';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
@@ -25,6 +26,8 @@ const PARTS = {
 } as const;
 
 const PER_PAGE = 10;
+/** A banner comes after this many headlines. */
+const BEFORE_AD = 3;
 
 /** The news or the rules page: the same list, from different sources. */
 export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: string }) {
@@ -47,7 +50,9 @@ export async function NewsPage({ part, page }: { part: NewsItem['part']; page?: 
         />
         {items.length ? (
           <>
-            <NewsList items={shown} />
+            <NewsList items={shown.slice(0, BEFORE_AD)} />
+            <AdSlot place="news" />
+            {shown.length > BEFORE_AD ? <NewsList items={shown.slice(BEFORE_AD)} /> : null}
             <Pager path={tab} at={at} pages={pages} />
           </>
         ) : (

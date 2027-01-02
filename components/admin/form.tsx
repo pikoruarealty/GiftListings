@@ -239,6 +239,8 @@ export function ActionForm({
 export type Upload =
   | { what: 'file'; projectId: string }
   | { what: 'article-photo'; articleId: string }
+  /** Empty `adId` adds a banner. */
+  | { what: 'ad'; adId: string }
   | { what: 'project' }
   | { what: 'rera' };
 
@@ -248,6 +250,7 @@ function send(to: Upload, form: FormData, onSent: (percent: number) => void) {
     const query = new URLSearchParams({ what: to.what });
     if (to.what === 'file') query.set('project', to.projectId);
     if (to.what === 'article-photo') query.set('article', to.articleId);
+    if (to.what === 'ad') query.set('ad', to.adId);
     const request = new XMLHttpRequest();
     const failed = () =>
       resolve({ error: 'The upload did not finish. Check the connection and try again.' });

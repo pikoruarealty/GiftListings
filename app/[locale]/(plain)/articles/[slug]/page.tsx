@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { notFound } from 'next/navigation';
 import { getArticleRepository } from '@/data';
 import { ArticlePicture } from '@/components/articles/article-picture';
@@ -158,6 +159,7 @@ export default async function ArticlePage({ params }: Props) {
             .filter(Boolean)
             .join(' ')}
         />
+        <AdSlot place="news" />
         <JsonLd data={articleJsonLd(article, absoluteUrl(`/articles/${article.slug}`))} />
       </article>
     </>

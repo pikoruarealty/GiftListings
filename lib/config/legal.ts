@@ -78,6 +78,14 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
             'You follow a project',
             'Your mobile number or email address, the project, what you chose to hear about, your language, your tick and its wording, and which updates were sent to you.',
           ],
+          [
+            'You ask for the newsletter',
+            'Your email address, your language, your tick and its wording, and which issues were sent to you.',
+          ],
+          [
+            'A sponsored banner is shown',
+            'Only a daily total of how often each banner was seen and tapped: nothing about you, and nothing is stored on your device.',
+          ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
             'You tap Call or WhatsApp',
@@ -101,6 +109,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
         'To tell you about other projects and offers: only with the second, optional tick.',
         'To send the alerts you set, at most one message a day: only with the tick on the alert.',
         'To send updates on a project you follow, only when there is something new: only with the tick on that form.',
+        'To send the newsletter, at most once a fortnight: only with the tick on its form.',
         'To confirm the number is yours and to stop abuse: a one-time code and limits on requests.',
         'To keep proof of what you agreed to and records the law asks for.',
         'To know which advertising works: only if you accept campaign tracking.',
@@ -113,7 +122,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
       list: [
         `${PRIVACY.controller} staff, who sign in with a password and an authenticator app.`,
         'The service that delivers the code: Meta (WhatsApp) or 2Factor (SMS). It receives your number and the code.',
-        'WhatsApp alerts and project updates go through Meta, which receives your number and the message. Email ones go through Brevo, which receives your address and the message.',
+        'WhatsApp alerts and project updates go through Meta, which receives your number and the message. Email ones, and the newsletter, go through Brevo, which receives your address and the message.',
         `The company that hosts the site and its backups (${or(PRIVACY.hosting)}).`,
         `${PRIVACY.controller}’s customer management system, which receives your enquiry or visit request with your number, name and what you agreed to, to follow it up. If you withdraw or ask us to delete, we tell it too.`,
         'OpenStreetMap services: map pictures load in your browser from their servers, which see your internet address; a place you search for is sent from our server.',
@@ -132,6 +141,7 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
         `The browsing record: ${PRIVACY.minimumMonths + 1} months. It is removed sooner with your details when they are erased.`,
         `Alerts: stop them by replying STOP on WhatsApp or with the link in any email. An email alert that is never confirmed is removed after a week, a stopped one after ${PRIVACY.minimumMonths / 12} year, and any alert ${YEARS} years after you last asked for it.`,
         'Project updates you follow: stopped and removed the same way as alerts, and for the same times.',
+        'The newsletter: stop it with the link in any issue. It is removed the same way as an email alert, and for the same times.',
         'One-time codes: about two days. The record of which staff member saw data: at least a year.',
       ],
     },

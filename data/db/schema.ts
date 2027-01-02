@@ -37,6 +37,9 @@ import type {
   ConstructionReading,
   ArticleSource,
   ArticleImage,
+  NewsletterContent,
+  Advert,
+  AdPlace,
 } from '../types';
 import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
@@ -1024,4 +1027,86 @@ export const browsingEvents = pgTable(
     device: text().$type<Device>().notNull(),
   },
   (e) => [index().on(e.at), index().on(e.visitorId)],
+);
+
+// ---------------------------------------------------------------- the newsletter
+
+/**
+ * Who asked for the newsletter (user, 2026-12-30): an address, proved by the link sent to it. The
+ * id is the secret in that link, so it never goes back to a browser.
+ */
+export const subscribers = pgTable('subscriber', {
+  id: id(),
+  email: text().notNull().unique(),
+  language: text().notNull().default('en'),
+  consentTextVersion: text().notNull(),
+  pageUrl: text().notNull(),
+  userAgent: text(),
+  consentedAt: time().notNull(),
+  confirmedAt: time(),
+  stoppedAt: time(),
+  createdAt: time().notNull().defaultNow(),
+});
+
+/** One issue, as it was made up: every reader gets the same, whichever day theirs is sent. */
+export const newsletterIssues = pgTable('newsletter_issue', {
+  id: id(),
+  seq: seq(),
+  content: jsonb().$type<NewsletterContent>().notNull(),
+  /** Headlines, events and articles it used or passed over: none goes into a later issue. */
+  covered: jsonb().$type<string[]>().notNull().default([]),
+  createdAt: time().notNull().defaultNow(),
+  /** Null while some readers are still to be sent it. */
+  finishedAt: time(),
+});
+
+export const newsletterSends = pgTable(
+  'newsletter_send',
+  {
+    issueId: uuid()
+      .notNull()
+      .references(() => newsletterIssues.id, { onDelete: 'cascade' }),
+    subscriberId: uuid()
+      .notNull()
+      .references(() => subscribers.id, { onDelete: 'cascade' }),
+    triedAt: time().notNull(),
+    tries: integer().notNull().default(1),
+    /** Null: it did not go, and is tried again another day. */
+    sentAt: time(),
+  },
+  (t) => [primaryKey({ columns: [t.issueId, t.subscriberId] })],
+);
+
+// ---------------------------------------------------------------- sponsored banners
+
+/** A banner someone pays for (user, 2026-12-30). Added in the admin, live at once within its dates. */
+export const ads = pgTable('ad', {
+  id: id(),
+  seq: seq(),
+  advertiser: text().notNull(),
+  caption: text().notNull().default(''),
+  url: text().notNull(),
+  /** What the picture shows, for those who cannot see it. */
+  alt: text().notNull(),
+  image: jsonb().$type<Advert['image']>().notNull(),
+  places: jsonb().$type<AdPlace[]>().notNull(),
+  startsOn: date().notNull(),
+  endsOn: date().notNull(),
+  active: boolean().notNull().default(true),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
+});
+
+/** How often each was seen and tapped, a day to a row. Nothing about who. */
+export const adCounts = pgTable(
+  'ad_count',
+  {
+    adId: uuid()
+      .notNull()
+      .references(() => ads.id, { onDelete: 'cascade' }),
+    day: date().notNull(),
+    views: integer().notNull().default(0),
+    taps: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.adId, t.day] })],
 );

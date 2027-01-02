@@ -253,6 +253,20 @@
       "when": 1798720488878,
       "tag": "0035_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798872911641,
+      "tag": "0036_newsletter",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798873832271,
+      "tag": "0037_ads",
+      "breakpoints": true
     }
   ]
 }

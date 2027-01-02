@@ -16,6 +16,7 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { XIcon } from '@/components/ui/x-icon';
 import { FOOTER_DISCLAIMER } from '@/lib/config/legal';
 import { CONTACT, SITE, SOCIAL, SUPPORT_EMAIL, telHref, whatsappHref } from '@/lib/config/site';
+import { alertChannels } from '@/lib/alerts/config';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { getT } from '@/i18n/server';
@@ -188,7 +189,13 @@ export async function SiteFooter() {
             ) : null}
           </div>
           <Column heading="Explore" links={explore} />
-          <Column heading="Yours" links={YOURS}>
+          <Column
+            heading="Yours"
+            links={[
+              ...YOURS,
+              ...(alertChannels().email ? [{ label: 'Newsletter', href: '/newsletter' }] : []),
+            ]}
+          >
             <li>
               <CookieSettingsButton className={LINK} />
             </li>

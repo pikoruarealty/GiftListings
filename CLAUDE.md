@@ -20,7 +20,8 @@ Before calling work done: `bun run typecheck`, `bun run lint`, `bun run test`, a
 ## Status and scope
 
 - Phases 1 and 2 (frontend) are done. **Phase 3, the backend, was approved on 2026-12-23**; sign-in, leads, admin and ingestion are built (`docs/TASKS.md`). `docs/db-schema.md` is the database design; change it to fit what the site needs (user, 2026-12-23) and keep it matching `data/db/schema.ts`.
-- Out of v1: compare, video/reels, reviews, ads, visitor sign-in/accounts, app-install banners. Calculators were added on 2026-12-26, unit inventory and past sale rates on 2026-12-29 (user). The insights page (bookings, shortlists, IFSCA and report figures) was removed on 2026-12-30 (user: no point to it): don't bring it back unasked.
+- Out of v1: compare, video/reels, reviews, visitor sign-in/accounts, app-install banners. Sponsored
+  banners were added on 2026-12-30 (user). Calculators were added on 2026-12-26, unit inventory and past sale rates on 2026-12-29 (user). The insights page (bookings, shortlists, IFSCA and report figures) was removed on 2026-12-30 (user: no point to it): don't bring it back unasked.
 - New features were approved on 2026-12-26 (alerts, guide and AI assistant, smart matching, Hindi and
   Gujarati, stamps, events; web app skipped for now). Their phases are in `docs/TASKS.md`. (The admin at `/admin` has its own sign-in; reading a brochure with AI is an admin tool.)
 - Work in phases and stop after each for approval. The current phase and next step are in `docs/TASKS.md`.
@@ -301,6 +302,24 @@ public/placeholders/ clearly marked placeholder images
 - English only, one canonical address. Sources are listed; a draft begun by AI says so.
 - Pictures are our own copies with credit and licence: uploaded, or from Wikimedia Commons under a free
   licence. No model-made pictures and none from developers' brochures.
+
+**Newsletter** (user, 2026-12-30; by itself, 2027-01-02: no one presses send)
+
+- The `jobs` service decides and sends (`lib/newsletter/rules`, `data/newsletter`): an issue at most every
+  14 days, only with a new article or newly listed building, or 3 headlines and events; nothing older than
+  30 days, nothing twice; 9 am to 7 pm India time, at most 100 a day. The admin ("Newsletter") can see what
+  the next one holds and pause it, no more.
+- An issue holds only what is already on the site, as it is there. Own tick, confirm link and stop link;
+  offered only where email has keys.
+
+**Sponsored banners** (user, 2026-12-30; places 2027-01-02)
+
+- Our own, managed in the admin ("Ads"): no ad network or outside script. Anyone may advertise.
+- Only on news, events and article pages, search results and guide pages (`components/ads/ad-slot`): never
+  the Home page, a project page or a form, and never changing a result's order or "GCD Certified".
+- Always marked "Sponsored" with the advertiser's name; nothing at all where none is running.
+- Counts are daily totals of views and taps, with nothing about who (`data/db/ads`). A banner's link is
+  marked `data-ad`, so it is not counted as a call or WhatsApp to us.
 
 **Disclaimers** (user, 2026-12-29: "all this is not an investment advice")
 

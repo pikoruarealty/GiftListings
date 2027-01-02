@@ -50,6 +50,7 @@ export function Records<T extends { id: string }>({
   empty,
   width = 720,
   lines,
+  removeText,
 }: {
   title: string;
   addLabel: string;
@@ -71,6 +72,8 @@ export function Records<T extends { id: string }>({
    * Not for a table whose order is set by hand.
    */
   lines?: (items: T[]) => T[][];
+  /** What removing one does, where the record is not a project's. */
+  removeText?: string;
 }) {
   // null: closed. '': adding. Otherwise the row being changed.
   const [editing, setEditing] = useState<string | null>(null);
@@ -226,6 +229,7 @@ export function Records<T extends { id: string }>({
         onClose={close}
         form={() => form(open, close)}
         leaving={leaving ? nameOf(leaving) : null}
+        removeText={removeText}
         onKeep={() => setLeaving(null)}
         onRemove={() => {
           const id = leaving!.id;
@@ -247,6 +251,7 @@ export function RecordDialogs({
   onKeep,
   onRemove,
   width = 720,
+  removeText = 'It is taken off the project at once. This cannot be undone.',
 }: {
   /** null: closed. */
   editing: string | null;
@@ -258,6 +263,7 @@ export function RecordDialogs({
   onKeep: () => void;
   onRemove: () => void;
   width?: number;
+  removeText?: string;
 }) {
   return (
     <>
@@ -280,7 +286,7 @@ export function RecordDialogs({
         isOpen={leaving !== null}
         onOpenChange={(o) => !o && onKeep()}
         title={leaving === null ? 'Remove' : `Remove ${leaving}?`}
-        description="It is taken off the project at once. This cannot be undone."
+        description={removeText}
         actionLabel="Remove"
         onAction={onRemove}
       />
