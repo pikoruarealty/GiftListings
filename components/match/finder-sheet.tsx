@@ -1,8 +1,9 @@
 'use client';
 
-/** Three short questions, then the listing filtered by the answers. */
+/** Three short questions, then the listing filtered by the answers, or an alert for them. */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { ArrowLeft, ArrowRight, Bell, Check } from 'lucide-react';
 import { finderOptionsAction } from '@/app/actions';
 import { useCurrency } from '@/components/providers/currency-provider';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,10 @@ import { listingsHref, parseListingsParams } from '@/lib/listings-params';
 import { FEATURES, type Feature } from '@/lib/match/features';
 import { OFFER_MODE_LABEL, STAGE_LABEL, UNIT_KIND_LABEL, offerModesForMode } from '@/lib/rules';
 import { budgetSteps } from '@/lib/search-options';
+import type { AlertChannels } from '@/lib/alerts/config';
+
+// Loads only for someone who asks for an alert.
+const AlertSheet = dynamic(() => import('@/components/alerts/alert-sheet'), { ssr: false });
 
 /** The features asked about, of those some project has: the ones people choose a home by. */
 const ASKED: Feature[] = [
@@ -76,13 +81,20 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
   const [stages, setStages] = useState<Stage[]>([]);
   const [metro, setMetro] = useState(false);
   const [features, setFeatures] = useState<Feature[]>([]);
-  const [loaded, setLoaded] = useState<{ mode: Mode; options: FilterOptions } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    mode: Mode;
+    options: FilterOptions;
+    channels: AlertChannels;
+  } | null>(null);
   const options = loaded?.mode === mode ? loaded.options : null;
+  const canAlert = !!(loaded?.channels.whatsapp || loaded?.channels.email);
+  // Open: the alert's own sheet takes this one's place.
+  const [alerting, setAlerting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void finderOptionsAction(mode).then((found) => {
-      if (!cancelled) setLoaded({ mode, options: found });
+      if (!cancelled) setLoaded({ mode, ...found });
     });
     return () => {
       cancelled = true;
@@ -103,21 +115,23 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
     setBudget('');
   };
 
+  /** The listing the answers ask for: what is shown, and what an alert watches. */
+  const answers = () =>
+    listingsHref({
+      ...parseListingsParams({ mode }),
+      // A sale budget says Buy by itself.
+      offer: chosen ?? (budget ? 'buy' : undefined),
+      bedrooms,
+      kinds,
+      maxPriceInr: Number(budget) || undefined,
+      stages,
+      maxMetroKm: metro ? 1 : undefined,
+      features,
+    });
+
   const show = () => {
     onClose();
-    router.push(
-      listingsHref({
-        ...parseListingsParams({ mode }),
-        // A sale budget says Buy by itself.
-        offer: chosen ?? (budget ? 'buy' : undefined),
-        bedrooms,
-        kinds,
-        maxPriceInr: Number(budget) || undefined,
-        stages,
-        maxMetroKm: metro ? 1 : undefined,
-        features,
-      }),
-    );
+    router.push(answers());
   };
 
   const submit = (e: React.FormEvent) => {
@@ -125,6 +139,13 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
     if (step < STEPS) setStep(step + 1);
     else show();
   };
+
+  // Closing the alert, set or not, goes on to the matches.
+  if (alerting && loaded) {
+    return (
+      <AlertSheet query={answers().split('?')[1] ?? ''} channels={loaded.channels} onClose={show} />
+    );
+  }
 
   return (
     <Sheet
@@ -225,6 +246,13 @@ export default function FinderSheet({ onClose }: { onClose: () => void }) {
               ))}
             </Question>
           </>
+        ) : null}
+
+        {step === STEPS && canAlert ? (
+          <Button variant="tertiary" onClick={() => setAlerting(true)} className="self-start px-sm">
+            <Bell className="size-4" aria-hidden="true" />
+            {t('Get alerts for these')}
+          </Button>
         ) : null}
 
         <div className="flex items-center justify-between gap-sm">
