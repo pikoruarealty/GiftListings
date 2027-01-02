@@ -24,8 +24,8 @@ export interface InventoryRepository {
   listOptions(mode: Mode): Promise<InventoryOptions>;
   /** A project's counts by size; null when it has no unit list. */
   getCounts(projectId: Id): Promise<ProjectInventory | null>;
-  /** Past sale rates and filed estimates, a registration at a time; none without a filing. */
-  getRates(projectId: Id): Promise<FiledFigures[]>;
+  /** Agreements over time and by size, a registration at a time; none without a dated one. */
+  getSales(projectId: Id): Promise<FiledFigures[]>;
   /** OTP-gated: unit by unit. */
   listUnits(projectId: Id, token: VerificationToken): Promise<UnitList | null>;
 }

@@ -648,22 +648,46 @@ export interface ProjectInventory extends FilingDates {
   bands: SizeBandCount[];
 }
 
-/** The middle value per sq ft of carpet area of a group of units. Never one unit's value. */
-export interface GroupRate {
-  use: InventoryUse;
+/**
+ * Figures for ten or more booked units, per sq ft of carpet area: the middle one, and the range
+ * the middle half fell in. Never one unit's value.
+ */
+export interface RatePoint {
   units: number;
   midPerSqftInr: number;
+  lowPerSqftInr: number;
+  highPerSqftInr: number;
 }
 
-/**
- * What one registration's filing states about money, with that filing's date. `sales` are
- * agreements by their year, newest first; `estimates` are the developer's filed figures for
- * units not booked, which are not asking prices.
- */
+/** `period` is a year ("2025") or a quarter of one ("2025-3"). */
+export interface PeriodRate extends RatePoint {
+  period: string;
+}
+
+export interface SizeRate extends RatePoint {
+  minSqft: number;
+  maxSqft: number;
+  /** The middle agreement value. */
+  midTotalInr: number;
+}
+
+/** What one use's agreements show, by the date of each agreement. */
+export interface UseSales {
+  use: InventoryUse;
+  booked: { quarter: string; units: number }[];
+  /** Booked units the filing gives no usable date for. */
+  undated: number;
+  quarterly: PeriodRate[];
+  yearly: PeriodRate[];
+  sizes: SizeRate[];
+  /** The two years the sizes are taken from. */
+  sizeYears: [number, number] | null;
+}
+
+/** One registration's agreements, with the date of the filing they came from. */
 export interface FiledFigures extends FilingDates {
   registrationNo: string;
-  sales: (GroupRate & { year: number })[];
-  estimates: GroupRate[];
+  uses: UseSales[];
 }
 
 /** One tower or wing, or what of a block belongs to none. */

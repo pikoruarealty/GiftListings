@@ -43,6 +43,7 @@ import type {
 } from '../types';
 import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
+import type { StoredSales } from '../../lib/rera/sales';
 import type { NewsPart, NewsSource } from '../../lib/news/types';
 
 export const landUse = pgEnum('land_use', ['residential', 'commercial', 'mixed', 'other']);
@@ -939,6 +940,8 @@ export const reraUnitReadings = pgTable('rera_unit_reading', {
   readAt: time().notNull().defaultNow(),
   checkedAt: time().notNull().defaultNow(),
   held: jsonb().$type<HeldReading>(),
+  /** Group figures of the agreements (`lib/rera/sales`), under their own filing's date. */
+  sales: jsonb().$type<StoredSales>(),
 });
 
 const readingNo = () =>
@@ -966,7 +969,7 @@ export const reraUnits = pgTable(
   (t) => [unique('rera_unit_number').on(t.registrationNo, t.block, t.number)],
 );
 
-/** Figures for a group of five units or more: never one unit's value. */
+/** No longer read or written (2027-01-02: `sales` on the reading). To be dropped after review. */
 export const reraRates = pgTable(
   'rera_rate',
   {

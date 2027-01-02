@@ -1,6 +1,7 @@
 /** Which registrations GujRERA is to be read for today (`lib/rera/filing-schedule`). */
 import { todayInIndia } from '@/lib/dates';
 import { nextLookOn } from '@/lib/rera/filing-schedule';
+import { SALES_VERSION } from '@/lib/rera/sales';
 import { allUnitReadings, inventoryRegistrations } from '../db/inventory';
 import { allReadings } from '../db/updates';
 
@@ -40,7 +41,10 @@ export async function dueRegistrations(today: string): Promise<Due> {
       publishStatus === 'published' &&
       (!progressOf.has(registrationNo) ||
         (!!read && !!progressFiledOn && progressFiledOn < read.filedOn && !read.held));
-    if (on <= today || behind) due.add(registrationNo);
+    // Figures worked out an older way are worked out again without waiting for the next return.
+    const outdated =
+      !!read && !read.held && !read.valuesHidden && read.sales?.version !== SALES_VERSION;
+    if (on <= today || behind || outdated) due.add(registrationNo);
     else later.push(on);
   }
   return { due, nextOn: later.sort()[0] ?? null };

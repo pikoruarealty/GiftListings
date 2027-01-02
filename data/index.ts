@@ -10,7 +10,7 @@ import { createEventRepository } from './catalog/event-repository';
 import { createInventoryRepository } from './catalog/inventory-repository';
 import { localizeCatalog } from './catalog/localize';
 import { createProjectRepository } from './catalog/project-repository';
-import { inventoryProjectIds, loadInventory, loadRates } from './db/inventory';
+import { inventoryProjectIds, loadInventory, loadSales } from './db/inventory';
 import { createDbLeadStore } from './db/leads';
 import { listPublishedArticles, publishedArticle } from './db/articles';
 import { hasShownNews, listShownNews } from './db/news';
@@ -88,10 +88,10 @@ const events = createEventRepository(load);
 /** The sample files have no unit lists, so without a database there are none. */
 const inventory = createInventoryRepository(
   process.env.DATABASE_URL
-    ? { load: cache(loadInventory), rates: loadRates, projectIds: cache(inventoryProjectIds) }
+    ? { load: cache(loadInventory), sales: loadSales, projectIds: cache(inventoryProjectIds) }
     : {
         load: async () => ({ readings: [], units: [] }),
-        rates: async () => [],
+        sales: async () => [],
         projectIds: async () => [],
       },
   projects,

@@ -13,7 +13,7 @@ import {
   inventoryProjectIds,
   inventoryRegistrations,
   loadInventory,
-  loadRates,
+  loadSales,
   unitReading,
 } from './inventory';
 import * as t from './schema';
@@ -85,13 +85,7 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
   it('keeps the figures when the same filing is next read without values', async () => {
     const [first] = await inventoryRegistrations();
     const only = { registrationNo: first!.registrationNo };
-    const figures = async () =>
-      (
-        await db()
-          .select()
-          .from(t.reraRates)
-          .where(eq(t.reraRates.registrationNo, only.registrationNo))
-      ).length;
+    const figures = async () => (await unitReading(only.registrationNo))?.sales;
     const before = await figures();
     const whole = form;
     const later = { ...deps, source: { ...source, form: async () => hidden } };
@@ -99,8 +93,8 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     for (const row of hidden.data.formThreeAList) row.unitConsideration = 0;
 
     await checkInventory({ ...only, accept: true }, later);
-    expect(before).toBeGreaterThan(0);
-    expect(await figures()).toBe(before);
+    expect(before?.uses.length).toBeGreaterThan(0);
+    expect(await figures()).toEqual(before);
     expect((await unitReading(only.registrationNo))?.valuesHidden).toBe(true);
 
     // Tried again at the next check, not left for a month.
@@ -112,17 +106,9 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
   it('dates each figure by the filing it came from, though the reading moves on', async () => {
     const [first] = await inventoryRegistrations();
     const only = { registrationNo: first!.registrationNo };
-    const dates = async () =>
-      new Set(
-        (
-          await db()
-            .select()
-            .from(t.reraRates)
-            .where(eq(t.reraRates.registrationNo, only.registrationNo))
-        ).map((r) => r.filedOn),
-      );
+    const dated = async () => (await unitReading(only.registrationNo))?.sales?.filedOn;
     const whole = filing;
-    expect(await dates()).toEqual(new Set([whole.filedOn]));
+    expect(await dated()).toBe(whole.filedOn);
 
     // The same form sent in again on a later day, and read without its values.
     const later = { ...whole, filedOn: '2026-10-12' };
@@ -133,18 +119,33 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
       { ...deps, source: { latest: async () => later, form: async () => hidden } },
     );
     expect((await unitReading(only.registrationNo))?.filedOn).toBe(later.filedOn);
-    expect(await dates()).toEqual(new Set([whole.filedOn]));
+    expect(await dated()).toBe(whole.filedOn);
     await checkInventory({ ...only, accept: true }, deps);
   });
 
   it('stores group figures and nothing about a buyer', async () => {
-    const [units, rates] = await Promise.all([
+    const [units, readings] = await Promise.all([
       db().select().from(t.reraUnits),
-      db().select().from(t.reraRates),
+      db().select().from(t.reraUnitReadings),
     ]);
     expect(JSON.stringify(units)).not.toMatch(/Buyer|9999999999|10000000/);
-    expect(rates.every((r) => r.units >= 5)).toBe(true);
+    // Group figures only: every sample unit is worth the same, so a middle value may equal it.
+    expect(JSON.stringify(readings)).not.toMatch(/Buyer|9999999999|valueInr/);
+    const rates = readings.flatMap((r) => r.sales?.uses ?? []).flatMap((u) => u.yearly);
     expect(rates.length).toBeGreaterThan(0);
+    expect(rates.every((r) => r.units >= 10)).toBe(true);
+  });
+
+  it('reads the same filing again when the figures are worked out a newer way', async () => {
+    const [first] = await inventoryRegistrations();
+    const only = { registrationNo: first!.registrationNo };
+    await db()
+      .update(t.reraUnitReadings)
+      .set({ sales: null })
+      .where(eq(t.reraUnitReadings.registrationNo, only.registrationNo));
+    expect((await dueRegistrations(filing.filedOn)).due).toContain(only.registrationNo);
+    expect(await checkInventory(only, deps)).toMatchObject({ updated: 1, held: [] });
+    expect((await unitReading(only.registrationNo))?.sales?.filedOn).toBe(filing.filedOn);
   });
 
   it('reads a registration again only when its next look has come', async () => {
@@ -197,9 +198,9 @@ describe.skipIf(!process.env.DATABASE_URL)('unit inventory', () => {
     await set('published');
     expect(await inventoryProjectIds()).toContain(first!.projectId);
     expect((await loadInventory(first!.projectId)).units.length).toBeGreaterThan(0);
-    expect((await loadRates(first!.projectId)).length).toBeGreaterThan(0);
+    expect((await loadSales(first!.projectId)).length).toBeGreaterThan(0);
     await set('draft');
-    expect(await loadRates(first!.projectId)).toEqual([]);
+    expect(await loadSales(first!.projectId)).toEqual([]);
     expect(await inventoryProjectIds()).not.toContain(first!.projectId);
     expect((await loadInventory(first!.projectId)).units).toEqual([]);
     await set('published');

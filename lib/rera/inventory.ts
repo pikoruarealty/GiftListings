@@ -4,7 +4,7 @@
  * only the named fields below are read, and a unit's value is used for the group figure and then
  * dropped.
  */
-import type { InventoryUnit, ProjectType, UnitKind } from '@/data/types';
+import type { InventoryUnit, ProjectType } from '@/data/types';
 import { daysBetween } from '@/lib/dates';
 import { floorOf, kindOf } from './draft';
 import { floorLevel } from './floor';
@@ -13,8 +13,6 @@ import { balconySqmOf, sqftOf } from './rera-area';
 import { gujreraCall } from './unit-list';
 
 const SQFT_PER_SQM = 10.7639;
-/** A figure for fewer units could point at one buyer. */
-export const MIN_GROUP = 5;
 /** GIFT City's tallest towers are well under this. */
 const TALLEST = 70;
 /**
@@ -38,19 +36,6 @@ export interface FiledRow {
 }
 
 export type { InventoryUnit };
-
-/** `booked`: agreements of one year. `estimate`: the developer's filed figure for the rest. */
-export type RateKind = 'booked' | 'estimate';
-
-export interface FiledRate {
-  unitKind: UnitKind;
-  kind: RateKind;
-  /** The year of the agreement; null for an estimate. */
-  year: number | null;
-  units: number;
-  /** The middle value per sq ft of carpet area. */
-  midPerSqftInr: number;
-}
 
 /** Which wing and floor a unit number states. GujRERA has no field for either. */
 export function placeOf(number: string): { wing: string | null; floor: string | null } {
@@ -194,45 +179,6 @@ export function unitsOf(
   const tower = (u: InventoryUnit) => `${u.block}|${u.wing ?? ''}`;
   const unreadable = new Set(units.filter((u) => u.floor && floorLevel(u.floor) > top).map(tower));
   return units.map((u) => (unreadable.has(tower(u)) ? { ...u, floor: null } : u));
-}
-
-const middle = (sorted: number[]) => {
-  const half = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[half]! : (sorted[half - 1]! + sorted[half]!) / 2;
-};
-
-/**
- * The group figures of a filing sent on `filedOn`. Groups smaller than `MIN_GROUP` are left out,
- * as are units filed as "Other" (not plainly a home, office or shop) and agreements dated after
- * the filing that lists them.
- */
-export function ratesOf(rows: FiledRow[], projectType: ProjectType, filedOn: string): FiledRate[] {
-  const groups = new Map<string, Omit<FiledRate, 'units' | 'midPerSqftInr'> & { per: number[] }>();
-  for (const row of rows) {
-    if (row.valueInr === null || row.booked === null || /^other/i.test(row.usage)) continue;
-    if (row.booked && (!row.agreementOn || row.agreementOn > filedOn)) continue;
-    // Never null here: units filed as "Other" were passed over above.
-    const unitKind = kindOf(row.usage, projectType)!;
-    const kind: RateKind = row.booked ? 'booked' : 'estimate';
-    const year = row.booked ? Number(row.agreementOn!.slice(0, 4)) : null;
-    const key = `${unitKind}|${kind}|${year}`;
-    const group = groups.get(key) ?? { unitKind, kind, year, per: [] };
-    group.per.push(row.valueInr / (row.carpetSqm * SQFT_PER_SQM));
-    groups.set(key, group);
-  }
-  return [...groups.values()]
-    .filter((g) => g.per.length >= MIN_GROUP)
-    .map(({ per, ...group }) => ({
-      ...group,
-      units: per.length,
-      midPerSqftInr: Math.round(middle(per.sort((a, b) => a - b))),
-    }))
-    .sort(
-      (a, b) =>
-        a.unitKind.localeCompare(b.unitKind) ||
-        a.kind.localeCompare(b.kind) ||
-        (a.year ?? 0) - (b.year ?? 0),
-    );
 }
 
 export interface ReadingCounts {

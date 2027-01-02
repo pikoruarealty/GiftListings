@@ -155,9 +155,9 @@ const SECTIONS: Section[] = [
         gu: '“બુક નથી” તે તારીખના ફાઇલિંગ મુજબ છે. તે વેચવા કે ભાડે આપવાની ઑફર નથી, યુનિટ ત્યાર પછી બુક થયું હોઈ શકે, અને રીસેલ દેખાતા નથી.',
       },
       {
-        en: 'Past sale rates are the middle value per carpet area of agreements the developer filed with GujRERA, by year. A developer’s estimate is what the developer filed for units not booked. Neither is an asking price, an offer or a valuation, and we do not check them.',
-        hi: 'पिछली बिक्री दरें, डेवलपर द्वारा GujRERA में दाख़िल अनुबंधों का साल के हिसाब से प्रति कार्पेट एरिया बीच का मूल्य हैं। डेवलपर का अनुमान वह है जो डेवलपर ने बुक न हुई यूनिट के लिए दाख़िल किया। इनमें से कोई भी माँगी गई क़ीमत, प्रस्ताव या मूल्यांकन नहीं है, और हम इन्हें जाँचते नहीं।',
-        gu: 'ભૂતકાળના વેચાણ દર એ ડેવલપરે GujRERAમાં ફાઇલ કરેલા કરારોનું વર્ષ પ્રમાણે કાર્પેટ એરિયા દીઠ વચ્ચેનું મૂલ્ય છે. ડેવલપરનો અંદાજ એ બુક ન થયેલા યુનિટ માટે ડેવલપરે ફાઇલ કરેલો આંકડો છે. આમાંનું કંઈ પણ માગેલી કિંમત, ઑફર કે મૂલ્યાંકન નથી, અને અમે તે તપાસતા નથી.',
+        en: 'Graphs of units booked and of rates are drawn from agreements the developer filed with GujRERA, by the date of each agreement. A rate is the middle value per carpet area of ten or more agreements, with the range the middle half fell in. None is an asking price, an offer or a valuation, and we do not check them.',
+        hi: 'बुक हुई यूनिट और दरों के ग्राफ़, डेवलपर द्वारा GujRERA में दाख़िल अनुबंधों से, हर अनुबंध की तारीख़ के हिसाब से बनाए गए हैं। दर दस या ज़्यादा अनुबंधों का प्रति कार्पेट एरिया बीच का मूल्य है, साथ में वह सीमा जिसमें बीच के आधे रहे। इनमें कोई भी माँगी गई क़ीमत, प्रस्ताव या मूल्यांकन नहीं है, और हम इन्हें जाँचते नहीं।',
+        gu: 'બુક થયેલા યુનિટ અને દરના ગ્રાફ, ડેવલપરે GujRERAમાં ફાઇલ કરેલા કરારો પરથી, દરેક કરારની તારીખ પ્રમાણે બનાવેલા છે. દર એ દસ કે વધુ કરારનું કાર્પેટ એરિયા દીઠ વચ્ચેનું મૂલ્ય છે, સાથે તે ગાળો જેમાં વચ્ચેના અડધા રહ્યા. આમાંનું કંઈ પણ માગેલી કિંમત, ઑફર કે મૂલ્યાંકન નથી, અને અમે તે તપાસતા નથી.',
       },
       {
         en: 'A floor or tower is read from the unit number, and is left out where the number does not say.',

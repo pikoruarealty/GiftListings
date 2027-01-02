@@ -3,6 +3,7 @@
  * repository (published only); what a visitor sees without a code carries no unit number.
  */
 import { daysBetween, todayInIndia } from '@/lib/dates';
+import type { StoredSales } from '@/lib/rera/sales';
 import { bandOf, heightOf, inMode, OLD_FILING_DAYS, USE_OF } from '@/lib/inventory';
 import { UnverifiedError } from '../repositories/errors';
 import type { InventoryRepository } from '../repositories/inventory-repository';
@@ -19,7 +20,6 @@ import type {
   ProjectSummary,
   SizeBandCount,
   Stage,
-  UnitKind,
   VerificationToken,
 } from '../types';
 
@@ -28,23 +28,18 @@ export interface InventoryData {
   units: (InventoryUnit & { registrationNo: string })[];
 }
 
-/** A stored group figure, with the day of the filing it was worked out from. */
-export interface InventoryRates {
+/** A registration's stored group figures. */
+export interface InventorySales {
   registrationNo: string;
-  filedOn: string;
   checkedAt: string;
-  unitKind: UnitKind;
-  kind: 'booked' | 'estimate';
-  year: number | null;
-  units: number;
-  midPerSqftInr: number;
+  sales: StoredSales;
 }
 
 export interface InventorySource {
   /** Every published project's units, or one project's. */
   load(projectId?: Id): Promise<InventoryData>;
   /** A published project's group figures. */
-  rates(projectId: Id): Promise<InventoryRates[]>;
+  sales(projectId: Id): Promise<InventorySales[]>;
   /** Which published projects have a unit list, without loading the units. */
   projectIds(): Promise<Id[]>;
 }
@@ -140,33 +135,21 @@ function bandsOf(units: InventoryUnit[]): SizeBandCount[] {
   );
 }
 
-/** By registration and filing date, so no figure sits under another's date. */
-function figuresOf(rates: InventoryRates[], today: string): FiledFigures[] {
-  const filings = new Map<string, FiledFigures>();
-  for (const rate of rates) {
-    const key = `${rate.registrationNo}|${rate.filedOn}`;
-    const filing = filings.get(key) ?? {
-      registrationNo: rate.registrationNo,
-      filedOn: rate.filedOn,
-      checkedOn: todayInIndia(new Date(rate.checkedAt)),
-      old: daysBetween(rate.filedOn, today) > OLD_FILING_DAYS,
-      sales: [],
-      estimates: [],
-    };
-    const group = {
-      use: USE_OF[rate.unitKind],
-      units: rate.units,
-      midPerSqftInr: rate.midPerSqftInr,
-    };
-    if (rate.kind === 'estimate') filing.estimates.push(group);
-    else if (rate.year !== null) filing.sales.push({ ...group, year: rate.year });
-    filings.set(key, filing);
-  }
-  return [...filings.values()].map((filing) => ({
-    ...filing,
-    sales: filing.sales.sort((a, b) => USE_ORDER[a.use] - USE_ORDER[b.use] || b.year - a.year),
-    estimates: filing.estimates.sort((a, b) => USE_ORDER[a.use] - USE_ORDER[b.use]),
-  }));
+/** Each registration under its own filing's date; one with no dated agreement has nothing to draw. */
+function figuresOf(stored: InventorySales[], today: string): FiledFigures[] {
+  return stored.flatMap(({ registrationNo, checkedAt, sales }) => {
+    const uses = sales.uses.filter((use) => use.booked.length);
+    if (!uses.length) return [];
+    return [
+      {
+        registrationNo,
+        filedOn: sales.filedOn,
+        checkedOn: todayInIndia(new Date(checkedAt)),
+        old: daysBetween(sales.filedOn, today) > OLD_FILING_DAYS,
+        uses,
+      },
+    ];
+  });
 }
 
 export function createInventoryRepository(
@@ -271,10 +254,10 @@ export function createInventoryRepository(
       };
     },
 
-    async getRates(projectId) {
-      const rates = await source.rates(projectId);
-      if (!rates.length || !(await projects.getSummariesByIds([projectId])).length) return [];
-      return figuresOf(rates, todayInIndia(now()));
+    async getSales(projectId) {
+      const stored = await source.sales(projectId);
+      if (!stored.length || !(await projects.getSummariesByIds([projectId])).length) return [];
+      return figuresOf(stored, todayInIndia(now()));
     },
 
     async listUnits(projectId, token) {

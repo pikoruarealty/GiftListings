@@ -204,11 +204,16 @@ public/placeholders/ clearly marked placeholder images
   `lib/rera/filing-schedule`. Units are live at once, apart from `project_live`; a filing that looks wrong
   is held for a person. Show them only for published projects, with the filing's date.
 - A filing carries buyers' names and values: `lib/rera/inventory` reads named fields only, and no unit
-  value is stored. Figures are for groups of five or more, per project and use, never per unit.
+  value is stored. Money figures are for groups of ten or more, per project and use, never per unit (user,
+  2027-01-02; `lib/rera/sales`).
 - "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
   number does not say, show "floor not known", never a guess.
-- The project page shows past sale rates (by agreement year) and the developer's filed estimate, open, per
-  use, labelled as not an asking price. No percentage rise, no forecast, always "not investment advice".
+- The project page draws graphs, not rate tables (user, 2027-01-02): units booked over time, the rate over
+  time, and the rate by size, with a point's figures on hover or tap and the same figures as a table for
+  those who ask. Open, per use, never an asking price. A point is a group. The developer's filed estimate is
+  not shown (it is not a market price). No fitted line, percentage rise or forecast, always "not investment
+  advice". The figures are worked out while a filing is read (`sales` on the reading); raise
+  `SALES_VERSION` when what is worked out changes, and the `jobs` service reads every filing again.
 - Every figure keeps the date of the filing it was worked out from (`rera_rate.filed_on`), never a newer
   one. Units filed as "Other" count in no rate, and a unit form dated apart from its return is held.
 - Counts are open; the unit-by-unit view (`/projects/<slug>/units`) is behind the code, records a
