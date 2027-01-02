@@ -4,7 +4,9 @@
 
 **Where things stand** (2027-01-02): the F0 to F6 list and the leftovers (an alert at the end of "Help me
 choose", "Other" units, admin screens checked, this list tidied) are built and merged to `main`, so live once
-the deploy finishes, and not yet reviewed there. Nothing else waits to be built unasked.
+the deploy finishes, and not yet reviewed there. Rate graphs, side banners in four sizes and the new consent
+name were merged the same day; the graphs show there once the `jobs` service has read the filings again
+(within a day). Alerts for new rules and events are planned and wait for a yes.
 
 **On the server** (`docs/deployment.md`; some may be done already, it cannot be seen from here):
 
@@ -116,7 +118,7 @@ Our own SVG, no new library. Hover, tap on phones, and keyboard.
 
 - [x] G1. Data: per use, agreements by quarter and rates by quarter, year and size (migration `0038`).
 - [x] G2. Project page: rate over time, rate by size, units booked over time; estimate left off; "See as table".
-      Built on `feature/rate-graphs` (2027-01-02). Checked: tests, database tests, build, browser at 390 and
+      One rate graph switches between time and size (user, 2027-01-02). Merged and sent live. Checked: tests, database tests, build, browser at 390 and
       1440 on a database copy. The `jobs` service reads every filing again by itself after the deploy (up to a
       day); until then the section is hidden.
 - [ ] G3. Booked and not booked by size and by floor; construction progress as a line.
@@ -1234,12 +1236,12 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
-- Project pages draw units booked and rates over time and by size as graphs, in place of the rate tables
-  (on a branch).
-- Consents and disclaimers say "GiftCityDekho by PIKORUA"; everyone is asked to agree again (on the same
-  branch).
-- Banners sit beside news, events and articles, not between them, in four sizes picked in the admin (on the
-  same branch).
+- Project pages draw units booked and sale rates as graphs in place of the rate tables; one rate graph
+  switches between over time (a smooth shaded line) and by size (columns) (sent live).
+- Consents and disclaimers say "GiftCityDekho by PIKORUA"; everyone is asked to agree again (sent live).
+- Banners sit beside news, events and articles, not between them, in four sizes picked in the admin (sent
+  live).
+- The admin asks for bedrooms only on homes (sent live).
 - "Help me choose" offers an alert for the answers at its last step (sent live).
 - In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
   home (sent live).
