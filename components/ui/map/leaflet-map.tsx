@@ -135,7 +135,7 @@ export default function LeafletMap({ pins, shapes, fit, selectedId, onPick }: Ma
     for (const shape of shapes ?? []) {
       L.polygon(
         shape.ring.map((p) => [p.lat, p.lng]),
-        { className: 'map-area', interactive: false },
+        { className: shape.boundary ? 'map-boundary' : 'map-area', interactive: false },
       ).addTo(layer);
     }
     const pinLayer = L.layerGroup().addTo(layer);

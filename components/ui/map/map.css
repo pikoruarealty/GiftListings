@@ -129,3 +129,11 @@ path.map-area {
   fill: var(--color-primary);
   fill-opacity: 0.14;
 }
+
+path.map-boundary {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+  stroke-opacity: 0.8;
+  fill: none;
+}

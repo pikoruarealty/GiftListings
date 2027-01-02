@@ -277,7 +277,11 @@ public/placeholders/ clearly marked placeholder images
 **News, rules and events** (user, 2026-12-30)
 
 - Three parts, each with its address: News (`/news`), Rules (`/news/rules`), Events (`/events`). The
-  hourly job (`data/news/read`) reads IFSCA, PIB, PropShort and Google Alerts; readers are in `lib/news`.
+  hourly job (`data/news/read`) reads IFSCA, PIB, GIFT City, PropShort and Google Alerts; readers are in
+  `lib/news`.
+- GIFT City's own list (`api.giftgujarat.in/api/updates`, user, 2027-01-02: "we have to keep it too") is
+  public and undocumented. Its headlines are mostly newspapers', so each goes by its link's site, as
+  below. A coming event on it is listed at once, and once only.
 - Official sources go live by themselves (user, 2026-12-31: "even for the circulars"): government sites,
   GIFT City's own, RBI and Vibrant Gujarat (`lib/news/trust`), with the events they announce. Their words
   are not held for naming a tax. Everything else waits in the admin ("News"); one approval publishes the
@@ -444,6 +448,8 @@ public/placeholders/ clearly marked placeholder images
   dark teal and corners are squarer (`app/admin/admin.css`).
 - The build must not read the database (user, 2026-12-25: the image is built on GitHub, not on the VPS).
   `app/layout.tsx` and `app/sitemap.ts` are `force-dynamic`; add no `generateStaticParams` that reads data.
+- The blocks map draws GIFT City's boundary (dashed) and the SEZ (shaded) from the city's master plan
+  (user, 2027-01-02), traced as our own lines in `lib/geo`, never the plan's picture.
 - No plot outlines on any map (user, 2026-12-24): GujRERA's drawings do not match the registered land
   (4 of 29 within 10%). Pins only.
 - Brochure pictures (user, 2026-12-25: "right photos in right place, right property"): only from that

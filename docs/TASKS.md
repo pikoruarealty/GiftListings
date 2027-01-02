@@ -282,8 +282,17 @@ note in the disclaimer that all the unit's plan may not be avaiable, contact us 
         robots.txt or reuse terms found). NEWS: 681 newspaper links GIFT City picked, newest 30 Dec, added
         within days; only 2 with its own text. EVENTS: 55, all past, mostly added afterwards. No press
         releases. So: a good news source, no use for articles or the calendar.
-  - [ ] Can do later (user, 2026-12-31: "keep it this for now, and keep it in the tasks as can do thing"):
-        GIFT City’s news feed as a fifth news source; decide then whether its items go live by themselves.
+  - [x] GIFT City's feed as a fifth news source (user, 2027-01-02: "its the official site of giftcity, so we
+        have to keep it too"): newspaper links wait in the admin, official ones and coming events go live.
+        No key, no documentation and no reuse terms found. Branch `feature/giftcity-news`.
+  - [ ] From the user: review; or should its newspaper links go live by themselves?
+  - [x] "make sure the data that we get from these apis is deduplicated, from the same source and among all the
+        sources as well" (2027-01-02): headlines match on the words that tell stories apart, across all five
+        sources; official documents only where the words are all but the same; repeats already waiting are put
+        aside at the next read. On the 183 local items: 17 repeats found, all right. Differently worded
+        coverage of one story can still get through. Same branch.
+- [x] GIFT City's boundary on the blocks map, from the official 2011 master plan (2027-01-02: "yes do that
+      too"). Gates not added. Same branch.
   - Visitors' questions are typed by a person: conversations are not stored, so none are collected.
 - [x] F5. Newsletter by email (Brevo). "news and projects, but dont keep it on admin to press send, we need
       to automate that evaluation whether to send or not" (user, 2027-01-02; replaces "a person presses send").
