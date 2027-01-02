@@ -226,6 +226,21 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    heading: { en: 'Sponsored banners', hi: 'प्रायोजित बैनर', gu: 'પ્રાયોજિત બૅનર' },
+    list: [
+      {
+        en: 'A banner marked “Sponsored” is paid for by the advertiser named with it. We have not checked what it says, and it is not our recommendation.',
+        hi: '“प्रायोजित” लिखे बैनर का भुगतान साथ में दिए विज्ञापनदाता करते हैं। उसमें कही बात हमने जाँची नहीं है, और यह हमारी सिफ़ारिश नहीं है।',
+        gu: '“પ્રાયોજિત” લખેલા બૅનરનો ખર્ચ સાથે દર્શાવેલા જાહેરાતકર્તા ભોગવે છે. તેમાં કહેલી વાત અમે તપાસી નથી, અને તે અમારી ભલામણ નથી.',
+      },
+      {
+        en: 'Paying for a banner changes nothing else: not the order of search results, and not the “GCD Certified” stamp.',
+        hi: 'बैनर के भुगतान से और कुछ नहीं बदलता: न खोज के नतीजों का क्रम, न “GCD Certified” मोहर।',
+        gu: 'બૅનર માટે ચુકવણીથી બીજું કંઈ બદલાતું નથી: ન શોધનાં પરિણામોનો ક્રમ, ન “GCD Certified” સ્ટેમ્પ.',
+      },
+    ],
+  },
+  {
     heading: { en: 'Guide and links', hi: 'गाइड और लिंक', gu: 'ગાઇડ અને લિંક' },
     list: [
       {

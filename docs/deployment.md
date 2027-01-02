@@ -242,6 +242,11 @@ Brevo values the sign-up is hidden and nothing is sent. Rules: at most one a for
 is new (`lib/newsletter/rules`), 9 am to 7 pm India time, at most 100 emails a day. The admin's
 "Newsletter" screen shows what the next one would hold, past issues, and "Pause sending".
 
+## Sponsored banners
+
+Runs after migration `0037`; nothing to set up. Banners are added in the admin, "Ads", and their pictures
+are saved in `uploads/`, so they are covered by its backup.
+
 ## What updates by itself
 
 The `jobs` service in `compose.prod.yml` starts with every deploy and needs no set-up. It looks every

@@ -1145,3 +1145,16 @@ export interface NewsletterContent {
   news: NewsletterStory[];
   rules: NewsletterStory[];
 }
+
+/** Where a sponsored banner may show. Never a project page or a form. */
+export type AdPlace = 'news' | 'search' | 'guide';
+
+export interface Advert {
+  id: Id;
+  /** Who pays for it, as shown beside "Sponsored". */
+  advertiser: string;
+  caption: string;
+  url: string;
+  alt: string;
+  image: { url: string; width: number; height: number };
+}

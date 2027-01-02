@@ -8,6 +8,7 @@ import {
   uploadAction,
   type ActionState,
 } from '@/data/admin/actions';
+import { saveAdAction } from '@/data/admin/ad-actions';
 import { uploadArticlePhotoAction } from '@/data/admin/article-actions';
 import { currentAdmin } from '@/data/auth/session';
 import { MAX_UPLOAD_BYTES } from '@/lib/upload-limit';
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
       return answer(
         await uploadArticlePhotoAction(searchParams.get('article') ?? '', before, form),
       );
+    case 'ad':
+      return answer(await saveAdAction(searchParams.get('ad') ?? '', before, form));
     case 'rera':
       return answer(await importAction(before, form));
     default:

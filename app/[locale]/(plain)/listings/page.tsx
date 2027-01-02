@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import { Link } from '@/i18n/navigation';
 import {
   getBlockRepository,
@@ -7,6 +8,7 @@ import {
   getDeveloperRepository,
   getProjectRepository,
 } from '@/data';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { AlertPrompt } from '@/components/alerts/alert-prompt';
 import { BackHeader } from '@/components/layout/back-header';
 import { ActiveFilters } from '@/components/listings/active-filters';
@@ -41,6 +43,9 @@ import { getT } from '@/i18n/server';
 import { localPlace, localWords } from '@/i18n/words';
 
 type Props = { searchParams: Promise<RawParams> };
+
+/** A banner comes after this many buildings: a whole row on a wide screen. */
+const BEFORE_AD = 4;
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const p = parseListingsParams(await searchParams);
@@ -241,19 +246,24 @@ export default async function ListingsPage({ searchParams }: Props) {
               </div>
             )}
             <div className={cn(CARD_GRID, 'mt-md')}>
-              {(items.length ? items : closest).map((project, i) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  mode={p.mode}
-                  offer={p.offer}
-                  priority={i === 0}
-                  commuteNote={
-                    p.commute && project.journey
-                      ? commuteText(project.journey, p.commute.travelMode, p.commute.to.name, t)
-                      : null
-                  }
-                />
+              {(items.length ? items : closest).map((project, i, all) => (
+                <Fragment key={project.id}>
+                  <ProjectCard
+                    project={project}
+                    mode={p.mode}
+                    offer={p.offer}
+                    priority={i === 0}
+                    commuteNote={
+                      p.commute && project.journey
+                        ? commuteText(project.journey, p.commute.travelMode, p.commute.to.name, t)
+                        : null
+                    }
+                  />
+                  {/* Beside the results, never one of them: the order is the search's. */}
+                  {i === Math.min(BEFORE_AD, all.length) - 1 ? (
+                    <AdSlot place="search" className="col-span-full" />
+                  ) : null}
+                </Fragment>
               ))}
             </div>
           </>

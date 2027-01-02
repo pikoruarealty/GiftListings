@@ -33,7 +33,10 @@ or "from memory" are not checked facts.
 - TRAI rules for calling and messaging leads; Meta's WhatsApp opt-in rules; check before any campaign.
 - CERT-In breach report within 6 hours (from memory, unverified).
 - The newsletter goes out with no person reading the issue first.
-- Ads, once built.
+- Sponsored banners: the "Sponsored" label and disclaimer lines, advertising rules (ASCI, RERA where an
+  advertiser sells property; from memory), and terms with advertisers.
+- Banner views and taps are counted as daily totals without the cookie "Accept": nothing about the person
+  is kept.
 
 ## Property and RERA
 

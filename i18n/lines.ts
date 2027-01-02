@@ -2526,4 +2526,5 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
     'PIKORUA Realty यह इसलिए भेजता है क्योंकि आपने न्यूज़लेटर माँगा था।',
     'તમે ન્યૂઝલેટર માગ્યું હતું તેથી PIKORUA Realty આ મોકલે છે.',
   ],
+  ['Sponsored', 'प्रायोजित', 'પ્રાયોજિત'],
 ];

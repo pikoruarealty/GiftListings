@@ -38,6 +38,8 @@ import type {
   ArticleSource,
   ArticleImage,
   NewsletterContent,
+  Advert,
+  AdPlace,
 } from '../types';
 import type { Action, Device, EventName, Screen } from '../../lib/analytics/events';
 import type { LiveCopy } from './live';
@@ -1073,4 +1075,38 @@ export const newsletterSends = pgTable(
     sentAt: time(),
   },
   (t) => [primaryKey({ columns: [t.issueId, t.subscriberId] })],
+);
+
+// ---------------------------------------------------------------- sponsored banners
+
+/** A banner someone pays for (user, 2026-12-30). Added in the admin, live at once within its dates. */
+export const ads = pgTable('ad', {
+  id: id(),
+  seq: seq(),
+  advertiser: text().notNull(),
+  caption: text().notNull().default(''),
+  url: text().notNull(),
+  /** What the picture shows, for those who cannot see it. */
+  alt: text().notNull(),
+  image: jsonb().$type<Advert['image']>().notNull(),
+  places: jsonb().$type<AdPlace[]>().notNull(),
+  startsOn: date().notNull(),
+  endsOn: date().notNull(),
+  active: boolean().notNull().default(true),
+  createdAt: time().notNull().defaultNow(),
+  updatedAt: time().notNull().defaultNow(),
+});
+
+/** How often each was seen and tapped, a day to a row. Nothing about who. */
+export const adCounts = pgTable(
+  'ad_count',
+  {
+    adId: uuid()
+      .notNull()
+      .references(() => ads.id, { onDelete: 'cascade' }),
+    day: date().notNull(),
+    views: integer().notNull().default(0),
+    taps: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.adId, t.day] })],
 );

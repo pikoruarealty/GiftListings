@@ -82,6 +82,10 @@ export const LEGAL_PAGE_BODY: Record<Exclude<LegalSlug, 'disclaimer'>, LegalSect
             'You ask for the newsletter',
             'Your email address, your language, your tick and its wording, and which issues were sent to you.',
           ],
+          [
+            'A sponsored banner is shown',
+            'Only a daily total of how often each banner was seen and tapped: nothing about you, and nothing is stored on your device.',
+          ],
           ['You send a privacy request', 'Your number, what you ask and our answer.'],
           [
             'You tap Call or WhatsApp',

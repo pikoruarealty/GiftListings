@@ -44,6 +44,36 @@ export async function savePicture(
   return { url: `/media/${name}`, width: out.info.width, height: out.info.height };
 }
 
+/**
+ * A banner: cut from the middle to one shape, so every page can keep its room for it. A picture
+ * too small to fill it is refused, not stretched.
+ */
+export async function saveBanner(
+  data: Buffer,
+  stem: string,
+  size: { width: number; height: number; minWidth: number; minHeight: number },
+) {
+  const out = await sharp(data, { limitInputPixels: 80_000_000 })
+    .rotate()
+    .toBuffer({ resolveWithObject: true })
+    .catch(() => {
+      throw new InputError('That file is not a picture we can read (use JPG, PNG or WebP).');
+    });
+  if (out.info.width < size.minWidth || out.info.height < size.minHeight) {
+    throw new InputError(
+      `The picture is too small: at least ${size.minWidth} × ${size.minHeight} pixels.`,
+    );
+  }
+  const banner = await sharp(out.data)
+    .resize({ width: size.width, height: size.height, fit: 'cover', withoutEnlargement: false })
+    .webp({ quality: 82 })
+    .toBuffer();
+  const name = unique(stem, 'webp');
+  await mkdir(MEDIA_DIR, { recursive: true });
+  await writeFile(join(MEDIA_DIR, name), banner);
+  return { url: `/media/${name}`, width: size.width, height: size.height };
+}
+
 export async function savePrivatePdf(data: Buffer, stem: string) {
   if (data.subarray(0, 5).toString('latin1') !== '%PDF-') {
     throw new InputError('Brochures and price sheets must be PDF files.');

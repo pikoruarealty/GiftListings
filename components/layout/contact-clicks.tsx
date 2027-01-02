@@ -18,6 +18,8 @@ export function ContactClicks() {
   useEffect(() => {
     function note(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.('a[href]');
+      // An advertiser's number is not ours.
+      if (link?.closest('[data-ad]')) return;
       const channel = link ? channelOf(link.getAttribute('href')!) : null;
       if (!channel) return;
       const onProject = /\/projects\/([a-z0-9-]+)/.exec(window.location.pathname);

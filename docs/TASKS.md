@@ -2,8 +2,13 @@
 
 ## Resume here
 
+**F5, the newsletter, and F6, sponsored banners,** were built on 2027-01-02 (`feature/newsletter`, and
+`feature/ads` on top of it; migrations `0036`, `0037`), pushed and not merged: the user reviews first, and a
+merge deploys. With them the F0 to F6 list is built. On the server after a merge: `BREVO_API_KEY`,
+`ALERT_EMAIL_FROM` and `NEXT_PUBLIC_SITE_URL` for the newsletter.
+
 **F3 and F4 finished** (user, 2027-01-02: "finish remaining things of f3 and f4"): alert items are kept
-only when the headline names GIFT City (`feature/alerts-headline`, not merged). What is left on both is
+only when the headline names GIFT City. Merged to `main` and deployed the same day. What is left on both is
 the user's or an outside party's (their open items below). GIFT City's news feed stays a later option.
 
 **Lawyer items** are set aside in `docs/legal-review.md`, to be gone through together once all is built
@@ -357,14 +362,17 @@ Needed from the user (before launch):
     confirm, admin screen, one issue printed by the job). Never sent through a real Brevo account.
   - [ ] From the user: review the rules above; set the Brevo keys on the server (nothing shows without them).
         A native reader checks the Hindi and Gujarati.
-- [ ] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
+- [x] F6. Ads: slots managed in the admin (place, picture, caption, link, dates, "Sponsored" label, view and tap
       counts). Never on forms or a project page, never changes search order or "GCD Certified".
   - Places (user, 2027-01-02): News, events and articles; search results; guide pages. Not the Home page.
     No Google Ads script. Built on `feature/ads`.
-  - [ ] a. Data: ads and daily view and tap totals (migration `0037`); no personal data in counts
-  - [ ] b. Admin "Ads": picture, caption, link, places, dates, on or off, counts
-  - [ ] c. The banner and its three places; counting
-  - [ ] d. Disclaimer, privacy page, docs, checks, browser at 390 and 1440
+  - [x] a. Data: ads and daily view and tap totals (migration `0037`); no personal data in counts
+  - [x] b. Admin "Ads": picture, caption, link, places, dates, on or off, counts
+  - [x] c. The banner and its three places; counting
+  - [x] d. Disclaimer, privacy page, docs, checks, browser at 390 and 1440
+  - Built 2027-01-02. Checked: tests, database tests, browser at 390 and 1440 on a database copy (banner
+    added in the admin, seen on news, search, guide and events, counted, absent on a project page).
+  - [ ] From the user: review. A native reader checks the Hindi and Gujarati.
 
 **Rules in `CLAUDE.md` that change if approved:** no "Get price" form (F1), events apart from news (F3), ads out
 of v1 (F6), what "Accept" covers (F2).
@@ -1227,6 +1235,9 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
+- A newsletter visitors can sign up to, which decides for itself when there is enough to send (on a branch).
+- Sponsored banners can be added in the admin and show on news, search results and guide pages, with view
+  and tap counts (on a branch).
 - Google Alerts now bring only stories whose headline names GIFT City; bank deals and other passing
   mentions are cleared from the waiting list at the next read (on a branch).
 
