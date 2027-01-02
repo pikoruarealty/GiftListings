@@ -336,6 +336,8 @@ public/placeholders/ clearly marked placeholder images
   the Home page, a project page or a form, and never changing a result's order or "GCD Certified".
 - On news, rules, events and article pages it sits at the side, after the content on narrow screens, never
   between items (user, 2027-01-02; `components/ads/with-side-ad`).
+- A banner is wide, a thin strip, square or tall (user, 2027-01-02; `AD_SIZES` in `lib/ads`). The picture
+  is cut to it on upload and its stored width and height say which.
 - Always marked "Sponsored" with the advertiser's name; nothing at all where none is running.
 - Counts are daily totals of views and taps, with nothing about who (`data/db/ads`). A banner's link is
   marked `data-ad`, so it is not counted as a call or WhatsApp to us.

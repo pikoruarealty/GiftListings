@@ -69,6 +69,17 @@ Needed from the user (before launch):
 
 ## Open
 
+### Banners at the side, in sizes (asked 2027-01-02; built, to review)
+
+"we can also keep ads in the right side in the articles page ... in this main news page too, keep it on the
+side only, not in middle of content" and "the current size is too much, give me options to make different
+sized ads too"
+
+- [x] News, rules, events, article list and article pages: at the side from 1024px, after the content below.
+- [x] Four sizes in the admin: wide, thin strip, square, tall. Checked 2027-01-02: tests, database tests,
+      build, browser at 390, 1231 and 1536, a tall banner added through the admin on a database copy.
+- [ ] From the user: review. Search results still show the banner among the cards: move it too?
+
 ### Alerts for new rules and events (asked 2027-01-02; planned, waiting for approval)
 
 "we are also adding alerts to rules in the news section, events too, so give its template too and add a set
@@ -1227,6 +1238,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   (on a branch).
 - Consents and disclaimers say "GiftCityDekho by PIKORUA"; everyone is asked to agree again (on the same
   branch).
+- Banners sit beside news, events and articles, not between them, in four sizes picked in the admin (on the
+  same branch).
 - "Help me choose" offers an alert for the answers at its last step (sent live).
 - In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
   home (sent live).
