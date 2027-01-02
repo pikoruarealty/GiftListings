@@ -172,7 +172,6 @@ export interface DeveloperRef {
 export interface Developer extends DeveloperRef {
   logoUrl: string | null;
   about: string | null;
-  website: string | null;
 }
 
 /** Developer plus derived counts for list pages. */

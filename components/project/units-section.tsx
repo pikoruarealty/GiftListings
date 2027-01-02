@@ -5,12 +5,20 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { CalendarDays, ChevronDown, LayoutPanelTop } from 'lucide-react';
 import { Area, AreaRange, Rate } from '@/components/ui/area-text';
+import { useAreaUnit } from '@/components/providers/device-provider';
 import { Button } from '@/components/ui/button';
 import { Chip, ChipRow } from '@/components/ui/chip';
-import { PRICE_ON_REQUEST, formatDate, formatInteger } from '@/lib/format';
-import { unitGroup, unitTitle } from '@/lib/project';
+import {
+  PRICE_ON_REQUEST,
+  formatArea,
+  formatAreaRange,
+  formatDate,
+  formatInteger,
+} from '@/lib/format';
+import { joinWords, listedUnits, sizesLeft, unitGroup, unitTitle } from '@/lib/project';
 import { OFFER_MODE_LABEL } from '@/lib/rules';
 import type { Advisor, Configuration, FloorGroup, MediaItem } from '@/data/types';
+import { HOMES } from '@/lib/units/names';
 import { WhatsAppLink } from './contact-links';
 import { ReraSplit, ReraWords } from '@/components/ui/rera-area';
 import { FloorTable } from './floor-table';
@@ -48,8 +56,10 @@ export function UnitsSection({
   const [group, setGroup] = useState('All');
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<{ plan: MediaItem; title: string } | null>(null);
-  const groups = ['All', ...new Set(units.map((u) => unitGroup(u)))];
-  const visible = group === 'All' ? units : units.filter((u) => unitGroup(u) === group);
+  const [areaUnit] = useAreaUnit();
+  const { listed, unlisted } = listedUnits(units, new Set(floorPlans.map((m) => m.id)));
+  const groups = ['All', ...new Set(listed.map((u) => unitGroup(u)))];
+  const visible = group === 'All' ? listed : listed.filter((u) => unitGroup(u) === group);
   // All of them under "All": a floor's use need not have a unit type of its own.
   const visibleFloors =
     group === 'All'
@@ -58,6 +68,15 @@ export function UnitsSection({
   const hasPlans = [...units, ...floorGroups].some((x) =>
     floorPlans.some((m) => m.id === x.floorPlanMediaId),
   );
+  const left = unlisted.length ? sizesLeft(unlisted) : null;
+  const leftWords =
+    left &&
+    ('each' in left
+      ? joinWords(
+          left.each.map((sqft) => localWords(formatArea(sqft, areaUnit), t) ?? ''),
+          t,
+        )
+      : (localWords(formatAreaRange(left.min, left.max, areaUnit), t) ?? ''));
 
   return (
     <ProjectSection
@@ -95,7 +114,7 @@ export function UnitsSection({
         </ChipRow>
       ) : null}
 
-      <ul className="border-t border-outline-variant">
+      <ul className={visible.length ? 'border-t border-outline-variant' : undefined}>
         {(all ? visible : visible.slice(0, FIRST)).map((unit) => {
           const title = unitTitle(unit, t);
           const plan = floorPlans.find((m) => m.id === unit.floorPlanMediaId);
@@ -218,6 +237,27 @@ export function UnitsSection({
           <ChevronDown className="size-4" aria-hidden="true" />
           {t('Show all {count}', { count: visible.length })}
         </Button>
+      ) : null}
+
+      {leftWords ? (
+        <div className="flex flex-col items-start gap-md">
+          <p className="text-body-md text-on-surface-variant tabular-nums">
+            {listed.some((u) => HOMES.includes(u.unitKind))
+              ? t(
+                  'Not every unit’s plan is available. There are also homes of {size} carpet. Contact us for more information.',
+                  { size: leftWords },
+                )
+              : t(
+                  'Unit plans are not available yet. Homes here are {size} carpet. Contact us for more information.',
+                  { size: leftWords },
+                )}
+          </p>
+          <WhatsAppLink
+            to={advisor}
+            label="Chat with us"
+            message={t('Hi, please share the unit plans at {name}.', { name: projectName })}
+          />
+        </div>
       ) : null}
 
       {visibleFloors.length ? (

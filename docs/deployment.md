@@ -348,6 +348,15 @@ docker compose -f compose.prod.yml run --rm -T app bun run units:name --read --a
 docker compose -f compose.prod.yml run --rm -T app bun run sources:correct             # list, then add --run
 ```
 
+Sizes no reading can match, checked by hand against brochure plans (Vida, Stella, Sobha Elysia), are
+named by a free script that fills only homes with no configuration, and removes three unit types that are
+not homes. The list and what shows each one are in `scripts/name-confirmed.ts`:
+
+```bash
+docker compose -f compose.prod.yml run --rm -T app bun run units:confirmed          # list only
+docker compose -f compose.prod.yml run --rm -T app bun run units:confirmed --run
+```
+
 Reading is paid. The home reader (`lib/ai/homes`) maps every home and reads each on its own, so it
 costs more than the single question did: about US$0.30 to US$1 a brochure, never over
 `BROCHURE_HOMES_CAP_USD` (2). Its answers are kept in `private-files/.answers`, so a second run pays only

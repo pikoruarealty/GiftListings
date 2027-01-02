@@ -149,7 +149,8 @@ const sourcesOf = (c: Catalog, p: ProjectRow) =>
   projectSources(
     p.sources ?? [],
     c.rera.filter((r) => r.projectId === p.id),
-  );
+    // A developer is named as a source, but the address of their website stays with us.
+  ).map((s) => (s.kind === 'developer' ? { ...s, url: null } : s));
 
 const priceAsOf = (c: Catalog, p: ProjectRow) => asOf(sourcesOf(c, p), 'price');
 

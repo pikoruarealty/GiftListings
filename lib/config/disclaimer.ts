@@ -48,6 +48,11 @@ const SECTIONS: Section[] = [
         gu: 'પ્રોજેક્ટની વિગતો GujRERA, ડેવલપરના બ્રોશર અને વેબસાઇટ, GIFT Cityની પોતાની સાઇટ અને PIKORUA Realty પાસેથી આવે છે. અમે દરેક વિગત ઇમારત પર જઈને તપાસી નથી.',
       },
       {
+        en: 'The plan of every unit may not be available here. Contact us for more information.',
+        hi: 'हो सकता है कि हर यूनिट का प्लान यहाँ उपलब्ध न हो। ज़्यादा जानकारी के लिए हमसे संपर्क करें।',
+        gu: 'શક્ય છે કે દરેક યુનિટનો પ્લાન અહીં ઉપલબ્ધ ન હોય. વધુ માહિતી માટે અમારો સંપર્ક કરો.',
+      },
+      {
         en: 'Pictures may be artist’s impressions and may not show what is finally built.',
         hi: 'तस्वीरें कलाकार की कल्पना हो सकती हैं और ज़रूरी नहीं कि आख़िर में बनी इमारत ऐसी ही दिखे।',
         gu: 'તસવીરો કલાકારની કલ્પના હોઈ શકે છે અને છેવટે બનેલી ઇમારત એવી જ દેખાય તે જરૂરી નથી.',
@@ -249,9 +254,9 @@ const SECTIONS: Section[] = [
         gu: 'ગાઇડ સામાન્ય માહિતી છે, તેના સ્રોત અને તે વાંચ્યાની તારીખ સાથે. નિયમો બદલાય છે.',
       },
       {
-        en: 'Links to GujRERA, developers and others lead to sites we do not run.',
-        hi: 'GujRERA, डेवलपर और दूसरों के लिंक ऐसी साइटों पर जाते हैं जिन्हें हम नहीं चलाते।',
-        gu: 'GujRERA, ડેવલપર અને બીજાની લિંક એવી સાઇટ પર લઈ જાય છે જે અમે ચલાવતા નથી.',
+        en: 'Links to GujRERA and others lead to sites we do not run.',
+        hi: 'GujRERA और दूसरों के लिंक ऐसी साइटों पर जाते हैं जिन्हें हम नहीं चलाते।',
+        gu: 'GujRERA અને બીજાની લિંક એવી સાઇટ પર લઈ જાય છે જે અમે ચલાવતા નથી.',
       },
     ],
   },

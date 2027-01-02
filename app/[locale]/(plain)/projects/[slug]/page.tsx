@@ -44,7 +44,7 @@ import { faqJsonLd } from '@/lib/seo/jsonld';
 import { followChannels } from '@/lib/updates/config';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { getT } from '@/i18n/server';
-import { unitChoice } from '@/lib/project';
+import { listedUnits, unitChoice } from '@/lib/project';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -115,7 +115,9 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <LeadProvider
       project={{ id: project.id, slug: project.slug, name: project.name }}
-      units={project.configurations.map((c) => ({ id: c.id, label: unitChoice(c, t) }))}
+      units={listedUnits(project.configurations, new Set(floorPlans.map((m) => m.id))).listed.map(
+        (c) => ({ id: c.id, label: unitChoice(c, t) }),
+      )}
       crmSlots={crmSlots}
     >
       <TrackRecent projectId={project.id} />
