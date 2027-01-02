@@ -8,6 +8,7 @@ import {
   getInventoryRepository,
   getProjectRepository,
 } from '@/data';
+import { alertChannels, type AlertChannels } from '@/lib/alerts/config';
 import { pageLink, privateName } from '@/lib/files';
 import { pageSizes } from '@/lib/page-images';
 import { createSearchReader, searchModelOn } from '@/lib/ai/search-reading';
@@ -168,6 +169,12 @@ export async function understandAction(sentence: string, picked = ''): Promise<s
 }
 
 /** What the requirement popup can offer on one side: only what some project has. */
-export async function finderOptionsAction(mode: Mode): Promise<FilterOptions> {
-  return getProjectRepository().listFilterOptions(mode);
+/** What the three questions can ask about, and the ways an alert for the answers can be sent. */
+export async function finderOptionsAction(
+  mode: Mode,
+): Promise<{ options: FilterOptions; channels: AlertChannels }> {
+  return {
+    options: await getProjectRepository().listFilterOptions(mode),
+    channels: alertChannels(),
+  };
 }

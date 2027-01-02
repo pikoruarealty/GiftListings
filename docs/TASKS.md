@@ -2,137 +2,53 @@
 
 ## Resume here
 
-**F5, the newsletter, and F6, sponsored banners,** were built and merged to `main` on 2027-01-02 (user:
-"okay merge it all"; migrations `0036`, `0037`), so live once the deploy finishes, and not yet reviewed
-there. With them the F0 to F6 list is built. On the server: `BREVO_API_KEY` and `ALERT_EMAIL_FROM` for the
-newsletter.
+**Where things stand** (2027-01-02): the F0 to F6 list and the leftovers (an alert at the end of "Help me
+choose", "Other" units, admin screens checked, this list tidied) are built and merged to `main`, so live once
+the deploy finishes, and not yet reviewed there. Nothing else waits to be built unasked.
 
-**F3 and F4 finished** (user, 2027-01-02: "finish remaining things of f3 and f4"): alert items are kept
-only when the headline names GIFT City. Merged to `main` and deployed the same day. What is left on both is
-the user's or an outside party's (their open items below). GIFT City's news feed stays a later option.
+**On the server** (`docs/deployment.md`; some may be done already, it cannot be seen from here):
 
-**Lawyer items** are set aside in `docs/legal-review.md`, to be gone through together once all is built
-(user, 2027-01-02). Add new ones there, not here.
+- `.env.app`: `BREVO_API_KEY`, `ALERT_EMAIL_FROM`, `OPENROUTER_NEWS_MODEL`,
+  `OPENROUTER_ARTICLE_MODEL=deepseek/deepseek-v4.1-flash-1214`, then
+  `docker compose -f compose.prod.yml up -d app jobs`. Set `BACKUP_PUBLIC_KEY` (backups are unencrypted).
+- Crontab: daily `alerts:send` and `privacy:retention`. Remove any `updates:check` line.
+- Free: `brochures:attach`, `rera:areas`, `units:name --run`, `sources:correct`, and
+  `units:name "Prana" "Accolade" "Reva" --read --again --run` (reuses saved answers).
+- Paid: `units:name --read --again --run` for the projects not read yet.
+- Once the last deploy is live: `inventory:check --accept "Prana" "Janaadhar Mangala" "Regalia II"`.
+  Check that the `jobs` service is up.
 
-**Positions and ranges** (user, 2026-12-31: "fix that and then push and merge if sure that its done"):
-merged to `main`. A key plan's positions pair with sizes in order (Reva's 895 sq ft had been named a
-duplex) and a brochure's carpet ranges count (Sobha Avalon's 430 and 576). On the server:
-`units:name "Reva" "Sobha Avalon" --run` (free). Still open: GujRERA units filed as "Other" count as homes
-in a mixed project (Prana's A-0101 and A-0201).
+**In the live admin:**
 
-**Reader fixes after its first server run** (2026-12-31, US$1.81 for seven brochures; Skyview 11 of 11):
-Prana's and Accolade's homes were dropped (a size labelled only "AREA" was not taken), key plans that
-number positions (Reva: A-3, B-4) were thrown away, and the image had no fonts. After the deploy the same
-command reuses the saved answers, so it costs nothing:
-`units:name "Prana" "Accolade" "Reva" --read --again --run`.
+- "News": paste the Google Alerts feed addresses, review what waits. "Articles": review the drafts.
+  "Updates": two GujRERA drafts (Regalia, Dream Heights).
+- Per project: "Fetch from GujRERA", copy the brochure's floors (read for Narmada, Regalia, Shilp Centrica,
+  Shivalik Curv, The Ganga, The Identity; check against the pages), choose homes on the Units tab, tick the
+  doubtful names, then publish.
+- Delete the unit types made from units filed as "Other": Prana's 5,985 and 23,524 sq ft and Janaadhar
+  Mangala's 20,820.
 
-**Home reader from PropCompare** (user, 2026-12-31: "use the home scanning logic of propcompare as it
-is, we just want less data but the method should be same"; "why cant i see the unit's rera area in the
-admin panel"; "make the pages of brochure openable on click"). Merged to `main` with F3 on 2026-12-31
-(user), so live once the deploy finishes, and not yet reviewed there.
+**Waiting on others:** a Hindi and Gujarati reader; the lawyer (`docs/legal-review.md`, kept together for
+later, add new points there); PropShort's developer; the CRM sandbox key; WhatsApp templates and number.
 
-- [x] RERA area shown in the admin, from GujRERA, and kept when a row is edited
-- [x] Brochure pages open large in the admin
-- [x] Match on the brochure's "RERA carpet + balcony + wash" (all 11 of Skyview's sizes agree)
-- [x] Port PropCompare's reader for homes: map, one reader per home, checker, saved answers, budget
-      (tested with a stand-in model only)
-- [ ] Paid trial on Skyview (ask first). After the deploy, on the server: `rera:areas` (free), then
-      `units:name "Shivalik Skyview" --read --again --run` (paid), then publish.
+**To switch on the CRM:** the three `CRM_*` values, the webhook address given to its developer and the
+five-minute cron (`docs/deployment.md`, "CRM"). Never run against the real CRM or its sandbox.
 
-**Unit names** (user, 2026-12-31: "all the units as per their configuration and type, not their sizes"):
-fixed and pushed to `main`. Half bedrooms were dropped, a typed count did not rename its home, and a size
-stayed as the name where no brochure matched. On the server: `units:name --run`, then
-`units:name --read --again --run` (paid), then choose the rest on each project's Units tab and publish.
-Not possible from any source held: Stella and Siban print no unit sizes (Stella's typical floor plan shows
-flat positions by tower; Siban's floor plans are a separate brochure behind the QR code on its last page),
-and GujRERA states no bedrooms.
+**Worth knowing:**
 
-F2 asks every visitor to answer the cookie banner and the consent ticks again. Umang's
-`feature/requirements-link-above` is on `main` too (2026-12-30).
-
-**F4, articles**, the news tidy-up and the reader fixes above were merged to `main` and deployed on
-2026-12-31 (user; migrations `0034`, `0035`), not yet reviewed there. On the server: set
-`OPENROUTER_ARTICLE_MODEL=deepseek/deepseek-v4.1-flash-1214` in `.env.app`, then
-`docker compose -f compose.prod.yml up -d app jobs`, and paste the alert feeds into the live admin, "News".
-Next phase: F5, the newsletter.
-
-**F3, news, rules and events**, was merged to `main` on 2026-12-31 (user), so live once the deploy
-finishes, and not yet reviewed there (migration `0033`).
-
-**New feature list** (user, 2026-12-30): approved as F0 to F6 with F1b (first item under Open). **F1, quotation and
-virtual tour**, and the removal of the insights page were merged to `main` on 2026-12-30 (user), so live once the
-deploy finishes, and not yet reviewed there (migration `0028`).
-
-**F1b, floors and large spaces**, was merged to `main` on 2026-12-30 (user), so live once the deploy finishes,
-and not yet reviewed there (migration `0029`). On the server: run `bun run floors:read --run --limit 2` first
-(`docs/deployment.md`, "Floors from brochures"), check the two, then the rest; copy and publish per project.
-
-**Merged to `main` on 2026-12-31** (user: "merge all the unmerged branches to main"), so live once the
-deploy finishes and not yet reviewed there: visitor analytics and lead tiers (F2), one line for like floors,
-the RERA area, unit names and source credit, and the brochure attach script. Migrations `0030` to `0032`
-(`0032_rera_area` was made again after the analytics pair, so the server applies it). `feature/disclaimers`
-is left out: an older draft of what `main` has.
-
-**On the server after that deploy** (`docs/deployment.md`): attach the brochures (`brochures:attach`),
-then `rera:areas`, `units:name` and `sources:correct`; tick the doubtful names; publish. Add the
-`privacy:retention` crontab line. Unit names are tried
-on Sobha Elysia only: its brochure's carpet areas are not GujRERA's.
-
-**Floor reading on the server** (2026-12-30): all 11 brochures are read (US$1.47). Floors for Narmada,
-Regalia, Shilp Centrica, Shivalik Curv, The Ganga and The Identity (not yet checked against their pages);
-none printed for Accolade, Marina, Prana and Savvy Pragya-1; Dalal Street names no floor numbers (add by
-hand). Left: the user copies and publishes. Press "Fetch from GujRERA" (or `rera:refresh <names>`) before
-copying: GujRERA fills only an empty floor table.
-
-**The insights page is removed** (user, 2026-12-30), merged the same day. No migration.
-
-**Disclaimers and past sale rates** were merged to `main` on 2026-12-29 (user), so live, and not yet
-reviewed there. That plan has no further phase.
-
-**Upload that keeps spinning on the live admin** (user, 2026-12-29; "nvm"): not reproduced and not
-explained. If it happens again: the file's size, the browser's Network tab and the server's `app` log.
-
-Merged to `main` on 2026-12-29, so live, and not yet reviewed there: unit inventory, project updates, the
-quarterly GujRERA read, "Fetch from GujRERA" in the admin and the lighter "GCD Certified" rule (migrations
-`0023` to `0026`). On the server: check "GujRERA units" in the admin for the job's first run, remove any
-`updates:check` crontab line, and set `BACKUP_PUBLIC_KEY` (the deploy warns that backups are not
-encrypted). In the admin: press "Fetch from GujRERA" per project, then publish; two GujRERA drafts
-(Regalia, Dream Heights) wait under "Updates".
-
-**UI redesign:** merged to `main` on 2026-12-28 (user), with the calculators, guide topics and visit change in
-the new design. The design is not final: more changes will follow on a branch. Next: the user's review.
-
-**Calculators, CRM phase 2 and the fuller guide** were merged to `main` on 2026-12-28 (migrations `0020` to
-`0022`). To review on the live site. The calculator rates have not been checked by an accountant or lawyer,
-and CRM phase 2 has never run against the real CRM.
-
-**N1 to N5** are on `main` and live (N5 merged 2026-12-26). The user has yet to review N3 to N5 in detail.
-N6 is skipped. Still open: the N2 leftovers below, and switching on alerts and the assistant.
-
-**CRM (3A-3)** is built and merged. To switch on: the three `CRM_*`
-values, the webhook address given to the CRM developer and the five-minute cron (`docs/deployment.md`,
-"CRM"). Never run against the real CRM or its sandbox yet: tested with a stand-in.
-
-**To do in the admin after this:** "Publish changes" on Dream Heights and Regalia (their sources wait to
-be published), then add the events (first: Vibrant Gujarat 2027, dates to confirm on the official site).
-
-**Also open:** waiting for the user to review the drafts and publish (all built 2026-12-25).
-Dream Heights and Regalia have pictures waiting to be published. 41 of the 42 listings have photos (not
-Bakeri Scintilla); 36 pass the publishing rules. After that: "What is left". The user parked the step 1
-questions (2026-12-23): don't raise them again for now.
-
-The code is on GitHub (pikoruarealty/GiftListings, public); a colleague deploys from `docs/deployment.md`.
-The data handover (`handover/`, not in git; `bun run handover`) goes to them privately. Once the server
-is filled, it is the master copy.
-
-Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
-`BETTER_AUTH_SECRET` in `.env.local`).
-
-Commit with no AI credit and push after each phase.
-Open for the user: ask Sobha or GIFTCL whether the 2021 buyer relaxation was extended (findings below).
-
-To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then `bun run dev`.
-Check with `typecheck`, `lint`, `test`, `test:db` and a build (`NEXT_DIST_DIR=.next-verify`).
+- Stella and Siban print no unit sizes and GujRERA states no bedrooms, so their homes stay "Apartment".
+  Dalal Street's brochure names no floor numbers; Accolade, Marina, Prana and Savvy Pragya-1 print none.
+- An upload that kept spinning on the live admin (2026-12-29) was never reproduced: if it happens again,
+  note the file's size, the browser's Network tab and the server's `app` log.
+- The user parked the step 1 questions (2026-12-23): don't raise them again for now. Open: ask Sobha or
+  GIFTCL whether the 2021 buyer relaxation was extended (findings below).
+- The code is on GitHub (pikoruarealty/GiftListings, public). The live server holds the master data.
+- Admin: `ADMIN_EMAIL=... ADMIN_PASSWORD=... bun run admin:create` once, then `/admin` (needs
+  `BETTER_AUTH_SECRET` in `.env.local`).
+- Commit with no AI credit and push after each phase. A push to `main` deploys.
+- To run: start Docker Desktop, `bun run db:up` (first time also `db:migrate`, `db:seed`), then
+  `bun run dev`. Check with `typecheck`, `lint`, `test`, `test:db` and a build
+  (`NEXT_DIST_DIR=.next-verify`).
 
 Needed from the user (before launch):
 
@@ -144,7 +60,7 @@ Needed from the user (before launch):
 
 ## Open
 
-### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F1 to F2 built)
+### Quotations, virtual tour, lead tiers, news, articles, newsletter and ads (asked 2026-12-30; approved, F0 to F6 built)
 
 **The user's words**
 
@@ -285,7 +201,7 @@ Needed from the user (before launch):
   - [ ] From the user: review, and confirm the tier points. A native reader checks the Hindi and Gujarati.
   - [ ] On the server: the 13-month removal runs in `privacy:retention`, whose crontab line is still to
         add (`docs/deployment.md`).
-- [ ] F3. News, rules and events, one page with three parts. A job in `data/jobs.ts` reads Google Alerts, PropShort,
+- [x] F3. News, rules and events, one page with three parts. A job in `data/jobs.ts` reads Google Alerts, PropShort,
       IFSCA and PIB; repeats are merged; what is not about GIFT City is dropped. When an item announces an event, AI
       drafts it from that page (name, dates, venue, link): dates only if printed, else no event. Events show as a
       month calendar and a list, with "Add to calendar", linked to the event's own site or else the news. Each item has
@@ -320,7 +236,7 @@ Needed from the user (before launch):
   - [x] IFSCA's and Google's reuse terms looked up (2027-01-02): neither settled, in `docs/legal-review.md`.
   - [ ] PropShort: `api.propshort.com` did not answer at all on 2027-01-02 (`propshort.com` did). Earlier it
         answered, with 404 on the partner routes. For its developer.
-- [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
+- [x] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
   - "start with next phase for now" (2026-12-31). Built on `feature/articles` (from `feature/news-review`).
@@ -624,8 +540,7 @@ offered for rent or lease, or the amount changes" (assumed).
 - [ ] From the user: WhatsApp templates `gcd_follow_set`, `gcd_project_update`,
       `gcd_project_update_photo` approved; the keys for WhatsApp and Brevo (nothing is offered on the
       live site without them).
-- [ ] On the server: the daily `alerts:send` and weekly `updates:check` crontab lines
-      (`docs/deployment.md`). Neither is installed by the deploy.
+- [ ] On the server: the daily `alerts:send` crontab line (the construction check now runs in `jobs`).
 - [ ] From the user: may developers' GujRERA site photos be shown and sent? Each is approved before it goes.
 - [ ] A native reader checks the new Hindi and Gujarati.
 - [ ] Never sent through a real Meta or Brevo account: try one update of each after the keys are in.
@@ -716,8 +631,7 @@ Left out: capital gains and home loan tax savings (depend on the person's tax po
       The image keeps all dependencies (about 2.3 GB) so `bun run` scripts work on the server (user).
 - [x] 3. Workflow files: checks, image to GitHub's registry, deploy over SSH (backup, pull, migrate,
       restart, health check, back to the old image). Written and rehearsed locally; not yet run on GitHub.
-- [ ] 4. Deploy on the VPS (`docs/deployment.md`, "Set up once"): deploy user, secrets, server files,
-      tunnel hostname, merge to `main`.
+- [x] 4. Deployed: live at giftcitydekho.com, and each merge to `main` deploys.
 
 ### New features (asked 2026-12-26; approved 2026-12-26, N1 being built)
 
@@ -766,7 +680,7 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [x] Events: admin screen, `/events`, a strip on Home; links show only while there is something listed.
 - [x] A stamp-like logo and favicon.
 - [ ] From the user: confirm the seven criteria (the RERA one was removed on 2026-12-29). No project can be certified until prices are entered.
-- [ ] Enter the real events in the admin (none are in the database).
+- [x] Events are no longer typed in: they come from the news (F3).
 
 **N2. Hindi and Gujarati** (before the big new screens, so they are built translated)
 
@@ -796,7 +710,7 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
       listings.
 - [x] "give an option to edit the search query on that page, whether if results found or not, so keep that
       search bar on top" (user, 2026-12-26).
-- [ ] "Get alerts for these" at the end of the popup: comes with N4, when alerts exist.
+- [x] "Get alerts for these" at the end of the popup (built 2027-01-02).
 - [ ] From the user: a model name in `OPENROUTER_SEARCH_MODEL` switches the fallback on. It has only been
       tested against a stand-in, never a real model (a few paid calls, under ₹1).
 - [ ] From the user: confirm the popup timing. A native reader checks the Hindi and Gujarati search words
@@ -1035,8 +949,8 @@ page." Astryx UI, no schema change.
 **B. Before launch**
 
 - [x] Admin screen for enquiries and visit bookings (`/admin/enquiries`, 2026-12-24).
-- [ ] "the enquiries screen should be in sync with the crm" (user, 2026-12-24): with 3A-3, leads go to
-      the CRM and its statuses come back. Then show those and drop the interim New / Contacted / Closed.
+- [x] Enquiries follow the CRM's status once a lead is in it (3A-3); switching it on is under
+      "Resume here".
 - [ ] Real one-time codes over WhatsApp (user, 2026-12-25, "mostprobably"): a Meta business number and an
       approved authentication template, then `SMS_PROVIDER=whatsapp`, the three `WHATSAPP_*` values and
       `SESSION_SECRET`.
@@ -1044,10 +958,10 @@ page." Astryx UI, no schema change.
       email and social links; real visiting hours.
 - [x] Deployment guide and data handover for a colleague (`docs/deployment.md`, 2026-12-25).
 - [ ] Hosting, domain, backups of the database, `uploads/`, `private-files/`; copy the local data there.
-- [ ] A downloadable brochure per project with no developer phone or email.
-- [ ] Found missing on 2026-12-24: security headers (none are set), deploy and backup scripts, and a
-      pre-launch security, speed and search-engine review.
-- [ ] Suggested, not agreed: visitor analytics and error alerts (the site has neither).
+- [x] Dropped: brochures are shown as the developer published them (user, 2026-12-31).
+- [ ] A pre-launch security, speed and search-engine review (the security headers and the deploy and
+      backup scripts, missing on 2026-12-24, are since built).
+- [ ] Suggested, not agreed: error alerts (visitor analytics is built).
 
 **C. Maps on OpenStreetMap** (user, 2026-12-24: "use the openstreetmap until we buy a domain for it")
 
@@ -1065,13 +979,13 @@ site's address.
 **D. Admin, not built**
 
 - [x] Editing FAQs, payment plans, towers, nearby places and which projects are featured (2026-12-25).
-- [ ] A way to make a clean copy of a developer's brochure for download.
+- [x] Dropped: brochures are shown as the developer published them (user, 2026-12-31).
 
 **E. Later**
 
-- [ ] Weekly inventory check with dates and changes.
-- [ ] CRM sending (waiting for the developer).
-- [ ] Popular searches from real searches; a page explaining GIFT City terms and zones.
+- [x] Units and booking counts are read by the `jobs` service on GujRERA's quarterly cycle.
+- [x] CRM sending is built; switching it on is under "Resume here".
+- [ ] Popular searches from real searches (the GIFT City terms are in the guide).
 - [ ] Short videos (ShortyEdit added to this machine's Claude Code, needs sign-in; needs real photos).
 - [ ] PropCompare commercial side: parked.
 
@@ -1086,10 +1000,10 @@ site's address.
 - [x] 5. "start fetching data using it".
 - [x] 6. "give me the list of properties so i can try to find the brochures": folder `brochures/` (not in git).
 - [ ] 8. Brochures still to come. XChange Plaza and FlexOne are on the city's site: download needs a yes.
-- [ ] 9. Check the new admin screens (Details tab, "Read again", review page) in a browser.
-- [ ] 7. Later, "can we keep track of inventory of the units from rera or that gift city website?": a weekly
-      check that saves counts with each source's date and flags changes. Booked (GujRERA, per filing) and
-      vacant (city site, undated) are different things.
+- [x] 9. Checked in a browser (2027-01-02): Details tab, review page, and "Read with AI" on the
+      brochure's pages (not pressed: paid).
+- [x] 7. GujRERA's booked counts are kept by the inventory job. The city site's vacant list is not
+      tracked.
 
 ### GIFT City official data (asked 2026-12-24)
 
@@ -1116,7 +1030,7 @@ site's address.
 - [x] 3. "most of commercial properties wont be available on rera": publishes without RERA with a reason
       (completed building, or lease only); `lib/rules/publish`.
 - [ ] Fill in and publish the drafts: description, bedrooms, offers, prices or rent, amenities, photos,
-      brochure. Remove the five sample projects before launch.
+      brochure. (The sample projects are already out of the database.)
 - [ ] From the user: block numbers for ELYSIA (likely 46, its plot sits between two Block 46 plots) and
       TWIN TOWERS EAST; the commercial buildings that are not on RERA; an OpenRouter key if brochures
       are to be read by AI (it has never read a real one).
@@ -1143,8 +1057,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 - [x] "that x meter from y loc should be accurately counted from maps according to roads" (user, 2026-12-23):
       real projects are routed by `bun run metro:route` and OpenStreetMap is credited. Sample projects keep
       hand-typed figures. It starts from the plot's centre, not its gate; not yet spot-checked on the ground.
-- [ ] Later (user, 2026-12-23): "a short explanation page for these terminologie specific to gift city, its
-      zones and rules and etc or showing those things in the i btn, but thats for future"
+- [x] The short explanation pages for GIFT City's terms are the guide.
 - [x] Step 1, real projects (user, 2026-12-23: "continue with step 1")
   - [x] Load Sobha Dream Heights and Regalia from the drafts and GujRERA, next to the samples
         (`data/real/`; 7 projects now).
@@ -1183,9 +1096,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   - [x] 3C-2 Brochure pages: leave out pages, take photos and plans from pages
   - [x] 3C-3 Read a brochure with AI into draft fields for review. Built and tested against a stand-in;
         needs `OPENROUTER_API_KEY` (paid) before it has ever read a real brochure.
-- [ ] Go live (each deploy asked first): PropCompare's Hostinger server ("okay for now"), domain,
-      backups of the database, `uploads/` and `private-files/`; set `SMS_PROVIDER`, `SESSION_SECRET`,
-      `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`.
+- [x] Go live: live at giftcitydekho.com. Still to set on the server: `SMS_PROVIDER` (real codes).
 - [ ] Later: Google Maps place search (paid key), land-record checks (never private owners' records),
       "Compare" link to PropCompare.
 
@@ -1222,6 +1133,7 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ## Done
 
+- 2027-01-02: F3 and F4 finished, F5 (newsletter) and F6 (sponsored banners) built and merged.
 - 2026-12-21: Phase 1 foundation; Phase 2A Home, Search and Listings.
 - 2026-12-22: Home page bugs fixed (`a9bdf52`).
 - 2026-12-22: search bar with configuration and budget, Magicbricks filter list, commute filter (`d25d8be`).
@@ -1235,6 +1147,10 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
+- "Help me choose" offers an alert for the answers at its last step (sent live).
+- In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
+  home (sent live).
+- The brochure screen no longer tells staff to remove pages with a developer's phone or email.
 - A newsletter visitors can sign up to, which decides for itself when there is enough to send (sent live).
 - Sponsored banners can be added in the admin and show on news, search results and guide pages, with view
   and tap counts (sent live).

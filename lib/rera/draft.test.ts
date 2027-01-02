@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blockNoOf, floorOf, floorRunsOf, projectTypeOf, unitTypesOf, factsOf } from './draft';
+import {
+  blockNoOf,
+  factsOf,
+  floorOf,
+  floorRunsOf,
+  kindOf,
+  projectTypeOf,
+  unitTypesOf,
+} from './draft';
 import type { RegulatorRecord } from './types';
 import type { ListedUnit } from './unit-list';
 
@@ -101,5 +109,29 @@ describe('building facts from GujRERA', () => {
       parking: '1,426 covered spaces',
     });
     expect(factsOf(record(null, [[8, 9]]), 'commercial').floors).toBeUndefined();
+  });
+});
+
+describe('a unit filed as "Other" in a mixed project', () => {
+  const unit = (number: string, usage: string, carpetSqm: number) => ({
+    block: 'A',
+    number,
+    usage,
+    carpetSqm,
+    booked: false,
+  });
+
+  it('is not counted as a home', () => {
+    expect(kindOf('Other', 'mixed')).toBeNull();
+    const types = unitTypesOf(
+      [unit('A-101', 'Residential', 40), unit('A-0101', 'Other', 2185)],
+      'mixed',
+    );
+    expect(types.map((t) => t.carpetAreaSqft)).toEqual([431]);
+  });
+
+  it('is still read by the side of a project that has only one', () => {
+    expect(kindOf('Other', 'residential')).toBe('apartment');
+    expect(kindOf('Other', 'commercial')).toBe('office');
   });
 });

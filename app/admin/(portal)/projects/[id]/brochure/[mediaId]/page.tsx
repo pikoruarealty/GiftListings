@@ -30,7 +30,7 @@ export default async function BrochurePage({ params }: Props) {
   return (
     <Page
       title={`${found.media.title}: pages`}
-      lead="Remove any page with the developer's phone or email, or with tax, return or 'upcoming' claims. Removing cannot be undone: upload the file again to get a page back."
+      lead="Visitors see every page kept here. Remove any page with tax, return or 'upcoming' claims. Removing cannot be undone: upload the file again to get a page back."
       back={{ href: `/admin/projects/${id}?tab=files`, label: 'Files' }}
       width="100%"
     >

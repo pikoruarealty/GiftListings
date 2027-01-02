@@ -34,10 +34,16 @@ export function blockNoOf(address: string | null): number | null {
   return found ? Number(found[1]) : null;
 }
 
-export function kindOf(usage: string, projectType: ProjectType): UnitKind {
+/**
+ * What a filed unit is, by the use GujRERA states. Null in a mixed project for a unit filed as
+ * "Other": it may be a school or a common hall (Prana, Janaadhar Mangala), and counted as a home it
+ * would put a 23,000 sq ft "home" on the site.
+ */
+export function kindOf(usage: string, projectType: ProjectType): UnitKind | null {
   if (/shop|retail|showroom/i.test(usage)) return 'retail_showroom';
   if (/office|commercial/i.test(usage)) return 'office';
   if (/resid|flat|apartment|dwelling/i.test(usage)) return 'apartment';
+  if (projectType === 'mixed' && /^other/i.test(usage)) return null;
   return projectType === 'commercial' ? 'office' : 'apartment';
 }
 
@@ -62,6 +68,7 @@ export function unitTypesOf(units: ListedUnit[], projectType: ProjectType): Draf
   const groups = new Map<string, { unitKind: UnitKind; units: ListedUnit[] }>();
   for (const unit of units) {
     const unitKind = kindOf(unit.usage, projectType);
+    if (!unitKind) continue;
     const key = unitKind === 'apartment' ? `${unitKind}:${sqft(unit)}` : unitKind;
     const group = groups.get(key) ?? { unitKind, units: [] };
     group.units.push(unit);
@@ -90,7 +97,7 @@ export function floorRunsOf(units: ListedUnit[], projectType: ProjectType): Floo
   const floors = new Map<string, { use: UnitKind; carpetSqft: number }[]>();
   for (const unit of units) {
     const use = kindOf(unit.usage, projectType);
-    if (use === 'apartment') continue;
+    if (!use || use === 'apartment') continue;
     const floor = floorOf(unit.number);
     if (!floor) return [];
     floors.set(floor, [...(floors.get(floor) ?? []), { use, carpetSqft: sqft(unit) }]);
