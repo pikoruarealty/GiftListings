@@ -10,7 +10,8 @@ If your instructions don't already include the working rules (heading "Working r
 
 Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
 `docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources), `docs/deployment.md`
-(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`.
+(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`, `docs/legal-review.md`
+(everything waiting on a lawyer, kept together; user, 2027-01-02).
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.
 
@@ -273,6 +274,8 @@ public/placeholders/ clearly marked placeholder images
   GIFT City's own, RBI and Vibrant Gujarat (`lib/news/trust`), with the events they announce. Their words
   are not held for naming a tax. Everything else waits in the admin ("News"); one approval publishes the
   news and its event.
+- A Google Alerts item is kept only when its headline names GIFT City, GIFT IFSC, IFSCA or IIBX (user,
+  2027-01-02; `lib/news/relevance`). A passing mention further down is not enough.
 - The admin lists ten to a page and says what found each item (`news_item.via`). The public lists too.
 - Show only the headline, its publisher, date, "as of" and the link (PropShort's own summary too). Never a
   publisher's article text, never a page per news item, no hot-linked pictures.

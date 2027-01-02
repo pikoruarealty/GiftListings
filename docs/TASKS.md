@@ -2,6 +2,13 @@
 
 ## Resume here
 
+**F3 and F4 finished** (user, 2027-01-02: "finish remaining things of f3 and f4"): alert items are kept
+only when the headline names GIFT City (`feature/alerts-headline`, not merged). What is left on both is
+the user's or an outside party's (their open items below). GIFT City's news feed stays a later option.
+
+**Lawyer items** are set aside in `docs/legal-review.md`, to be gone through together once all is built
+(user, 2027-01-02). Add new ones there, not here.
+
 **Positions and ranges** (user, 2026-12-31: "fix that and then push and merge if sure that its done"):
 merged to `main`. A key plan's positions pair with sizes in order (Reva's 895 sq ft had been named a
 duplex) and a brochure's carpet ranges count (Sobha Avalon's 430 and 576). On the server:
@@ -63,7 +70,7 @@ is left out: an older draft of what `main` has.
 
 **On the server after that deploy** (`docs/deployment.md`): attach the brochures (`brochures:attach`),
 then `rera:areas`, `units:name` and `sources:correct`; tick the doubtful names; publish. Add the
-`privacy:retention` crontab line. A lawyer reads the new consent and privacy wording. Unit names are tried
+`privacy:retention` crontab line. Unit names are tried
 on Sobha Elysia only: its brochure's carpet areas are not GujRERA's.
 
 **Floor reading on the server** (2026-12-30): all 11 brochures are read (US$1.47). Floors for Narmada,
@@ -128,7 +135,7 @@ Needed from the user (before launch):
 - Real popular searches: the list is made up, and also shows in the Home search bar.
 - Real monthly rent and lease figures (today's are samples).
 - Social media links and a support email for the footer (`lib/config/site.ts`).
-- RERA agent registration number, and reviewed legal and consent wording.
+- RERA agent registration number.
 
 ## Open
 
@@ -270,8 +277,7 @@ Needed from the user (before launch):
       "Analytics" (dashboard, visitors, each visitor's history, CSV); points in `lib/lead-tier.ts`.
       Not ported: compare, sign-in, ratings, budget bands, catalogue filters, print, live refresh, reset.
   - [x] Decided (user, 2026-12-30): a visit or quotation request alone stays Warm, never Hot by itself.
-  - [ ] From the user: review, and confirm the tier points. A native reader checks the Hindi and Gujarati;
-        the lawyer checks the new consent and privacy wording and the sorting of leads.
+  - [ ] From the user: review, and confirm the tier points. A native reader checks the Hindi and Gujarati.
   - [ ] On the server: the 13-month removal runs in `privacy:retention`, whose crontab line is still to
         add (`docs/deployment.md`).
 - [ ] F3. News, rules and events, one page with three parts. A job in `data/jobs.ts` reads Google Alerts, PropShort,
@@ -300,13 +306,15 @@ Needed from the user (before launch):
         tabs Waiting, On the site, All and Sources; ten a page, on the public lists too.
   - [x] The user's three Google Alerts feeds read locally: 23 new items. Fixed from it: a passing mention
         moved a listed event's dates, and one event was drafted twice.
-  - [ ] Alerts are without quotes ("gift city"), so they bring loosely matched items: add quotes, or keep
-        only items naming GIFT City in the headline (ask).
+  - [x] Alerts are without quotes ("gift city"), so they bring loosely matched items. "Headline must name
+        it" (user, 2027-01-02): GIFT City, GIFT IFSC, IFSCA or IIBX; waiting ones that don't are dismissed at
+        the next read. On the 23 local waiting items: 15 kept, 8 dropped.
   - [ ] From the user: review the drafts (local admin, "News"). Google Alerts feed addresses in the admin
         (steps in `docs/deployment.md`); PropShort deployed by its developer; on the server set
-        `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati; the lawyer checks showing
-        headlines.
-  - [ ] Not checked: IFSCA's terms for reuse, and whether Google allows showing alert results.
+        `OPENROUTER_NEWS_MODEL`. A native reader checks the Hindi and Gujarati.
+  - [x] IFSCA's and Google's reuse terms looked up (2027-01-02): neither settled, in `docs/legal-review.md`.
+  - [ ] PropShort: `api.propshort.com` did not answer at all on 2027-01-02 (`propshort.com` did). Earlier it
+        answered, with 404 on the partner routes. For its developer.
 - [ ] F4. Articles: topics proposed from our own data, official updates and visitors' questions; AI drafts with
       sources; checks for repeats, unsourced figures and barred words; a person edits and publishes; no draft
       when there is nothing new to say; own, licensed or freely licensed photos with credit; English first.
@@ -478,9 +486,6 @@ were in within 7 days, 128 within 10, one took over a month.
   USD 48 bn. Its bulletin and annual report were not opened. No reuse terms found.
 - Knight Frank H1 2026: over 25,000 professionals in GIFT City; Ahmedabad figures otherwise. Its terms bar
   reproducing the report "wholly or in part": quote a few figures with credit and link, or ask permission.
-- Legal (secondary sources or memory, for the lawyer): property advice is outside SEBI's adviser rules;
-  GujRERA orders want registration number, website and QR on project advertisements; an agent must not make
-  misleading claims (RERA s.10).
 
 **Plan** (stop after each phase)
 
@@ -497,7 +502,7 @@ were in within 7 days, 128 within 10, one took over a month.
       insights, inventory, assistant answers, calculators, the alert page, alert and update emails and the
       footer. Privacy pages unchanged (nothing new is collected). Price history gets its line with 5.
   - [ ] From the user: review; add the "Not investment advice." footer to the WhatsApp templates
-        (`docs/deployment.md`, "Alerts"). The lawyer and a native reader check the wording.
+        (`docs/deployment.md`, "Alerts"). A native reader checks the wording.
 - [x] 5. Past sale rates and filed estimates on each project page, per use (never per unit): built
       2026-12-29, to review. "make sure the data is accurate as per the dates from the source" (user):
       all 30 registrations' filing dates matched GujRERA's list and their unit forms were 0 to 6 days before
@@ -532,7 +537,6 @@ Phase 3, the insights page, was built and merged on 2026-12-29 and removed on 20
 **Before launch**
 
 - [ ] PIKORUA's GujRERA agent registration number on the site.
-- [ ] A lawyer: publishing sale rates and estimates, and the disclaimers.
 - [ ] Publish the drafts: inventory shows published projects only.
 - [ ] From the user: spot-check a few floors against the buildings or brochures. Floors and towers are
       read from unit numbers (GujRERA sends neither); Sobha numbers them differently and is read so.
@@ -594,7 +598,7 @@ offered for rent or lease, or the amount changes" (assumed).
 - [ ] On the server: the daily `alerts:send` and weekly `updates:check` crontab lines
       (`docs/deployment.md`). Neither is installed by the deploy.
 - [ ] From the user: may developers' GujRERA site photos be shown and sent? Each is approved before it goes.
-- [ ] A native reader checks the new Hindi and Gujarati; the lawyer checks the follow consent wording.
+- [ ] A native reader checks the new Hindi and Gujarati.
 - [ ] Never sent through a real Meta or Brevo account: try one update of each after the keys are in.
 
 ### UI redesign (asked 2026-12-26)
@@ -629,8 +633,6 @@ paragraph"
 Decided: a page per topic; all three languages; tax explainers hidden on the live site until reviewed.
 
 - [x] 101 to 115, and the old topics made longer: 27 pages in `lib/config/guide/`, listed at `/guide`.
-- [ ] From the user: a chartered accountant or lawyer reads the two tax pages; then put their name and the
-      date in `review` (`lib/config/guide/tax.ts`) so they go live (item 111).
 - [ ] A native reader checks the Hindi and Gujarati.
 - [ ] Re-read before launch: MCA pages refused automated reading, so the SPICe+ points rest on a 2020 press
       release and the LLP ones on a search excerpt of MCA's FiLLiP kit; the RBI property FAQ is dated April
@@ -646,7 +648,6 @@ Decided: a page per topic; all three languages; tax explainers hidden on the liv
 - [x] 4. The project page's advisor comes from the CRM (`GET /advisors`), `lib/config/site.ts` otherwise.
 - [ ] Try all four against the real sandbox (needs its key). Tested with a stand-in only.
 - [x] Merged to `main` on 2026-12-28.
-- [ ] From the user: may taps be counted without the cookie "Accept"? They name no one (built that way).
 
 Health was already built. Lead search is not used: our database holds every submission and its status.
 
@@ -665,7 +666,6 @@ clear inclusions and whats counted and whats not with exact figures"
 - [x] 12. A project's own charges in the admin, filling the price sheet from its page.
 - [x] "instead of everything as text fields, we can put different input controls whichever applicable as
       per the field": side-by-side choices, switches, sliders with a number box, minus and plus for months.
-- [ ] From the user: check the rates (below) with an accountant or lawyer before this goes live.
 - [ ] Enter each project's basic rate and charges, then publish.
 - [ ] A native reader checks the calculators' Hindi and Gujarati.
 
@@ -787,7 +787,7 @@ and one matcher. The popup, the search box, the filters, alerts and the assistan
 - [ ] Never sent through a real Meta or Brevo account: tested with printed messages. Try one of each after
       the keys are in.
 - [ ] Brevo free: a daily limit (300 when checked earlier, not re-confirmed); the job stops at 250 emails.
-- [ ] A native reader checks the alert wording; the lawyer checks its consent text.
+- [ ] A native reader checks the alert wording.
 
 **N5. Knowledge base and assistant** (built 2026-12-26, to review)
 
@@ -931,7 +931,7 @@ Built 2026-12-25, to review:
       "Privacy" with due dates, export, stop contacting, erase after a year; do not contact on enquiries.
 - [x] P5. `bun run privacy:retention`, access record, security headers with a content policy,
       `docs/privacy-operations.md` (processors, breach steps, call and message wording, staff notice).
-- [ ] Waiting on others: contacts and legal name (`lib/config/privacy.ts`), lawyer's review, a native
+- [ ] Waiting on others: contacts and legal name (`lib/config/privacy.ts`), a native
       reader for Hindi and Gujarati, processor contracts, the retention cron and encrypted backups on the
       server.
 
@@ -939,11 +939,7 @@ Built 2026-12-25, to review:
 after last contact; built to the stricter of DPDP and GDPR, EU or UK representatives only if marketed there.
 
 **Still from you:** PIKORUA's legal name and address, privacy email, contact person, where hosting and backups are,
-whether NRIs in the EU or UK will be targeted, and a lawyer to review.
-
-**For the lawyer:** DPDP wording and languages (are all 22 needed?); Rule 8(3) against a GDPR delete request;
-the MeitY corrigendum of 16 Dec 2025; age check; OpenStreetMap tiles without consent; TRAI rules for calling
-leads; whether forwarding enquiries needs a RERA agent number.
+whether NRIs in the EU or UK will be targeted.
 
 ### Admin screens (asked 2026-12-25: "start with the remaining work of admin panel"; built, to review)
 
@@ -1207,6 +1203,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
   Legal, desktop pass), "Share list", 2D (data document, accessibility, speed) (`b4a72fc`).
 
 ## Session log
+
+### 2027-01-02
+
+- Google Alerts now bring only stories whose headline names GIFT City; bank deals and other passing
+  mentions are cleared from the waiting list at the next read (on a branch).
 
 ### 2026-12-31
 
