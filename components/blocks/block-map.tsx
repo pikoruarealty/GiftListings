@@ -5,6 +5,7 @@ import { useRouter } from '@/i18n/navigation';
 import { ChipLink, ChipRow } from '@/components/ui/chip';
 import { SiteMap } from '@/components/ui/map/site-map';
 import type { MapPin, MapShape } from '@/components/ui/map/types';
+import { CITY_OUTLINE } from '@/lib/geo/city';
 import { SEZ_OUTLINE } from '@/lib/geo/sez';
 import { cn } from '@/lib/utils';
 import type { BlockSummary, Mode } from '@/data/types';
@@ -17,11 +18,14 @@ export interface MapBlock {
   href: string;
 }
 
-/** The shaded area never changes, so it is made once. */
-const SHAPES: MapShape[] = [{ id: 'sez', ring: SEZ_OUTLINE }];
+/** The lines never change, so they are made once. */
+const SHAPES: MapShape[] = [
+  { id: 'city', ring: CITY_OUTLINE, boundary: true },
+  { id: 'sez', ring: SEZ_OUTLINE },
+];
 
 /**
- * GIFT City on a real map: the SEZ shaded and a pin per block. The same blocks are listed under
+ * GIFT City on a real map: its boundary, the SEZ shaded and a pin per block. The same blocks are listed under
  * it as links, which work without the map.
  */
 export function BlockMap({
@@ -86,7 +90,7 @@ export function BlockMap({
         <span>
           {t(mode === 'commercial' ? 'SEZ. The rest of GIFT City is DTA.' : 'GIFT SEZ.')}{' '}
           {t(
-            'The line is traced from the city’s master plan and is approximate. Numbers are blocks.',
+            'The dashed line is GIFT City’s boundary. Lines are traced from the city’s master plan and are approximate. Numbers are blocks.',
           )}
         </span>
       </figcaption>

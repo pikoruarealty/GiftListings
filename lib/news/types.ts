@@ -1,6 +1,6 @@
 /** News about GIFT City, as the readers find it (`./sources`) and the job stores it. */
 
-export type NewsSource = 'ifsca' | 'pib' | 'propshort' | 'google';
+export type NewsSource = 'ifsca' | 'pib' | 'giftcity' | 'propshort' | 'google';
 
 /** The two parts of the news pages: what papers report, and what the government has issued. */
 export type NewsPart = 'news' | 'rules';
@@ -28,4 +28,9 @@ export interface FoundItem {
 export const NEWS_DAYS = 90;
 
 /** What an item was found through, for the sources that are not an alert of ours. */
-export const VIA = { ifsca: 'IFSCA website', pib: 'PIB feed', propshort: 'PropShort' } as const;
+export const VIA = {
+  ifsca: 'IFSCA website',
+  pib: 'PIB feed',
+  giftcity: 'GIFT City website',
+  propshort: 'PropShort',
+} as const;

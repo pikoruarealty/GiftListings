@@ -727,9 +727,9 @@ export const LINES: [english: string, hindi: string, gujarati: string][] = [
   ],
   ['GIFT SEZ.', 'GIFT SEZ.', 'GIFT SEZ.'],
   [
-    'The line is traced from the city’s master plan and is approximate. Numbers are blocks.',
-    'रेखा शहर के मास्टर प्लान से ली गई है और अनुमानित है। अंक ब्लॉक के हैं।',
-    'રેખા શહેરના માસ્ટર પ્લાન પરથી લીધી છે અને અંદાજિત છે. અંકો બ્લૉકના છે.',
+    'The dashed line is GIFT City’s boundary. Lines are traced from the city’s master plan and are approximate. Numbers are blocks.',
+    'डैश वाली रेखा GIFT City की सीमा है। रेखाएँ शहर के मास्टर प्लान से ली गई हैं और अनुमानित हैं। अंक ब्लॉक के हैं।',
+    'ડૅશવાળી રેખા GIFT City ની હદ છે. રેખાઓ શહેરના માસ્ટર પ્લાન પરથી લીધી છે અને અંદાજિત છે. અંકો બ્લૉકના છે.',
   ],
   ['project', 'प्रोजेक्ट', 'પ્રોજેક્ટ'],
   ['projects', 'प्रोजेक्ट', 'પ્રોજેક્ટ'],

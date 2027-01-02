@@ -1,6 +1,6 @@
 /** What the admin's News screen reads. Server only; the page has passed `requireAdmin`. */
 import 'server-only';
-import { IFSCA_PAGE, PIB_FEED } from '@/lib/news/sources';
+import { GIFT_CITY_PAGE, IFSCA_PAGE, PIB_FEED } from '@/lib/news/sources';
 import { isOfficial } from '@/lib/news/trust';
 import { VIA, type NewsSource } from '@/lib/news/types';
 import { bannedWord } from '@/lib/rules/wording';
@@ -92,12 +92,13 @@ function sourceLines(
       removed: count('removed'),
     };
   };
-  const fixed = (['ifsca', 'pib', 'propshort'] as const).map((source) =>
+  const fixed = (['ifsca', 'pib', 'giftcity', 'propshort'] as const).map((source) =>
     line(
       VIA[source],
       {
         ifsca: IFSCA_PAGE,
         pib: PIB_FEED,
+        giftcity: GIFT_CITY_PAGE,
         propshort: 'https://api.propshort.com/partner/v1/stories?topic=gift-city',
       }[source],
       of(source)?.ok ?? null,

@@ -10,10 +10,12 @@ export interface MapPin extends LatLng {
   kind: 'block' | 'project' | 'place';
 }
 
-/** A shaded area, such as the SEZ. */
+/** A shaded area, such as the SEZ, or a boundary. */
 export interface MapShape {
   id: string;
   ring: LatLng[];
+  /** A dashed line with nothing shaded: where the city ends. */
+  boundary?: boolean;
 }
 
 export interface MapViewProps {

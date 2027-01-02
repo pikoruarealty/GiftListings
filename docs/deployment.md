@@ -207,6 +207,7 @@ The `jobs` service reads the sources every hour. Runs after migration `0033`.
 | Source            | What to set up                                                |
 | ----------------- | ------------------------------------------------------------- |
 | IFSCA, PIB        | nothing                                                       |
+| GIFT City         | nothing (giftgujarat.in's public address, no key)             |
 | Google Alerts     | paste each alert's RSS feed address in the admin, "News"      |
 | PropShort         | `PROPSHORT_API_TOKEN` in the env file                         |
 | Events (paid, AI) | `OPENROUTER_API_KEY` and `OPENROUTER_NEWS_MODEL`; cap the key |

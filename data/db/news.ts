@@ -1,5 +1,5 @@
 /** News items and the event drafts read from them. Callers check the admin before writing. */
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { InputError } from '@/lib/admin-input';
 import { isOfficial } from '@/lib/news/trust';
 import { bannedWord } from '@/lib/rules/wording';
@@ -68,7 +68,8 @@ export const knownNews = () =>
       url: t.newsItems.url,
       via: t.newsItems.via,
     })
-    .from(t.newsItems);
+    .from(t.newsItems)
+    .orderBy(asc(t.newsItems.seq));
 
 export async function insertNews(values: NewsValues): Promise<string | null> {
   const [row] = await db()
@@ -114,6 +115,12 @@ const draftEventsOf = (newsId: string) =>
     .select({ id: t.events.id })
     .from(t.events)
     .where(and(eq(t.events.newsId, newsId), eq(t.events.publishStatus, 'draft')));
+
+/** Puts a repeat aside, and hands the events read from it to the one that is kept. */
+export async function foldNews(id: string, into: string): Promise<void> {
+  await db().update(t.events).set({ newsId: into }).where(eq(t.events.newsId, id));
+  await updateNews(id, { status: 'archived' });
+}
 
 /** One approval puts the news on the site, and the event read from it. */
 export async function publishNews(id: string): Promise<void> {

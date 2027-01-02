@@ -1,6 +1,6 @@
 /**
  * Reads the news sources, adds what is new and about GIFT City, and drafts the events it
- * announces. What official sites say, and the events they announce, go live by themselves
+ * announces, with the coming events on GIFT City's own list. What official sites say, and the events they announce, go live by themselves
  * (`lib/news/trust`); everything else waits in the admin.
  * One source failing never stops the others. Run hourly by `data/jobs`.
  */
@@ -14,17 +14,22 @@ import {
 import { addDays, todayInIndia } from '@/lib/dates';
 import { aboutGiftCity, headlineNamesGiftCity, mayBeEvent } from '@/lib/news/relevance';
 import {
+  GIFT_CITY_EVENTS,
+  GIFT_CITY_NEWS,
+  GIFT_CITY_PAGE,
   IFSCA_PAGE,
   PIB_FEED,
   alertName,
   isAlertsFeed,
   pibPostedOn,
   readAlerts,
+  readGiftCity,
+  readGiftCityEvents,
   readIfsca,
   readPib,
   readPropShort,
 } from '@/lib/news/sources';
-import { alike, cleanUrl, plainText, urlKey } from '@/lib/news/text';
+import { cleanUrl, plainText, sameEvent, sameStory, storyWords, urlKey } from '@/lib/news/text';
 import { isOfficial } from '@/lib/news/trust';
 import { NEWS_DAYS, type FoundItem, type NewsSource } from '@/lib/news/types';
 import { bannedWord } from '@/lib/rules/wording';
@@ -35,8 +40,7 @@ import * as news from '../db/news';
 import * as t from '../db/schema';
 import { readSetting, writeSetting } from '../db/settings';
 
-/** Two headlines this alike, this close in time, are one story. */
-const SAME_STORY = 0.75;
+/** One story is looked for this many days either side. */
 const SAME_STORY_DAYS = 5;
 /** Events looked for in one run: each is a paid call. */
 const EVENT_READS = 8;
@@ -44,6 +48,8 @@ const PROPSHORT = 'https://api.propshort.com/partner/v1';
 
 export const FEEDS_KEY = 'news:google_feeds';
 const SINCE_KEY = 'news:propshort_since';
+/** GIFT City's events already taken: one a person removes does not come back. */
+const GIFT_EVENTS_KEY = 'news:giftcity_events';
 export const REPORT_KEY = 'news:report';
 
 export interface SourceReport {
@@ -85,12 +91,22 @@ export async function googleFeeds(): Promise<string[]> {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
-/** " - Economic Times" after a headline says who wrote it, not what happened. */
-const bare = (title: string) => title.replace(/\s+[-|–]\s+[^-|–]{2,40}$/, '');
-
-const media = (source: string) => source === 'google' || source === 'propshort';
+/** What these two issue are documents; the other sources carry papers' stories. */
+const document = (source: string) => source === 'ifsca' || source === 'pib';
 
 type Known = Awaited<ReturnType<typeof news.knownNews>>[number];
+type Told = Pick<Known, 'source' | 'title' | 'publishedOn' | 'readOn'>;
+
+/** Whether two items tell one story, by their headlines and days. */
+function twice(a: Told, b: Told): boolean {
+  const [x, y] = [a.publishedOn ?? a.readOn, b.publishedOn ?? b.readOn];
+  if (x < addDays(y, -SAME_STORY_DAYS) || x > addDays(y, SAME_STORY_DAYS)) return false;
+  return sameStory(
+    storyWords(a.title),
+    storyWords(b.title),
+    document(a.source) && document(b.source),
+  );
+}
 
 /** Adds what has not been read before, and fills a headline with PropShort's copy of it. */
 async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<number> {
@@ -99,29 +115,45 @@ async function add(found: FoundItem[], known: Known[], deps: NewsDeps): Promise<
   let added = 0;
   for (const item of found) {
     if (item.publishedOn && item.publishedOn < oldest) continue;
-    // IFSCA regulates GIFT IFSC and PropShort picks its own: the others are checked here.
+    // IFSCA regulates GIFT IFSC, and GIFT City and PropShort pick their own: the rest are checked.
     if (item.source === 'google' && !headlineNamesGiftCity(item.title)) continue;
     if (item.source === 'pib' && !aboutGiftCity(`${item.title} ${item.snippet}`)) continue;
     const key = urlKey(item.url);
-    // Two government pages with like titles are two documents: only papers' copies are merged.
+    const now = { ...item, readOn: today };
     const held =
       known.find((k) => item.externalId && k.externalId === item.externalId) ??
       known.find((k) => k.urlKey === key) ??
       known.find(
         (k) =>
-          (media(item.source) || media(k.source)) &&
-          (k.publishedOn ?? k.readOn) >= addDays(item.publishedOn ?? today, -SAME_STORY_DAYS) &&
-          alike(bare(k.title), bare(item.title)) >= SAME_STORY,
+          // A story a person dismissed does not swallow the document it was about.
+          !(document(item.source) && !document(k.source) && k.status === 'archived') &&
+          twice(k, now),
       );
     if (held) {
       if (!held.via.includes(item.via)) {
         held.via = [...held.via, item.via];
         await news.updateNews(held.id, { via: held.via });
       }
+      // The document itself takes the place of a paper's story about it.
+      if (document(item.source) && !document(held.source) && held.urlKey !== key) {
+        const official = {
+          source: item.source,
+          part: item.part,
+          url: item.url,
+          urlKey: key,
+          title: item.title,
+          publisher: item.publisher,
+          publishedOn: item.publishedOn ?? held.publishedOn,
+          status: isOfficial(item.url) ? ('published' as const) : held.status,
+        };
+        await news.updateNews(held.id, official);
+        Object.assign(held, official);
+      }
       if (item.source === 'propshort' && held.status !== 'archived') {
         const ours = held.externalId === item.externalId;
         // A correction of theirs, or their summary for a headline still waiting.
-        if (ours || (held.source === 'google' && held.status === 'draft')) {
+        const paper = held.source === 'google' || held.source === 'giftcity';
+        if (ours || (paper && held.status === 'draft')) {
           const word = bannedWord(item.title, item.summary);
           await news.updateNews(held.id, {
             source: 'propshort',
@@ -183,6 +215,36 @@ async function propShortStories(token: string, since: string | null, deps: NewsD
   throw new Error('more pages than expected');
 }
 
+/** Lists the coming events on GIFT City's own list, each once. */
+async function giftCityEvents(deps: NewsDeps): Promise<number> {
+  const today = todayInIndia(deps.now());
+  const held = await readSetting(GIFT_EVENTS_KEY);
+  const taken = Array.isArray(held) ? (held as string[]) : [];
+  const found = readGiftCityEvents(
+    await deps.fetchText(GIFT_CITY_EVENTS, { maxBytes: 6_000_000 }),
+    today,
+  );
+  let listed = 0;
+  for (const event of found) {
+    // A changed day is taken again, and waits as a change to the listed event.
+    const key = `${event.id}:${event.date}`;
+    if (taken.includes(key)) continue;
+    const read = {
+      title: event.title,
+      startsOn: event.date,
+      endsOn: event.date,
+      venue: null,
+      organiser: null,
+      website: null,
+    };
+    const from = { id: null, publisher: 'GIFT City', url: GIFT_CITY_PAGE };
+    if (await keepEvent(read, from, today)) listed += 1;
+    taken.push(key);
+  }
+  await writeSetting(GIFT_EVENTS_KEY, taken.slice(-200));
+  return listed;
+}
+
 const reason = (cause: unknown) =>
   `Not read: ${cause instanceof Error ? cause.message : 'unknown'}.`;
 
@@ -214,6 +276,17 @@ async function readSources(deps: NewsDeps): Promise<SourceReport[]> {
     const found = readPib(await deps.fetchText(PIB_FEED));
     if (!found.length) throw new Error('the feed was empty');
     return { added: await add(found, known, deps), note: `${found.length} releases read` };
+  });
+
+  await read('giftcity', async () => {
+    const found = readGiftCity(await deps.fetchText(GIFT_CITY_NEWS, { maxBytes: 6_000_000 }));
+    if (!found.length) throw new Error('the list was empty');
+    const added = await add(found, known, deps);
+    const events = await giftCityEvents(deps);
+    return {
+      added,
+      note: `${found.length} on the list${events ? `, ${events} coming event(s) listed` : ''}`,
+    };
   });
 
   const token = deps.env.PROPSHORT_API_TOKEN;
@@ -271,28 +344,48 @@ const links = (html: string): string[] => [
 ];
 
 /**
- * Brings what is still waiting up to today's rules, for items read before them: an alert item
- * whose headline does not name GIFT City is dismissed, and what official sites said goes on the
- * site. Only waiting items: one taken down or published by a person is left as it is.
+ * Brings what was read before up to today's rules: an alert item whose headline does not name
+ * GIFT City is dismissed, a repeat is put aside, and what official sites said goes on the site.
+ * Only waiting items and repeated documents: what a person took down or published stays so.
  */
-async function settleWaiting(): Promise<void> {
-  const waiting = (await news.knownNews()).filter((k) => k.status === 'draft');
-  for (const item of waiting) {
-    if (item.source === 'google' && !headlineNamesGiftCity(item.title)) {
+async function settleWaiting(deps: NewsDeps): Promise<void> {
+  const oldest = addDays(todayInIndia(deps.now()), -NEWS_DAYS);
+  const all = (await news.knownNews()).filter((k) => (k.publishedOn ?? k.readOn) >= oldest);
+  // What is on the site is kept first, then documents, then whatever was read first.
+  const rank = (k: Known) => (k.status === 'published' ? 0 : 2) + (document(k.source) ? 0 : 1);
+  const kept: Known[] = [];
+  for (const item of all.filter((k) => k.status !== 'archived').sort((a, b) => rank(a) - rank(b))) {
+    if (item.status === 'draft' && item.source === 'google' && !headlineNamesGiftCity(item.title)) {
       await news.dismissNews(item.id);
-    } else if (isOfficial(item.url)) await news.publishNews(item.id);
+      continue;
+    }
+    const first =
+      item.status === 'draft' || document(item.source)
+        ? kept.find((k) => twice(k, item))
+        : undefined;
+    if (first) {
+      const via = [...new Set([...first.via, ...item.via])];
+      await news.updateNews(first.id, { via });
+      first.via = via;
+      await news.foldNews(item.id, first.id);
+      continue;
+    }
+    kept.push(item);
+    if (item.status === 'draft' && isOfficial(item.url)) await news.publishNews(item.id);
   }
 }
 
-/** The event, or the change to one already listed, that a read page calls for. */
-async function keepEvent(read: ReadEvent, item: news.NewsRow, today: string): Promise<boolean> {
+/** The event, or the change to one already listed, that a read page or list calls for. */
+async function keepEvent(
+  read: ReadEvent,
+  item: { id: string | null; publisher: string; url: string },
+  today: string,
+): Promise<boolean> {
   const db = getDb().db;
   const upcoming = await db.select().from(t.events).where(gte(t.events.endsOn, today));
-  // One event under two names: much the same words, or fewer of them on the very same days.
-  const match = upcoming.find((e) => {
-    const same = e.startsOn === read.startsOn && e.endsOn === read.endsOn;
-    return alike(e.title, read.title, 2) >= (same ? 0.4 : 0.6);
-  });
+  const match = upcoming.find((e) =>
+    sameEvent(e.title, read.title, e.startsOn === read.startsOn && e.endsOn === read.endsOn),
+  );
   // A new event from an official page is listed at once; a change to a listed one still waits.
   const state = isOfficial(item.url) ? ('published' as const) : ('draft' as const);
   const source = {
@@ -387,7 +480,7 @@ async function draftEvents(deps: NewsDeps): Promise<{ events: number; eventNote:
 
 export async function readNews(deps: NewsDeps = newsDeps()): Promise<NewsReport> {
   const sources = await readSources(deps);
-  await settleWaiting();
+  await settleWaiting(deps);
   const report = { at: deps.now().toISOString(), sources, ...(await draftEvents(deps)) };
   await writeSetting(REPORT_KEY, report);
   return report;
@@ -396,6 +489,7 @@ export async function readNews(deps: NewsDeps = newsDeps()): Promise<NewsReport>
 const NAMES: Record<NewsSource, string> = {
   ifsca: 'IFSCA',
   pib: 'PIB',
+  giftcity: 'GIFT City',
   propshort: 'PropShort',
   google: 'Google Alerts',
 };

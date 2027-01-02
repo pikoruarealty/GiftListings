@@ -9,6 +9,11 @@ export const IFSCA_PAGE = 'https://ifsca.gov.in/Home/NewSection';
 /** The English feed: without `reg` it redirects to the reader's regional language. */
 export const PIB_FEED = 'https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3';
 
+/** What GIFT City's own updates page shows, and the public address the page reads it from. */
+export const GIFT_CITY_PAGE = 'https://giftgujarat.in/updates';
+export const GIFT_CITY_NEWS = 'https://api.giftgujarat.in/api/updates?updateTypes=NEWS';
+export const GIFT_CITY_EVENTS = 'https://api.giftgujarat.in/api/updates?updateTypes=EVENTS';
+
 /** Only Google's own alert feeds: an address typed in the admin is fetched by the server. */
 export const isAlertsFeed = (url: string): boolean =>
   /^https:\/\/www\.google\.(com|co\.in)\/alerts\/feeds\/\d+\/\d+$/.test(url);
@@ -20,6 +25,9 @@ const day = (value: string): string | null => {
   const found = /^\d{4}-\d{2}-\d{2}/.exec(value.trim());
   return found ? found[0] : null;
 };
+
+const words = (value: unknown, most: number): string =>
+  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 
 /** Google wraps each link in its own redirect. */
 function behindRedirect(href: string): string | null {
@@ -143,15 +151,54 @@ export function readIfsca(html: string, since: string): FoundItem[] {
   });
 }
 
+/** The entries of one of GIFT City's lists that it still shows, named fields only. */
+function giftCityRows(body: string) {
+  const data = (JSON.parse(body) as { data?: unknown } | null)?.data;
+  return (Array.isArray(data) ? data : []).flatMap((entry) => {
+    const row = (entry ?? {}) as Record<string, unknown>;
+    const id = words(row._id, 100);
+    const title = plainText(words(row.title, 300));
+    // Some of their entries hold a web address where the headline goes.
+    if (!id || !title || /^https?:\/\//i.test(title) || row.isActive === false) return [];
+    return [{ id, title, date: day(words(row.date, 40)), url: words(row.url, 2000) }];
+  });
+}
+
+/** The headlines GIFT City picks for its own site, mostly newspapers'. One with no link is left. */
+export function readGiftCity(body: string): FoundItem[] {
+  return giftCityRows(body).flatMap((row) => {
+    const url = cleanUrl(row.url);
+    if (!url) return [];
+    return [
+      {
+        source: 'giftcity' as const,
+        part: 'news' as const,
+        externalId: row.id,
+        url,
+        title: row.title,
+        summary: '',
+        publisher: new URL(url).hostname.replace(/^www\./, ''),
+        publishedOn: row.date,
+        snippet: '',
+        via: VIA.giftcity,
+      },
+    ];
+  });
+}
+
+/** GIFT City's events still to come. It names one day and no venue. */
+export function readGiftCityEvents(body: string, today: string) {
+  return giftCityRows(body).flatMap(({ id, title, date }) =>
+    date && date >= today ? [{ id, title, date }] : [],
+  );
+}
+
 export interface PropShortPage {
   items: FoundItem[];
   /** Stories PropShort has taken back. */
   withdrawn: string[];
   next: string | null;
 }
-
-const words = (value: unknown, most: number): string =>
-  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 
 /** One page of `GET /partner/v1/stories` (GIFT_CITY_PARTNER_API.md). Pictures are not taken. */
 export function readPropShort(body: unknown): PropShortPage {

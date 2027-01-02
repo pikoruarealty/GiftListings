@@ -9,11 +9,13 @@ import {
   isAlertsFeed,
   pibPostedOn,
   readAlerts,
+  readGiftCity,
+  readGiftCityEvents,
   readIfsca,
   readPib,
   readPropShort,
 } from './sources';
-import { alike, cleanUrl, urlKey } from './text';
+import { alike, cleanUrl, sameEvent, sameStory, storyWords, urlKey } from './text';
 import { isOfficial } from './trust';
 
 describe('what is about GIFT City', () => {
@@ -243,5 +245,116 @@ describe('fetching a page someone else named', () => {
     }
     expect(isPublicAddress('::ffff:127.0.0.1')).toBe(false);
     expect(isPublicAddress('93.184.216.34')).toBe(true);
+  });
+});
+
+describe('GIFT City’s own list', () => {
+  const body = (rows: object[]) => JSON.stringify({ status: 200, data: rows });
+  const row = (id: string, extra: object = {}) => ({
+    _id: id,
+    title: `Story ${id}`,
+    date: '2027-01-01',
+    url: `https://www.paper.example/${id}?utm_source=x`,
+    isActive: true,
+    ...extra,
+  });
+
+  it('takes the headline, its day and the link, and leaves what has none or is switched off', () => {
+    const found = readGiftCity(
+      body([
+        row('a'),
+        row('b', { url: '' }),
+        row('c', { isActive: false }),
+        row('d', { url: 'x' }),
+        row('e', { title: 'https://paper.example/e' }),
+      ]),
+    );
+    expect(found).toEqual([
+      {
+        source: 'giftcity',
+        part: 'news',
+        externalId: 'a',
+        url: 'https://www.paper.example/a',
+        title: 'Story a',
+        summary: '',
+        publisher: 'paper.example',
+        publishedOn: '2027-01-01',
+        snippet: '',
+        via: 'GIFT City website',
+      },
+    ]);
+  });
+
+  it('takes only the events still to come', () => {
+    const rows = [row('old', { date: '2026-06-18' }), row('today'), row('next', { date: null })];
+    expect(readGiftCityEvents(body(rows), '2027-01-01')).toEqual([
+      { id: 'today', title: 'Story today', date: '2027-01-01' },
+    ]);
+  });
+});
+
+describe('one story told twice', () => {
+  const same = (a: string, b: string, documents = false) =>
+    sameStory(storyWords(a), storyWords(b), documents);
+
+  it('knows two papers’ headlines on one story', () => {
+    for (const [a, b] of [
+      [
+        'UK’s University of Surrey to launch GIFT City campus in Jan - The Indian Express',
+        'University of Surrey to Open GIFT City Campus in January - DeshGujarat',
+      ],
+      [
+        'CLSA executes first single-stock futures trade on NSEIX, begins GIFT City operations',
+        'CLSA India begins single-stock futures trading on NSE IX in GIFT City',
+      ],
+      [
+        'GIFT City recognized as India’s first MCR2030 ‘Resilience Hub’ by UNDRR',
+        'GIFT City recognised as India’s first MCR2030 ‘Resilience Hub’by UN body',
+      ],
+      [
+        'IFSCA cautions regulated entities on heightened cyber threat environment',
+        'IFSCA Cautions Regulated Entities Against Heightened Cyber Security Threats - TaxGuru',
+      ],
+    ]) {
+      expect(same(a!, b!), a).toBe(true);
+    }
+  });
+
+  it('keeps two stories apart', () => {
+    expect(
+      same(
+        'Gujarat CM launches GCC 2.0, fintech policies; eyes 50,000 jobs and global investments',
+        'Gujarat’s new semiconductor policy 2.0 launched',
+      ),
+    ).toBe(false);
+    expect(same('GIFT City to host marathon', 'GIFT City to host garba')).toBe(false);
+    expect(
+      same('Global Fintech Summit comes to GIFT City', 'Global Fintech Summit moves to a new date'),
+    ).toBe(false);
+  });
+
+  it('keeps official documents apart unless their words are the same but for one', () => {
+    expect(
+      same(
+        'Guidelines for Algorithmic Trading on the Stock Exchanges',
+        'IFSCA issues Guidelines for Algorithmic Trading on the Stock Exchanges',
+        true,
+      ),
+    ).toBe(true);
+    expect(
+      same('IFSCA Annual Report 2025-26 Hindi', 'IFSCA Annual Report 2025-26 English', true),
+    ).toBe(false);
+    expect(
+      same(
+        'Consultation Paper on draft Fund Management Regulations',
+        'Consultation Paper on draft Banking Regulations',
+        true,
+      ),
+    ).toBe(false);
+  });
+
+  it('knows one event under two names', () => {
+    expect(sameEvent('GIFT Garba', 'GIFT City Garba 2026', true)).toBe(true);
+    expect(sameEvent('GIFT City Marathon', 'GIFT City Garba', true)).toBe(false);
   });
 });

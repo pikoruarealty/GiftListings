@@ -1073,7 +1073,7 @@ export type FollowTopic = 'construction' | 'price' | 'rent';
 export interface NewsItem {
   id: Id;
   part: 'news' | 'rules';
-  source: 'ifsca' | 'pib' | 'propshort' | 'google';
+  source: 'ifsca' | 'pib' | 'giftcity' | 'propshort' | 'google';
   url: string;
   title: string;
   /** PropShort's own summary; empty for the rest. */

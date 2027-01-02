@@ -81,3 +81,52 @@ export function alike(a: string, b: string, least = 4): number {
   for (const word of x) if (y.has(word)) shared += 1;
   return shared / (x.size + y.size - shared);
 }
+
+/** Words nearly every headline here uses: they say nothing of which story it is. */
+const HERE = new Set(
+  'gift city ifsc ifsca india indian gujarat gandhinagar international financial services service centres centre authority'.split(
+    ' ',
+  ),
+);
+
+/** "recognised", "recognized" and "recognises" are one word. */
+function stem(word: string): string {
+  let out = word.replace(/is(?=e|a)/, 'iz');
+  const ending = ['ing', 'ed', 'es', 's'].find(
+    (e) => out.endsWith(e) && out.length - e.length >= 4,
+  );
+  if (ending) out = out.slice(0, -ending.length);
+  return out.length > 4 && out.endsWith('e') ? out.slice(0, -1) : out;
+}
+
+/** The words that tell one story from another. " - Economic Times" says who wrote it, and goes. */
+export function storyWords(title: string): Set<string> {
+  const headline = title.replace(/\s+[-|–]\s+[^-|–]{2,40}$/, '');
+  return new Set([...words(headline)].filter((w) => !HERE.has(w)).map(stem));
+}
+
+const shared = (a: Set<string>, b: Set<string>) => [...a].filter((w) => b.has(w)).length;
+
+/** A headline that says something changed is news of its own, however like the earlier one. */
+const CHANGED = /^(postpon|reschedul|cancel|defer|delay|extend|extension|revis|mov$|shift$|date$)/;
+const saysChange = (w: Set<string>) => [...w].some((word) => CHANGED.test(word));
+
+/**
+ * One story under two headlines, as their `storyWords` show it. Two official documents are one only
+ * where the words are the same but for one: "Regulations" for banks and for funds must both stay.
+ */
+export function sameStory(a: Set<string>, b: Set<string>, documents = false): boolean {
+  const both = shared(a, b);
+  const all = a.size + b.size - both;
+  if (documents) return both >= 3 && both === Math.min(a.size, b.size) && all - both <= 1;
+  if (both === all) return both >= 2;
+  if (saysChange(a) !== saysChange(b)) return false;
+  return both >= 3 && both / all >= 0.3;
+}
+
+/** One event under two names. On the very same days, less likeness is enough. */
+export function sameEvent(a: string, b: string, sameDays: boolean): boolean {
+  const [x, y] = [storyWords(a), storyWords(b)];
+  const both = shared(x, y);
+  return both >= 1 && both / (x.size + y.size - both) >= (sameDays ? 0.4 : 0.6);
+}

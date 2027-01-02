@@ -4,7 +4,7 @@
  */
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { IFSCA_PAGE, PIB_FEED } from '@/lib/news/sources';
+import { GIFT_CITY_EVENTS, GIFT_CITY_NEWS, IFSCA_PAGE, PIB_FEED } from '@/lib/news/sources';
 import { FEEDS_KEY, readNews, type NewsDeps } from '../news/read';
 import { getDb } from './client';
 import { publishEvent, saveEvent } from './events';
@@ -30,6 +30,12 @@ const entry = (slug: string, title: string) => `<entry><title>${title}</title>
 const summit = entry('summit', 'Global Fintech Summit comes to GIFT City');
 let alerts = summit + entry('gst', 'GIFT City units get GST relief') + entry('other', 'Pune news');
 let day = '10 February 2027';
+const gift = (id: string, title: string, date: string, url = '') => ({ _id: id, title, date, url });
+const giftNews = [gift('n1', 'New bus routes open', '2026-12-30', 'https://paper.example/buses')];
+const giftEvents = [
+  gift('e1', 'Riverfront Music Night', '2027-01-20'),
+  gift('e0', 'Last Year Garba', '2026-10-20'),
+];
 
 const deps = (): NewsDeps => ({
   env: { NODE_ENV: 'test' },
@@ -45,6 +51,8 @@ const deps = (): NewsDeps => ({
       return `<item><title>Ministry reviews GIFT City work</title>
         <link>https://pib.gov.in/PressReleaseIframePage.aspx?PRID=9</link></item>`;
     }
+    if (url === GIFT_CITY_NEWS) return JSON.stringify({ data: giftNews });
+    if (url === GIFT_CITY_EVENTS) return JSON.stringify({ data: giftEvents });
     if (url === FEED) return `<feed><title>Google Alert - "GIFT City"</title>${alerts}</feed>`;
     if (url.includes('PRID=9')) return 'Posted On: 30 DEC 2026';
     return `<p>The Global Fintech Summit will be held on ${day} in GIFT City.</p>`;
@@ -82,6 +90,7 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
     expect(report.sources.map((s) => [s.source, s.ok])).toEqual([
       ['ifsca', true],
       ['pib', true],
+      ['giftcity', true],
       ['propshort', null],
       ['google', true],
     ]);
@@ -98,6 +107,7 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
     expect(held.map((w) => w.title).sort()).toEqual([
       'GIFT City units get GST relief',
       'Global Fintech Summit comes to GIFT City',
+      'New bus routes open',
     ]);
   });
 
@@ -106,6 +116,7 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
     const of = (start: string) => items.find((i) => i.title.startsWith(start))!.via;
     expect(of('Circular')).toEqual(['IFSCA website']);
     expect(of('Ministry')).toEqual(['PIB feed']);
+    expect(of('New bus')).toEqual(['GIFT City website']);
     expect(of('Global')).toEqual(['Google Alert: "GIFT City"']);
   });
 
@@ -236,5 +247,23 @@ describe.skipIf(!process.env.DATABASE_URL)('news, end to end', () => {
       .where(eq(t.events.title, 'Gift City Marathon Festival'));
     expect(event?.publishStatus).toBe('published');
     await getDb().db.delete(t.events).where(eq(t.events.id, event!.id));
+  });
+
+  it('holds a paper’s story from GIFT City’s list and lists its coming event once', async () => {
+    const db = getDb().db;
+    const named = () =>
+      db.select().from(t.events).where(eq(t.events.title, 'Riverfront Music Night'));
+    await db.delete(t.events).where(eq(t.events.title, 'Riverfront Music Night'));
+    await writeSetting('news:giftcity_events', []);
+    await readNews(deps());
+    const story = (await newsForReview()).items.find((i) => i.title === 'New bus routes open');
+    expect(story?.status).toBe('draft');
+    expect((await named()).map((e) => [e.startsOn, e.publishStatus, e.sourceName])).toEqual([
+      ['2027-01-20', 'published', 'GIFT City'],
+    ]);
+    // Removed by a person, it stays removed.
+    await db.delete(t.events).where(eq(t.events.title, 'Riverfront Music Night'));
+    await readNews(deps());
+    expect(await named()).toEqual([]);
   });
 });
