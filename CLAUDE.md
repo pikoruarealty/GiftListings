@@ -10,7 +10,8 @@ If your instructions don't already include the working rules (heading "Working r
 
 Documents: `docs/TASKS.md` (open tasks, where to resume, session log), `docs/db-schema.md`, `docs/ui-data-needs.md`, `docs/search-filters.md`,
 `docs/gift-city.md` (facts about GIFT City and the official list of 71 buildings, with sources), `docs/deployment.md`
-(server set-up, updates, backups, launch blockers), `docs/privacy-operations.md`, `docs/legal-review.md`
+(server set-up, updates, backups, launch blockers), `docs/whatsapp-templates.md` (what is entered in Meta's WhatsApp
+Manager; change it with any change to what a template is sent), `docs/privacy-operations.md`, `docs/legal-review.md`
 (everything waiting on a lawyer, kept together; user, 2027-01-02).
 
 Design references: `design/ai-studio/components/` is the base app to port from; `screens/` holds the Stitch designs and the user's screenshots (local only, git-ignored). Take inspiration from screenshots and improve on them; do not copy.

@@ -69,6 +69,19 @@ Needed from the user (before launch):
 
 ## Open
 
+### Alerts for new rules and events (asked 2027-01-02; planned, waiting for approval)
+
+"we are also adding alerts to rules in the news section, events too, so give its template too and add a set
+alert btn there too, for any new rule, for any new event or for a specific event"
+
+- [x] WhatsApp templates written for these and for all that exist: `docs/whatsapp-templates.md`.
+- [ ] 1. Buttons: "Set alert" on Rules (any new rule or circular), on Events (any new event), and on each coming
+      event (a reminder the day before, and a message if its date or place changes).
+- [ ] 2. WhatsApp or email, as for project alerts: number by code, address by link, own consent wording in three
+      languages, unticked; "STOP" and a stop link.
+- [ ] 3. At most one message a day; only what is listed after they sign up. Sent by the `jobs` service.
+- [ ] 4. Admin list of who asked; privacy export, withdrawal, retention; privacy and disclaimer pages.
+
 ### Graphs in place of the GujRERA tables (asked 2027-01-02; G1 and G2 built, to review)
 
 "the middle rate is not good and accurate, its 2026 rates are less than 2025, and remaining estimated price of
@@ -1212,6 +1225,8 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 - Project pages draw units booked and rates over time and by size as graphs, in place of the rate tables
   (on a branch).
+- Consents and disclaimers say "GiftCityDekho by PIKORUA"; everyone is asked to agree again (on the same
+  branch).
 - "Help me choose" offers an alert for the answers at its last step (sent live).
 - In a mixed building, a unit GujRERA files as "Other" (a school, a large hall) is no longer listed as a
   home (sent live).

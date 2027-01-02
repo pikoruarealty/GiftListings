@@ -149,6 +149,9 @@ no times it offers our own hours, `lib/config/visits.ts`), and the advisors to s
 
 ## Alerts
 
+The templates to submit, with their wording in three languages, variables, samples and buttons, are in
+`docs/whatsapp-templates.md`.
+
 Visitors can ask to be told when a project newly matches their search. Each way of sending appears on
 the site only once it is set up.
 
