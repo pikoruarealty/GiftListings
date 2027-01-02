@@ -162,15 +162,21 @@ export function unitsOf(
   projectType: ProjectType,
   maxFloors: number | null,
 ): InventoryUnit[] {
-  let units = rows.map((row): InventoryUnit => ({
-    block: row.block,
-    number: row.number,
-    ...placeOf(row.number),
-    unitKind: kindOf(row.usage, projectType),
-    carpetSqft: Math.round(row.carpetSqm * SQFT_PER_SQM),
-    ...(row.balconySqm == null ? {} : { balconySqft: sqftOf(row.balconySqm) }),
-    booked: row.booked,
-  }));
+  let units = rows.flatMap((row): InventoryUnit[] => {
+    const unitKind = kindOf(row.usage, projectType);
+    if (!unitKind) return [];
+    return [
+      {
+        block: row.block,
+        number: row.number,
+        ...placeOf(row.number),
+        unitKind,
+        carpetSqft: Math.round(row.carpetSqm * SQFT_PER_SQM),
+        ...(row.balconySqm == null ? {} : { balconySqft: sqftOf(row.balconySqm) }),
+        booked: row.booked,
+      },
+    ];
+  });
   const top = maxFloors ? maxFloors + 3 : TALLEST;
   // Where the usual reading jumps about and the other runs floor after floor, take the other.
   const other = units.map((u) => middleFloorOf(u.number));
@@ -205,7 +211,8 @@ export function ratesOf(rows: FiledRow[], projectType: ProjectType, filedOn: str
   for (const row of rows) {
     if (row.valueInr === null || row.booked === null || /^other/i.test(row.usage)) continue;
     if (row.booked && (!row.agreementOn || row.agreementOn > filedOn)) continue;
-    const unitKind = kindOf(row.usage, projectType);
+    // Never null here: units filed as "Other" were passed over above.
+    const unitKind = kindOf(row.usage, projectType)!;
     const kind: RateKind = row.booked ? 'booked' : 'estimate';
     const year = row.booked ? Number(row.agreementOn!.slice(0, 4)) : null;
     const key = `${unitKind}|${kind}|${year}`;
