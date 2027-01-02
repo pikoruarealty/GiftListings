@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**F5, the newsletter, and F6, sponsored banners,** were built on 2027-01-02 (`feature/newsletter`, and
-`feature/ads` on top of it; migrations `0036`, `0037`), pushed and not merged: the user reviews first, and a
-merge deploys. With them the F0 to F6 list is built. On the server after a merge: `BREVO_API_KEY` and
-`ALERT_EMAIL_FROM` for the newsletter.
+**F5, the newsletter, and F6, sponsored banners,** were built and merged to `main` on 2027-01-02 (user:
+"okay merge it all"; migrations `0036`, `0037`), so live once the deploy finishes, and not yet reviewed
+there. With them the F0 to F6 list is built. On the server: `BREVO_API_KEY` and `ALERT_EMAIL_FROM` for the
+newsletter.
 
 **F3 and F4 finished** (user, 2027-01-02: "finish remaining things of f3 and f4"): alert items are kept
 only when the headline names GIFT City. Merged to `main` and deployed the same day. What is left on both is
@@ -1235,11 +1235,11 @@ differences in [`docs/ui-data-needs.md`](ui-data-needs.md)). Stop after each ste
 
 ### 2027-01-02
 
-- A newsletter visitors can sign up to, which decides for itself when there is enough to send (on a branch).
+- A newsletter visitors can sign up to, which decides for itself when there is enough to send (sent live).
 - Sponsored banners can be added in the admin and show on news, search results and guide pages, with view
-  and tap counts (on a branch).
+  and tap counts (sent live).
 - Google Alerts now bring only stories whose headline names GIFT City; bank deals and other passing
-  mentions are cleared from the waiting list at the next read (on a branch).
+  mentions are cleared from the waiting list at the next read (sent live).
 
 ### 2026-12-31
 
