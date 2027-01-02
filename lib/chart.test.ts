@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { niceTicks, shortNumber } from './chart';
+import { niceTicks, shortNumber, smoothPath } from './chart';
 
 describe('niceTicks', () => {
   it('covers the range with round steps', () => {
@@ -21,5 +21,26 @@ describe('shortNumber', () => {
       '1.5L',
     ]);
     expect(shortNumber(2_000_000, false)).toBe('2M');
+  });
+});
+
+describe('smoothPath', () => {
+  it('goes through every point without overshooting a pair it joins', () => {
+    const points: [number, number][] = [
+      [0, 10],
+      [30, 50],
+      [60, 48],
+      [90, 48],
+    ];
+    const curves = smoothPath(points).split('C').slice(1);
+    curves.forEach((curve, i) => {
+      const [first, second, end] = curve.split(' ').map((pair) => pair.split(',').map(Number));
+      const [low, high] = [points[i]![1], points[i + 1]![1]].sort((a, b) => a - b);
+      for (const y of [first![1]!, second![1]!]) {
+        expect(y).toBeGreaterThanOrEqual(low!);
+        expect(y).toBeLessThanOrEqual(high!);
+      }
+      expect(end).toEqual(points[i + 1]);
+    });
   });
 });

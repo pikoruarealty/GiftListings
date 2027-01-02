@@ -25,3 +25,32 @@ export function shortNumber(value: number, lakh: boolean): string {
   if (value >= 1_000) return `${SHORT.format(value / 1_000)}K`;
   return SHORT.format(value);
 }
+
+/**
+ * An SVG path through the points (left to right), curved so that it never rises above or dips below
+ * the two points it joins: a smooth line must not suggest a figure nobody filed (Fritsch-Carlson).
+ */
+export function smoothPath(points: [number, number][]): string {
+  if (!points.length) return '';
+  const wide = points.slice(1).map(([x], i) => x - points[i]![0]);
+  const slope = points.slice(1).map(([, y], i) => (y - points[i]![1]) / wide[i]!);
+  const tangent = points.map((_, i) => {
+    const before = slope[i - 1];
+    const after = slope[i];
+    if (before === undefined || after === undefined) return before ?? after ?? 0;
+    // Flat at a peak or a trough.
+    if (before * after <= 0) return 0;
+    const a = 2 * wide[i]! + wide[i - 1]!;
+    const b = wide[i]! + 2 * wide[i - 1]!;
+    return (a + b) / (a / before + b / after);
+  });
+  const at = (n: number) => Number(n.toFixed(2));
+  return points.slice(1).reduce(
+    (path, [x, y], i) => {
+      const [fromX, fromY] = points[i]!;
+      const third = wide[i]! / 3;
+      return `${path}C${at(fromX + third)},${at(fromY + tangent[i]! * third)} ${at(x - third)},${at(y - tangent[i + 1]! * third)} ${at(x)},${at(y)}`;
+    },
+    `M${at(points[0]![0])},${at(points[0]![1])}`,
+  );
+}

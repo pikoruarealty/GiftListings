@@ -1,12 +1,14 @@
 'use client';
 
 /**
- * One use's agreements as graphs: units booked over time, the rate over time and by size. Each
- * point is a group of units, never one; the same figures are kept as tables for those who ask.
+ * One use's agreements as graphs: units booked over time, and the rate, switched between over time
+ * and by size. Each point is a group of units, never one; the same figures are kept as tables.
  */
+import { useState } from 'react';
 import { useCurrency } from '@/components/providers/currency-provider';
 import { useAreaUnit } from '@/components/providers/device-provider';
 import { Plot, type PlotMark, type Tick } from '@/components/ui/plot';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { RatePoint, UseSales } from '@/data/types';
 import { useT } from '@/i18n/t';
 import { localWords } from '@/i18n/words';
@@ -51,17 +53,13 @@ function useGraphWords(filedOn: string) {
     (unit === 'sqm' ? SQFT_PER_SQM : 1) *
     (currency === 'INR' || !rates ? 1 : rates[currency]);
   const rateTicks = (points: RatePoint[]): Tick[] => {
-    const top = Math.max(...points.map((p) => shownRate(p.highPerSqftInr)));
+    const top = Math.max(...points.map((p) => shownRate(p.midPerSqftInr)));
     return niceTicks(0, top).map((at) => ({
       at,
       label: at ? `${SYMBOL[currency]}${shortNumber(at, currency === 'INR')}` : '0',
     }));
   };
-  const rateMark = (p: RatePoint) => ({
-    y: shownRate(p.midPerSqftInr),
-    low: shownRate(p.lowPerSqftInr),
-    high: shownRate(p.highPerSqftInr),
-  });
+  const rateMark = (p: RatePoint) => ({ y: shownRate(p.midPerSqftInr) });
   const rateFigures = (p: RatePoint): [string, string][] => [
     [t('Middle rate'), rate(p.midPerSqftInr, unit)],
     // The unit is said once, by the higher figure.
@@ -92,19 +90,23 @@ function Graph({
   title,
   note,
   level: Heading,
+  aside,
   children,
 }: {
   title: string;
   note: string;
   level: 'h3' | 'h4';
+  /** A control that changes what is drawn. */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-sm">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-md">
         <Heading className="text-title-md text-on-surface">{title}</Heading>
-        <p className="max-w-[60ch] text-body-sm text-on-surface-variant">{note}</p>
+        {aside}
       </div>
+      <p className="max-w-[60ch] text-body-sm text-on-surface-variant">{note}</p>
       {children}
     </div>
   );
@@ -158,6 +160,7 @@ export function SalesGraphs({
 }) {
   const w = useGraphWords(filedOn);
   const { t, unit } = w;
+  const [by, setBy] = useState<'time' | 'size'>('time');
 
   const quarters = everyQuarter(use.booked);
   const totals = quarters.reduce<number[]>(
@@ -191,15 +194,13 @@ export function SalesGraphs({
   const overTime = line.length > 1 ? years(line) : null;
 
   const size = (sqft: number) => (unit === 'sqm' ? sqft / SQFT_PER_SQM : sqft);
-  const most = Math.max(...use.sizes.map((s) => s.units), 1);
-  const dots: PlotMark[] = use.sizes.map((s) => ({
-    x: size((s.minSqft + s.maxSqft) / 2),
+  // Sizes are separate groups, not a scale: a column each, named by the middle of the group.
+  const columns: PlotMark[] = use.sizes.map((s, i) => ({
+    x: i,
     ...w.rateMark(s),
-    r: 4 + 6 * Math.sqrt(s.units / most),
     title: w.words(formatAreaRange(s.minSqft, s.maxSqft, unit)),
     figures: [...w.rateFigures(s), [t('Middle agreement value'), w.money(s.midTotalInr)]],
   }));
-  const sizeAxis = dots.length > 1 ? niceTicks(dots[0]!.x * 0.85, dots.at(-1)!.x * 1.1) : [];
 
   const only = (of: string, point: { units: number; midPerSqftInr: number }) => (
     <p className="text-body-md text-on-surface">
@@ -211,17 +212,15 @@ export function SalesGraphs({
     </p>
   );
 
-  const perUnit = t(
-    'Per {unit} of carpet area. The dot is the middle rate; the line through it is where the middle half fell.',
-    {
-      unit: w.words(areaUnitLabel(unit)),
-    },
-  );
+  const words = { unit: w.words(areaUnitLabel(unit)) };
   const tooFew = (
     <p className="text-body-md text-on-surface-variant">
       {t('Too few agreements to show rates: a point needs {count}.', { count: MIN_SALES })}
     </p>
   );
+  // The switch shows where there is something to draw either way.
+  const both = series.length > 0 && columns.length > 0;
+  const view = both ? by : series.length ? 'time' : 'size';
 
   return (
     <div className="flex flex-col gap-xl">
@@ -248,57 +247,76 @@ export function SalesGraphs({
         ) : null}
       </Graph>
 
-      <Graph level={level} title={t('Rate over time')} note={perUnit}>
-        {overTime ? (
-          <Plot
-            label={t('Rate over time')}
-            kind="line"
-            marks={line}
-            xDomain={overTime.domain}
-            xTicks={overTime.ticks}
-            yTicks={w.rateTicks(series)}
-            joinWithin={series[0]!.period.includes('-') ? 0.26 : 1.01}
-          />
-        ) : series.length ? (
-          only(w.periodName(series[0]!.period), series[0]!)
+      <Graph
+        level={level}
+        title={t(view === 'time' ? 'Rate over time' : 'Rate by size')}
+        aside={
+          both ? (
+            <SegmentedControl
+              label={t('Show rate')}
+              options={[
+                { value: 'time', label: t('Over time') },
+                { value: 'size', label: t('By size') },
+              ]}
+              value={view}
+              onChange={setBy}
+            />
+          ) : null
+        }
+        note={
+          view === 'time'
+            ? t(
+                'Middle rate per {unit} of carpet area. The line joins the periods with {count} or more agreements.',
+                { ...words, count: MIN_SALES },
+              )
+            : columns.length
+              ? t('Middle rate per {unit} of carpet area, by agreements of {from} and {to}.', {
+                  ...words,
+                  from: use.sizeYears![0],
+                  to: use.sizeYears![1],
+                })
+              : ''
+        }
+      >
+        {view === 'time' ? (
+          overTime ? (
+            <Plot
+              key="time"
+              label={t('Rate over time')}
+              kind="area"
+              marks={line}
+              xDomain={overTime.domain}
+              xTicks={overTime.ticks}
+              yTicks={w.rateTicks(series)}
+            />
+          ) : series.length ? (
+            only(w.periodName(series[0]!.period), series[0]!)
+          ) : (
+            tooFew
+          )
+        ) : columns.length > 1 ? (
+          <>
+            <Plot
+              key="size"
+              label={t('Rate by size')}
+              kind="bars"
+              marks={columns}
+              xDomain={[-0.5, columns.length - 0.5]}
+              xTicks={use.sizes.map((s, i) => ({
+                at: i,
+                label: formatInteger(size((s.minSqft + s.maxSqft) / 2)),
+              }))}
+              yTicks={w.rateTicks(use.sizes)}
+              barWidth={0.6}
+            />
+            <p className="text-center text-body-sm text-on-surface-variant">
+              {t('Carpet area, {unit}, the middle of each group', words)}
+            </p>
+          </>
         ) : (
-          tooFew
+          only(columns[0]!.title, use.sizes[0]!)
         )}
       </Graph>
-
-      {dots.length > 1 ? (
-        <Graph
-          level={level}
-          title={t('Rate by size')}
-          note={t('Agreements of {from} and {to}. A bigger dot means more agreements.', {
-            from: use.sizeYears![0],
-            to: use.sizeYears![1],
-          })}
-        >
-          <Plot
-            label={t('Rate by size')}
-            kind="dots"
-            marks={dots}
-            xDomain={[sizeAxis[0]!, sizeAxis.at(-1)!]}
-            xTicks={sizeAxis.map((at) => ({ at, label: formatInteger(at) }))}
-            yTicks={w.rateTicks(use.sizes)}
-          />
-          <p className="text-center text-body-sm text-on-surface-variant">
-            {t('Carpet area, {unit}', { unit: w.words(areaUnitLabel(unit)) })}
-          </p>
-        </Graph>
-      ) : dots.length ? (
-        <Graph
-          level={level}
-          title={t('Rate by size')}
-          note={t('Agreements of {from} and {to}.', {
-            from: use.sizeYears![0],
-            to: use.sizeYears![1],
-          })}
-        >
-          {only(dots[0]!.title, use.sizes[0]!)}
-        </Graph>
-      ) : null}
 
       <details>
         <summary className="flex min-h-[44px] cursor-pointer items-center text-label-lg text-primary">

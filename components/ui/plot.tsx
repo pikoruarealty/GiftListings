@@ -1,20 +1,17 @@
 'use client';
 
 /**
- * One graph: bars, a line or dots, with each point's figures on hover, tap or the arrow keys.
+ * One graph: bars, or a smooth line shaded under, with each point's figures on hover, tap or the
+ * arrow keys.
  * Values arrive already in the units shown; the caller words the ticks and the figures.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { smoothPath } from '@/lib/chart';
 import { cn } from '@/lib/utils';
 
 export interface PlotMark {
   x: number;
   y: number;
-  /** A range through the point. */
-  low?: number;
-  high?: number;
-  /** A dot's radius. */
-  r?: number;
   title: string;
   figures: [string, string][];
 }
@@ -27,8 +24,8 @@ export interface Tick {
 const HEIGHT = 220;
 const EDGE = { left: 52, right: 12, top: 12, bottom: 28 };
 /** Room a label along the foot needs before its neighbour. */
-const LABEL_ROOM = 44;
-const TIP_WIDTH = 250;
+const LABEL_ROOM = 36;
+const TIP_WIDTH = 270;
 const WIDEST_BAR = 40;
 
 function useWidth() {
@@ -52,22 +49,21 @@ export function Plot({
   xTicks,
   yTicks,
   barWidth = 0,
-  joinWithin = 0,
 }: {
   /** What the graph shows, for a screen reader. */
   label: string;
-  kind: 'bars' | 'line' | 'dots';
+  kind: 'bars' | 'area';
   /** In the order along the foot: the arrow keys step through them. */
   marks: PlotMark[];
   xDomain: [number, number];
   xTicks: Tick[];
   /** From the foot of the graph to its head. */
   yTicks: Tick[];
-  /** A bar's width, and how far apart two points of a line may be and still be joined. */
+  /** A bar's width, in the units along the foot. */
   barWidth?: number;
-  joinWithin?: number;
 }) {
   const [ref, width] = useWidth();
+  const shade = useId();
   const [active, setActive] = useState<number | null>(null);
   const yMin = yTicks[0]!.at;
   const yMax = yTicks.at(-1)!.at;
@@ -78,9 +74,8 @@ export function Plot({
 
   const nearest = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const at = { x: event.clientX - box.left, y: event.clientY - box.top };
-    const away = (m: PlotMark) =>
-      kind === 'dots' ? Math.hypot(px(m.x) - at.x, py(m.y) - at.y) : Math.abs(px(m.x) - at.x);
+    const at = { x: event.clientX - box.left };
+    const away = (m: PlotMark) => Math.abs(px(m.x) - at.x);
     let best = 0;
     marks.forEach((m, i) => {
       if (away(m) < away(marks[best]!)) best = i;
@@ -103,6 +98,7 @@ export function Plot({
   };
 
   const shown = active === null ? null : (marks[active] ?? null);
+  const line = kind === 'area' ? smoothPath(marks.map((m) => [px(m.x), py(m.y)])) : '';
   const labelled = xTicks.filter(
     (_, i) => i % Math.max(1, Math.ceil((xTicks.length * LABEL_ROOM) / (inner || 1))) === 0,
   );
@@ -168,56 +164,32 @@ export function Plot({
                 ) : null;
               })
             : null}
-          {kind !== 'bars'
-            ? marks.map((m, i) => {
-                const before = marks[i - 1];
-                return (
-                  <g key={`${m.x}-${m.y}`}>
-                    {m.low !== undefined && m.high !== undefined ? (
-                      <line
-                        x1={px(m.x)}
-                        x2={px(m.x)}
-                        y1={py(m.low)}
-                        y2={py(m.high)}
-                        strokeWidth={4}
-                        strokeLinecap="round"
-                        className="stroke-primary opacity-25"
-                      />
-                    ) : null}
-                    {kind === 'line' && before && m.x - before.x <= joinWithin ? (
-                      <line
-                        x1={px(before.x)}
-                        y1={py(before.y)}
-                        x2={px(m.x)}
-                        y2={py(m.y)}
-                        strokeWidth={2}
-                        className="stroke-primary"
-                      />
-                    ) : null}
-                  </g>
-                );
-              })
-            : null}
-          {kind !== 'bars'
-            ? marks.map((m) => (
-                <circle
-                  key={`${m.x}-${m.y}`}
-                  cx={px(m.x)}
-                  cy={py(m.y)}
-                  r={m.r ?? 4}
-                  strokeWidth={2}
-                  className="fill-primary stroke-surface-container-lowest"
-                />
-              ))
-            : null}
-          {shown && kind !== 'bars' ? (
+          {kind === 'area' && marks.length ? (
+            <>
+              <defs>
+                <linearGradient id={shade} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--color-primary)" stopOpacity="0.28" />
+                  <stop offset="1" stopColor="var(--color-primary)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d={`${line}V${foot}H${px(marks[0]!.x)}Z`} fill={`url(#${shade})`} />
+              <path
+                d={line}
+                fill="none"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                className="stroke-primary"
+              />
+            </>
+          ) : null}
+          {/* Only the point being read is marked: the line itself stays clean. */}
+          {shown && kind === 'area' ? (
             <circle
               cx={px(shown.x)}
               cy={py(shown.y)}
-              r={(shown.r ?? 4) + 3}
-              fill="none"
+              r={5}
               strokeWidth={2}
-              className="stroke-primary"
+              className="fill-primary stroke-surface-container-lowest"
             />
           ) : null}
         </svg>
@@ -243,7 +215,7 @@ export function Plot({
             <dl>
               {shown.figures.map(([name, value]) => (
                 <div key={name} className="flex justify-between gap-md">
-                  <dt className="text-on-surface-variant">{name}</dt>
+                  <dt className="whitespace-nowrap text-on-surface-variant">{name}</dt>
                   <dd className="text-right text-on-surface tabular-nums">{value}</dd>
                 </div>
               ))}

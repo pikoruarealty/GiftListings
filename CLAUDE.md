@@ -209,9 +209,9 @@ public/placeholders/ clearly marked placeholder images
   2027-01-02; `lib/rera/sales`).
 - "Booked" and "not booked", never "sold" or "available". A floor is read from the unit number; where the
   number does not say, show "floor not known", never a guess.
-- The project page draws graphs, not rate tables (user, 2027-01-02): units booked over time, the rate over
-  time, and the rate by size, with a point's figures on hover or tap and the same figures as a table for
-  those who ask. Open, per use, never an asking price. A point is a group. The developer's filed estimate is
+- The project page draws graphs, not rate tables (user, 2027-01-02): units booked over time, and one rate
+  graph switched between over time (a smooth line shaded under, no dots) and by size (columns; never a
+  scatter), with a point's figures on hover or tap and the same figures as a table for those who ask. Open, per use, never an asking price. A point is a group. The developer's filed estimate is
   not shown (it is not a market price). No fitted line, percentage rise or forecast, always "not investment
   advice". The figures are worked out while a filing is read (`sales` on the reading); raise
   `SALES_VERSION` when what is worked out changes, and the `jobs` service reads every filing again.
